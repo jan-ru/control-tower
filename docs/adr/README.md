@@ -6,6 +6,6 @@ lists every ADR with the same status as its file.
 
 | ADR | Title | Status | File |
 |---|---|---|---|
-| ADR-0001 | Observe centrally, gate in each repository | Proposed | [0001-observe-centrally-gate-locally.md](0001-observe-centrally-gate-locally.md) |
-| ADR-0002 | Collect the metrics by pulling them; repositories do not push | Proposed | [0002-pull-metrics-do-not-push.md](0002-pull-metrics-do-not-push.md) |
-| ADR-0003 | One metrics format, version 1: what is omitted was not measured | Proposed | [0003-metrics-format-v1.md](0003-metrics-format-v1.md) |
+| ADR-0001 | Observe centrally, gate in each repository | Accepted | [0001-observe-centrally-gate-locally.md](0001-observe-centrally-gate-locally.md) |
+| ADR-0002 | Collect the metrics by pulling them; repositories do not push | Accepted | [0002-pull-metrics-do-not-push.md](0002-pull-metrics-do-not-push.md) |
+| ADR-0003 | One metrics format, version 1: what is omitted was not measured | Accepted | [0003-metrics-format-v1.md](0003-metrics-format-v1.md) |

@@ -1,11 +1,11 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-11-19
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0001: Observe centrally, gate in each repository
 
-- **Proposed:** 2026-11-19.
+- **Accepted:** 2026-11-19, in #1.
 - **Component:** this repository as a whole
 
 ## Context

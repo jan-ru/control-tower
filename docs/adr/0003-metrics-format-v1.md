@@ -1,11 +1,11 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-11-19
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0003: One metrics format, version 1: what is omitted was not measured
 
-- **Proposed:** 2026-11-19.
+- **Accepted:** 2026-11-19, in #1.
 - **Component:** [`schema/metrics.v1.schema.json`](../../schema/metrics.v1.schema.json), `examples/`
 
 ## Context
