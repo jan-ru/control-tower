@@ -1,0 +1,23 @@
+name: Validate the metrics schema
+
+# Runs scripts/validate.sh: the schema is a valid JSON Schema, examples/valid/ validates and every file in
+# examples/invalid/ is rejected (docs/adr/0003-metrics-format-v1.md). The job name `validate` is what a ruleset on
+# main would require.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # pipx is on the runner image, so nothing has to be installed first.
+      - run: scripts/validate.sh
+        env:
+          CHECK: pipx run check-jsonschema==0.39.0

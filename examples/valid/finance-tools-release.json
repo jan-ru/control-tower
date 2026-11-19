@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "repo": "jan-ru/finance-tools",
+  "commit": "41db7c550881c9b130a9e578addcbfde4a8fd179",
+  "ref": "refs/tags/2026.11.14",
+  "measured_at": "2026-11-14T09:30:00Z",
+  "quality": {
+    "coverage_pct": 81.2,
+    "lint_errors": 0,
+    "type_errors": 0
+  },
+  "security": {
+    "vulnerabilities": {
+      "scanner": "pip-audit",
+      "critical": 0,
+      "high": 0
+    }
+  },
+  "gates": [
+    {
+      "name": "QA gate",
+      "passed": true
+    },
+    {
+      "name": "Repo guards gate",
+      "passed": true
+    },
+    {
+      "name": "Quality checks gate",
+      "passed": true
+    }
+  ],
+  "extra": {
+    "maintainability_min_rank": "A",
+    "repo_checks": 39
+  }
+}
