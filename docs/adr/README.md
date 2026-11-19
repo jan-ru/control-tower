@@ -1,0 +1,11 @@
+# Design decisions
+
+One decision per ADR. A changed decision is a new ADR that supersedes the old one, which stays with its status set to
+`Superseded by ADR-N`. Status is one of `Proposed`, `Accepted`, `Deprecated` or `Superseded by ADR-N`, and this table
+lists every ADR with the same status as its file.
+
+| ADR | Title | Status | File |
+|---|---|---|---|
+| ADR-0001 | Observe centrally, gate in each repository | Proposed | [0001-observe-centrally-gate-locally.md](0001-observe-centrally-gate-locally.md) |
+| ADR-0002 | Collect the metrics by pulling them; repositories do not push | Proposed | [0002-pull-metrics-do-not-push.md](0002-pull-metrics-do-not-push.md) |
+| ADR-0003 | One metrics format, version 1: what is omitted was not measured | Proposed | [0003-metrics-format-v1.md](0003-metrics-format-v1.md) |

@@ -1,5 +1,26 @@
 # system-health
 
-Cross-repo quality, security and performance indicators for the maintainer's repositories. Each repository keeps its own gates; this one defines a common metrics format, collects what the repositories publish, and shows it in one place.
+Cross-repo quality, security and performance indicators for the maintainer's repositories. Each repository keeps its
+own gates; this one defines a common metrics format, collects what the repositories publish, and shows it in one place
+([ADR-0001](docs/adr/0001-observe-centrally-gate-locally.md)).
 
-Work in progress: the design decisions are in [docs/adr/](docs/adr/).
+## Layout
+
+| Path | What it holds |
+|---|---|
+| [`schema/metrics.v1.schema.json`](schema/metrics.v1.schema.json) | The metrics format, version 1 ([ADR-0003](docs/adr/0003-metrics-format-v1.md)) |
+| `examples/valid/`, `examples/invalid/` | Files that must validate, and files that must not, each breaking one rule named by its file name. The numbers are illustrative. |
+| [`scripts/validate.sh`](scripts/validate.sh) | Checks the schema against both sets of examples; CI runs it |
+| [`docs/adr/`](docs/adr/README.md) | The design decisions |
+
+## Checking
+
+```sh
+scripts/validate.sh        # needs uv; CI uses CHECK="pipx run check-jsonschema==0.39.0"
+```
+
+## Status
+
+Steps 1 and 2 of the plan: the decisions and the format. Next: the first repository that publishes a `metrics.json`
+(my-svelte-app-dev), then cap-tools and finance-tools, then the collector ([ADR-0002](docs/adr/0002-pull-metrics-do-not-push.md))
+and the page.
