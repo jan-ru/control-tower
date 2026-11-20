@@ -1,0 +1,25 @@
+# The repositories the collector pulls metrics.json from (docs/adr/0002-pull-metrics-do-not-push.md).
+# A repository joins by being added here; nothing else in this repository has to change.
+#
+# kind = "artifact": the newest unexpired workflow artifact `name` from a run on `branch`, holding metrics.json.
+# kind = "release":  the asset metrics.json of each of the `releases` newest releases (pre-releases included).
+#
+# A source that has published nothing yet is reported as such and is not an error.
+
+[[source]]
+repo = "jan-ru/cap-tools"
+kind = "artifact"
+name = "metrics"
+branch = "main"
+
+[[source]]
+repo = "jan-ru/finance-tools"
+kind = "release"
+# Both trains release from the same repository; the file's `artifact` field (finance, education) keeps them apart.
+releases = 10
+
+[[source]]
+repo = "jan-ru/my-svelte-app-dev"
+kind = "artifact"
+name = "metrics"
+branch = "main"
