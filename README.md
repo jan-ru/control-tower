@@ -20,14 +20,14 @@ flowchart LR
     PUB -- "scheduled pull,<br/>read-only token" --> COL["Collector"]
     SCH["schema/metrics.v1.schema.json"] -. validates .-> COL
     COL -- "valid: commit" --> HIST[("History")]
-    COL -- "invalid: report" --> REP["Report"]
-    HIST --> PAGE["Page"]
-
-    classDef planned stroke-dasharray: 5 5
-    class COL,HIST,REP,PAGE planned
+    COL -- "invalid: report" --> REP["Failed run<br/>(GitHub emails it)"]
+    HIST --> PAGE["REPORT.md"]
 ```
 
-Dashed boxes are not built yet ([ADR-0002](docs/adr/0002-pull-metrics-do-not-push.md)).
+The collector and the history follow [ADR-0002](docs/adr/0002-pull-metrics-do-not-push.md), the page
+[ADR-0006](docs/adr/0006-markdown-report.md).
+
+**[Open the report](../../blob/history/REPORT.md)**, rewritten after every collection.
 
 ## Layout
 
@@ -38,23 +38,24 @@ Dashed boxes are not built yet ([ADR-0002](docs/adr/0002-pull-metrics-do-not-pus
 | [`scripts/validate.sh`](scripts/validate.sh) | Checks the schema against both sets of examples; CI runs it |
 | [`sources.toml`](sources.toml) | The repositories the collector pulls from, and where each publishes its `metrics.json` |
 | [`scripts/collect.py`](scripts/collect.py) | The collector: fetches, validates and stores each `metrics.json` ([ADR-0002](docs/adr/0002-pull-metrics-do-not-push.md)) |
-| [`history` branch](../../tree/history) | What was collected: `<owner>/<repo>/<artifact>/<commit>.json` (`_repository` when the file names no artifact), and `latest.json`, the newest per repository and artifact. Written by [`collect.yml`](.github/workflows/collect.yml) daily; on its own branch because main takes changes only through pull requests |
+| [`scripts/report.py`](scripts/report.py) | The page: renders what is stored into `REPORT.md` ([ADR-0006](docs/adr/0006-markdown-report.md)) |
+| [`history` branch](../../tree/history) | What was collected: `<owner>/<repo>/<artifact>/<commit>.json` (`_repository` when the file names no artifact), `latest.json`, the newest per repository and artifact, and `REPORT.md`. Written by [`collect.yml`](.github/workflows/collect.yml) daily; on its own branch because main takes changes only through pull requests |
 | [`docs/adr/`](docs/adr/README.md) | The design decisions |
 
 ## Checking
 
 ```sh
 scripts/validate.sh                              # needs uv; CI uses CHECK="pipx run check-jsonschema==0.39.0"
-python3 -m unittest discover -s scripts          # the collector; CHECK_REAL=1 adds the real schema check
+python3 -m unittest discover -s scripts          # the collector and the report; CHECK_REAL=1 adds the real schema check
 python3 scripts/collect.py                       # a collection into ./history (ignored by git), with your gh login
+python3 scripts/report.py                        # ./history/REPORT.md from that collection
 ```
 
 ## Status
 
-The decisions, the format and the collector are in place. cap-tools publishes a `metrics.json` on every push to its
-main, and my-svelte-app will once [jan-ru/my-svelte-app#152](https://github.com/jan-ru/my-svelte-app/pull/152) is
-merged. finance-tools (at its release tags) is in `sources.toml` but publishes nothing yet, which the collector reports
-as such. Next: finance-tools, then the page.
+The decisions, the format, the collector and the report are in place. cap-tools and my-svelte-app publish a
+`metrics.json` on every push to their main. finance-tools (at its release tags) is in `sources.toml` but publishes
+nothing yet, which the report flags. Next: finance-tools.
 
 my-svelte-app is the one public source: its development moved back there from the private my-svelte-app-dev, archived
 on 2026-11-19, which ADR-0001 and ADR-0002 still name as of their date.
