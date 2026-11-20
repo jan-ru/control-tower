@@ -7,6 +7,28 @@ Cross-repo quality, security and performance indicators for the maintainer's rep
 own gates; this one defines a common metrics format, collects what the repositories publish, and shows it in one place
 ([ADR-0001](docs/adr/0001-observe-centrally-gate-locally.md)).
 
+## How it fits together
+
+```mermaid
+flowchart LR
+    subgraph repos["Each repository: gates stay here"]
+        FT["finance-tools"]
+        CT["cap-tools"]
+        SV["my-svelte-app-dev"]
+    end
+    FT & CT & SV -- "publish metrics.json<br/>(workflow artifact or release asset)" --> PUB[("Published files")]
+    PUB -- "scheduled pull,<br/>read-only token" --> COL["Collector"]
+    SCH["schema/metrics.v1.schema.json"] -. validates .-> COL
+    COL -- "valid: commit" --> HIST[("History")]
+    COL -- "invalid: report" --> REP["Report"]
+    HIST --> PAGE["Page"]
+
+    classDef planned stroke-dasharray: 5 5
+    class COL,HIST,REP,PAGE planned
+```
+
+Dashed boxes are not built yet ([ADR-0002](docs/adr/0002-pull-metrics-do-not-push.md)).
+
 ## Layout
 
 | Path | What it holds |
