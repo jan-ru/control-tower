@@ -7,7 +7,8 @@ name: Collect metrics
 # Reading the other repositories, which are private, needs METRICS_READ_TOKEN: a fine-grained token, read-only, on
 # those repositories (Actions: read, Contents: read, Metadata: read). GITHUB_TOKEN only pushes the history here.
 # A run fails when a file is invalid or a source cannot be read, after committing everything else: that failure is
-# the report (GitHub emails it).
+# the report (GitHub emails it). Every run also rewrites REPORT.md on the history branch from what is stored
+# (docs/adr/0006-markdown-report.md), so its staleness flags stay current on a day when nothing new arrives.
 on:
   schedule:
     - cron: "30 6 * * *" # daily, 06:30 UTC
@@ -47,13 +48,17 @@ jobs:
           fi
           status=0
           python3 scripts/collect.py history || status=$?
+          python3 scripts/report.py history
+          cat history/REPORT.md >> "$GITHUB_STEP_SUMMARY"
           cd history
           git add -A
           if git diff --cached --quiet; then
             echo "Nothing new to commit."
           else
+            new=$(git diff --cached --name-only -- '*/*/*/*.json' | wc -l)
+            if [ "$new" -eq 0 ]; then message="report: refreshed"; else message="collect: $new new measurement(s)"; fi
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-              commit -q -m "collect: $(git diff --cached --name-only -- '*/*/*/*.json' | wc -l) new measurement(s)"
+              commit -q -m "$message"
             git push origin history
           fi
           exit "$status"
