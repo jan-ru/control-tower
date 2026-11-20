@@ -33,7 +33,7 @@ The collector and the history follow [ADR-0002](docs/adr/0002-pull-metrics-do-no
 
 | Path | What it holds |
 |---|---|
-| [`schema/metrics.v1.schema.json`](schema/metrics.v1.schema.json) | The metrics format, version 1 ([ADR-0003](docs/adr/0003-metrics-format-v1.md)), with per-artifact and per-package figures ([ADR-0004](docs/adr/0004-artifact-and-packages.md)) |
+| [`schema/metrics.v1.schema.json`](schema/metrics.v1.schema.json) | The metrics format, version 1 ([ADR-0003](docs/adr/0003-metrics-format-v1.md)), with per-artifact and per-package figures ([ADR-0004](docs/adr/0004-artifact-and-packages.md)) and OpenSSF Scorecard results ([ADR-0005](docs/adr/0005-openssf-scorecard.md)) |
 | `examples/valid/`, `examples/invalid/` | Files that must validate, and files that must not, each breaking one rule named by its file name. The numbers are illustrative. |
 | [`scripts/validate.sh`](scripts/validate.sh) | Checks the schema against both sets of examples; CI runs it |
 | [`sources.toml`](sources.toml) | The repositories the collector pulls from, and where each publishes its `metrics.json` |

@@ -10,4 +10,5 @@ lists every ADR with the same status as its file.
 | ADR-0002 | Collect the metrics by pulling them; repositories do not push | Accepted | [0002-pull-metrics-do-not-push.md](0002-pull-metrics-do-not-push.md) |
 | ADR-0003 | One metrics format, version 1: what is omitted was not measured | Accepted | [0003-metrics-format-v1.md](0003-metrics-format-v1.md) |
 | ADR-0004 | A measurement names what it covers: the repository, one artifact, and its packages | Accepted | [0004-artifact-and-packages.md](0004-artifact-and-packages.md) |
+| ADR-0005 | Record how each repository is run: OpenSSF Scorecard results in `security.scorecard` | Accepted | [0005-openssf-scorecard.md](0005-openssf-scorecard.md) |
 | ADR-0006 | Show the results as one Markdown page, written by the collector to the history branch | Accepted | [0006-markdown-report.md](0006-markdown-report.md) |

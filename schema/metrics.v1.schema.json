@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/jan-ru/system-health/schema/metrics.v1.schema.json",
   "title": "Repository metrics, version 1",
-  "description": "One measurement of one repository, or of one artifact it ships, at one commit. A field that is left out was not measured; 0 means measured and zero; null is never allowed. See docs/adr/0003-metrics-format-v1.md and docs/adr/0004-artifact-and-packages.md.",
+  "description": "One measurement of one repository, or of one artifact it ships, at one commit. A field that is left out was not measured; 0 means measured and zero; null is never allowed. See docs/adr/0003-metrics-format-v1.md, docs/adr/0004-artifact-and-packages.md and docs/adr/0005-openssf-scorecard.md.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "repo", "commit", "ref", "measured_at"],
@@ -44,7 +44,7 @@
       }
     },
     "quality": { "$ref": "#/$defs/quality" },
-    "security": { "$ref": "#/$defs/security" },
+    "security": { "$ref": "#/$defs/repository_security" },
     "performance": { "$ref": "#/$defs/performance" },
     "gates": {
       "description": "The repository's own gates and whether they passed on this commit.",
@@ -116,20 +116,50 @@
       "additionalProperties": false,
       "minProperties": 1,
       "properties": {
-        "vulnerabilities": {
-          "description": "Open advisories in the dependencies, counted by severity by the named scanner.",
+        "vulnerabilities": { "$ref": "#/$defs/vulnerabilities" },
+        "secrets_found": { "$ref": "#/$defs/secrets_found" }
+      }
+    },
+    "repository_security": {
+      "description": "The top-level security object: a package's fields, plus what only a repository has (ADR-0005).",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "vulnerabilities": { "$ref": "#/$defs/vulnerabilities" },
+        "secrets_found": { "$ref": "#/$defs/secrets_found" },
+        "scorecard": { "$ref": "#/$defs/scorecard" }
+      }
+    },
+    "vulnerabilities": {
+      "description": "Open advisories in the dependencies, counted by severity by the named scanner.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scanner", "critical", "high"],
+      "properties": {
+        "scanner": { "description": "The tool that counted, such as osv-scanner, pip-audit or npm-audit.", "type": "string", "minLength": 1 },
+        "critical": { "$ref": "#/$defs/count" },
+        "high": { "$ref": "#/$defs/count" },
+        "medium": { "$ref": "#/$defs/count" },
+        "low": { "$ref": "#/$defs/count" }
+      }
+    },
+    "secrets_found": { "description": "Secrets found by a secret scanner in the tree.", "$ref": "#/$defs/count" },
+    "scorecard": {
+      "description": "OpenSSF Scorecard's result for the repository. A check Scorecard could not decide (-1) is left out (ADR-0005).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "score"],
+      "properties": {
+        "version": { "description": "The Scorecard version that produced the result, such as v5.3.0.", "type": "string", "minLength": 1 },
+        "score": { "description": "The overall score, 0 to 10, as Scorecard reports it.", "type": "number", "minimum": 0, "maximum": 10 },
+        "checks": {
+          "description": "The score of each check that was decided, by Scorecard's own check name.",
           "type": "object",
-          "additionalProperties": false,
-          "required": ["scanner", "critical", "high"],
-          "properties": {
-            "scanner": { "description": "The tool that counted, such as osv-scanner, pip-audit or npm-audit.", "type": "string", "minLength": 1 },
-            "critical": { "$ref": "#/$defs/count" },
-            "high": { "$ref": "#/$defs/count" },
-            "medium": { "$ref": "#/$defs/count" },
-            "low": { "$ref": "#/$defs/count" }
-          }
-        },
-        "secrets_found": { "description": "Secrets found by a secret scanner in the tree.", "$ref": "#/$defs/count" }
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^[A-Z][A-Za-z]*(-[A-Z][A-Za-z]*)*$" },
+          "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 10 }
+        }
       }
     },
     "performance": {
