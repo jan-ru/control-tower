@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "repo": "jan-ru/my-svelte-app-dev",
+  "repo": "jan-ru/my-svelte-app",
   "commit": "28cf251f7b5df16e78fc82067a93d0ffd5914c2c",
   "ref": "refs/heads/main",
   "measured_at": "2026-11-19T20:20:00+01:00",
   "source": {
-    "run_url": "https://github.com/jan-ru/my-svelte-app-dev/actions/runs/1"
+    "run_url": "https://github.com/jan-ru/my-svelte-app/actions/runs/1"
   },
   "quality": {
     "coverage_pct": 87.4,

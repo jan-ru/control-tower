@@ -48,18 +48,25 @@ numbers and version below are illustrative:
 }
 ```
 
-- **`version`** (required): the Scorecard version that produced the result. This is the rule that counts name their
-  tool (ADR-0003). Checks change between Scorecard versions, so results from different versions are not compared as
+- **`version`** (required): the Scorecard version that produced the result, taken from `scorecard.version` in its JSON
+  output, not from the tag of `ossf/scorecard-action`, which is versioned separately. This is the rule that counts
+  name their tool (ADR-0003). Checks change between Scorecard versions, so results from different versions are not compared as
   if they were the same.
 - **`score`** (required): the overall score, 0 to 10, as Scorecard reports it.
 - **`checks`** (optional): one entry per check that was decided, from its name to its score, an integer from 0 to 10.
   **A check that scored `-1` is left out**, because it was not measured (ADR-0003), and never written as `0` or
   `-1`. Check names are Scorecard's own (`^[A-Z][A-Za-z]*(-[A-Z][A-Za-z]*)*$`), not a closed list, so a check that a
   new Scorecard version adds needs no schema change.
+- **Nothing decided, nothing written.** When Scorecard decides no check, it reports an overall score of `-1`. The
+  schema does not accept that, so `scorecard` is then left out entirely.
 - **Repository level only.** Scorecard measures the repository, not a package, so `scorecard` is allowed in the
   top-level `security` object and not in a package's (ADR-0004). This is the same rule `gates` follows.
-- **Measured in the repository, at the commit.** Each repository runs Scorecard in the same run that produces its
-  `metrics.json`, on its `main` branch, and writes the result into that file. Nothing here runs Scorecard
+- **Measured in the repository, in the metrics run.** Each repository runs Scorecard in the same run that produces its
+  `metrics.json`, on its `main` branch, and writes the result into that file. Only some checks describe that commit:
+  the ones that read files (`Pinned-Dependencies`, `Token-Permissions`, `Dangerous-Workflow`,
+  `Dependency-Update-Tool`, `SAST`, `Binary-Artifacts`). The others ask GitHub's API about the repository as it is
+  at the time of the run (`Branch-Protection`, `Code-Review`, `Maintained`, `Contributors`), whatever commit is
+  checked out. Nothing here runs Scorecard
   (ADR-0001, ADR-0002). A public repository uses the action with `publish_results: false`, which avoids the workflow
   restrictions the action enforces when it publishes. A private repository without Advanced Security uses the
   command-line tool.
@@ -73,8 +80,8 @@ numbers and version below are illustrative:
   would lose the per-check scores, which are the useful part.
 - **The collector runs Scorecard against every repository.** One place, no change in the repositories, and one
   Scorecard version for all of them. But the collector's token is read-only on Actions and Contents (ADR-0002), and
-  some checks need more access than that. The result would describe the day of the collection, not the commit in the
-  file. And it moves measuring into this repository, which ADR-0001 keeps in each repository.
+  some checks need more access than that. And it moves measuring into this repository, which ADR-0001 keeps in each
+  repository.
 - **Fetching the published results from the Scorecard API** (`api.securityscorecards.dev`). That covers public
   repositories only, and only results that a repository chose to publish.
 - **Scorecard's SARIF in GitHub code scanning instead.** Code scanning gives a per-finding view in each repository,
@@ -92,5 +99,9 @@ numbers and version below are illustrative:
 - For the private repositories, it has to be confirmed that the command-line tool runs with the token their workflows
   have. A check it cannot decide shows as not measured, which is honest, but it narrows what the overall score
   covers.
+- Some checks reward a second person's review and stay low in a repository with one maintainer whatever it does:
+  `Code-Review`, partly `Branch-Protection` (the rulesets require no approvals), `Contributors` and
+  `CII-Best-Practices`. They are expected to stay low here and are not a to-do; the page should mark them as not
+  actionable. This is one more reason to compare per check rather than by overall score.
 - A new Scorecard version can move scores without any change in the repository. The `version` field keeps that
   visible, and the page should mark a version change in a repository's history.
