@@ -14,7 +14,7 @@ flowchart LR
     subgraph repos["Each repository: gates stay here"]
         FT["finance-tools"]
         CT["cap-tools"]
-        SV["my-svelte-app-dev"]
+        SV["my-svelte-app"]
     end
     FT & CT & SV -- "publish metrics.json<br/>(workflow artifact or release asset)" --> PUB[("Published files")]
     PUB -- "scheduled pull,<br/>read-only token" --> COL["Collector"]
@@ -52,5 +52,9 @@ python3 scripts/collect.py                       # a collection into ./history (
 ## Status
 
 The decisions, the format and the collector are in place. cap-tools publishes a `metrics.json` on every push to its
-main. finance-tools (at its release tags) and my-svelte-app-dev (on its main) are in `sources.toml` but publish nothing
-yet, which the collector reports as such. Next: those two, then the page.
+main, and my-svelte-app will once [jan-ru/my-svelte-app#152](https://github.com/jan-ru/my-svelte-app/pull/152) is
+merged. finance-tools (at its release tags) is in `sources.toml` but publishes nothing yet, which the collector reports
+as such. Next: finance-tools, then the page.
+
+my-svelte-app is the one public source: its development moved back there from the private my-svelte-app-dev, archived
+on 2026-11-19, which ADR-0001 and ADR-0002 still name as of their date.

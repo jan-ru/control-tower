@@ -19,7 +19,8 @@ kind = "release"
 releases = 10
 
 [[source]]
-repo = "jan-ru/my-svelte-app-dev"
+# Public. Development moved back here from the private jan-ru/my-svelte-app-dev, archived on 2026-11-19 (its ADR-011).
+repo = "jan-ru/my-svelte-app"
 kind = "artifact"
 name = "metrics"
 branch = "main"
