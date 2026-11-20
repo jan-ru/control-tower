@@ -36,16 +36,21 @@ Dashed boxes are not built yet ([ADR-0002](docs/adr/0002-pull-metrics-do-not-pus
 | [`schema/metrics.v1.schema.json`](schema/metrics.v1.schema.json) | The metrics format, version 1 ([ADR-0003](docs/adr/0003-metrics-format-v1.md)), with per-artifact and per-package figures ([ADR-0004](docs/adr/0004-artifact-and-packages.md)) |
 | `examples/valid/`, `examples/invalid/` | Files that must validate, and files that must not, each breaking one rule named by its file name. The numbers are illustrative. |
 | [`scripts/validate.sh`](scripts/validate.sh) | Checks the schema against both sets of examples; CI runs it |
+| [`sources.toml`](sources.toml) | The repositories the collector pulls from, and where each publishes its `metrics.json` |
+| [`scripts/collect.py`](scripts/collect.py) | The collector: fetches, validates and stores each `metrics.json` ([ADR-0002](docs/adr/0002-pull-metrics-do-not-push.md)) |
+| [`history` branch](../../tree/history) | What was collected: `<owner>/<repo>/<artifact>/<commit>.json` (`_repository` when the file names no artifact), and `latest.json`, the newest per repository and artifact. Written by [`collect.yml`](.github/workflows/collect.yml) daily; on its own branch because main takes changes only through pull requests |
 | [`docs/adr/`](docs/adr/README.md) | The design decisions |
 
 ## Checking
 
 ```sh
-scripts/validate.sh        # needs uv; CI uses CHECK="pipx run check-jsonschema==0.39.0"
+scripts/validate.sh                              # needs uv; CI uses CHECK="pipx run check-jsonschema==0.39.0"
+python3 -m unittest discover -s scripts          # the collector; CHECK_REAL=1 adds the real schema check
+python3 scripts/collect.py                       # a collection into ./history (ignored by git), with your gh login
 ```
 
 ## Status
 
-Steps 1 and 2 of the plan: the decisions and the format. Next: the first repository that publishes a `metrics.json`
-(my-svelte-app-dev), then cap-tools and finance-tools, then the collector ([ADR-0002](docs/adr/0002-pull-metrics-do-not-push.md))
-and the page.
+The decisions, the format and the collector are in place. cap-tools publishes a `metrics.json` on every push to its
+main. finance-tools (at its release tags) and my-svelte-app-dev (on its main) are in `sources.toml` but publish nothing
+yet, which the collector reports as such. Next: those two, then the page.

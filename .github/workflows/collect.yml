@@ -1,0 +1,59 @@
+name: Collect metrics
+
+# Pulls each repository's metrics.json (sources.toml), validates it and commits the valid ones to the `history`
+# branch (docs/adr/0002-pull-metrics-do-not-push.md). The history lives on its own branch because the ruleset on main
+# takes changes only through pull requests, and a pull request per collection would be noise.
+#
+# Reading the other repositories, which are private, needs METRICS_READ_TOKEN: a fine-grained token, read-only, on
+# those repositories (Actions: read, Contents: read, Metadata: read). GITHUB_TOKEN only pushes the history here.
+# A run fails when a file is invalid or a source cannot be read, after committing everything else: that failure is
+# the report (GitHub emails it).
+on:
+  schedule:
+    - cron: "30 6 * * *" # daily, 06:30 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check out the history branch
+        run: |
+          if git ls-remote --exit-code --heads origin history > /dev/null; then
+            git fetch --depth=1 origin history
+            git worktree add -B history history origin/history
+          else
+            git worktree add --orphan -b history history
+          fi
+
+      - name: Collect and commit
+        env:
+          GH_TOKEN: ${{ secrets.METRICS_READ_TOKEN }}
+          CHECK: pipx run check-jsonschema==0.39.0
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::METRICS_READ_TOKEN is not set: the collector cannot read the other repositories"
+            exit 1
+          fi
+          status=0
+          python3 scripts/collect.py history || status=$?
+          cd history
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit."
+          else
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -q -m "collect: $(git diff --cached --name-only -- '*/*/*/*.json' | wc -l) new measurement(s)"
+            git push origin history
+          fi
+          exit "$status"
