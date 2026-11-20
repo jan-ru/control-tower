@@ -1,5 +1,8 @@
 # system-health
 
+[![Validate](https://github.com/jan-ru/system-health/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/jan-ru/system-health/actions/workflows/validate.yml)
+[![Metrics format](https://img.shields.io/badge/metrics%20format-v1-blue)](schema/metrics.v1.schema.json)
+
 Cross-repo quality, security and performance indicators for the maintainer's repositories. Each repository keeps its
 own gates; this one defines a common metrics format, collects what the repositories publish, and shows it in one place
 ([ADR-0001](docs/adr/0001-observe-centrally-gate-locally.md)).
