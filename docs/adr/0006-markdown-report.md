@@ -1,11 +1,11 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-11-20
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0006: Show the results as one Markdown page, written by the collector to the history branch
 
-- **Proposed:** 2026-11-20.
+- **Accepted:** 2026-11-20, in #8.
 - **Component:** [`scripts/report.py`](../../scripts/report.py), [`collect.yml`](../../.github/workflows/collect.yml),
   `REPORT.md` on the `history` branch
 

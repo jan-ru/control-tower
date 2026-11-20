@@ -25,7 +25,7 @@ flowchart LR
 ```
 
 The collector and the history follow [ADR-0002](docs/adr/0002-pull-metrics-do-not-push.md), the page
-[ADR-0006](docs/adr/0006-markdown-report.md) (proposed).
+[ADR-0006](docs/adr/0006-markdown-report.md).
 
 **[Open the report](../../blob/history/REPORT.md)**, rewritten after every collection.
 
