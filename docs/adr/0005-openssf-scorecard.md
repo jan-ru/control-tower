@@ -1,11 +1,11 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-11-20
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0005: Record how each repository is run: OpenSSF Scorecard results in `security.scorecard`
 
-- **Proposed:** 2026-11-20.
+- **Accepted:** 2026-11-20, in #7.
 - **Component:** [`schema/metrics.v1.schema.json`](../../schema/metrics.v1.schema.json), `examples/`, each repository's
   metrics step
 
