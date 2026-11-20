@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "repo": "jan-ru/finance-tools",
+  "artifact": "education",
+  "commit": "9c1e5b0a7d3f42e86b1c0d9a5e7f3b2c4d6a8e10",
+  "ref": "refs/tags/edu-2026.10.26",
+  "measured_at": "2026-10-26T14:05:00+01:00",
+  "quality": {
+    "coverage_pct": 78.6,
+    "tests": {
+      "passed": 1412,
+      "failed": 3,
+      "skipped": 21
+    }
+  },
+  "security": {
+    "vulnerabilities": {
+      "scanner": "pip-audit",
+      "critical": 0,
+      "high": 0
+    }
+  },
+  "gates": [
+    {
+      "name": "QA gate",
+      "passed": true
+    },
+    {
+      "name": "coverage at tag",
+      "passed": false
+    }
+  ],
+  "packages": [],
+  "extra": {
+    "packages_not_measured": 1
+  }
+}
