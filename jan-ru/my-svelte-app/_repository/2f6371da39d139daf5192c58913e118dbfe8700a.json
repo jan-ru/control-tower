@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "repo": "jan-ru/my-svelte-app",
+  "commit": "2f6371da39d139daf5192c58913e118dbfe8700a",
+  "ref": "refs/heads/main",
+  "measured_at": "2026-11-20T21:25:21Z",
+  "source": {
+    "run_url": "https://github.com/jan-ru/my-svelte-app/actions/runs/44819832157"
+  },
+  "quality": {
+    "coverage_pct": 99,
+    "lint_errors": 0,
+    "type_errors": 0,
+    "tests": {
+      "passed": 1024,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "security": {
+    "vulnerabilities": {
+      "scanner": "npm-audit",
+      "critical": 0,
+      "high": 0,
+      "medium": 4,
+      "low": 0
+    }
+  },
+  "performance": {
+    "lighthouse": {
+      "performance": 0.93,
+      "accessibility": 1,
+      "best_practices": 0.96,
+      "seo": 1
+    }
+  },
+  "gates": [
+    {
+      "name": "test",
+      "passed": true
+    }
+  ]
+}

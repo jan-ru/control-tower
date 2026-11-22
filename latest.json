@@ -1,0 +1,24 @@
+[
+  {
+    "repo": "jan-ru/cap-tools",
+    "commit": "070d167b35435cec05c16698dcaf35c0ebbca673",
+    "ref": "refs/heads/main",
+    "measured_at": "2026-11-20T19:02:30Z",
+    "file": "jan-ru/cap-tools/_repository/070d167b35435cec05c16698dcaf35c0ebbca673.json"
+  },
+  {
+    "repo": "jan-ru/finance-tools",
+    "artifact": "finance",
+    "commit": "6dad06ea56ab385ae375aa7f06ae33e6a124145b",
+    "ref": "refs/tags/2026.11.22",
+    "measured_at": "2026-11-22T17:12:26+00:00",
+    "file": "jan-ru/finance-tools/finance/6dad06ea56ab385ae375aa7f06ae33e6a124145b.json"
+  },
+  {
+    "repo": "jan-ru/my-svelte-app",
+    "commit": "2f6371da39d139daf5192c58913e118dbfe8700a",
+    "ref": "refs/heads/main",
+    "measured_at": "2026-11-20T21:25:21Z",
+    "file": "jan-ru/my-svelte-app/_repository/2f6371da39d139daf5192c58913e118dbfe8700a.json"
+  }
+]
