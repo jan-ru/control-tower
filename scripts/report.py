@@ -10,7 +10,11 @@ stored file for the trends. It fetches nothing and judges nothing beyond the rul
 - advisory counts are shown with the scanner that counted them;
 - `extra` is shown and never compared;
 - "Needs attention" lists critical or high advisories, failed gates, failed tests, measurements older than STALE_DAYS
-  and sources in sources.toml that have published nothing.
+  and sources in sources.toml that have published nothing;
+- the same list flags a latest release older than `release_overdue_days` (sources.toml, 28 when absent): the age of
+  the release, never "no release" or a source whose releases were not collected yet (docs/adr/0007-release-status.md).
+
+"Releases" shows the status the collector stored in <owner>/<name>/releases.json, which it reads and does not refresh.
 
 Standard library only, Python 3.11+.
 """
@@ -28,6 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_URL = "https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json"
 NM = "_not measured_"
 STALE_DAYS = 7
+OVERDUE_DAYS = 28  # the default of `release_overdue_days` in sources.toml
 TREND_POINTS = 30  # the newest measurements a trend chart shows
 
 
@@ -105,7 +110,7 @@ def extra_text(extra: dict) -> str:
     return ", ".join(f"{cell(k)} {cell(v)}" for k, v in extra.items())
 
 
-def attention(docs: list[dict], silent: list[str], now: datetime) -> list[str]:
+def attention(docs: list[dict], silent: list[str], now: datetime, releases: list[dict] | None = None, overdue_days: int = OVERDUE_DAYS) -> list[str]:
     flags = []
     for d in docs:
         name = label(d)
@@ -121,9 +126,37 @@ def attention(docs: list[dict], silent: list[str], now: datetime) -> list[str]:
         age = (now - instant(d["measured_at"])).days
         if age > STALE_DAYS:
             flags.append(f"⏳ **{name}**: last measured {age} days ago")
+    for r in releases or []:
+        age = (now - instant(r["published_at"])).days
+        if age > overdue_days:
+            flags.append(f"⏰ **{label(r)}**: last release {cell(r['tag'])} was {age} days ago, {num(r['commits_since'])} commits since")
     for repo in silent:
         flags.append(f"⚪ **{repo.split('/')[1]}**: listed in `sources.toml`, nothing published yet")
     return flags
+
+
+def read_releases(history: Path, listed: list[str]) -> dict[str, list[dict] | None]:
+    """repo -> its release entries, each with its repo; None when the collector has not stored releases.json yet."""
+    found: dict[str, list[dict] | None] = {}
+    for repo in listed:
+        path = history / repo / "releases.json"
+        found[repo] = [{"repo": repo, **e} for e in json.loads(path.read_text(encoding="utf-8"))["releases"]] if path.exists() else None
+    return found
+
+
+def releases_section(releases: dict[str, list[dict] | None], now: datetime) -> list[str]:
+    out = ["## Releases", "", "| Repository | Release | Published | Age | Commits since |", "|---|---|---|---|---|"]
+    for repo, entries in releases.items():
+        if entries is None:
+            out.append(f"| {repo.split('/')[1]} | _not collected yet_ | | | |")
+        elif not entries:
+            out.append(f"| {repo.split('/')[1]} | _no release_ | | | |")
+        for e in entries or []:
+            basis = "in its packages" if e["counted"] == "paths" else "whole repository"
+            unmatched = f" <sub>no path for: {cell(', '.join(e['unmatched']))}</sub>" if e.get("unmatched") else ""
+            out.append(f"| {label(e)} | [{cell(e['tag'])}]({e['url']}) | {instant(e['published_at']):%Y-%m-%d} | "
+                       f"{(now - instant(e['published_at'])).days} days | {num(e['commits_since'])} <sub>{basis}</sub>{unmatched} |")
+    return [*out, ""]
 
 
 def section(d: dict) -> list[str]:
@@ -204,7 +237,7 @@ def trends(history: Path, keys: list[str]) -> list[str]:
     return out
 
 
-def render(history: Path, sources: list[dict], now: datetime) -> str:
+def render(history: Path, sources: list[dict], now: datetime, overdue_days: int = OVERDUE_DAYS) -> str:
     latest = json.loads((history / "latest.json").read_text(encoding="utf-8")) if (history / "latest.json").exists() else []
     entries = sorted(latest, key=lambda e: e["file"])
     docs = [json.loads((history / e["file"]).read_text(encoding="utf-8")) for e in entries]
@@ -216,7 +249,9 @@ def render(history: Path, sources: list[dict], now: datetime) -> str:
     out += [f"Generated {now:%Y-%m-%d %H:%M} UTC · {len([r for r in listed if r in reporting])} of {len(listed)} "
             f"sources reporting · format [v1]({SCHEMA_URL})", ""]
 
-    flags = attention(docs, silent, now)
+    releases = read_releases(history, listed)
+    released = [e for entries in releases.values() for e in entries or []]
+    flags = attention(docs, silent, now, released, overdue_days)
     out += ["## Needs attention", "", *([f"- {f}" for f in flags] or ["Nothing."]), ""]
 
     out += ["## Overview", "",
@@ -235,6 +270,8 @@ def render(history: Path, sources: list[dict], now: datetime) -> str:
             "Lighthouse: performance score of the measured page, 0 to 1. Advisory counts are comparable only between "
             "files from the same scanner.</sub>", ""]
 
+    out += releases_section(releases, now)
+
     for d in docs:
         out += section(d)
     out += trends(history, [Path(e["file"]).parent.as_posix() for e in entries])
@@ -243,8 +280,8 @@ def render(history: Path, sources: list[dict], now: datetime) -> str:
 
 def main() -> int:
     history = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "history"
-    sources = tomllib.loads((ROOT / "sources.toml").read_text(encoding="utf-8"))["source"]
-    text = render(history, sources, datetime.now(timezone.utc))
+    config = tomllib.loads((ROOT / "sources.toml").read_text(encoding="utf-8"))
+    text = render(history, config["source"], datetime.now(timezone.utc), config.get("release_overdue_days", OVERDUE_DAYS))
     history.mkdir(parents=True, exist_ok=True)
     (history / "REPORT.md").write_text(text, encoding="utf-8")
     print(f"Wrote {history / 'REPORT.md'}")

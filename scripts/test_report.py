@@ -1,9 +1,11 @@
 """Tests for scripts/report.py. Standard library only:  python3 -m unittest discover -s scripts"""
 
 import json
+import sys
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from unittest import mock
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import collect
@@ -139,6 +141,86 @@ class Report(unittest.TestCase):
         text = self.render()
         self.assertIn("0 of 3 sources reporting", text)
         self.assertTrue(text.endswith("\n"))
+
+    # --- release status (docs/adr/0007-release-status.md) ---
+
+    def store_releases(self, repo="jan-ru/cap-tools", *releases, branch="main"):
+        path = self.history / repo / "releases.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"repo": repo, "branch": branch, "checked_at": "2026-11-20T06:30:00Z", "releases": list(releases)}),
+                        encoding="utf-8")
+
+    def release(self, published_at="2026-11-15T10:00:00Z", tag="2026.11.15", **over) -> dict:
+        data = {"tag": tag, "published_at": published_at, "url": f"https://github.com/jan-ru/cap-tools/releases/tag/{tag}",
+                "commits_since": 12, "counted": "repository"}
+        data.update(over)
+        return data
+
+    def releases_section(self, text):
+        return text.split("## Releases")[1].split("\n## ")[0]
+
+    def test_the_releases_table_shows_tag_date_age_and_the_commits_with_their_basis(self):
+        self.store_releases("jan-ru/finance-tools",
+                            self.release(tag="2026.11.15", commits_since=68),
+                            self.release("2026-11-12T08:00:00Z", tag="edu-2026.11.12", artifact="education", commits_since=12, counted="paths"))
+        section = self.releases_section(self.render())
+        self.assertIn("| Repository | Release | Published | Age | Commits since |", section)
+        self.assertIn("| finance-tools | [2026.11.15](https://github.com/jan-ru/cap-tools/releases/tag/2026.11.15) | 2026-11-15 | 5 days | "
+                      "68 <sub>whole repository</sub> |", section)
+        self.assertIn("| finance-tools · education | [edu-2026.11.12](https://github.com/jan-ru/cap-tools/releases/tag/edu-2026.11.12) | "
+                      "2026-11-12 | 8 days | 12 <sub>in its packages</sub> |", section)
+
+    def test_a_package_with_no_path_is_shown_beside_the_repository_count(self):
+        self.store_releases("jan-ru/finance-tools", self.release(artifact="education", unmatched=["a", "b|c"]))
+        self.assertIn("12 <sub>whole repository</sub> <sub>no path for: a, b\\|c</sub> |", self.releases_section(self.render()))
+
+    def test_no_release_and_not_collected_yet_are_different_rows(self):
+        self.store_releases("jan-ru/cap-tools")
+        section = self.releases_section(self.render())
+        self.assertIn("| cap-tools | _no release_ | | | |", section)
+        self.assertIn("| my-svelte-app | _not collected yet_ | | | |", section)
+        self.assertIn("| finance-tools | _not collected yet_ | | | |", section)
+
+    def test_the_releases_section_comes_after_the_overview_and_before_the_sections(self):
+        self.store(measurement())
+        text = self.render()
+        self.assertLess(text.index("## Overview"), text.index("## Releases"))
+        self.assertLess(text.index("## Releases"), text.index("## cap-tools"))
+
+    def test_a_release_older_than_the_setting_is_flagged_at_29_days_and_not_at_28(self):
+        self.store_releases("jan-ru/cap-tools", self.release("2026-10-23T12:00:00Z", tag="v1", commits_since=7))  # 28 days
+        self.assertNotIn("last release", self.attention(self.render()))
+        self.store_releases("jan-ru/cap-tools", self.release("2026-10-22T12:00:00Z", tag="v1", commits_since=7))  # 29 days
+        self.assertIn("⏰ **cap-tools**: last release v1 was 29 days ago, 7 commits since", self.attention(self.render()))
+
+    def test_the_overdue_setting_is_a_parameter(self):
+        self.store_releases("jan-ru/cap-tools", self.release("2026-11-10T12:00:00Z", tag="v1"), self.release("2026-11-09T12:00:00Z", tag="e1", artifact="edu"))
+        text = report.render(self.history, SOURCES, NOW, overdue_days=10)
+        self.assertNotIn("**cap-tools**: last release v1", self.attention(text))  # 10 days
+        self.assertIn("**cap-tools · edu**: last release e1 was 11 days ago", self.attention(text))
+
+    def test_no_release_and_not_collected_are_never_flagged(self):
+        self.store_releases("jan-ru/cap-tools")
+        self.assertNotIn("release", self.attention(self.render()))
+
+    def test_releases_json_is_not_a_measurement_for_the_trends(self):
+        self.store_releases("jan-ru/cap-tools", self.release())
+        self.store(measurement(quality={"coverage_pct": 97.5}))
+        self.assertIn("one so far: cap-tools.", self.render())
+
+    def test_main_reads_the_overdue_setting_and_defaults_to_28(self):
+        for config, flagged in (('release_overdue_days = 10\n', True), ('', False)):
+            with self.subTest(config=config), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / "sources.toml").write_text(config + '[[source]]\nrepo = "jan-ru/cap-tools"\nkind = "release"\n', encoding="utf-8")
+                history = root / "history"
+                self.history = history
+                self.store_releases("jan-ru/cap-tools", self.release(
+                    (datetime.now(timezone.utc) - timedelta(days=15)).strftime("%Y-%m-%dT%H:%M:%SZ"), tag="v1"))
+                with mock.patch.object(report, "ROOT", root), mock.patch.object(sys, "argv", ["report.py", str(history)]):
+                    self.assertEqual(report.main(), 0)
+                text = (history / "REPORT.md").read_text(encoding="utf-8")
+                self.assertEqual("last release v1 was 15 days ago" in self.attention(text), flagged)
 
     def test_the_real_examples_render(self):
         for path in sorted((collect.ROOT / "examples" / "valid").glob("*.json")):
