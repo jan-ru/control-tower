@@ -20,9 +20,12 @@ fetched from, and its package names are unique (ADR-0004). An invalid file is re
 After the metrics it reads each source's release status (docs/adr/0007-release-status.md), whatever its kind, and
 stores it as history/<owner>/<name>/releases.json, rewritten every run: the newest release per artifact and the commits
 on the default branch since it. A release's artifact is the one of the stored file whose `ref` is the release's tag,
-never of an unvalidated asset; a release with no such file counts for the repository as a whole. An artifact whose file
-lists `packages` counts the commits that touch those paths, the others every commit. The files of a commit come from
-the API with a limit of 300 per commit, which is not paged. A source whose releases cannot be read keeps its old file.
+never of an unvalidated asset; a release with no such file counts for the repository as a whole, and is dropped once
+artifacts have released, unless it is newer than all of theirs. An artifact whose file lists `packages` counts the
+commits that touch those paths, the others every commit. Counting every commit is also the fallback when a package name
+is no path on the branch (the report names it) and when the compare lists fewer commits than `ahead_by`: never an
+undercount. The collector reads only the first 300 files of a commit (the API pages up to 3000) and does not page
+them. A source whose releases cannot be read keeps its old file.
 
 Standard library only, Python 3.11+. Exits 1 when any file was invalid or a source could not be read, after storing
 everything else, so one broken repository does not hold back the others.
