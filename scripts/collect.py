@@ -21,9 +21,9 @@ After the metrics it reads each source's release status (docs/adr/0007-release-s
 stores it as history/<owner>/<name>/releases.json, rewritten every run: the newest release per artifact and the commits
 on the default branch since it. A release's artifact is the one of the stored file whose `ref` is the release's tag,
 never of an unvalidated asset.
-Before the first release that has a stored file, the newest release is the repository's single entry. From it onwards
-there is no repository-level entry, releases before it without a file are ignored, and each later release without one is
-listed in `missing_metrics` (tag, published_at, url; omitted when empty). An artifact whose file lists `packages` counts the
+Before the first release that has a stored file, the newest release is the repository's single entry. From it onwards a
+release without a stored file gives no entry, while a stored file that names no artifact still counts for the repository;
+releases before it without a file are ignored, and each later release without one is listed in `missing_metrics` (tag, published_at, url; omitted when empty). An artifact whose file lists `packages` counts the
 commits that touch those paths, the others every commit. Counting every commit is also the fallback when a package name
 is no path on the branch (the report names it) and when the compare lists fewer commits than `ahead_by`: never an
 undercount. The collector reads only the first 300 files of a commit (the API pages up to 3000) and does not page

@@ -262,7 +262,8 @@ class Report(unittest.TestCase):
         self.store_releases("jan-ru/finance-tools", self.release("2026-10-22T12:00:00Z", tag="v1"))  # 29 days
         text = self.render()
         self.assertIn("**finance-tools**: last release v1 was 29 days ago", self.attention(text))
-        self.assertNotIn("without metrics.json", text)
+        self.assertNotIn("_no metrics.json_", text)
+        self.assertNotIn("published no metrics.json", text)
 
     def test_the_overdue_setting_is_a_parameter(self):
         self.store_releases("jan-ru/cap-tools", self.release("2026-11-10T12:00:00Z", tag="v1"), self.release("2026-11-09T12:00:00Z", tag="e1", artifact="edu"))

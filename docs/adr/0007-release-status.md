@@ -25,13 +25,14 @@ The collector stores each source's release status, and the report shows it.
 
 - **Telling artifacts apart:** a release's artifact is the `artifact` of the stored `metrics.json` whose `ref` is
   the release's tag. It is read from what the collector validated and stored, never from an unvalidated asset. A
-  release with no such file, or with a file that names no artifact, counts for the repository as a whole, and two
-  files at one tag give the release to each artifact (the newest of them by `measured_at` decides its packages). From
-  a repository's first release that carried a stored file onwards, every release must carry one. Before any release
-  has a file, the newest release is the repository's single entry, as for a repository that never publishes one. From
-  the first onwards there is no repository-level entry: the entries are the newest release per artifact, releases
-  older than the first without a file are ignored as history from before metrics, and each later release without one
-  is listed in `releases.json` as `missing_metrics` (tag, `published_at`, url, newest first; omitted when empty). The
+  stored file that names no artifact counts for the repository as a whole, and two files at one tag give the release
+  to each artifact (the newest of them by `measured_at` decides its packages). From a repository's first release that
+  carried a stored file onwards, every release must carry one. Before any release has a file, the newest release is
+  the repository's single entry, as for a repository that never publishes one. From the first onwards a release
+  without a stored file gives no entry, and a stored file that names no artifact still counts for the repository: the
+  entries are the newest release per artifact (or for the repository). Releases older than the first without a file are
+  ignored as history from before metrics, and each later release without one is listed in `releases.json` as
+  `missing_metrics` (tag, `published_at`, url, newest first; omitted when empty). The
   report flags each of them (⚪ release X published no metrics.json) and lists them in one row of the table. Overdue
   stays per entry. No tag patterns go into `sources.toml`.
 - **Counting unreleased commits:** the commits on the default branch since the newest release of the artifact, from
