@@ -37,10 +37,10 @@ The collector and the history follow [ADR-0002](docs/adr/0002-pull-metrics-do-no
 | [`schema/metrics.v1.schema.json`](schema/metrics.v1.schema.json) | The metrics format, version 1 ([ADR-0003](docs/adr/0003-metrics-format-v1.md)), with per-artifact and per-package figures ([ADR-0004](docs/adr/0004-artifact-and-packages.md)) and OpenSSF Scorecard results ([ADR-0005](docs/adr/0005-openssf-scorecard.md)) |
 | `examples/valid/`, `examples/invalid/` | Files that must validate, and files that must not, each breaking one rule named by its file name. The numbers are illustrative. |
 | [`scripts/validate.sh`](scripts/validate.sh) | Checks the schema against both sets of examples; CI runs it |
-| [`sources.toml`](sources.toml) | The repositories the collector pulls from, and where each publishes its `metrics.json` |
+| [`sources.toml`](sources.toml) | The repositories the collector pulls from, and where each publishes its `metrics.json`; and `release_overdue_days`, after how many days the report flags a release as overdue ([ADR-0007](docs/adr/0007-release-status.md)) |
 | [`scripts/collect.py`](scripts/collect.py) | The collector: fetches, validates and stores each `metrics.json` ([ADR-0002](docs/adr/0002-pull-metrics-do-not-push.md)) |
 | [`scripts/report.py`](scripts/report.py) | The page: renders what is stored into `REPORT.md` ([ADR-0006](docs/adr/0006-markdown-report.md)) |
-| [`history` branch](../../tree/history) | What was collected: `<owner>/<repo>/<artifact>/<commit>.json` (`_repository` when the file names no artifact), `latest.json`, the newest per repository and artifact, and `REPORT.md`. Written by [`collect.yml`](.github/workflows/collect.yml) daily; on its own branch because main takes changes only through pull requests |
+| [`history` branch](../../tree/history) | What was collected: `<owner>/<repo>/<artifact>/<commit>.json` (`_repository` when the file names no artifact), `latest.json`, the newest per repository and artifact, `<owner>/<repo>/releases.json`, each repository's release status (latest release per artifact and the commits since it, [ADR-0007](docs/adr/0007-release-status.md)), and `REPORT.md`. Written by [`collect.yml`](.github/workflows/collect.yml) daily; on its own branch because main takes changes only through pull requests |
 | [`docs/adr/`](docs/adr/README.md) | The design decisions |
 
 ## Checking

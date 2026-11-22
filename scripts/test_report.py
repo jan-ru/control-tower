@@ -1,6 +1,8 @@
 """Tests for scripts/report.py. Standard library only:  python3 -m unittest discover -s scripts"""
 
 import json
+import contextlib
+import io
 import sys
 import tempfile
 import unittest
@@ -217,7 +219,7 @@ class Report(unittest.TestCase):
                 self.history = history
                 self.store_releases("jan-ru/cap-tools", self.release(
                     (datetime.now(timezone.utc) - timedelta(days=15)).strftime("%Y-%m-%dT%H:%M:%SZ"), tag="v1"))
-                with mock.patch.object(report, "ROOT", root), mock.patch.object(sys, "argv", ["report.py", str(history)]):
+                with mock.patch.object(report, "ROOT", root), mock.patch.object(sys, "argv", ["report.py", str(history)]), contextlib.redirect_stdout(io.StringIO()):
                     self.assertEqual(report.main(), 0)
                 text = (history / "REPORT.md").read_text(encoding="utf-8")
                 self.assertEqual("last release v1 was 15 days ago" in self.attention(text), flagged)

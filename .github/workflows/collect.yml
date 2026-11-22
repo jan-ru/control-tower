@@ -9,6 +9,9 @@ name: Collect metrics
 # A run fails when a file is invalid or a source cannot be read, after committing everything else: that failure is
 # the report (GitHub emails it). Every run also rewrites REPORT.md on the history branch from what is stored
 # (docs/adr/0006-markdown-report.md), so its staleness flags stay current on a day when nothing new arrives.
+#
+# The release status (docs/adr/0007-release-status.md) reads releases, branches and commits with the same token:
+# already granted (Contents: read, Metadata: read); newly needed: none.
 on:
   schedule:
     - cron: "30 6 * * *" # daily, 06:30 UTC
