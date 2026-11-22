@@ -60,6 +60,7 @@ class FakeGh:
         self.files = files or {}  # SHA -> the file names it touches
         self.paths, self.page_size, self.max_listed = set(paths), page_size, max_listed  # max_listed: compare never lists more
         self.calls = []
+        self.compare_calls = {}  # tag -> how many compares asked for it
 
     def __call__(self, *args):
         endpoint = args[-1]
@@ -90,7 +91,8 @@ class FakeGh:
         params = urllib.parse.parse_qs(query)
         size, page = min(int(params["per_page"][0]), self.page_size), int(params["page"][0])
         shas = self.unreleased.get(tag, [])
-        assert len(self.compares()) < 20, "a compare loop that does not end"
+        self.compare_calls[tag] = self.compare_calls.get(tag, 0) + 1
+        assert self.compare_calls[tag] < 20, "a compare loop that does not end"
         listed = shas[: self.max_listed][(page - 1) * size : page * size]
         return json.dumps({"ahead_by": len(shas), "commits": [{"sha": s} for s in listed]}).encode()
 
@@ -249,17 +251,17 @@ class Releases(unittest.TestCase):
         self.assertEqual((self.entry("a-all")["commits_since"], self.entry("a-all")["counted"]), (3, "repository"))
         self.assertEqual((self.entry("b-edu")["commits_since"], self.entry("b-edu")["counted"]), (1, "paths"))
 
-    def test_a_repository_entry_is_dropped_once_artifacts_have_released_unless_it_is_newer(self):
-        stored = self.at_tag("2026.11.15", artifact="finance")
-        old = FakeGh(releases=[release("2026.11.15", "2026-11-15T10:00:00Z"), release("2026.09.01", "2026-09-01T10:00:00Z")])
-        self.collect(old, stored)
-        self.assertEqual([e.get("artifact") for e in self.status()["releases"]], ["finance"])
-        tie = FakeGh(releases=[release("2026.11.15", "2026-11-15T10:00:00Z"), release("edu-x", "2026-11-15T12:00:00+02:00")])
-        self.collect(tie, self.at_tag("edu-x", artifact="finance"))  # the same instant: not newer, so dropped
-        self.assertEqual([e.get("artifact") for e in self.status()["releases"]], ["finance"])
-        newer = FakeGh(releases=[release("2026.11.20", "2026-11-20T10:00:00Z"), release("2026.11.15", "2026-11-15T10:00:00Z")])
-        self.collect(newer, stored)
-        self.assertEqual([(e.get("artifact"), e["tag"]) for e in self.status()["releases"]], [(None, "2026.11.20"), ("finance", "2026.11.15")])
+    def test_the_repository_entry_is_always_kept_beside_the_artifacts(self):
+        # (the releases, the tag the finance file is stored at)
+        cases = {
+            "an older release without a file": ([release("2026.11.15", "2026-11-15T10:00:00Z"), release("2026.09.01", "2026-09-01T10:00:00Z")], "2026.11.15"),
+            "the same instant": ([release("fin", "2026-11-15T10:00:00Z"), release("edu", "2026-11-15T12:00:00+02:00")], "fin"),
+            "a newer release without a file": ([release("2026.11.20", "2026-11-20T10:00:00Z"), release("2026.11.15", "2026-11-15T10:00:00Z")], "2026.11.15"),
+        }
+        for n, (name, (releases, tag)) in enumerate(cases.items()):
+            with self.subTest(name):
+                self.collect(FakeGh(releases=releases), self.at_tag(tag, artifact="finance", commit=sha(900 + n)))
+                self.assertEqual([e.get("artifact") for e in self.status()["releases"]], [None, "finance"])
 
     def test_the_releases_are_paged_so_an_artifact_is_not_lost_past_the_first_page(self):
         api = FakeGh(releases=[release("v3", "2026-11-17T00:00:00Z"), release("v2", "2026-11-16T00:00:00Z"),
@@ -285,8 +287,28 @@ class Releases(unittest.TestCase):
         with mock.patch.object(subprocess, "run", side_effect=failure):
             with self.assertRaises(subprocess.CalledProcessError) as caught:
                 collect.gh("x")
-        self.assertIn("HTTP 404", str(caught.exception))
+        self.assertIn("gh: Not Found (HTTP 404)", str(caught.exception))
+        self.assertNotIn("b'", str(caught.exception))
         self.assertTrue(collect.is_not_found(caught.exception))
+
+    def test_the_endpoint_is_named_in_the_errors_of_the_metrics_fetch_and_of_the_release_step(self):
+        failure = subprocess.CalledProcessError(1, ["gh", "api", "repos/jan-ru/cap-tools/actions/artifacts?name=metrics&per_page=50"],
+                                                stderr=b"gh: Not Found (HTTP 404)")
+        source = {"repo": "jan-ru/cap-tools", "kind": "artifact", "name": "metrics", "branch": "main"}
+        with mock.patch.object(subprocess, "run", side_effect=failure):
+            report = collect.collect([source], self.history, now=NOW)
+        fetch, status = report.errors  # the fake failure carries one endpoint, which the real gh() puts in both messages
+        self.assertEqual(fetch, "jan-ru/cap-tools: could not fetch: gh api repos/jan-ru/cap-tools/actions/artifacts?name=metrics&per_page=50 "
+                                "failed (1): gh: Not Found (HTTP 404)")
+        self.assertTrue(status.startswith("jan-ru/cap-tools: could not read releases: gh api repos/jan-ru/cap-tools/actions/artifacts"))
+
+    def test_the_release_step_error_names_its_own_endpoint(self):
+        class Failing(FakeGh):
+            def compare(self, rest):
+                raise collect.GhError(1, ["gh", "api", "-H", "Accept: x", f"repos/jan-ru/cap-tools/compare/{rest}"], stderr=b"gh: Not Found (HTTP 404)")
+
+        report = self.collect(Failing(releases=[release("v1")]), expect_errors=True)
+        self.assertIn("gh api repos/jan-ru/cap-tools/compare/v1...main?per_page=100&page=1 failed (1): gh: Not Found (HTTP 404)", report.errors[0])
 
     def test_a_compare_that_lists_fewer_commits_than_ahead_by_counts_every_commit(self):
         api = FakeGh(releases=[release("edu-1")], unreleased={"edu-1": [sha(n) for n in range(1, 8)]}, max_listed=2, paths={"edu"},
@@ -294,7 +316,7 @@ class Releases(unittest.TestCase):
         self.collect(api, self.at_tag("edu-1", artifact="education", packages=[{"name": "edu"}]))
         self.assertEqual((self.entry("education")["commits_since"], self.entry("education")["counted"]), (7, "repository"))
         self.assertNotIn("unmatched", self.entry("education"))
-        self.assertLess(len(api.compares()), 20)  # the loop stopped when a page listed nothing new
+        self.assertEqual(len(api.compares()), 2)  # page 2 listed nothing new, so the loop stopped
 
     def test_a_compare_that_never_lists_anything_ends(self):
         api = FakeGh(releases=[release("edu-1")], unreleased={"edu-1": [sha(1), sha(2)]}, max_listed=0, paths={"edu"})
@@ -359,6 +381,12 @@ class Releases(unittest.TestCase):
         self.assertEqual(len(report.errors), 1)
         self.assertIn("jan-ru/cap-tools: could not read releases:", report.errors[0])
         self.assertFalse((self.history / "jan-ru/cap-tools/releases.json").exists())
+
+    def test_a_repository_count_is_one_compare_call_however_many_commits(self):
+        api = FakeGh(releases=[release("v1")], unreleased={"v1": [sha(n) for n in range(1, 251)]})  # the fake serves 3 pages of them
+        self.collect(api)
+        self.assertEqual(self.entry()["commits_since"], 250)
+        self.assertEqual(len(api.compares()), 1)
 
     def test_every_unreleased_commit_is_read_across_compare_pages(self):
         shas = [sha(n) for n in range(1, 6)]

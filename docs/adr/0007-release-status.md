@@ -26,10 +26,10 @@ The collector stores each source's release status, and the report shows it.
 - **Telling artifacts apart:** a release's artifact is the `artifact` of the stored `metrics.json` whose `ref` is
   the release's tag. It is read from what the collector validated and stored, never from an unvalidated asset. A
   release with no such file, or with a file that names no artifact, counts for the repository as a whole, and two
-  files at one tag give the release to each artifact (the newest of them by `measured_at` decides its packages). Once
-  an artifact has released, a repository-level release is kept only when it is newer than every artifact's, a recent
-  release whose metrics did not arrive. An older one is the history the artifacts have split from, and would show as
-  an overdue release nobody owns. No tag patterns go into `sources.toml`.
+  files at one tag give the release to each artifact (the newest of them by `measured_at` decides its packages). The
+  repository-level status, the newest release with no stored file, is always kept beside the artifacts. Where
+  artifacts have released, its row is marked "releases without metrics.json" and is never flagged as overdue; with
+  no artifact released, it is flagged like any release. No tag patterns go into `sources.toml`.
 - **Counting unreleased commits:** the commits on the default branch since the newest release of the artifact, from
   `compare/<tag>...<branch>`. An artifact whose file lists `packages` counts only the commits that touch one of
   those names as a path (the name itself, or anything below it); any other status counts every commit (`ahead_by`).
@@ -66,8 +66,10 @@ The collector stores each source's release status, and the report shows it.
 - Until finance-tools publishes `metrics.json` at its release tags, no stored file matches its tags, and its two
   trains show as one repository-level status: the newest tag of either, counting every commit. Its `metrics.json`
   work is what splits them.
-- An artifact is matched through a file stored at its release tag, so a release before the first such file counts for
-  the repository.
+- An artifact is matched through a file stored at its release tag. A release with no such file stays a
+  repository-level one, whether it predates the first file or belongs to a train that publishes none. The collector
+  cannot tell those apart without tag patterns, which the first decision rules out. So a train that never publishes
+  `metrics.json` is shown, but not flagged as overdue, once another train has one. The mark on its row says why.
 - The step costs, per source: one call for the repository, one per 100 releases, one compare per artifact or
   repository-level key (plus one per further 100 commits when counting by paths), one contents call per package, and
   one commit call per unreleased commit when counting by paths. The compare of a tag, a package's path check and a

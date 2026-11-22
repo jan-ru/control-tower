@@ -168,7 +168,7 @@ class Report(unittest.TestCase):
         section = self.releases_section(self.render())
         self.assertIn("| Repository | Release | Published | Age | Commits since |", section)
         self.assertIn("| finance-tools | [2026.11.15](https://github.com/jan-ru/cap-tools/releases/tag/2026.11.15) | 2026-11-15 | 5 days | "
-                      "68 <sub>whole repository</sub> |", section)
+                      "68 <sub>whole repository</sub> <sub>releases without metrics.json</sub> |", section)
         self.assertIn("| finance-tools · education | [edu-2026.11.12](https://github.com/jan-ru/cap-tools/releases/tag/edu-2026.11.12) | "
                       "2026-11-12 | 8 days | 12 <sub>in its packages</sub> |", section)
 
@@ -186,6 +186,11 @@ class Report(unittest.TestCase):
         self.assertIn("| cap-tools | _no release_ | | | |", section)
         self.assertIn("| my-svelte-app | _not collected yet_ | | | |", section)
         self.assertIn("| finance-tools | _not collected yet_ | | | |", section)
+        for repo, only in (("cap-tools", "_no release_"), ("my-svelte-app", "_not collected yet_"), ("finance-tools", "_not collected yet_")):
+            rows = [row for row in section.splitlines() if row.startswith(f"| {repo} |")]
+            self.assertEqual(len(rows), 1, rows)  # one row each, and only the one status
+            self.assertIn(only, rows[0])
+            self.assertNotIn("_no release_" if only != "_no release_" else "_not collected yet_", rows[0])
 
     def test_the_releases_section_comes_after_the_overview_and_before_the_sections(self):
         self.store(measurement())
@@ -212,9 +217,39 @@ class Report(unittest.TestCase):
                 self.store_releases("jan-ru/my-svelte-app", checked_at=checked_at)
                 section = self.releases_section(self.render())
                 self.assertEqual(section.count("checked "), 3 if expected else 0)  # two rows and the empty row
+                if checked_at == "2026-11-19T11:59:00Z":
+                    self.assertIn("<sub>checked 1 day ago</sub>", section)  # singular, not "1 days"
         self.assertIn("<sub>checked 3 days ago</sub> |", section)
         self.assertIn("| my-svelte-app | _no release_ | | | <sub>checked 3 days ago</sub> |", section)
         self.assertIn("<sub>whole repository</sub> <sub>checked 3 days ago</sub> |", section)
+
+    def test_with_artifacts_released_a_repository_level_row_is_marked_and_never_flagged(self):
+        # finance has its metrics.json; the releases without one (2026.09.01, 80 days) could be history or a train with none.
+        self.store_releases("jan-ru/finance-tools", self.release("2026-10-01T10:00:00Z", tag="2026.10.01", artifact="finance"),
+                            self.release("2026-09-01T10:00:00Z", tag="2026.09.01", commits_since=40))
+        text = self.render()
+        section = self.releases_section(text)
+        self.assertIn("| finance-tools | [2026.09.01](", section)
+        self.assertIn("40 <sub>whole repository</sub> <sub>releases without metrics.json</sub> |", section)
+        finance_row = [r for r in section.splitlines() if r.startswith("| finance-tools · finance |")][0]
+        self.assertNotIn("without metrics.json", finance_row)
+        flags = self.attention(text)
+        self.assertIn("**finance-tools · finance**: last release 2026.10.01 was 50 days ago", flags)  # its own age
+        self.assertNotIn("2026.09.01", flags)
+
+    def test_a_train_without_metrics_json_is_shown_and_not_flagged_once_another_train_has_one(self):
+        self.store_releases("jan-ru/finance-tools", self.release("2026-11-15T19:43:00Z", tag="2026.11.15", artifact="finance"),
+                            self.release("2026-08-20T10:00:00Z", tag="edu-2026.08.20"))
+        text = self.render()
+        self.assertIn("[edu-2026.08.20](", self.releases_section(text))
+        self.assertIn("<sub>releases without metrics.json</sub>", self.releases_section(text))
+        self.assertNotIn("edu-2026.08.20", self.attention(text))
+
+    def test_a_repository_with_only_repository_level_releases_is_still_flagged(self):
+        self.store_releases("jan-ru/finance-tools", self.release("2026-10-22T12:00:00Z", tag="v1"))  # 29 days
+        text = self.render()
+        self.assertIn("**finance-tools**: last release v1 was 29 days ago", self.attention(text))
+        self.assertNotIn("without metrics.json", text)
 
     def test_the_overdue_setting_is_a_parameter(self):
         self.store_releases("jan-ru/cap-tools", self.release("2026-11-10T12:00:00Z", tag="v1"), self.release("2026-11-09T12:00:00Z", tag="e1", artifact="edu"))

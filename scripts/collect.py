@@ -20,8 +20,8 @@ fetched from, and its package names are unique (ADR-0004). An invalid file is re
 After the metrics it reads each source's release status (docs/adr/0007-release-status.md), whatever its kind, and
 stores it as history/<owner>/<name>/releases.json, rewritten every run: the newest release per artifact and the commits
 on the default branch since it. A release's artifact is the one of the stored file whose `ref` is the release's tag,
-never of an unvalidated asset; a release with no such file counts for the repository as a whole, and is dropped once
-artifacts have released, unless it is newer than all of theirs. An artifact whose file lists `packages` counts the
+never of an unvalidated asset; a release with no such file counts for the repository as a whole, and is always kept beside the
+artifacts: telling a train that publishes no metrics.json from history that predates one would need tag patterns. An artifact whose file lists `packages` counts the
 commits that touch those paths, the others every commit. Counting every commit is also the fallback when a package name
 is no path on the branch (the report names it) and when the compare lists fewer commits than `ahead_by`: never an
 undercount. The collector reads only the first 300 files of a commit (the API pages up to 3000) and does not page
@@ -84,7 +84,8 @@ class GhError(subprocess.CalledProcessError):
 
     def __str__(self) -> str:
         stderr = self.stderr.decode(errors="replace") if isinstance(self.stderr, bytes) else str(self.stderr or "")
-        return f"gh api failed ({self.returncode}): {stderr.strip() or 'no message'}"
+        endpoint = self.cmd[-1] if isinstance(self.cmd, (list, tuple)) and self.cmd else self.cmd  # the endpoint is the last argument
+        return f"gh api {endpoint} failed ({self.returncode}): {stderr.strip() or 'no message'}"
 
 
 def gh(*args: str) -> bytes:
@@ -254,12 +255,6 @@ def release_status(source: dict, history: Path, api: Callable[..., bytes], now: 
             key = artifact or WHOLE_REPOSITORY
             if key not in newest or instant(release["published_at"]) > instant(newest[key][0]["published_at"]):
                 newest[key] = (release, names if artifact else None)  # a repository-level status counts every commit
-
-    # A repository-level release is kept only while it is newer than every artifact's: a recent release whose metrics did
-    # not arrive. An older one is the history the artifacts have since split from, and would read as overdue.
-    artifact_dates = [instant(r["published_at"]) for k, (r, _) in newest.items() if k != WHOLE_REPOSITORY]
-    if WHOLE_REPOSITORY in newest and artifact_dates and instant(newest[WHOLE_REPOSITORY][0]["published_at"]) <= max(artifact_dates):
-        del newest[WHOLE_REPOSITORY]
 
     compared: dict[str, tuple[int, list[str], bool]] = {}  # tag -> (ahead_by, SHAs, were they listed), shared by the artifacts released at that tag
     touched: dict[str, list[str]] = {}  # commit SHA -> its file names, fetched once per source
