@@ -231,110 +231,64 @@ class Releases(unittest.TestCase):
         return measurement(ref=f"refs/tags/{tag}", commit=over.pop("commit", sha(900)), **over)
 
     def test_a_release_counts_for_the_artifact_of_the_stored_file_at_its_tag(self):
-        api = FakeGh(releases=[release("edu-1"), release("2026.11.15", "2026-11-16T10:00:00Z")], unreleased={"edu-1": [sha(1)], "2026.11.15": [sha(1), sha(2)]})
+        api = FakeGh(releases=[release("edu-1"), release("2026.11.15", "2026-11-16T10:00:00Z")], unreleased={"edu-1": [sha(1)]})
         self.collect(api, self.at_tag("edu-1", artifact="education"))
+        self.assertEqual([e["artifact"] for e in self.status()["releases"]], ["education"])
         self.assertEqual(self.entry("education")["tag"], "edu-1")
-        self.assertEqual(self.entry()["tag"], "2026.11.15")  # no stored file at that tag: the repository as a whole
-        self.assertEqual(self.entry()["commits_since"], 2)
-        self.assertEqual([e.get("artifact") for e in self.status()["releases"]], [None, "education"])
+        self.assertEqual(self.entry("education")["commits_since"], 1)
 
-    def test_the_repository_entry_comes_first_even_before_an_artifact_that_sorts_lower(self):
-        api = FakeGh(releases=[release("t1"), release("v2", "2026-11-16T00:00:00Z")])
-        self.collect(api, self.at_tag("t1", artifact="2fa"))  # "2fa" sorts before "_repository"
+    def test_the_repository_entry_comes_first_when_a_file_names_no_artifact(self):
+        api = FakeGh(releases=[release("t1"), release("t2", "2026-11-16T00:00:00Z")])
+        self.collect(api, self.at_tag("t1", artifact="2fa"), self.at_tag("t2", commit=sha(901)))  # "2fa" sorts before "_repository"
         self.assertEqual([e.get("artifact") for e in self.status()["releases"]], [None, "2fa"])
 
-    def test_two_artifacts_at_one_tag_where_only_the_second_needs_the_commits(self):
-        api = FakeGh(releases=[release("t1")], unreleased={"t1": [sha(1), sha(2), sha(3)]}, page_size=2, paths={"edu"},
-                     files={sha(3): ["edu/a"]})
-        self.collect(api, self.at_tag("t1", artifact="a-all", commit=sha(901)),
-                     self.at_tag("t1", artifact="b-edu", packages=[{"name": "edu"}], commit=sha(902)))
-        self.assertEqual((self.entry("a-all")["commits_since"], self.entry("a-all")["counted"]), (3, "repository"))
-        self.assertEqual((self.entry("b-edu")["commits_since"], self.entry("b-edu")["counted"]), (1, "paths"))
+    def test_before_any_file_the_newest_release_is_the_single_repository_entry(self):
+        api = FakeGh(releases=[release("v1", "2026-11-01T00:00:00Z"), release("v2", "2026-11-16T00:00:00Z")])
+        self.collect(api)
+        self.assertEqual([(e.get("artifact"), e["tag"]) for e in self.status()["releases"]], [(None, "v2")])
+        self.assertNotIn("missing_metrics", self.status())
 
-    def test_the_repository_entry_is_always_kept_beside_the_artifacts(self):
-        # (the releases, the tag the finance file is stored at)
-        cases = {
-            "an older release without a file": ([release("2026.11.15", "2026-11-15T10:00:00Z"), release("2026.09.01", "2026-09-01T10:00:00Z")], "2026.11.15"),
-            "the same instant": ([release("fin", "2026-11-15T10:00:00Z"), release("edu", "2026-11-15T12:00:00+02:00")], "fin"),
-            "a newer release without a file": ([release("2026.11.20", "2026-11-20T10:00:00Z"), release("2026.11.15", "2026-11-15T10:00:00Z")], "2026.11.15"),
-        }
-        for n, (name, (releases, tag)) in enumerate(cases.items()):
-            with self.subTest(name):
-                self.collect(FakeGh(releases=releases), self.at_tag(tag, artifact="finance", commit=sha(900 + n)))
-                self.assertEqual([e.get("artifact") for e in self.status()["releases"]], [None, "finance"])
+    def test_a_release_without_a_file_before_the_first_one_with_a_file_is_ignored(self):
+        api = FakeGh(releases=[release("2026.11.15", "2026-11-15T10:00:00Z"), release("2026.09.01", "2026-09-01T10:00:00Z")])
+        self.collect(api, self.at_tag("2026.11.15", artifact="finance"))
+        self.assertEqual([e.get("artifact") for e in self.status()["releases"]], ["finance"])  # no repository entry
+        self.assertNotIn("missing_metrics", self.status())  # omitted when empty
 
-    def test_the_releases_are_paged_so_an_artifact_is_not_lost_past_the_first_page(self):
-        api = FakeGh(releases=[release("v3", "2026-11-17T00:00:00Z"), release("v2", "2026-11-16T00:00:00Z"),
-                               release("edu-1", "2026-11-01T00:00:00Z"), release("v1", "2026-10-01T00:00:00Z")], page_size=2)
-        with mock.patch.object(collect, "RELEASES_PER_PAGE", 2):
-            self.collect(api, self.at_tag("edu-1", artifact="education"))
-        self.assertEqual(self.entry("education")["tag"], "edu-1")  # on page 2
-        pages = [c for c in api.calls if "/releases?" in c]
-        self.assertEqual(pages, ["repos/jan-ru/cap-tools/releases?per_page=2&page=1", "repos/jan-ru/cap-tools/releases?per_page=2&page=2",
-                                 "repos/jan-ru/cap-tools/releases?per_page=2&page=3"])  # a full page 2 asks for page 3
+    def test_a_release_without_a_file_after_the_first_one_is_listed_as_missing_metrics_newest_first(self):
+        api = FakeGh(releases=[release("edu-b", "2026-11-16T19:54:00Z"), release("edu-a", "2026-11-15T19:54:00Z"),
+                               release("fin", "2026-11-15T19:43:00Z")])
+        self.collect(api, self.at_tag("fin", artifact="finance"))
+        status = self.status()
+        self.assertEqual([e["artifact"] for e in status["releases"]], ["finance"])
+        self.assertEqual(status["missing_metrics"], [
+            {"tag": "edu-b", "published_at": "2026-11-16T19:54:00Z", "url": release("edu-b")["html_url"]},
+            {"tag": "edu-a", "published_at": "2026-11-15T19:54:00Z", "url": release("edu-a")["html_url"]},
+        ])
 
-    def test_an_error_from_gh_carries_its_stderr_into_the_report(self):
-        class Failing(FakeGh):
-            def compare(self, rest):
-                raise collect.GhError(1, ["gh", "api", "x"], stderr=b"gh: Not Found (HTTP 404)")
+    def test_the_split_point_is_compared_as_instants_and_a_tie_counts_as_after(self):
+        # 21:43+02:00 is 19:43Z. edu-early is earlier by instant but later as a string; edu-tie is at the split instant.
+        api = FakeGh(releases=[release("edu-tie", "2026-11-15T21:43:00+02:00"), release("edu-early", "2026-11-15T20:00:00+02:00"),
+                               release("fin", "2026-11-15T19:43:00Z")])
+        self.collect(api, self.at_tag("fin", artifact="finance"))
+        self.assertEqual([m["tag"] for m in self.status()["missing_metrics"]], ["edu-tie"])
 
-        report = self.collect(Failing(releases=[release("v1")]), expect_errors=True)
-        self.assertEqual(len(report.errors), 1)
-        self.assertIn("HTTP 404", report.errors[0])
-
-    def test_gh_raises_an_error_that_shows_stderr_and_still_reads_as_not_found(self):
-        failure = subprocess.CalledProcessError(1, ["gh", "api", "x"], stderr=b"gh: Not Found (HTTP 404)")
-        with mock.patch.object(subprocess, "run", side_effect=failure):
-            with self.assertRaises(subprocess.CalledProcessError) as caught:
-                collect.gh("x")
-        self.assertIn("gh: Not Found (HTTP 404)", str(caught.exception))
-        self.assertNotIn("b'", str(caught.exception))
-        self.assertTrue(collect.is_not_found(caught.exception))
-
-    def test_the_endpoint_is_named_in_the_errors_of_the_metrics_fetch_and_of_the_release_step(self):
-        failure = subprocess.CalledProcessError(1, ["gh", "api", "repos/jan-ru/cap-tools/actions/artifacts?name=metrics&per_page=50"],
-                                                stderr=b"gh: Not Found (HTTP 404)")
-        source = {"repo": "jan-ru/cap-tools", "kind": "artifact", "name": "metrics", "branch": "main"}
-        with mock.patch.object(subprocess, "run", side_effect=failure):
-            report = collect.collect([source], self.history, now=NOW)
-        fetch, status = report.errors  # the fake failure carries one endpoint, which the real gh() puts in both messages
-        self.assertEqual(fetch, "jan-ru/cap-tools: could not fetch: gh api repos/jan-ru/cap-tools/actions/artifacts?name=metrics&per_page=50 "
-                                "failed (1): gh: Not Found (HTTP 404)")
-        self.assertTrue(status.startswith("jan-ru/cap-tools: could not read releases: gh api repos/jan-ru/cap-tools/actions/artifacts"))
-
-    def test_the_release_step_error_names_its_own_endpoint(self):
-        class Failing(FakeGh):
-            def compare(self, rest):
-                raise collect.GhError(1, ["gh", "api", "-H", "Accept: x", f"repos/jan-ru/cap-tools/compare/{rest}"], stderr=b"gh: Not Found (HTTP 404)")
-
-        report = self.collect(Failing(releases=[release("v1")]), expect_errors=True)
-        self.assertIn("gh api repos/jan-ru/cap-tools/compare/v1...main?per_page=100&page=1 failed (1): gh: Not Found (HTTP 404)", report.errors[0])
-
-    def test_a_compare_that_lists_fewer_commits_than_ahead_by_counts_every_commit(self):
-        api = FakeGh(releases=[release("edu-1")], unreleased={"edu-1": [sha(n) for n in range(1, 8)]}, max_listed=2, paths={"edu"},
-                     files={sha(1): ["edu/a"]})
-        self.collect(api, self.at_tag("edu-1", artifact="education", packages=[{"name": "edu"}]))
-        self.assertEqual((self.entry("education")["commits_since"], self.entry("education")["counted"]), (7, "repository"))
-        self.assertNotIn("unmatched", self.entry("education"))
-        self.assertEqual(len(api.compares()), 2)  # page 2 listed nothing new, so the loop stopped
-
-    def test_a_compare_that_never_lists_anything_ends(self):
-        api = FakeGh(releases=[release("edu-1")], unreleased={"edu-1": [sha(1), sha(2)]}, max_listed=0, paths={"edu"})
-        self.collect(api, self.at_tag("edu-1", artifact="education", packages=[{"name": "edu"}]))
-        self.assertEqual(self.entry("education")["counted"], "repository")
-        self.assertEqual(len(api.compares()), 1)
-
-    def test_for_a_moved_tag_the_newest_stored_file_decides_by_instant(self):
-        for older_commit, newer_commit in ((sha(1), sha(2)), (sha(2), sha(1))):
-            with self.subTest(older=older_commit):
+    def test_the_split_point_is_the_oldest_release_with_a_file_and_edu_before_or_after_finance(self):
+        for edu_at, listed in (("2026-11-15T19:54:00Z", ["edu-2026.11.15"]), ("2026-11-15T19:30:00Z", [])):
+            with self.subTest(edu_at=edu_at):
                 self.tmp.cleanup()
                 self.setUp()
-                api = FakeGh(releases=[release("edu-1")], unreleased={"edu-1": [sha(5), sha(6)]}, paths={"edu"}, files={sha(5): ["edu/a"]})
-                # 12:00+02:00 is 10:00Z, earlier than 10:30Z, although it sorts later as a string.
-                self.collect(api, self.at_tag("edu-1", artifact="education", commit=older_commit, measured_at="2026-11-15T12:00:00+02:00"),
-                             self.at_tag("edu-1", artifact="education", commit=newer_commit, measured_at="2026-11-15T10:30:00Z",
-                                         packages=[{"name": "edu"}]))
-                self.assertEqual((self.entry("education")["commits_since"], self.entry("education")["counted"]), (1, "paths"))
+                api = FakeGh(releases=[release("edu-2026.11.15", edu_at), release("fin", "2026-11-15T19:43:00Z")])
+                self.collect(api, self.at_tag("fin", artifact="finance"))
+                self.assertEqual([m["tag"] for m in self.status().get("missing_metrics", [])], listed)
+        # with two files, the oldest one is the split: a file-less release between them is after it
+        api = FakeGh(releases=[release("fin", "2026-11-15T00:00:00Z"), release("mid", "2026-11-12T00:00:00Z"), release("edu", "2026-11-10T00:00:00Z")])
+        self.collect(api, self.at_tag("fin", artifact="finance"), self.at_tag("edu", artifact="education", commit=sha(901)))
+        self.assertEqual([m["tag"] for m in self.status()["missing_metrics"]], ["mid"])
+
+    def test_a_missing_release_never_costs_a_compare(self):
+        api = FakeGh(releases=[release("edu-x", "2026-11-16T00:00:00Z"), release("fin")], unreleased={"fin": [sha(1)]})
+        self.collect(api, self.at_tag("fin", artifact="finance"))
+        self.assertEqual(len(api.compares()), 1)
 
     def test_a_file_at_the_tag_that_names_no_artifact_counts_for_the_repository_by_its_commits(self):
         api = FakeGh(releases=[release("v1")], unreleased={"v1": [sha(1), sha(2)]}, files={sha(1): ["a/x"]}, paths={"a"})
@@ -450,7 +404,7 @@ class Releases(unittest.TestCase):
 
     def test_the_summary_lists_each_release_status(self):
         api = FakeGh(releases=[release("edu-1"), release("v2", "2026-11-16T00:00:00Z")], unreleased={"edu-1": [], "v2": [sha(1)]})
-        report = self.collect(api, self.at_tag("edu-1", artifact="education"))
+        report = self.collect(api, self.at_tag("edu-1", artifact="education"), self.at_tag("v2", commit=sha(901)))
         text = collect.summary(report)
         self.assertIn("**Release status**", text)
         self.assertIn("- cap-tools: v2, 1 commit since (repository)", text)

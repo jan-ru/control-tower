@@ -146,10 +146,11 @@ class Report(unittest.TestCase):
 
     # --- release status (docs/adr/0007-release-status.md) ---
 
-    def store_releases(self, repo="jan-ru/cap-tools", *releases, branch="main", checked_at="2026-11-20T06:30:00Z"):
+    def store_releases(self, repo="jan-ru/cap-tools", *releases, branch="main", checked_at="2026-11-20T06:30:00Z", missing=()):
         path = self.history / repo / "releases.json"
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({"repo": repo, "branch": branch, "checked_at": checked_at, "releases": list(releases)}),
+        path.write_text(json.dumps({"repo": repo, "branch": branch, "checked_at": checked_at, "releases": list(releases),
+                                    **({"missing_metrics": list(missing)} if missing else {})}),
                         encoding="utf-8")
 
     def release(self, published_at="2026-11-15T10:00:00Z", tag="2026.11.15", **over) -> dict:
@@ -168,7 +169,7 @@ class Report(unittest.TestCase):
         section = self.releases_section(self.render())
         self.assertIn("| Repository | Release | Published | Age | Commits since |", section)
         self.assertIn("| finance-tools | [2026.11.15](https://github.com/jan-ru/cap-tools/releases/tag/2026.11.15) | 2026-11-15 | 5 days | "
-                      "68 <sub>whole repository</sub> <sub>releases without metrics.json</sub> |", section)
+                      "68 <sub>whole repository</sub> |", section)
         self.assertIn("| finance-tools · education | [edu-2026.11.12](https://github.com/jan-ru/cap-tools/releases/tag/edu-2026.11.12) | "
                       "2026-11-12 | 8 days | 12 <sub>in its packages</sub> |", section)
 
@@ -223,27 +224,39 @@ class Report(unittest.TestCase):
         self.assertIn("| my-svelte-app | _no release_ | | | <sub>checked 3 days ago</sub> |", section)
         self.assertIn("<sub>whole repository</sub> <sub>checked 3 days ago</sub> |", section)
 
-    def test_with_artifacts_released_a_repository_level_row_is_marked_and_never_flagged(self):
-        # finance has its metrics.json; the releases without one (2026.09.01, 80 days) could be history or a train with none.
-        self.store_releases("jan-ru/finance-tools", self.release("2026-10-01T10:00:00Z", tag="2026.10.01", artifact="finance"),
-                            self.release("2026-09-01T10:00:00Z", tag="2026.09.01", commits_since=40))
-        text = self.render()
-        section = self.releases_section(text)
-        self.assertIn("| finance-tools | [2026.09.01](", section)
-        self.assertIn("40 <sub>whole repository</sub> <sub>releases without metrics.json</sub> |", section)
-        finance_row = [r for r in section.splitlines() if r.startswith("| finance-tools · finance |")][0]
-        self.assertNotIn("without metrics.json", finance_row)
-        flags = self.attention(text)
-        self.assertIn("**finance-tools · finance**: last release 2026.10.01 was 50 days ago", flags)  # its own age
-        self.assertNotIn("2026.09.01", flags)
+    def missing(self, tag, published_at="2026-11-15T19:54:00Z") -> dict:
+        return {"tag": tag, "published_at": published_at, "url": f"https://github.com/jan-ru/finance-tools/releases/tag/{tag}"}
 
-    def test_a_train_without_metrics_json_is_shown_and_not_flagged_once_another_train_has_one(self):
-        self.store_releases("jan-ru/finance-tools", self.release("2026-11-15T19:43:00Z", tag="2026.11.15", artifact="finance"),
-                            self.release("2026-08-20T10:00:00Z", tag="edu-2026.08.20"))
+    def test_a_pre_split_release_adds_nothing_and_finance_is_flagged_by_its_own_age_only(self):
+        # The collector ignored 2026.09.01 (older than the first stored file), so only finance is stored.
+        self.store_releases("jan-ru/finance-tools", self.release("2026-10-01T10:00:00Z", tag="2026.10.01", artifact="finance"))
         text = self.render()
-        self.assertIn("[edu-2026.08.20](", self.releases_section(text))
-        self.assertIn("<sub>releases without metrics.json</sub>", self.releases_section(text))
-        self.assertNotIn("edu-2026.08.20", self.attention(text))
+        self.assertIn("⏰ **finance-tools · finance**: last release 2026.10.01 was 50 days ago", self.attention(text))
+        self.assertNotIn("no metrics.json", text)
+        self.assertNotIn("published no metrics.json", self.attention(text))
+
+    def test_a_release_without_metrics_json_is_flagged_and_listed_in_one_row(self):
+        self.store_releases("jan-ru/finance-tools", self.release("2026-11-15T19:43:00Z", tag="2026.11.15", artifact="finance"),
+                            missing=[self.missing("edu-2026.11.16", "2026-11-16T19:54:00Z"), self.missing("edu-2026.11.15")])
+        text = self.render()
+        flags = self.attention(text)
+        self.assertIn("⚪ **finance-tools**: release edu-2026.11.16 published no metrics.json", flags)
+        self.assertIn("⚪ **finance-tools**: release edu-2026.11.15 published no metrics.json", flags)
+        self.assertNotIn("last release", flags)  # finance is 5 days old
+        rows = [r for r in self.releases_section(text).splitlines() if "no metrics.json" in r]
+        self.assertEqual(rows, ["| finance-tools | _no metrics.json_: "
+                                "[edu-2026.11.16](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.11.16), "
+                                "[edu-2026.11.15](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.11.15) | | | |"])
+
+    def test_a_source_with_only_missing_releases_is_not_also_no_release(self):
+        self.store_releases("jan-ru/finance-tools", missing=[self.missing("edu-1")])
+        self.assertNotIn("_no release_", [r for r in self.releases_section(self.render()).splitlines() if r.startswith("| finance-tools")][0])
+
+    def test_the_missing_row_says_when_the_status_is_frozen(self):
+        self.store_releases("jan-ru/finance-tools", self.release(artifact="finance"), missing=[self.missing("edu-1")],
+                            checked_at="2026-11-17T11:00:00Z")
+        self.assertIn("| | | <sub>checked 3 days ago</sub> |", [r for r in self.releases_section(self.render()).splitlines()
+                                                             if "no metrics.json" in r][0])
 
     def test_a_repository_with_only_repository_level_releases_is_still_flagged(self):
         self.store_releases("jan-ru/finance-tools", self.release("2026-10-22T12:00:00Z", tag="v1"))  # 29 days

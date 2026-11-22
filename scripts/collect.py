@@ -20,8 +20,10 @@ fetched from, and its package names are unique (ADR-0004). An invalid file is re
 After the metrics it reads each source's release status (docs/adr/0007-release-status.md), whatever its kind, and
 stores it as history/<owner>/<name>/releases.json, rewritten every run: the newest release per artifact and the commits
 on the default branch since it. A release's artifact is the one of the stored file whose `ref` is the release's tag,
-never of an unvalidated asset; a release with no such file counts for the repository as a whole, and is always kept beside the
-artifacts: telling a train that publishes no metrics.json from history that predates one would need tag patterns. An artifact whose file lists `packages` counts the
+never of an unvalidated asset.
+Before the first release that has a stored file, the newest release is the repository's single entry. From it onwards
+there is no repository-level entry, releases before it without a file are ignored, and each later release without one is
+listed in `missing_metrics` (tag, published_at, url; omitted when empty). An artifact whose file lists `packages` counts the
 commits that touch those paths, the others every commit. Counting every commit is also the fallback when a package name
 is no path on the branch (the report names it) and when the compare lists fewer commits than `ahead_by`: never an
 undercount. The collector reads only the first 300 files of a commit (the API pages up to 3000) and does not page
@@ -250,8 +252,18 @@ def release_status(source: dict, history: Path, api: Callable[..., bytes], now: 
     releases = [r for r in all_releases(api, repo) if not r.get("draft")]
     at_tags = stored_at_tags(history, repo)
     newest: dict[str, tuple[dict, list[str] | None]] = {}  # key -> (release, package names)
+    # From the first release that carried a metrics.json onwards, every release must carry one. Before it there is no
+    # artifact to attribute a release to, and the newest release is the repository's single entry.
+    stamped = [instant(r["published_at"]) for r in releases if at_tags.get(r["tag_name"])]
+    split_at = min(stamped) if stamped else None
+    without_metrics = []
     for release in releases:
-        for artifact, names in at_tags.get(release["tag_name"]) or [(None, None)]:
+        found = at_tags.get(release["tag_name"])
+        if not found and split_at is not None:
+            if instant(release["published_at"]) >= split_at:
+                without_metrics.append({"tag": release["tag_name"], "published_at": release["published_at"], "url": release["html_url"]})
+            continue  # older than the split: pre-metrics history
+        for artifact, names in found or [(None, None)]:
             key = artifact or WHOLE_REPOSITORY
             if key not in newest or instant(release["published_at"]) > instant(newest[key][0]["published_at"]):
                 newest[key] = (release, names if artifact else None)  # a repository-level status counts every commit
@@ -297,7 +309,10 @@ def release_status(source: dict, history: Path, api: Callable[..., bytes], now: 
             entry["counted"] = "paths"
             entry["commits_since"] = sum(1 for c in shas if any(f == n or f.startswith(n + "/") for f in files_of(c) for n in names))
         entries.append(entry)
-    return {"repo": repo, "branch": branch, "checked_at": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "releases": entries}
+    status = {"repo": repo, "branch": branch, "checked_at": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "releases": entries}
+    if without_metrics:
+        status["missing_metrics"] = sorted(without_metrics, key=lambda m: instant(m["published_at"]), reverse=True)
+    return status
 
 
 def collect(

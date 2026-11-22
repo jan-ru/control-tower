@@ -12,8 +12,9 @@ stored file for the trends. It fetches nothing and judges nothing beyond the rul
 - "Needs attention" lists critical or high advisories, failed gates, failed tests, measurements older than STALE_DAYS
   and sources in sources.toml that have published nothing;
 - the same list flags a latest release older than `release_overdue_days` (sources.toml, 28 when absent): the age of
-  the release, never "no release", a source whose releases were not collected yet, or a repository-level release beside
-  artifacts that have released (docs/adr/0007-release-status.md).
+  the release, never "no release" or a source whose releases were not collected yet;
+- and flags each release listed in `missing_metrics`: one that came after the first release with a metrics.json and
+  published none (docs/adr/0007-release-status.md).
 
 "Releases" shows the status the collector stored in <owner>/<name>/releases.json, which it reads and does not refresh.
 
@@ -111,7 +112,8 @@ def extra_text(extra: dict) -> str:
     return ", ".join(f"{cell(k)} {cell(v)}" for k, v in extra.items())
 
 
-def attention(docs: list[dict], silent: list[str], now: datetime, releases: list[dict] | None = None, overdue_days: int = OVERDUE_DAYS) -> list[str]:
+def attention(docs: list[dict], silent: list[str], now: datetime, releases: list[dict] | None = None, overdue_days: int = OVERDUE_DAYS,
+              without_metrics: list[dict] | None = None) -> list[str]:
     flags = []
     for d in docs:
         name = label(d)
@@ -131,21 +133,27 @@ def attention(docs: list[dict], silent: list[str], now: datetime, releases: list
         age = (now - instant(r["published_at"])).days
         if age > overdue_days:
             flags.append(f"⏰ **{label(r)}**: last release {cell(r['tag'])} was {age} days ago, {num(r['commits_since'])} commits since")
+    for m in without_metrics or []:
+        flags.append(f"⚪ **{m['repo'].split('/')[1]}**: release {cell(m['tag'])} published no metrics.json")
     for repo in silent:
         flags.append(f"⚪ **{repo.split('/')[1]}**: listed in `sources.toml`, nothing published yet")
     return flags
 
 
-def read_releases(history: Path, listed: list[str]) -> dict[str, tuple[datetime, list[dict]] | None]:
-    """repo -> (when it was checked, its release entries, each with its repo); None when releases.json is not stored yet."""
-    found: dict[str, tuple[datetime, list[dict]] | None] = {}
+Checked = tuple[datetime, list[dict], list[dict]]  # when checked, the release entries, the releases without metrics.json
+
+
+def read_releases(history: Path, listed: list[str]) -> dict[str, Checked | None]:
+    """repo -> its status as stored, every entry carrying its repo; None when releases.json is not stored yet."""
+    found: dict[str, Checked | None] = {}
     for repo in listed:
         path = history / repo / "releases.json"
         if not path.exists():
             found[repo] = None
             continue
         data = json.loads(path.read_text(encoding="utf-8"))
-        found[repo] = (instant(data["checked_at"]), [{"repo": repo, **e} for e in data["releases"]])
+        found[repo] = (instant(data["checked_at"]), [{"repo": repo, **e} for e in data["releases"]],
+                       [{"repo": repo, **m} for m in data.get("missing_metrics", [])])
     return found
 
 
@@ -153,25 +161,30 @@ def days_text(days: int) -> str:
     return f"{days} day" if days == 1 else f"{days} days"
 
 
-def releases_section(releases: dict[str, tuple[datetime, list[dict]] | None], now: datetime) -> list[str]:
+def frozen_text(checked_at: datetime, now: datetime) -> str:
+    """A status the collector has not refreshed in over a day is frozen, and its age and counts look current."""
+    return f" <sub>checked {days_text((now - checked_at).days)} ago</sub>" if now - checked_at > timedelta(days=1) else ""
+
+
+def releases_section(releases: dict[str, Checked | None], now: datetime) -> list[str]:
     out = ["## Releases", "", "| Repository | Release | Published | Age | Commits since |", "|---|---|---|---|---|"]
     for repo, checked in releases.items():
         if checked is None:
             out.append(f"| {repo.split('/')[1]} | _not collected yet_ | | | |")
             continue
-        # A status the collector has not refreshed in over a day is frozen, and its age and counts look current.
-        frozen = f" <sub>checked {days_text((now - checked[0]).days)} ago</sub>" if now - checked[0] > timedelta(days=1) else ""
-        entries = checked[1]
-        # Beside artifacts, a repository-level row is a release with no stored metrics.json: history from before the
-        # split, or a train that publishes none. Telling them apart needs tag patterns, so it is shown and not flagged.
-        unowned = " <sub>releases without metrics.json</sub>" if any("artifact" in e for e in entries) else ""
-        if not entries:
+        frozen = frozen_text(checked[0], now)
+        _, entries, missing = checked
+        if not entries and not missing:
             out.append(f"| {repo.split('/')[1]} | _no release_ | | |{frozen} |")
         for e in entries:
             basis = "in its packages" if e["counted"] == "paths" else "whole repository"
             unmatched = f" <sub>no path for: {cell(', '.join(e['unmatched']))}</sub>" if e.get("unmatched") else ""
             out.append(f"| {label(e)} | [{cell(e['tag'])}]({e['url']}) | {instant(e['published_at']):%Y-%m-%d} | "
-                       f"{days_text((now - instant(e['published_at'])).days)} | {num(e['commits_since'])} <sub>{basis}</sub>{unmatched}{unowned if 'artifact' not in e else ''}{frozen} |")
+                       f"{days_text((now - instant(e['published_at'])).days)} | {num(e['commits_since'])} <sub>{basis}</sub>{unmatched}{frozen} |")
+    for repo, checked in releases.items():
+        if checked and checked[2]:
+            tags = ", ".join(f"[{cell(m['tag'])}]({m['url']})" for m in checked[2])
+            out.append(f"| {repo.split('/')[1]} | _no metrics.json_: {tags} | | |{frozen_text(checked[0], now)} |")
     return [*out, ""]
 
 
@@ -266,9 +279,9 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
             f"sources reporting · format [v1]({SCHEMA_URL})", ""]
 
     releases = read_releases(history, listed)
-    released = [e for checked in releases.values() for e in (checked[1] if checked else [])
-                if "artifact" in e or not any("artifact" in o for o in checked[1])]  # never a row marked "without metrics.json"
-    flags = attention(docs, silent, now, released, overdue_days)
+    released = [e for checked in releases.values() for e in (checked[1] if checked else [])]
+    without_metrics = [m for checked in releases.values() for m in (checked[2] if checked else [])]
+    flags = attention(docs, silent, now, released, overdue_days, without_metrics)
     out += ["## Needs attention", "", *([f"- {f}" for f in flags] or ["Nothing."]), ""]
 
     out += ["## Overview", "",
