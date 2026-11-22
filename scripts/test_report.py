@@ -146,10 +146,10 @@ class Report(unittest.TestCase):
 
     # --- release status (docs/adr/0007-release-status.md) ---
 
-    def store_releases(self, repo="jan-ru/cap-tools", *releases, branch="main"):
+    def store_releases(self, repo="jan-ru/cap-tools", *releases, branch="main", checked_at="2026-11-20T06:30:00Z"):
         path = self.history / repo / "releases.json"
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({"repo": repo, "branch": branch, "checked_at": "2026-11-20T06:30:00Z", "releases": list(releases)}),
+        path.write_text(json.dumps({"repo": repo, "branch": branch, "checked_at": checked_at, "releases": list(releases)}),
                         encoding="utf-8")
 
     def release(self, published_at="2026-11-15T10:00:00Z", tag="2026.11.15", **over) -> dict:
@@ -198,6 +198,23 @@ class Report(unittest.TestCase):
         self.assertNotIn("last release", self.attention(self.render()))
         self.store_releases("jan-ru/cap-tools", self.release("2026-10-22T12:00:00Z", tag="v1", commits_since=7))  # 29 days
         self.assertIn("⏰ **cap-tools**: last release v1 was 29 days ago, 7 commits since", self.attention(self.render()))
+        # 28 days 23 hours is 28 whole days: not overdue, and shown as 28.
+        self.store_releases("jan-ru/cap-tools", self.release("2026-10-22T13:00:00Z", tag="v1", commits_since=7))
+        text = self.render()
+        self.assertNotIn("last release", self.attention(text))
+        self.assertIn("| 2026-10-22 | 28 days |", self.releases_section(text))
+
+    def test_a_status_checked_more_than_a_day_ago_says_so_in_every_row_of_its_source(self):
+        # exactly 24 hours is not more than a day; 24 hours and a minute is.
+        for checked_at, expected in (("2026-11-19T12:00:00Z", False), ("2026-11-19T11:59:00Z", True), ("2026-11-17T11:00:00Z", True)):
+            with self.subTest(checked_at=checked_at):
+                self.store_releases("jan-ru/cap-tools", self.release(), self.release(artifact="edu", tag="e1"), checked_at=checked_at)
+                self.store_releases("jan-ru/my-svelte-app", checked_at=checked_at)
+                section = self.releases_section(self.render())
+                self.assertEqual(section.count("checked "), 3 if expected else 0)  # two rows and the empty row
+        self.assertIn("<sub>checked 3 days ago</sub> |", section)
+        self.assertIn("| my-svelte-app | _no release_ | | | <sub>checked 3 days ago</sub> |", section)
+        self.assertIn("<sub>whole repository</sub> <sub>checked 3 days ago</sub> |", section)
 
     def test_the_overdue_setting_is_a_parameter(self):
         self.store_releases("jan-ru/cap-tools", self.release("2026-11-10T12:00:00Z", tag="v1"), self.release("2026-11-09T12:00:00Z", tag="e1", artifact="edu"))
@@ -215,18 +232,19 @@ class Report(unittest.TestCase):
         self.assertIn("one so far: cap-tools.", self.render())
 
     def test_main_reads_the_overdue_setting_and_defaults_to_28(self):
-        for config, flagged in (('release_overdue_days = 10\n', True), ('', False)):
-            with self.subTest(config=config), tempfile.TemporaryDirectory() as tmp:
+        for config, days, flagged in (('release_overdue_days = 10\n', 15, True), ('release_overdue_days = 10\n', 10, False),
+                                      ('', 29, True), ('', 28, False)):
+            with self.subTest(config=config, days=days), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 (root / "sources.toml").write_text(config + '[[source]]\nrepo = "jan-ru/cap-tools"\nkind = "release"\n', encoding="utf-8")
                 history = root / "history"
                 self.history = history
                 self.store_releases("jan-ru/cap-tools", self.release(
-                    (datetime.now(timezone.utc) - timedelta(days=15)).strftime("%Y-%m-%dT%H:%M:%SZ"), tag="v1"))
+                    (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ"), tag="v1"))
                 with mock.patch.object(report, "ROOT", root), mock.patch.object(sys, "argv", ["report.py", str(history)]), contextlib.redirect_stdout(io.StringIO()):
                     self.assertEqual(report.main(), 0)
                 text = (history / "REPORT.md").read_text(encoding="utf-8")
-                self.assertEqual("last release v1 was 15 days ago" in self.attention(text), flagged)
+                self.assertEqual(f"last release v1 was {days} days ago" in self.attention(text), flagged)
 
     def test_the_real_examples_render(self):
         for path in sorted((collect.ROOT / "examples" / "valid").glob("*.json")):

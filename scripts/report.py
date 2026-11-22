@@ -25,7 +25,7 @@ import json
 import math
 import sys
 import tomllib
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -135,12 +135,16 @@ def attention(docs: list[dict], silent: list[str], now: datetime, releases: list
     return flags
 
 
-def read_releases(history: Path, listed: list[str]) -> dict[str, list[dict] | None]:
-    """repo -> its release entries, each with its repo; None when the collector has not stored releases.json yet."""
-    found: dict[str, list[dict] | None] = {}
+def read_releases(history: Path, listed: list[str]) -> dict[str, tuple[datetime, list[dict]] | None]:
+    """repo -> (when it was checked, its release entries, each with its repo); None when releases.json is not stored yet."""
+    found: dict[str, tuple[datetime, list[dict]] | None] = {}
     for repo in listed:
         path = history / repo / "releases.json"
-        found[repo] = [{"repo": repo, **e} for e in json.loads(path.read_text(encoding="utf-8"))["releases"]] if path.exists() else None
+        if not path.exists():
+            found[repo] = None
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        found[repo] = (instant(data["checked_at"]), [{"repo": repo, **e} for e in data["releases"]])
     return found
 
 
@@ -148,18 +152,22 @@ def days_text(days: int) -> str:
     return f"{days} day" if days == 1 else f"{days} days"
 
 
-def releases_section(releases: dict[str, list[dict] | None], now: datetime) -> list[str]:
+def releases_section(releases: dict[str, tuple[datetime, list[dict]] | None], now: datetime) -> list[str]:
     out = ["## Releases", "", "| Repository | Release | Published | Age | Commits since |", "|---|---|---|---|---|"]
-    for repo, entries in releases.items():
-        if entries is None:
+    for repo, checked in releases.items():
+        if checked is None:
             out.append(f"| {repo.split('/')[1]} | _not collected yet_ | | | |")
-        elif not entries:
-            out.append(f"| {repo.split('/')[1]} | _no release_ | | | |")
-        for e in entries or []:
+            continue
+        # A status the collector has not refreshed in over a day is frozen, and its age and counts look current.
+        frozen = f" <sub>checked {days_text((now - checked[0]).days)} ago</sub>" if now - checked[0] > timedelta(days=1) else ""
+        entries = checked[1]
+        if not entries:
+            out.append(f"| {repo.split('/')[1]} | _no release_ | | |{frozen} |")
+        for e in entries:
             basis = "in its packages" if e["counted"] == "paths" else "whole repository"
             unmatched = f" <sub>no path for: {cell(', '.join(e['unmatched']))}</sub>" if e.get("unmatched") else ""
             out.append(f"| {label(e)} | [{cell(e['tag'])}]({e['url']}) | {instant(e['published_at']):%Y-%m-%d} | "
-                       f"{days_text((now - instant(e['published_at'])).days)} | {num(e['commits_since'])} <sub>{basis}</sub>{unmatched} |")
+                       f"{days_text((now - instant(e['published_at'])).days)} | {num(e['commits_since'])} <sub>{basis}</sub>{unmatched}{frozen} |")
     return [*out, ""]
 
 
@@ -254,7 +262,7 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
             f"sources reporting · format [v1]({SCHEMA_URL})", ""]
 
     releases = read_releases(history, listed)
-    released = [e for entries in releases.values() for e in entries or []]
+    released = [e for checked in releases.values() for e in (checked[1] if checked else [])]
     flags = attention(docs, silent, now, released, overdue_days)
     out += ["## Needs attention", "", *([f"- {f}" for f in flags] or ["Nothing."]), ""]
 
