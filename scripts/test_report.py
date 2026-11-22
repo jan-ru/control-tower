@@ -172,6 +172,10 @@ class Report(unittest.TestCase):
         self.assertIn("| finance-tools · education | [edu-2026.11.12](https://github.com/jan-ru/cap-tools/releases/tag/edu-2026.11.12) | "
                       "2026-11-12 | 8 days | 12 <sub>in its packages</sub> |", section)
 
+    def test_an_age_of_one_day_is_singular(self):
+        self.store_releases("jan-ru/cap-tools", self.release("2026-11-19T12:00:00Z"))
+        self.assertIn("| 2026-11-19 | 1 day | ", self.releases_section(self.render()))
+
     def test_a_package_with_no_path_is_shown_beside_the_repository_count(self):
         self.store_releases("jan-ru/finance-tools", self.release(artifact="education", unmatched=["a", "b|c"]))
         self.assertIn("12 <sub>whole repository</sub> <sub>no path for: a, b\\|c</sub> |", self.releases_section(self.render()))

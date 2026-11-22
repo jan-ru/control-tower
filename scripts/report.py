@@ -144,6 +144,10 @@ def read_releases(history: Path, listed: list[str]) -> dict[str, list[dict] | No
     return found
 
 
+def days_text(days: int) -> str:
+    return f"{days} day" if days == 1 else f"{days} days"
+
+
 def releases_section(releases: dict[str, list[dict] | None], now: datetime) -> list[str]:
     out = ["## Releases", "", "| Repository | Release | Published | Age | Commits since |", "|---|---|---|---|---|"]
     for repo, entries in releases.items():
@@ -155,7 +159,7 @@ def releases_section(releases: dict[str, list[dict] | None], now: datetime) -> l
             basis = "in its packages" if e["counted"] == "paths" else "whole repository"
             unmatched = f" <sub>no path for: {cell(', '.join(e['unmatched']))}</sub>" if e.get("unmatched") else ""
             out.append(f"| {label(e)} | [{cell(e['tag'])}]({e['url']}) | {instant(e['published_at']):%Y-%m-%d} | "
-                       f"{(now - instant(e['published_at'])).days} days | {num(e['commits_since'])} <sub>{basis}</sub>{unmatched} |")
+                       f"{days_text((now - instant(e['published_at'])).days)} | {num(e['commits_since'])} <sub>{basis}</sub>{unmatched} |")
     return [*out, ""]
 
 
