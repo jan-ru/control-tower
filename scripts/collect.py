@@ -47,6 +47,7 @@ from typing import Callable
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = ROOT / "schema" / "metrics.v1.schema.json"
+RELEASES_PER_PAGE = 100  # GitHub's largest page; a lower value only lets a test page a short list
 WHOLE_REPOSITORY = "_repository"  # `_` is not allowed in an artifact name, so it cannot collide with one
 
 
@@ -75,8 +76,19 @@ class Report:
 # --- fetching (through gh, which authenticates with GH_TOKEN) ---------------------------------------------------
 
 
+class GhError(subprocess.CalledProcessError):
+    """A failed `gh api` call whose message says why: CalledProcessError's own leaves gh's stderr out."""
+
+    def __str__(self) -> str:
+        stderr = self.stderr.decode(errors="replace") if isinstance(self.stderr, bytes) else str(self.stderr or "")
+        return f"gh api failed ({self.returncode}): {stderr.strip() or 'no message'}"
+
+
 def gh(*args: str) -> bytes:
-    return subprocess.run(["gh", "api", *args], check=True, capture_output=True).stdout
+    try:
+        return subprocess.run(["gh", "api", *args], check=True, capture_output=True).stdout
+    except subprocess.CalledProcessError as error:
+        raise GhError(error.returncode, error.cmd, error.output, error.stderr) from None
 
 
 def fetch_artifact(source: dict, api: Callable[..., bytes] = gh) -> list[Candidate]:
@@ -198,8 +210,23 @@ def stored_at_tags(history: Path, repo: str) -> dict[str, list[tuple[str | None,
     return {tag: [(artifact, names) for artifact, (_, names) in by_artifact.items()] for tag, by_artifact in found.items()}
 
 
+def all_releases(api: Callable[..., bytes], repo: str) -> list[dict]:
+    """Every release, newest first, page by page until a page is short: an artifact's newest one may be far back."""
+    found: list[dict] = []
+    page = 1
+    while True:
+        listed = json.loads(api(f"repos/{repo}/releases?per_page={RELEASES_PER_PAGE}&page={page}"))
+        found += listed
+        if len(listed) < RELEASES_PER_PAGE:
+            return found
+        page += 1
+
+
 def unreleased_commits(api: Callable[..., bytes], repo: str, tag: str, branch: str, *, listing: bool) -> tuple[int, list[str]]:
-    """(ahead_by, the SHAs of the commits after the tag). The SHAs are paged only when `listing`: a count needs one call."""
+    """(ahead_by, the SHAs of the commits after the tag). The SHAs are paged only when `listing`: a count needs one call.
+
+    The SHAs can fall short of ahead_by when a page lists nothing new, and the caller must not count them then.
+    """
     spec = f"{urllib.parse.quote(tag, safe='')}...{urllib.parse.quote(branch, safe='')}"
     shas: list[str] = []
     page = 1
@@ -216,7 +243,7 @@ def unreleased_commits(api: Callable[..., bytes], repo: str, tag: str, branch: s
 def release_status(source: dict, history: Path, api: Callable[..., bytes], now: datetime) -> dict:
     repo = source["repo"]
     branch = json.loads(api(f"repos/{repo}"))["default_branch"]
-    releases = [r for r in json.loads(api(f"repos/{repo}/releases?per_page=30")) if not r.get("draft")]
+    releases = [r for r in all_releases(api, repo) if not r.get("draft")]
     at_tags = stored_at_tags(history, repo)
     newest: dict[str, tuple[dict, list[str] | None]] = {}  # key -> (release, package names)
     for release in releases:
@@ -225,7 +252,13 @@ def release_status(source: dict, history: Path, api: Callable[..., bytes], now: 
             if key not in newest or instant(release["published_at"]) > instant(newest[key][0]["published_at"]):
                 newest[key] = (release, names if artifact else None)  # a repository-level status counts every commit
 
-    compared: dict[str, tuple[int, list[str]]] = {}  # tag -> its compare, shared by the artifacts released at that tag
+    # A repository-level release is kept only while it is newer than every artifact's: a recent release whose metrics did
+    # not arrive. An older one is the history the artifacts have since split from, and would read as overdue.
+    artifact_dates = [instant(r["published_at"]) for k, (r, _) in newest.items() if k != WHOLE_REPOSITORY]
+    if WHOLE_REPOSITORY in newest and artifact_dates and instant(newest[WHOLE_REPOSITORY][0]["published_at"]) <= max(artifact_dates):
+        del newest[WHOLE_REPOSITORY]
+
+    compared: dict[str, tuple[int, list[str], bool]] = {}  # tag -> (ahead_by, SHAs, were they listed), shared by the artifacts released at that tag
     touched: dict[str, list[str]] = {}  # commit SHA -> its file names, fetched once per source
     exists: dict[str, bool] = {}  # package name -> is it a path on the branch
 
@@ -248,9 +281,9 @@ def release_status(source: dict, history: Path, api: Callable[..., bytes], now: 
     entries = []
     for key, (release, names) in sorted(newest.items(), key=lambda kv: (kv[0] != WHOLE_REPOSITORY, kv[0])):
         tag = release["tag_name"]
-        ahead, shas = compared.get(tag, (None, None))
-        if ahead is None or (names and len(shas) < ahead):
-            ahead, shas = compared[tag] = unreleased_commits(api, repo, tag, branch, listing=bool(names))
+        if tag not in compared or (names and not compared[tag][2]):
+            compared[tag] = (*unreleased_commits(api, repo, tag, branch, listing=bool(names)), bool(names))
+        ahead, shas, _ = compared[tag]
         entry = {
             **({} if key == WHOLE_REPOSITORY else {"artifact": key}),
             "tag": tag,
@@ -262,7 +295,7 @@ def release_status(source: dict, history: Path, api: Callable[..., bytes], now: 
         missing = sorted(n for n in names or [] if not is_path(n))
         if missing:
             entry["unmatched"] = missing
-        elif names:
+        elif names and len(shas) == ahead:  # fewer SHAs than ahead_by would undercount: keep the repository count
             entry["counted"] = "paths"
             entry["commits_since"] = sum(1 for c in shas if any(f == n or f.startswith(n + "/") for f in files_of(c) for n in names))
         entries.append(entry)
@@ -340,7 +373,7 @@ def summary(report: Report) -> str:
                 lines.append(f"- {name}: no release")
             for e in status["releases"]:
                 label = f"{name} · {e['artifact']}" if "artifact" in e else name
-                lines.append(f"- {label}: {e['tag']}, {e['commits_since']} commits since ({e['counted']})")
+                lines.append(f"- {label}: {e['tag']}, {e['commits_since']} {'commit' if e['commits_since'] == 1 else 'commits'} since ({e['counted']})")
         lines.append("")
     return "\n".join(lines)
 
