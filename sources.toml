@@ -13,10 +13,10 @@
 release_overdue_days = 28
 
 [[source]]
+# Releases from tags through jan-ru/.github's shared workflow (its ADR-0001), each carrying metrics.json.
 repo = "jan-ru/cap-tools"
-kind = "artifact"
-name = "metrics"
-branch = "main"
+kind = "release"
+releases = 10
 
 [[source]]
 repo = "jan-ru/finance-tools"
