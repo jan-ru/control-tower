@@ -12,4 +12,4 @@ lists every ADR with the same status as its file.
 | ADR-0004 | A measurement names what it covers: the repository, one artifact, and its packages | Accepted | [0004-artifact-and-packages.md](0004-artifact-and-packages.md) |
 | ADR-0005 | Record how each repository is run: OpenSSF Scorecard results in `security.scorecard` | Accepted | [0005-openssf-scorecard.md](0005-openssf-scorecard.md) |
 | ADR-0006 | Show the results as one Markdown page, written by the collector to the history branch | Accepted | [0006-markdown-report.md](0006-markdown-report.md) |
-| ADR-0007 | Show each repository's release status: the latest release per artifact, its age and the commits since | Proposed | [0007-release-status.md](0007-release-status.md) |
+| ADR-0007 | Show each repository's release status: the latest release per artifact, its age and the commits since | Accepted | [0007-release-status.md](0007-release-status.md) |

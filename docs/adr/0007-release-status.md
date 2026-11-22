@@ -1,11 +1,11 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-11-22
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0007: Show each repository's release status: the latest release per artifact, its age and the commits since
 
-- **Proposed:** 2026-11-22, in #10.
+- **Accepted:** 2026-11-22, in #10.
 - **Component:** [`scripts/collect.py`](../../scripts/collect.py), [`scripts/report.py`](../../scripts/report.py),
   [`sources.toml`](../../sources.toml), `<owner>/<repo>/releases.json` on the `history` branch
 
