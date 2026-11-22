@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "repo": "jan-ru/finance-tools",
+  "artifact": "education",
+  "commit": "7298d2581b168e26aae77713cda56d69f74f39ea",
+  "ref": "refs/tags/edu-2026.11.22",
+  "measured_at": "2026-11-22T17:48:59+00:00",
+  "gates": [
+    {
+      "name": "coverage at tag",
+      "passed": false
+    }
+  ],
+  "extra": {
+    "packages_measured": 22,
+    "packages_not_measured": 1,
+    "packages_data_only": 0
+  },
+  "source": {
+    "run_url": "https://github.com/jan-ru/finance-tools/actions/runs/45050397538"
+  },
+  "packages": [
+    {
+      "name": "apps/connectors/brightspace",
+      "quality": {
+        "coverage_pct": 96
+      }
+    },
+    {
+      "name": "apps/connectors/edumundo",
+      "quality": {
+        "coverage_pct": 95
+      }
+    },
+    {
+      "name": "apps/connectors/excel",
+      "quality": {
+        "coverage_pct": 98
+      }
+    },
+    {
+      "name": "apps/connectors/yfinance",
+      "quality": {
+        "coverage_pct": 100
+      }
+    },
+    {
+      "name": "apps/hva-connectors",
+      "quality": {
+        "coverage_pct": 98
+      }
+    },
+    {
+      "name": "apps/voortgang",
+      "quality": {
+        "coverage_pct": 93
+      }
+    },
+    {
+      "name": "courses/698659_LSS"
+    },
+    {
+      "name": "shared/app_config",
+      "quality": {
+        "coverage_pct": 99
+      }
+    },
+    {
+      "name": "shared/connectors_core",
+      "quality": {
+        "coverage_pct": 92
+      }
+    },
+    {
+      "name": "shared/disclosure",
+      "quality": {
+        "coverage_pct": 98
+      }
+    },
+    {
+      "name": "shared/duckdb_utils",
+      "quality": {
+        "coverage_pct": 99
+      }
+    },
+    {
+      "name": "shared/errors",
+      "quality": {
+        "coverage_pct": 99
+      }
+    },
+    {
+      "name": "shared/execution_core",
+      "quality": {
+        "coverage_pct": 98
+      }
+    },
+    {
+      "name": "shared/financial_types",
+      "quality": {
+        "coverage_pct": 94
+      }
+    },
+    {
+      "name": "shared/gleif",
+      "quality": {
+        "coverage_pct": 97
+      }
+    },
+    {
+      "name": "shared/pipeline",
+      "quality": {
+        "coverage_pct": 100
+      }
+    },
+    {
+      "name": "shared/result",
+      "quality": {
+        "coverage_pct": 100
+      }
+    },
+    {
+      "name": "shared/rgs",
+      "quality": {
+        "coverage_pct": 97
+      }
+    },
+    {
+      "name": "shared/sbr",
+      "quality": {
+        "coverage_pct": 95
+      }
+    },
+    {
+      "name": "shared/test_fixtures",
+      "quality": {
+        "coverage_pct": 70
+      }
+    },
+    {
+      "name": "shared/work_order",
+      "quality": {
+        "coverage_pct": 99
+      }
+    },
+    {
+      "name": "shared/xaf",
+      "quality": {
+        "coverage_pct": 97
+      }
+    },
+    {
+      "name": "shared/yahoo_finance",
+      "quality": {
+        "coverage_pct": 99
+      }
+    }
+  ]
+}

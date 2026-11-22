@@ -1,12 +1,13 @@
 # System health
 
-Generated 2026-11-22 17:34 UTC · 3 of 3 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
+Generated 2026-11-22 19:29 UTC · 3 of 3 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
 
 ## Needs attention
 
 - 🔴 **cap-tools**: 2 critical and 24 high advisories (npm-audit)
 - ❌ **cap-tools**: gate failed: cap-aas-tests
 - ❌ **cap-tools**: 1 test failed
+- ❌ **finance-tools · education**: gate failed: coverage at tag
 - ❌ **finance-tools · finance**: gate failed: coverage at tag
 
 ## Overview
@@ -14,6 +15,7 @@ Generated 2026-11-22 17:34 UTC · 3 of 3 sources reporting · format [v1](https:
 | Repository | Measured | Gates | Coverage | Tests | Advisories | Lighthouse |
 |---|---|---|---|---|---|---|
 | **cap-tools** | [2026-11-20](https://github.com/jan-ru/cap-tools/actions/runs/44797491963) · `070d167` | ❌ 11 of 12 passed | _not measured_ | ❌ 1,020 passed, 1 failed, 27 skipped | 🔴 2 critical, 24 high <sub>npm-audit</sub> | _not measured_ |
+| **finance-tools · education** | [2026-11-22](https://github.com/jan-ru/finance-tools/actions/runs/45050397538) · `7298d25` | ❌ 0 of 1 passed | _not measured_ | _not measured_ | _not measured_ | _not measured_ |
 | **finance-tools · finance** | [2026-11-22](https://github.com/jan-ru/finance-tools/actions/runs/45045944867) · `6dad06e` | ❌ 0 of 1 passed | _not measured_ | _not measured_ | _not measured_ | _not measured_ |
 | **my-svelte-app** | [2026-11-20](https://github.com/jan-ru/my-svelte-app/actions/runs/44819832157) · `2f6371d` | ✅ 1 of 1 passed | 99.0 % | ✅ 1,024 passed, 0 failed | ✅ 0 critical, 0 high <sub>npm-audit</sub> | 0.93 |
 
@@ -24,6 +26,7 @@ Generated 2026-11-22 17:34 UTC · 3 of 3 sources reporting · format [v1](https:
 | Repository | Release | Published | Age | Commits since |
 |---|---|---|---|---|
 | cap-tools | _no release_ | | | |
+| finance-tools · education | [edu-2026.11.22](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.11.22) | 2026-11-22 | 0 days | 0 <sub>in its packages</sub> |
 | finance-tools · finance | [2026.11.22](https://github.com/jan-ru/finance-tools/releases/tag/2026.11.22) | 2026-11-22 | 0 days | 1 <sub>in its packages</sub> |
 | my-svelte-app | [2026.11.20](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.11.20) | 2026-11-20 | 1 day | 0 <sub>whole repository</sub> |
 
@@ -74,6 +77,48 @@ Generated 2026-11-22 17:34 UTC · 3 of 3 sources reporting · format [v1](https:
 | archi_bpmn | _not measured_ | _not measured_ | maintainability_weighted_mi 44.9 |
 
 <sub>Repository-specific, shown and never compared: maintainability_weighted_mi 17.8, maintainability_rating D (difficult to maintain), complexity_offenders 22</sub>
+
+## finance-tools · education
+
+`refs/tags/edu-2026.11.22` at `7298d25`, measured 2026-11-22 17:48 UTC
+
+| | |
+|---|---|
+| Coverage | _not measured_ |
+| Tests | _not measured_ |
+| Type errors | _not measured_ |
+| Lint errors | _not measured_ |
+| Advisories | _not measured_ |
+| Secrets found | _not measured_ |
+| Lighthouse | _not measured_ |
+
+| Package | Coverage | Tests | Extra |
+|---|---|---|---|
+| apps/connectors/brightspace | 96.0 % | _not measured_ |  |
+| apps/connectors/edumundo | 95.0 % | _not measured_ |  |
+| apps/connectors/excel | 98.0 % | _not measured_ |  |
+| apps/connectors/yfinance | 100.0 % | _not measured_ |  |
+| apps/hva-connectors | 98.0 % | _not measured_ |  |
+| apps/voortgang | 93.0 % | _not measured_ |  |
+| courses/698659_LSS | _not measured_ | _not measured_ |  |
+| shared/app_config | 99.0 % | _not measured_ |  |
+| shared/connectors_core | 92.0 % | _not measured_ |  |
+| shared/disclosure | 98.0 % | _not measured_ |  |
+| shared/duckdb_utils | 99.0 % | _not measured_ |  |
+| shared/errors | 99.0 % | _not measured_ |  |
+| shared/execution_core | 98.0 % | _not measured_ |  |
+| shared/financial_types | 94.0 % | _not measured_ |  |
+| shared/gleif | 97.0 % | _not measured_ |  |
+| shared/pipeline | 100.0 % | _not measured_ |  |
+| shared/result | 100.0 % | _not measured_ |  |
+| shared/rgs | 97.0 % | _not measured_ |  |
+| shared/sbr | 95.0 % | _not measured_ |  |
+| shared/test_fixtures | 70.0 % | _not measured_ |  |
+| shared/work_order | 99.0 % | _not measured_ |  |
+| shared/xaf | 97.0 % | _not measured_ |  |
+| shared/yahoo_finance | 99.0 % | _not measured_ |  |
+
+<sub>Repository-specific, shown and never compared: packages_measured 22, packages_not_measured 1, packages_data_only 0</sub>
 
 ## finance-tools · finance
 

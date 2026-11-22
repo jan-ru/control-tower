@@ -8,6 +8,14 @@
   },
   {
     "repo": "jan-ru/finance-tools",
+    "artifact": "education",
+    "commit": "7298d2581b168e26aae77713cda56d69f74f39ea",
+    "ref": "refs/tags/edu-2026.11.22",
+    "measured_at": "2026-11-22T17:48:59+00:00",
+    "file": "jan-ru/finance-tools/education/7298d2581b168e26aae77713cda56d69f74f39ea.json"
+  },
+  {
+    "repo": "jan-ru/finance-tools",
     "artifact": "finance",
     "commit": "6dad06ea56ab385ae375aa7f06ae33e6a124145b",
     "ref": "refs/tags/2026.11.22",
