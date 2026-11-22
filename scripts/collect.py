@@ -17,6 +17,13 @@ A file is valid when it passes schema/metrics.v1.schema.json (checked by the sam
 scripts/validate.sh, set with CHECK) and the checks JSON Schema cannot express: its `repo` is the repository it was
 fetched from, and its package names are unique (ADR-0004). An invalid file is reported and not stored (ADR-0002).
 
+After the metrics it reads each source's release status (docs/adr/0007-release-status.md), whatever its kind, and
+stores it as history/<owner>/<name>/releases.json, rewritten every run: the newest release per artifact and the commits
+on the default branch since it. A release's artifact is the one of the stored file whose `ref` is the release's tag,
+never of an unvalidated asset; a release with no such file counts for the repository as a whole. An artifact whose file
+lists `packages` counts the commits that touch those paths, the others every commit. The files of a commit come from
+the API with a limit of 300 per commit, which is not paged. A source whose releases cannot be read keeps its old file.
+
 Standard library only, Python 3.11+. Exits 1 when any file was invalid or a source could not be read, after storing
 everything else, so one broken repository does not hold back the others.
 """
@@ -33,7 +40,8 @@ import tempfile
 import tomllib
 import zipfile
 from dataclasses import dataclass, field
-from datetime import datetime
+import urllib.parse
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
@@ -57,6 +65,7 @@ class Report:
     invalid: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
     empty: list[str] = field(default_factory=list)
+    releases: dict[str, dict] = field(default_factory=dict)  # repo -> what was stored in its releases.json
 
     @property
     def failed(self) -> bool:
@@ -164,11 +173,109 @@ def write_latest(history: Path) -> None:
     (history / "latest.json").write_text(json.dumps(sorted(latest.values(), key=lambda e: e["file"]), indent=2) + "\n", encoding="utf-8")
 
 
+# --- release status -----------------------------------------------------------------------------------------------
+
+
+def is_not_found(error: subprocess.CalledProcessError) -> bool:
+    stderr = error.stderr.decode(errors="replace") if isinstance(error.stderr, bytes) else str(error.stderr or "")
+    return "HTTP 404" in stderr
+
+
+def stored_at_tags(history: Path, repo: str) -> dict[str, list[tuple[str | None, list[str] | None]]]:
+    """tag -> the (artifact, package names) of each stored file whose ref is that tag. Packages are None when it lists none."""
+    found: dict[str, dict[str | None, tuple[datetime, list[str] | None]]] = {}
+    for path in sorted((history / repo).glob("*/*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        prefix = "refs/tags/"
+        if not data["ref"].startswith(prefix):
+            continue
+        names = [p["name"] for p in data.get("packages", [])] or None
+        measured = instant(data["measured_at"])
+        by_artifact = found.setdefault(data["ref"][len(prefix):], {})
+        artifact = data.get("artifact")
+        if artifact not in by_artifact or measured > by_artifact[artifact][0]:
+            by_artifact[artifact] = (measured, names)
+    return {tag: [(artifact, names) for artifact, (_, names) in by_artifact.items()] for tag, by_artifact in found.items()}
+
+
+def unreleased_commits(api: Callable[..., bytes], repo: str, tag: str, branch: str, *, listing: bool) -> tuple[int, list[str]]:
+    """(ahead_by, the SHAs of the commits after the tag). The SHAs are paged only when `listing`: a count needs one call."""
+    spec = f"{urllib.parse.quote(tag, safe='')}...{urllib.parse.quote(branch, safe='')}"
+    shas: list[str] = []
+    page = 1
+    while True:
+        compared = json.loads(api(f"repos/{repo}/compare/{spec}?per_page=100&page={page}"))
+        ahead = compared["ahead_by"]
+        listed = [c["sha"] for c in compared.get("commits", [])]
+        shas += listed
+        if not listing or not listed or len(shas) >= ahead:
+            return ahead, shas
+        page += 1
+
+
+def release_status(source: dict, history: Path, api: Callable[..., bytes], now: datetime) -> dict:
+    repo = source["repo"]
+    branch = json.loads(api(f"repos/{repo}"))["default_branch"]
+    releases = [r for r in json.loads(api(f"repos/{repo}/releases?per_page=30")) if not r.get("draft")]
+    at_tags = stored_at_tags(history, repo)
+    newest: dict[str, tuple[dict, list[str] | None]] = {}  # key -> (release, package names)
+    for release in releases:
+        for artifact, names in at_tags.get(release["tag_name"]) or [(None, None)]:
+            key = artifact or WHOLE_REPOSITORY
+            if key not in newest or instant(release["published_at"]) > instant(newest[key][0]["published_at"]):
+                newest[key] = (release, names if artifact else None)  # a repository-level status counts every commit
+
+    compared: dict[str, tuple[int, list[str]]] = {}  # tag -> its compare, shared by the artifacts released at that tag
+    touched: dict[str, list[str]] = {}  # commit SHA -> its file names, fetched once per source
+    exists: dict[str, bool] = {}  # package name -> is it a path on the branch
+
+    def is_path(name: str) -> bool:
+        if name not in exists:
+            try:
+                api(f"repos/{repo}/contents/{urllib.parse.quote(name, safe='/')}?ref={urllib.parse.quote(branch, safe='')}")
+                exists[name] = True
+            except subprocess.CalledProcessError as error:
+                if not is_not_found(error):
+                    raise
+                exists[name] = False
+        return exists[name]
+
+    def files_of(commit: str) -> list[str]:
+        if commit not in touched:
+            touched[commit] = [f["filename"] for f in json.loads(api(f"repos/{repo}/commits/{commit}")).get("files", [])]
+        return touched[commit]
+
+    entries = []
+    for key, (release, names) in sorted(newest.items(), key=lambda kv: (kv[0] != WHOLE_REPOSITORY, kv[0])):
+        tag = release["tag_name"]
+        ahead, shas = compared.get(tag, (None, None))
+        if ahead is None or (names and len(shas) < ahead):
+            ahead, shas = compared[tag] = unreleased_commits(api, repo, tag, branch, listing=bool(names))
+        entry = {
+            **({} if key == WHOLE_REPOSITORY else {"artifact": key}),
+            "tag": tag,
+            "published_at": release["published_at"],
+            "url": release["html_url"],
+            "commits_since": ahead,
+            "counted": "repository",
+        }
+        missing = sorted(n for n in names or [] if not is_path(n))
+        if missing:
+            entry["unmatched"] = missing
+        elif names:
+            entry["counted"] = "paths"
+            entry["commits_since"] = sum(1 for c in shas if any(f == n or f.startswith(n + "/") for f in files_of(c) for n in names))
+        entries.append(entry)
+    return {"repo": repo, "branch": branch, "checked_at": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "releases": entries}
+
+
 def collect(
     sources: list[dict],
     history: Path,
     fetchers: dict[str, Callable[[dict], list[Candidate]]] = FETCHERS,
     schema: Callable[[dict], str | None] = check_schema,
+    api: Callable[..., bytes] = gh,
+    now: datetime | None = None,
 ) -> Report:
     report = Report()
     for source in sources:
@@ -201,6 +308,16 @@ def collect(
             report.stored.append(label)
     history.mkdir(parents=True, exist_ok=True)
     write_latest(history)
+    for source in sources:
+        repo = source["repo"]
+        try:
+            status = release_status(source, history, api, now or datetime.now(timezone.utc))
+        except Exception as error:  # the old releases.json stays, and the other sources go on
+            report.errors.append(f"{repo}: could not read releases: {error}")
+            continue
+        (history / repo).mkdir(parents=True, exist_ok=True)
+        (history / repo / "releases.json").write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
+        report.releases[repo] = status
     return report
 
 
@@ -215,6 +332,16 @@ def summary(report: Report) -> str:
     ]:
         if items:
             lines += [f"**{title}** ({len(items)})", "", *[f"- {i}" for i in items], ""]
+    if report.releases:
+        lines += ["**Release status**", ""]
+        for repo, status in report.releases.items():
+            name = repo.split("/")[1]
+            if not status["releases"]:
+                lines.append(f"- {name}: no release")
+            for e in status["releases"]:
+                label = f"{name} · {e['artifact']}" if "artifact" in e else name
+                lines.append(f"- {label}: {e['tag']}, {e['commits_since']} commits since ({e['counted']})")
+        lines.append("")
     return "\n".join(lines)
 
 

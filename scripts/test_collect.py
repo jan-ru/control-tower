@@ -7,9 +7,12 @@ check-jsonschema over the examples when CHECK_REAL=1, as CI does.
 import io
 import json
 import os
+import subprocess
 import tempfile
 import unittest
+import urllib.parse
 import zipfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 import collect
@@ -41,6 +44,70 @@ def passes(_data):
     return None
 
 
+NOW = datetime(2026, 11, 20, 12, 0, tzinfo=timezone.utc)
+
+
+class FakeGh:
+    """A stand-in for `gh api` over one repository: its branch, releases, compare lists, commit files and paths.
+
+    Like GitHub, it lists at most `page_size` commits per compare page and answers 404 for a path it does not have.
+    """
+
+    def __init__(self, repo=None, branch="main", releases=(), unreleased=None, files=None, paths=(), page_size=100):
+        self.repo, self.branch, self.releases = repo, branch, list(releases)
+        self.unreleased = unreleased or {}  # tag -> the SHAs of the commits after it, oldest first
+        self.files = files or {}  # SHA -> the file names it touches
+        self.paths, self.page_size = set(paths), page_size
+        self.calls = []
+
+    def __call__(self, *args):
+        endpoint = args[-1]
+        self.calls.append(endpoint)
+        base = f"repos/{self.repo or '/'.join(endpoint.split('/')[1:3])}"  # no repo given: any repository
+        if endpoint == base:
+            return json.dumps({"default_branch": self.branch}).encode()
+        if endpoint.startswith(f"{base}/releases?"):
+            return json.dumps(self.releases).encode()
+        if endpoint.startswith(f"{base}/compare/"):
+            return self.compare(endpoint.removeprefix(f"{base}/compare/"))
+        if endpoint.startswith(f"{base}/commits/"):
+            sha = endpoint.removeprefix(f"{base}/commits/")
+            return json.dumps({"files": [{"filename": f} for f in self.files.get(sha, [])]}).encode()
+        if endpoint.startswith(f"{base}/contents/"):
+            path = urllib.parse.unquote(endpoint.removeprefix(f"{base}/contents/").split("?")[0])
+            if path not in self.paths:
+                raise subprocess.CalledProcessError(1, ["gh", "api", endpoint], stderr=b"gh: Not Found (HTTP 404)")
+            return b"{}"
+        raise AssertionError(f"unexpected call {endpoint}")
+
+    def compare(self, rest):
+        spec, query = rest.split("?")
+        tag = urllib.parse.unquote(spec.split("...")[0])
+        assert urllib.parse.unquote(spec.split("...")[1]) == self.branch
+        params = urllib.parse.parse_qs(query)
+        size, page = min(int(params["per_page"][0]), self.page_size), int(params["page"][0])
+        shas = self.unreleased.get(tag, [])
+        listed = shas[(page - 1) * size : page * size]
+        return json.dumps({"ahead_by": len(shas), "commits": [{"sha": s} for s in listed]}).encode()
+
+    def compares(self):
+        return [c for c in self.calls if "/compare/" in c]
+
+    def commit_calls(self):
+        return [c for c in self.calls if "/commits/" in c]
+
+
+def release(tag, published_at="2026-11-15T10:00:00Z", **over) -> dict:
+    data = {"tag_name": tag, "published_at": published_at, "html_url": f"https://github.com/jan-ru/cap-tools/releases/tag/{tag}",
+            "draft": False, "prerelease": True}
+    data.update(over)
+    return data
+
+
+def sha(n: int) -> str:
+    return f"{n:040x}"
+
+
 class Collect(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -49,9 +116,10 @@ class Collect(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def run_collect(self, *candidates, repo="jan-ru/cap-tools", schema=passes):
+    def run_collect(self, *candidates, repo="jan-ru/cap-tools", schema=passes, api=None):
         sources = [{"repo": repo, "kind": "fake"}]
-        return collect.collect(sources, self.history, {"fake": lambda _s: list(candidates)}, schema)
+        api = api or FakeGh()
+        return collect.collect(sources, self.history, {"fake": lambda _s: list(candidates)}, schema, api=api, now=NOW)
 
     def test_stores_a_valid_file_by_repo_artifact_and_commit(self):
         report = self.run_collect(candidate(measurement()))
@@ -97,7 +165,7 @@ class Collect(unittest.TestCase):
 
         sources = [{"repo": "jan-ru/gone", "kind": "broken"}, {"repo": "jan-ru/cap-tools", "kind": "fake"}]
         fetchers = {"broken": broken, "fake": lambda _s: [candidate(measurement())]}
-        report = collect.collect(sources, self.history, fetchers, passes)
+        report = collect.collect(sources, self.history, fetchers, passes, api=FakeGh(), now=NOW)
         self.assertEqual(len(report.errors), 1)
         self.assertEqual(len(report.stored), 1)
         self.assertTrue(report.failed)
@@ -121,6 +189,170 @@ class Collect(unittest.TestCase):
         self.run_collect(candidate(measurement(artifact="finance")), candidate(measurement(artifact="education")), candidate(measurement()))
         latest = json.loads((self.history / "latest.json").read_text(encoding="utf-8"))
         self.assertEqual(sorted(e.get("artifact", "-") for e in latest), ["-", "education", "finance"])
+
+
+class Releases(unittest.TestCase):
+    """The release status of a source (docs/adr/0007-release-status.md), from the files the collector stored."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.history = Path(self.tmp.name) / "history"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def collect(self, api, *stored, sources=None):
+        """Store `stored` (measurements) for jan-ru/cap-tools, then read its releases through `api`."""
+        sources = sources or [{"repo": "jan-ru/cap-tools", "kind": "fake"}]
+        fetchers = {"fake": lambda _s: [candidate(m) for m in stored]}
+        return collect.collect(sources, self.history, fetchers, passes, api=api, now=NOW)
+
+    def status(self, repo="jan-ru/cap-tools") -> dict:
+        return json.loads((self.history / repo / "releases.json").read_text(encoding="utf-8"))
+
+    def entry(self, artifact=None, repo="jan-ru/cap-tools") -> dict:
+        found = [e for e in self.status(repo)["releases"] if e.get("artifact") == artifact]
+        self.assertEqual(len(found), 1, found)
+        return found[0]
+
+    def at_tag(self, tag, **over) -> dict:
+        return measurement(ref=f"refs/tags/{tag}", commit=over.pop("commit", sha(900)), **over)
+
+    def test_a_release_counts_for_the_artifact_of_the_stored_file_at_its_tag(self):
+        api = FakeGh(releases=[release("edu-1"), release("2026.11.15")], unreleased={"edu-1": [sha(1)], "2026.11.15": [sha(1), sha(2)]})
+        self.collect(api, self.at_tag("edu-1", artifact="education"))
+        self.assertEqual(self.entry("education")["tag"], "edu-1")
+        self.assertEqual(self.entry()["tag"], "2026.11.15")  # no stored file at that tag: the repository as a whole
+        self.assertEqual(self.entry()["commits_since"], 2)
+        self.assertEqual([e.get("artifact") for e in self.status()["releases"]], [None, "education"])
+
+    def test_the_repository_entry_comes_first_even_before_an_artifact_that_sorts_lower(self):
+        api = FakeGh(releases=[release("t1"), release("v2", "2026-11-16T00:00:00Z")])
+        self.collect(api, self.at_tag("t1", artifact="2fa"))  # "2fa" sorts before "_repository"
+        self.assertEqual([e.get("artifact") for e in self.status()["releases"]], [None, "2fa"])
+
+    def test_two_artifacts_at_one_tag_where_only_the_second_needs_the_commits(self):
+        api = FakeGh(releases=[release("t1")], unreleased={"t1": [sha(1), sha(2), sha(3)]}, page_size=2, paths={"edu"},
+                     files={sha(3): ["edu/a"]})
+        self.collect(api, self.at_tag("t1", artifact="a-all", commit=sha(901)),
+                     self.at_tag("t1", artifact="b-edu", packages=[{"name": "edu"}], commit=sha(902)))
+        self.assertEqual((self.entry("a-all")["commits_since"], self.entry("a-all")["counted"]), (3, "repository"))
+        self.assertEqual((self.entry("b-edu")["commits_since"], self.entry("b-edu")["counted"]), (1, "paths"))
+
+    def test_a_file_at_the_tag_that_names_no_artifact_counts_for_the_repository_by_its_commits(self):
+        api = FakeGh(releases=[release("v1")], unreleased={"v1": [sha(1), sha(2)]}, files={sha(1): ["a/x"]}, paths={"a"})
+        self.collect(api, self.at_tag("v1", packages=[{"name": "a"}]))
+        self.assertEqual(self.entry(), {"tag": "v1", "published_at": "2026-11-15T10:00:00Z", "url": release("v1")["html_url"],
+                                        "commits_since": 2, "counted": "repository"})
+        self.assertEqual(api.commit_calls(), [])
+
+    def test_the_newest_release_per_key_by_instant_and_drafts_are_skipped(self):
+        # 10:30+02:00 is 08:30Z, earlier than 09:00Z, although it sorts later as a string.
+        api = FakeGh(releases=[release("old", "2026-11-15T10:30:00+02:00"), release("new", "2026-11-15T09:00:00Z"),
+                               release("draft", "2026-11-19T00:00:00Z", draft=True)], unreleased={"new": []})
+        self.collect(api)
+        self.assertEqual([e["tag"] for e in self.status()["releases"]], ["new"])
+        self.assertEqual(self.entry()["commits_since"], 0)
+
+    def test_only_commits_touching_a_package_path_count_and_a_commit_counts_once(self):
+        files = {sha(1): ["edu/a.py"], sha(2): ["shared/pipeline/x.py", "edu/b.py"], sha(3): ["edux/z.py"],
+                 sha(4): ["edu"], sha(5): ["README.md"], sha(6): ["shared/pipelinex/y.py"]}
+        api = FakeGh(releases=[release("edu-1")], unreleased={"edu-1": [sha(n) for n in range(1, 7)]}, files=files,
+                     paths={"edu", "shared/pipeline"})
+        self.collect(api, self.at_tag("edu-1", artifact="education", packages=[{"name": "edu"}, {"name": "shared/pipeline"}]))
+        self.assertEqual(self.entry("education")["commits_since"], 3)  # 1, 2 (once, though it touches both), 4
+        self.assertEqual(self.entry("education")["counted"], "paths")
+        self.assertNotIn("unmatched", self.entry("education"))
+
+    def test_a_package_that_is_no_path_falls_back_to_every_commit_and_says_which(self):
+        api = FakeGh(releases=[release("edu-1")], unreleased={"edu-1": [sha(1), sha(2), sha(3)]}, files={sha(1): ["edu/a.py"]},
+                     paths={"edu"})
+        self.collect(api, self.at_tag("edu-1", artifact="education", packages=[{"name": "edu"}, {"name": "zz"}, {"name": "gone"}]))
+        found = self.entry("education")
+        self.assertEqual((found["commits_since"], found["counted"], found["unmatched"]), (3, "repository", ["gone", "zz"]))
+
+    def test_another_api_error_is_an_error_and_not_a_fallback(self):
+        class Broken(FakeGh):
+            def __call__(self, *args):
+                if "/contents/" in args[-1]:
+                    raise subprocess.CalledProcessError(1, ["gh"], stderr=b"gh: Server Error (HTTP 500)")
+                return super().__call__(*args)
+
+        api = Broken(releases=[release("edu-1")], unreleased={"edu-1": [sha(1)]}, paths={"edu"})
+        report = self.collect(api, self.at_tag("edu-1", artifact="education", packages=[{"name": "edu"}]))
+        self.assertEqual(len(report.errors), 1)
+        self.assertIn("jan-ru/cap-tools: could not read releases:", report.errors[0])
+        self.assertFalse((self.history / "jan-ru/cap-tools/releases.json").exists())
+
+    def test_every_unreleased_commit_is_read_across_compare_pages(self):
+        shas = [sha(n) for n in range(1, 6)]
+        api = FakeGh(releases=[release("edu-1")], unreleased={"edu-1": shas}, page_size=2, paths={"edu"},
+                     files={sha(1): ["edu/a"], sha(3): ["edu/a"], sha(5): ["edu/a"]})
+        self.collect(api, self.at_tag("edu-1", artifact="education", packages=[{"name": "edu"}]))
+        self.assertEqual(self.entry("education")["commits_since"], 3)  # sha(5) is on page 3
+        self.assertEqual(len(api.compares()), 3)
+
+    def test_a_tag_and_branch_are_quoted_in_the_compare_url(self):
+        api = FakeGh(branch="feat/x y", releases=[release("rel/1 a")], unreleased={"rel/1 a": [sha(1)]})
+        self.collect(api)
+        self.assertEqual(api.compares()[0], "repos/jan-ru/cap-tools/compare/rel%2F1%20a...feat%2Fx%20y?per_page=100&page=1")
+
+    def test_a_commits_files_are_fetched_once_per_source_for_two_artifacts_at_one_tag(self):
+        packages = [{"name": "edu"}]
+        api = FakeGh(releases=[release("t1")], unreleased={"t1": [sha(1), sha(2)]}, paths={"edu"},
+                     files={sha(1): ["edu/a"], sha(2): ["other"]})
+        self.collect(api, self.at_tag("t1", artifact="education", packages=packages, commit=sha(901)),
+                     self.at_tag("t1", artifact="finance", packages=packages, commit=sha(902)))
+        self.assertEqual([e["artifact"] for e in self.status()["releases"]], ["education", "finance"])  # the release counts for each
+        self.assertEqual(self.entry("education")["commits_since"], 1)
+        self.assertEqual(self.entry("finance")["commits_since"], 1)
+        self.assertEqual(len(api.commit_calls()), 2)  # not 4
+        self.assertEqual(len([c for c in api.calls if "/contents/" in c]), 1)  # a package path is checked once too
+
+    def test_a_package_path_and_the_branch_are_quoted_when_checked(self):
+        api = FakeGh(branch="feat/x", releases=[release("t1")], unreleased={"t1": [sha(1)]}, paths={"shared/pipe line"})
+        self.collect(api, self.at_tag("t1", artifact="edu", packages=[{"name": "shared/pipe line"}]))
+        self.assertIn("repos/jan-ru/cap-tools/contents/shared/pipe%20line?ref=feat%2Fx", api.calls)
+        self.assertEqual(self.entry("edu")["counted"], "paths")
+
+    def test_no_release_is_an_empty_list_with_the_branch_and_the_time_checked(self):
+        self.collect(FakeGh(branch="trunk"))
+        self.assertEqual(self.status(), {"repo": "jan-ru/cap-tools", "branch": "trunk", "checked_at": "2026-11-20T12:00:00Z", "releases": []})
+
+    def test_a_source_whose_releases_cannot_be_read_keeps_its_old_file_and_the_others_are_written(self):
+        class Gone(FakeGh):
+            def __call__(self, *args):
+                if "jan-ru/gone" in args[-1]:
+                    raise subprocess.CalledProcessError(1, ["gh"], stderr=b"gh: Bad credentials (HTTP 401)")
+                return super().__call__(*args)
+
+        old = self.history / "jan-ru/gone/releases.json"
+        old.parent.mkdir(parents=True)
+        old.write_text('{"old": true}', encoding="utf-8")
+        sources = [{"repo": "jan-ru/gone", "kind": "fake"}, {"repo": "jan-ru/cap-tools", "kind": "fake"}]
+        report = self.collect(Gone(releases=[release("v1")]), sources=sources)
+        self.assertEqual(old.read_text(encoding="utf-8"), '{"old": true}')
+        self.assertEqual(self.entry()["tag"], "v1")
+        self.assertEqual(len(report.errors), 1)
+        self.assertTrue(report.errors[0].startswith("jan-ru/gone: could not read releases:"))
+        self.assertTrue(report.failed)
+
+    def test_releases_json_is_not_a_measurement(self):
+        self.collect(FakeGh(releases=[release("v1")]), measurement())
+        self.assertTrue((self.history / "jan-ru/cap-tools/releases.json").exists())
+        latest = json.loads((self.history / "latest.json").read_text(encoding="utf-8"))
+        self.assertEqual([e["file"] for e in latest], [f"jan-ru/cap-tools/_repository/{measurement()['commit']}.json"])
+
+    def test_the_summary_lists_each_release_status(self):
+        api = FakeGh(releases=[release("edu-1"), release("v2", "2026-11-16T00:00:00Z")], unreleased={"edu-1": [], "v2": [sha(1)]})
+        report = self.collect(api, self.at_tag("edu-1", artifact="education"))
+        text = collect.summary(report)
+        self.assertIn("**Release status**", text)
+        self.assertIn("- cap-tools: v2, 1 commits since (repository)", text)
+        self.assertIn("- cap-tools · education: edu-1, 0 commits since (repository)", text)
+
+    def test_a_source_without_a_release_is_summarised_as_such(self):
+        self.assertIn("- cap-tools: no release", collect.summary(self.collect(FakeGh())))
 
 
 class Fetchers(unittest.TestCase):
