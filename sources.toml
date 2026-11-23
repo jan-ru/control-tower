@@ -26,7 +26,7 @@ releases = 10
 
 [[source]]
 # Public. Development moved back here from the private jan-ru/my-svelte-app-dev, archived on 2026-11-19 (its ADR-011).
+# Releases from tags through jan-ru/.github's shared workflow (its ADR-0001) since 2026.11.23, each carrying metrics.json.
 repo = "jan-ru/my-svelte-app"
-kind = "artifact"
-name = "metrics"
-branch = "main"
+kind = "release"
+releases = 10
