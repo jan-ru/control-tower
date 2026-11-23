@@ -1,10 +1,11 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-11-23
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0008: Keep each release's advisories current: the collector looks up the release's SBOM in OSV on every run
 
+- **Accepted:** 2026-11-23, in #17.
 - **Component:** [`scripts/collect.py`](../../scripts/collect.py), [`scripts/report.py`](../../scripts/report.py),
   [`sources.toml`](../../sources.toml), `<owner>/<repo>/advisories.json` on the `history` branch, each repository's
   release workflow
