@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "repo": "jan-ru/cap-tools",
+  "commit": "56ef3a63ceac17543d0f0eb96fdfc2d1399db09e",
+  "ref": "refs/tags/2026.11.22",
+  "measured_at": "2026-11-22T21:19:23Z",
+  "source": {
+    "run_url": "https://github.com/jan-ru/cap-tools/actions/runs/45070988657"
+  },
+  "quality": {
+    "tests": {
+      "passed": 1021,
+      "failed": 0,
+      "skipped": 27
+    }
+  },
+  "security": {
+    "vulnerabilities": {
+      "scanner": "npm-audit",
+      "critical": 2,
+      "high": 24,
+      "medium": 60,
+      "low": 2
+    }
+  },
+  "gates": [
+    {
+      "name": "maintainability",
+      "passed": true
+    },
+    {
+      "name": "lint",
+      "passed": true
+    },
+    {
+      "name": "build",
+      "passed": true
+    },
+    {
+      "name": "archi-bpmn-build",
+      "passed": true
+    },
+    {
+      "name": "cap-aas-build",
+      "passed": true
+    },
+    {
+      "name": "cap-oclif-build",
+      "passed": true
+    },
+    {
+      "name": "cap-aas-tests",
+      "passed": true
+    },
+    {
+      "name": "cap-cds-fiori-data",
+      "passed": true
+    },
+    {
+      "name": "quality-docs",
+      "passed": true
+    },
+    {
+      "name": "confluence-structure-tests",
+      "passed": true
+    },
+    {
+      "name": "analytics-core-tests",
+      "passed": true
+    },
+    {
+      "name": "wdi5-cap-cds-fiori",
+      "passed": true
+    }
+  ],
+  "packages": [
+    {
+      "name": "shared/duckdb"
+    },
+    {
+      "name": "shared/logger"
+    },
+    {
+      "name": "shared/middleware"
+    },
+    {
+      "name": "shared/analytics-core",
+      "quality": {
+        "tests": {
+          "passed": 43,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "cap_aas",
+      "quality": {
+        "coverage_pct": 81.4,
+        "tests": {
+          "passed": 908,
+          "failed": 0,
+          "skipped": 27
+        }
+      },
+      "extra": {
+        "maintainability_weighted_mi": 13.7
+      }
+    },
+    {
+      "name": "cap_cds_fiori",
+      "extra": {
+        "maintainability_weighted_mi": 25.1
+      }
+    },
+    {
+      "name": "cap_oclif_keycloack",
+      "extra": {
+        "maintainability_weighted_mi": 15.7
+      }
+    },
+    {
+      "name": "confluence_structure",
+      "quality": {
+        "tests": {
+          "passed": 70,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      "extra": {
+        "maintainability_weighted_mi": 20.9
+      }
+    },
+    {
+      "name": "duck_ui5",
+      "extra": {
+        "maintainability_weighted_mi": 29.6
+      }
+    },
+    {
+      "name": "analytics-dashboard",
+      "extra": {
+        "maintainability_weighted_mi": 55
+      }
+    },
+    {
+      "name": "analytics-dashboard-wc"
+    },
+    {
+      "name": "archi_bpmn",
+      "extra": {
+        "maintainability_weighted_mi": 44.9
+      }
+    }
+  ],
+  "extra": {
+    "maintainability_weighted_mi": 17.8,
+    "maintainability_rating": "D (difficult to maintain)",
+    "complexity_offenders": 22
+  }
+}

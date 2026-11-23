@@ -1,10 +1,10 @@
 [
   {
     "repo": "jan-ru/cap-tools",
-    "commit": "070d167b35435cec05c16698dcaf35c0ebbca673",
-    "ref": "refs/heads/main",
-    "measured_at": "2026-11-20T19:02:30Z",
-    "file": "jan-ru/cap-tools/_repository/070d167b35435cec05c16698dcaf35c0ebbca673.json"
+    "commit": "56ef3a63ceac17543d0f0eb96fdfc2d1399db09e",
+    "ref": "refs/tags/2026.11.22",
+    "measured_at": "2026-11-22T21:19:23Z",
+    "file": "jan-ru/cap-tools/_repository/56ef3a63ceac17543d0f0eb96fdfc2d1399db09e.json"
   },
   {
     "repo": "jan-ru/finance-tools",
@@ -24,9 +24,9 @@
   },
   {
     "repo": "jan-ru/my-svelte-app",
-    "commit": "2f6371da39d139daf5192c58913e118dbfe8700a",
+    "commit": "ca89ec7e19b987883c8f91474a86791743f64df5",
     "ref": "refs/heads/main",
-    "measured_at": "2026-11-20T21:25:21Z",
-    "file": "jan-ru/my-svelte-app/_repository/2f6371da39d139daf5192c58913e118dbfe8700a.json"
+    "measured_at": "2026-11-23T05:45:27Z",
+    "file": "jan-ru/my-svelte-app/_repository/ca89ec7e19b987883c8f91474a86791743f64df5.json"
   }
 ]
