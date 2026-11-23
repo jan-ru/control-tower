@@ -1,6 +1,6 @@
 # System health
 
-Generated 2026-11-23 06:52 UTC · 3 of 3 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
+Generated 2026-11-23 13:21 UTC · 3 of 3 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
 
 ## Needs attention
 
@@ -15,7 +15,7 @@ Generated 2026-11-23 06:52 UTC · 3 of 3 sources reporting · format [v1](https:
 | **cap-tools** | [2026-11-22](https://github.com/jan-ru/cap-tools/actions/runs/45070988657) · `56ef3a6` | ✅ 12 of 12 passed | _not measured_ | ✅ 1,021 passed, 0 failed, 27 skipped | 🔴 2 critical, 24 high <sub>npm-audit</sub> | _not measured_ |
 | **finance-tools · education** | [2026-11-22](https://github.com/jan-ru/finance-tools/actions/runs/45050397538) · `7298d25` | ❌ 0 of 1 passed | _not measured_ | _not measured_ | _not measured_ | _not measured_ |
 | **finance-tools · finance** | [2026-11-22](https://github.com/jan-ru/finance-tools/actions/runs/45045944867) · `6dad06e` | ❌ 0 of 1 passed | _not measured_ | _not measured_ | _not measured_ | _not measured_ |
-| **my-svelte-app** | [2026-11-23](https://github.com/jan-ru/my-svelte-app/actions/runs/45119555539) · `ca89ec7` | ✅ 1 of 1 passed | 99.1 % | ✅ 1,064 passed, 0 failed | ✅ 0 critical, 0 high <sub>npm-audit</sub> | 0.83 |
+| **my-svelte-app** | [2026-11-23](https://github.com/jan-ru/my-svelte-app/actions/runs/45182157109) · `78f2267` | ✅ 1 of 1 passed | 99.1 % | ✅ 1,068 passed, 0 failed | ✅ 0 critical, 0 high <sub>npm-audit</sub> | 0.94 |
 
 <sub>Coverage of the whole repository or artifact; per-package figures are in its section. Lighthouse: performance score of the measured page, 0 to 1. Advisory counts are comparable only between files from the same scanner.</sub>
 
@@ -23,10 +23,10 @@ Generated 2026-11-23 06:52 UTC · 3 of 3 sources reporting · format [v1](https:
 
 | Repository | Release | Published | Age | Commits since |
 |---|---|---|---|---|
-| cap-tools | [2026.11.22](https://github.com/jan-ru/cap-tools/releases/tag/2026.11.22) | 2026-11-22 | 0 days | 0 <sub>whole repository</sub> |
+| cap-tools | [2026.11.22](https://github.com/jan-ru/cap-tools/releases/tag/2026.11.22) | 2026-11-22 | 0 days | 1 <sub>whole repository</sub> |
 | finance-tools · education | [edu-2026.11.22](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.11.22) | 2026-11-22 | 0 days | 2 <sub>in its packages</sub> |
 | finance-tools · finance | [2026.11.22](https://github.com/jan-ru/finance-tools/releases/tag/2026.11.22) | 2026-11-22 | 0 days | 4 <sub>in its packages</sub> |
-| my-svelte-app | [2026.11.20](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.11.20) | 2026-11-20 | 2 days | 3 <sub>whole repository</sub> |
+| my-svelte-app | [2026.11.20](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.11.20) | 2026-11-20 | 2 days | 4 <sub>whole repository</sub> |
 
 ## cap-tools
 
@@ -181,24 +181,24 @@ Generated 2026-11-23 06:52 UTC · 3 of 3 sources reporting · format [v1](https:
 
 ## my-svelte-app
 
-`refs/heads/main` at `ca89ec7`, measured 2026-11-23 05:45 UTC
+`refs/heads/main` at `78f2267`, measured 2026-11-23 13:17 UTC
 
 | | |
 |---|---|
 | Coverage | 99.1 % |
-| Tests | ✅ 1,064 passed, 0 failed |
+| Tests | ✅ 1,068 passed, 0 failed |
 | Type errors | 0 |
 | Lint errors | 0 |
 | Advisories | 0 critical · 0 high · 4 medium · 0 low <sub>npm-audit</sub> |
 | Secrets found | _not measured_ |
-| Lighthouse | performance 0.83 · accessibility 1.00 · best practices 0.96 · seo 1.00 |
+| Lighthouse | performance 0.94 · accessibility 1.00 · best practices 0.96 · seo 1.00 |
 
 ## Trends
 
 ```mermaid
 xychart-beta
     title "my-svelte-app: line coverage (%)"
-    x-axis ["11-20", "11-23"]
+    x-axis ["11-20 21:25", "11-23 05:45", "11-23 13:17"]
     y-axis "coverage %" 97 --> 100
-    line [99, 99.1]
+    line [99, 99.1, 99.1]
 ```
