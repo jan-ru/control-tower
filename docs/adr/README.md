@@ -13,3 +13,4 @@ lists every ADR with the same status as its file.
 | ADR-0005 | Record how each repository is run: OpenSSF Scorecard results in `security.scorecard` | Accepted | [0005-openssf-scorecard.md](0005-openssf-scorecard.md) |
 | ADR-0006 | Show the results as one Markdown page, written by the collector to the history branch | Accepted | [0006-markdown-report.md](0006-markdown-report.md) |
 | ADR-0007 | Show each repository's release status: the latest release per artifact, its age and the commits since | Accepted | [0007-release-status.md](0007-release-status.md) |
+| ADR-0008 | Keep each release's advisories current: the collector looks up the release's SBOM in OSV on every run | Proposed | [0008-current-advisories.md](0008-current-advisories.md) |
