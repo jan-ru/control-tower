@@ -12,6 +12,11 @@
 
 release_overdue_days = 28
 
+# advisory_grace_days: the report flags a high advisory against a latest release once it was published in OSV more than
+# this many whole days ago; a critical one is flagged at once (docs/adr/0008-current-advisories.md). Left out, it is 14.
+
+advisory_grace_days = 14
+
 [[source]]
 # Releases from tags through jan-ru/.github's shared workflow (its ADR-0001), each carrying metrics.json.
 repo = "jan-ru/cap-tools"

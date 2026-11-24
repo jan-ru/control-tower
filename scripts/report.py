@@ -18,6 +18,13 @@ stored file for the trends. It fetches nothing and judges nothing beyond the rul
 
 "Releases" shows the status the collector stored in <owner>/<name>/releases.json, which it reads and does not refresh.
 
+Advisories (docs/adr/0008-current-advisories.md): where the collector stored <owner>/<name>/advisories.json for a
+repository and artifact, the Overview shows its current count, labelled osv, and the section lists each advisory beside
+the count measured at the tag. "Needs attention" then flags a critical advisory, a high one published more than
+`advisory_grace_days` ago (sources.toml, 14 when absent; counted from its publication in OSV), an SBOM that could not be
+read and each release in `missing_sbom`; the tag-time advisory flag is not raised for that row. Rows without it show
+`security.vulnerabilities` with its scanner, as before.
+
 Standard library only, Python 3.11+.
 """
 
@@ -27,6 +34,7 @@ import json
 import math
 import sys
 import tomllib
+import urllib.parse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -35,6 +43,8 @@ SCHEMA_URL = "https://github.com/jan-ru/system-health/blob/main/schema/metrics.v
 NM = "_not measured_"
 STALE_DAYS = 7
 OVERDUE_DAYS = 28  # the default of `release_overdue_days` in sources.toml
+GRACE_DAYS = 14  # the default of `advisory_grace_days` in sources.toml
+SEVERITIES = ("critical", "high", "medium", "low", "unscored")
 TREND_POINTS = 30  # the newest measurements a trend chart shows
 
 
@@ -89,6 +99,67 @@ def advisories_long(security: dict) -> str:
     return " · ".join(parts) + f" <sub>{cell(v['scanner'])}</sub>"
 
 
+Current = dict  # an entry of advisories.json, carrying its repo and the time it was checked
+
+
+def read_advisories(history: Path, listed: list[str]) -> tuple[dict[tuple[str, str | None], Current], list[dict]]:
+    """((repo, artifact) -> its current advisories, the releases without an SBOM), from each advisories.json stored."""
+    current, without_sbom = {}, []
+    for repo in listed:
+        path = history / repo / "advisories.json"
+        if not path.exists():
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for e in data["releases"]:
+            current[(repo, e.get("artifact"))] = {"repo": repo, "checked_at": data["checked_at"], **e}
+        without_sbom += [{"repo": repo, **m} for m in data.get("missing_sbom", [])]
+    return current, without_sbom
+
+
+def current_short(c: Current, now: datetime) -> str:
+    frozen = frozen_text(instant(c["checked_at"]), now)
+    if "error" in c:
+        return f"❌ SBOM of {cell(c['tag'])} unreadable{frozen}"
+    n = c["counts"]
+    mark = "🔴" if n["critical"] else "🟠" if n["high"] else "✅"
+    return f"{mark} {n['critical']} critical, {n['high']} high <sub>osv · {cell(c['tag'])}</sub>{frozen}"
+
+
+def current_long(c: Current, now: datetime) -> str:
+    frozen = frozen_text(instant(c["checked_at"]), now)
+    if "error" in c:
+        return f"❌ {cell(c['error'])}{frozen}"
+    unchecked = f", {num(c['not_checked'])} not checked" if c["not_checked"] else ""
+    counts = " · ".join(f"{c['counts'][s]} {s}" for s in SEVERITIES)
+    return f"{counts} <sub>osv, release {cell(c['tag'])}, {num(c['components'])} components{unchecked}</sub>{frozen}"
+
+
+def package_of(purl: str) -> str:
+    """`pkg:pypi/polars@1.35.2` as `polars 1.35.2`, `pkg:npm/%40scope/x@1` as `@scope/x 1`."""
+    path, _, version = purl.removeprefix("pkg:").partition("@")
+    name = urllib.parse.unquote(path.split("/", 1)[1] if "/" in path else path)
+    return f"{name} {urllib.parse.unquote(version)}"
+
+
+def advisories_table(c: Current, now: datetime) -> list[str]:
+    found = c.get("advisories") or []
+    if not found:
+        return []
+    out = [f"<details><summary>Advisories against {cell(c['tag'])}: {len(found)}</summary>", "",
+           "| Severity | Advisory | Package | Published |", "|---|---|---|---|"]
+    for a in found:
+        score = f" {a['score']:.1f}" if a.get("score") is not None else ""
+        aliases = f" <sub>{cell(', '.join(a['aliases']))}</sub>" if a.get("aliases") else ""
+        published = f"{instant(a['published']):%Y-%m-%d}, {days_text((now - instant(a['published'])).days)} ago" if a.get("published") else ""
+        link = f"[{cell(a['id'])}](https://osv.dev/vulnerability/{urllib.parse.quote(a['id'], safe='')})"
+        out.append(f"| {a['severity']}{score} | {link}{aliases} | {cell(package_of(a['purl']))} | {published} |")
+    v4 = sum(1 for a in found if a.get("unscored") == "cvss_v4_only")
+    if c["counts"]["unscored"]:
+        out += ["", f"<sub>Unscored: no CVSS v3 vector to score; {v4} of {c['counts']['unscored']} have only a CVSS v4 one "
+                "(docs/adr/0008-current-advisories.md).</sub>"]
+    return [*out, "", "</details>", ""]
+
+
 def gates_text(gates: list | None) -> str:
     if not gates:
         return NM
@@ -112,13 +183,32 @@ def extra_text(extra: dict) -> str:
     return ", ".join(f"{cell(k)} {cell(v)}" for k, v in extra.items())
 
 
-def attention(docs: list[dict], silent: list[str], now: datetime, releases: list[dict] | None = None, overdue_days: int = OVERDUE_DAYS,
-              without_metrics: list[dict] | None = None) -> list[str]:
+def current_flags(current: dict[tuple[str, str | None], Current], now: datetime, grace_days: int) -> list[str]:
     flags = []
+    for c in current.values():
+        name = label(c)
+        if "error" in c:
+            flags.append(f"❌ **{name}**: the SBOM of {cell(c['tag'])} could not be read, so its advisories are not checked")
+            continue
+        if c["counts"]["critical"]:
+            flags.append(f"🔴 **{name}**: {c['counts']['critical']} critical {'advisory' if c['counts']['critical'] == 1 else 'advisories'} "
+                         f"against {cell(c['tag'])} (osv)")
+        late = [a for a in c["advisories"] if a["severity"] == "high" and a.get("published")
+                and (now - instant(a["published"])).days > grace_days]
+        if late:
+            flags.append(f"🟠 **{name}**: {len(late)} high {'advisory' if len(late) == 1 else 'advisories'} against {cell(c['tag'])} "
+                         f"published more than {days_text(grace_days)} ago (osv)")
+    return flags
+
+
+def attention(docs: list[dict], silent: list[str], now: datetime, releases: list[dict] | None = None, overdue_days: int = OVERDUE_DAYS,
+              without_metrics: list[dict] | None = None, current: dict[tuple[str, str | None], Current] | None = None,
+              without_sbom: list[dict] | None = None, grace_days: int = GRACE_DAYS) -> list[str]:
+    flags = current_flags(current or {}, now, grace_days)
     for d in docs:
         name = label(d)
         v = d.get("security", {}).get("vulnerabilities")
-        if v and (v["critical"] or v["high"]):
+        if v and (v["critical"] or v["high"]) and (d["repo"], d.get("artifact")) not in (current or {}):  # osv's count replaces it
             flags.append(f"🔴 **{name}**: {v['critical']} critical and {v['high']} high advisories ({cell(v['scanner'])})")
         failed = [cell(g["name"]) for g in d.get("gates", []) if not g["passed"]]
         if failed:
@@ -135,6 +225,8 @@ def attention(docs: list[dict], silent: list[str], now: datetime, releases: list
             flags.append(f"⏰ **{label(r)}**: last release {cell(r['tag'])} was {age} days ago, {num(r['commits_since'])} commits since")
     for m in without_metrics or []:
         flags.append(f"⚪ **{m['repo'].split('/')[1]}**: release {cell(m['tag'])} published no metrics.json")
+    for m in without_sbom or []:
+        flags.append(f"⚪ **{m['repo'].split('/')[1]}**: release {cell(m['tag'])} published no sbom.cdx.json")
     for repo in silent:
         flags.append(f"⚪ **{repo.split('/')[1]}**: listed in `sources.toml`, nothing published yet")
     return flags
@@ -188,19 +280,23 @@ def releases_section(releases: dict[str, Checked | None], now: datetime) -> list
     return [*out, ""]
 
 
-def section(d: dict) -> list[str]:
+def section(d: dict, current: Current | None = None, now: datetime | None = None) -> list[str]:
     q, s, p = d.get("quality", {}), d.get("security", {}), d.get("performance", {})
+    now = now or datetime.now(timezone.utc)
     out = [f"## {label(d)}", "", f"`{d['ref']}` at `{d['commit'][:7]}`, measured {instant(d['measured_at']):%Y-%m-%d %H:%M} UTC", ""]
     rows = [
         ("Coverage", coverage_text(q)),
         ("Tests", tests_text(q)),
         ("Type errors", count_text(q, "type_errors")),
         ("Lint errors", count_text(q, "lint_errors")),
-        ("Advisories", advisories_long(s)),
+        *([("Advisories", current_long(current, now)), ("Advisories at measurement", advisories_long(s))] if current
+          else [("Advisories", advisories_long(s))]),
         ("Secrets found", NM if "secrets_found" not in s else num(s["secrets_found"])),
         ("Lighthouse", lighthouse_long(p)),
     ]
     out += ["| | |", "|---|---|", *[f"| {k} | {v} |" for k, v in rows], ""]
+    if current:
+        out += advisories_table(current, now)
     gates = d.get("gates", [])
     if len(gates) > 1:
         out += [f"<details><summary>Gates: {gates_text(gates)}</summary>", ""]
@@ -266,7 +362,7 @@ def trends(history: Path, keys: list[str]) -> list[str]:
     return out
 
 
-def render(history: Path, sources: list[dict], now: datetime, overdue_days: int = OVERDUE_DAYS) -> str:
+def render(history: Path, sources: list[dict], now: datetime, overdue_days: int = OVERDUE_DAYS, grace_days: int = GRACE_DAYS) -> str:
     latest = json.loads((history / "latest.json").read_text(encoding="utf-8")) if (history / "latest.json").exists() else []
     entries = sorted(latest, key=lambda e: e["file"])
     docs = [json.loads((history / e["file"]).read_text(encoding="utf-8")) for e in entries]
@@ -281,7 +377,8 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
     releases = read_releases(history, listed)
     released = [e for checked in releases.values() for e in (checked[1] if checked else [])]
     without_metrics = [m for checked in releases.values() for m in (checked[2] if checked else [])]
-    flags = attention(docs, silent, now, released, overdue_days, without_metrics)
+    current, without_sbom = read_advisories(history, listed)
+    flags = attention(docs, silent, now, released, overdue_days, without_metrics, current, without_sbom, grace_days)
     out += ["## Needs attention", "", *([f"- {f}" for f in flags] or ["Nothing."]), ""]
 
     out += ["## Overview", "",
@@ -292,18 +389,26 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
         day = f"{instant(d['measured_at']):%Y-%m-%d}"
         run = d.get("source", {}).get("run_url")
         measured = f"[{day}]({run})" if run else day
+        c = current.get((d["repo"], d.get("artifact")))
+        advisories = current_short(c, now) if c else advisories_short(s)
         out.append(f"| **{label(d)}** | {measured} · `{d['commit'][:7]}` | {gates_text(d.get('gates'))} | "
-                   f"{coverage_text(q)} | {tests_text(q)} | {advisories_short(s)} | {lighthouse_short(p)} |")
+                   f"{coverage_text(q)} | {tests_text(q)} | {advisories} | {lighthouse_short(p)} |")
     for repo in silent:
         out.append(f"| {repo.split('/')[1]} | _nothing published yet_ | | | | | |")
+    tag_time = any((d["repo"], d.get("artifact")) not in current and "vulnerabilities" in d.get("security", {}) for d in docs)
+    note = []
+    if current:
+        note.append("Advisories marked osv are current: looked up in OSV for the latest release's SBOM on every collection.")
+    if tag_time:
+        note.append(("The other advisory counts are" if current else "Advisory counts are") +
+                    " as measured, comparable only between files from the same scanner.")
     out += ["", "<sub>Coverage of the whole repository or artifact; per-package figures are in its section. "
-            "Lighthouse: performance score of the measured page, 0 to 1. Advisory counts are comparable only between "
-            "files from the same scanner.</sub>", ""]
+            "Lighthouse: performance score of the measured page, 0 to 1." + "".join(f" {n}" for n in note) + "</sub>", ""]
 
     out += releases_section(releases, now)
 
     for d in docs:
-        out += section(d)
+        out += section(d, current.get((d["repo"], d.get("artifact"))), now)
     out += trends(history, [Path(e["file"]).parent.as_posix() for e in entries])
     return "\n".join(out).rstrip("\n") + "\n"
 
@@ -311,7 +416,8 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
 def main() -> int:
     history = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "history"
     config = tomllib.loads((ROOT / "sources.toml").read_text(encoding="utf-8"))
-    text = render(history, config["source"], datetime.now(timezone.utc), config.get("release_overdue_days", OVERDUE_DAYS))
+    text = render(history, config["source"], datetime.now(timezone.utc), config.get("release_overdue_days", OVERDUE_DAYS),
+                  config.get("advisory_grace_days", GRACE_DAYS))
     history.mkdir(parents=True, exist_ok=True)
     (history / "REPORT.md").write_text(text, encoding="utf-8")
     print(f"Wrote {history / 'REPORT.md'}")

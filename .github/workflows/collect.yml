@@ -12,6 +12,9 @@ name: Collect metrics
 #
 # The release status (docs/adr/0007-release-status.md) reads releases, branches and commits with the same token:
 # already granted (Contents: read, Metadata: read); newly needed: none.
+#
+# The current advisories (docs/adr/0008-current-advisories.md) read each latest release's sbom.cdx.json with the same
+# token and send its purls, and nothing else, to api.osv.dev, which needs no account. Newly needed: none.
 on:
   schedule:
     - cron: "30 6 * * *" # daily, 06:30 UTC
