@@ -17,6 +17,12 @@ release_overdue_days = 28
 
 advisory_grace_days = 14
 
+# dora_window_days, fix_release_days: the Performance section's window, and how many days after a release the artifact's
+# next one counts as a fix release (docs/adr/0010-delivery-performance.md). Left out, they are 90 and 2.
+
+dora_window_days = 90
+fix_release_days = 2
+
 [[source]]
 # Releases from tags through jan-ru/.github's shared workflow (its ADR-0001), each carrying metrics.json.
 repo = "jan-ru/cap-tools"

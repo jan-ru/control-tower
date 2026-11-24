@@ -54,8 +54,10 @@ class FakeGh:
     Like GitHub, it lists at most `page_size` commits per compare page and answers 404 for a path it does not have.
     """
 
-    def __init__(self, repo=None, branch="main", releases=(), unreleased=None, files=None, paths=(), page_size=100, max_listed=None):
+    def __init__(self, repo=None, branch="main", releases=(), unreleased=None, files=None, paths=(), page_size=100, max_listed=None,
+                 between=None):
         self.repo, self.branch, self.releases = repo, branch, list(releases)
+        self.between = between or {}  # (base tag, head tag) -> the (SHA, committer date) of the commits in head only
         self.unreleased = unreleased or {}  # tag -> the SHAs of the commits after it, oldest first
         self.files = files or {}  # SHA -> the file names it touches
         self.paths, self.page_size, self.max_listed = set(paths), page_size, max_listed  # max_listed: compare never lists more
@@ -87,9 +89,15 @@ class FakeGh:
     def compare(self, rest):
         spec, query = rest.split("?")
         tag = urllib.parse.unquote(spec.split("...")[0])
-        assert urllib.parse.unquote(spec.split("...")[1]) == self.branch
+        head = urllib.parse.unquote(spec.split("...")[1])
         params = urllib.parse.parse_qs(query)
         size, page = min(int(params["per_page"][0]), self.page_size), int(params["page"][0])
+        if head != self.branch:  # two tags: the release's commits (ADR-0010)
+            self.compare_calls[(tag, head)] = self.compare_calls.get((tag, head), 0) + 1
+            commits = self.between.get((tag, head), [])
+            listed = commits[: self.max_listed][(page - 1) * size : page * size]
+            return json.dumps({"ahead_by": len(commits),
+                               "commits": [{"sha": c, "commit": {"committer": {"date": d}}} for c, d in listed]}).encode()
         shas = self.unreleased.get(tag, [])
         self.compare_calls[tag] = self.compare_calls.get(tag, 0) + 1
         assert self.compare_calls[tag] < 20, "a compare loop that does not end"
@@ -97,7 +105,14 @@ class FakeGh:
         return json.dumps({"ahead_by": len(shas), "commits": [{"sha": s} for s in listed]}).encode()
 
     def compares(self):
-        return [c for c in self.calls if "/compare/" in c]
+        """The compares against the branch (ADR-0007); those between two tags are in between_compares."""
+        return [c for c in self.calls if "/compare/" in c and self.against_branch(c)]
+
+    def between_compares(self):
+        return [c for c in self.calls if "/compare/" in c and not self.against_branch(c)]
+
+    def against_branch(self, call):
+        return urllib.parse.unquote(call.split("?")[0].split("...")[1]) == self.branch
 
     def commit_calls(self):
         return [c for c in self.calls if "/commits/" in c]
@@ -786,6 +801,124 @@ class Advisories(unittest.TestCase):
         api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom("pkg:pypi/a@1.0")})
         report = self.collect(api, FakeOsv({"pkg:pypi/a@1.0": [vuln("GHSA-1", vector=HIGH)]}), self.at_tag("v1", artifact="finance"))
         self.assertIn("- cap-tools · finance: v1, 1 components: 0 critical, 1 high, 0 medium, 0 low, 0 unscored", collect.summary(report))
+
+
+class Deliveries(unittest.TestCase):
+    """Each artifact's delivery history (docs/adr/0010-delivery-performance.md)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.history = Path(self.tmp.name) / "history"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def collect(self, api, *stored, expect_errors=False):
+        fetchers = {"fake": lambda _s: [candidate(m) for m in stored]}
+        report = collect.collect([{"repo": "jan-ru/cap-tools", "kind": "fake"}], self.history, fetchers, passes, api=api, now=NOW,
+                                 osv=lambda *_a: {"results": []})
+        if not expect_errors:
+            self.assertEqual(report.errors, [])
+        return report
+
+    def at_tag(self, tag, n, **over) -> dict:
+        return measurement(ref=f"refs/tags/{tag}", commit=sha(900 + n), **over)
+
+    def stored(self) -> dict:
+        return json.loads((self.history / "jan-ru/cap-tools/deliveries.json").read_text(encoding="utf-8"))
+
+    def test_lead_time_runs_from_each_commits_committer_date_to_the_release(self):
+        api = FakeGh(releases=[release("v2", "2026-11-18T12:00:00Z"), release("v1", "2026-11-10T12:00:00Z")],
+                     between={("v1", "v2"): [(sha(1), "2026-11-17T12:00:00Z"), (sha(2), "2026-11-18T06:00:00Z")]})
+        self.collect(api, self.at_tag("v1", 1), self.at_tag("v2", 2))
+        self.assertEqual(self.stored()["releases"], [
+            {"tag": "v1", "published_at": "2026-11-10T12:00:00Z"},
+            {"tag": "v2", "published_at": "2026-11-18T12:00:00Z", "previous": "v1", "commits": 2, "counted": "repository",
+             "lead_time_hours": [24.0, 6.0]},
+        ])
+        self.assertEqual(self.stored()["checked_at"], "2026-11-20T12:00:00Z")
+
+    def test_each_artifact_compares_with_its_own_previous_release_and_counts_its_packages(self):
+        packages = [{"name": "edu"}]
+        api = FakeGh(releases=[release("edu-2", "2026-11-18T00:00:00Z"), release("fin-1", "2026-11-15T00:00:00Z"),
+                               release("edu-1", "2026-11-12T00:00:00Z")],
+                     between={("edu-1", "edu-2"): [(sha(1), "2026-11-17T00:00:00Z"), (sha(2), "2026-11-16T00:00:00Z")]},
+                     paths={"edu"}, files={sha(1): ["edu/a.py"], sha(2): ["fin/b.py"]})
+        self.collect(api, self.at_tag("edu-1", 1, artifact="education", packages=packages),
+                     self.at_tag("edu-2", 2, artifact="education", packages=packages), self.at_tag("fin-1", 3, artifact="finance"))
+        entries = {(e["artifact"], e["tag"]): e for e in self.stored()["releases"]}
+        self.assertEqual(entries[("education", "edu-2")]["previous"], "edu-1")
+        self.assertEqual((entries[("education", "edu-2")]["commits"], entries[("education", "edu-2")]["counted"]), (1, "paths"))
+        self.assertEqual(entries[("education", "edu-2")]["lead_time_hours"], [24.0])
+        self.assertNotIn("previous", entries[("finance", "fin-1")])  # its first release
+
+    def test_a_package_that_is_no_path_counts_every_commit(self):
+        packages = [{"name": "gone"}]
+        api = FakeGh(releases=[release("v2", "2026-11-18T00:00:00Z"), release("v1", "2026-11-10T00:00:00Z")],
+                     between={("v1", "v2"): [(sha(1), "2026-11-17T00:00:00Z")]})
+        self.collect(api, self.at_tag("v1", 1, artifact="a", packages=packages), self.at_tag("v2", 2, artifact="a", packages=packages))
+        self.assertEqual(self.stored()["releases"][1]["counted"], "repository")
+
+    def test_releases_before_the_first_with_a_file_and_without_one_are_not_counted(self):
+        api = FakeGh(releases=[release("v3", "2026-11-19T00:00:00Z"), release("v2", "2026-11-18T00:00:00Z"),
+                               release("v0", "2026-10-01T00:00:00Z")])
+        self.collect(api, self.at_tag("v2", 2))
+        self.assertEqual([e["tag"] for e in self.stored()["releases"]], ["v2"])
+
+    def test_a_stored_entry_is_reused_and_costs_no_compare(self):
+        api = FakeGh(releases=[release("v2", "2026-11-18T00:00:00Z"), release("v1", "2026-11-10T00:00:00Z")],
+                     between={("v1", "v2"): [(sha(1), "2026-11-17T00:00:00Z")]})
+        self.collect(api, self.at_tag("v1", 1), self.at_tag("v2", 2))
+        self.assertEqual(len(api.between_compares()), 1)
+        self.collect(api)
+        self.assertEqual(len(api.between_compares()), 1)
+        self.assertEqual(self.stored()["releases"][1]["lead_time_hours"], [24.0])
+
+    def test_an_entry_is_recomputed_when_its_previous_release_changed(self):
+        api = FakeGh(releases=[release("v3", "2026-11-19T00:00:00Z"), release("v2", "2026-11-18T00:00:00Z"), release("v1", "2026-11-10T00:00:00Z")],
+                     between={("v2", "v3"): [(sha(1), "2026-11-18T12:00:00Z")], ("v1", "v3"): [(sha(1), "2026-11-18T12:00:00Z"), (sha(2), "2026-11-11T00:00:00Z")]})
+        self.collect(api, self.at_tag("v1", 1), self.at_tag("v2", 2), self.at_tag("v3", 3))
+        api.releases = [r for r in api.releases if r["tag_name"] != "v2"]  # v2's release was deleted
+        self.collect(api)
+        v3 = self.stored()["releases"][-1]
+        self.assertEqual((v3["previous"], v3["commits"]), ("v1", 2))
+
+    def test_a_compare_over_several_pages_is_read_to_the_end(self):
+        commits = [(sha(i), "2026-11-17T12:00:00Z") for i in range(1, 6)]
+        api = FakeGh(releases=[release("v2", "2026-11-18T12:00:00Z"), release("v1", "2026-11-10T12:00:00Z")],
+                     between={("v1", "v2"): commits}, page_size=2)
+        self.collect(api, self.at_tag("v1", 1), self.at_tag("v2", 2))
+        self.assertEqual(self.stored()["releases"][1]["commits"], 5)
+        self.assertEqual(len(api.between_compares()), 3)
+
+    def test_a_compare_that_lists_fewer_commits_than_ahead_by_counts_every_commit(self):
+        packages = [{"name": "edu"}]
+        api = FakeGh(releases=[release("v2", "2026-11-18T12:00:00Z"), release("v1", "2026-11-10T12:00:00Z")],
+                     between={("v1", "v2"): [(sha(1), "2026-11-17T12:00:00Z"), (sha(2), "2026-11-17T12:00:00Z")]},
+                     paths={"edu"}, files={sha(1): ["edu/a"], sha(2): ["other"]}, max_listed=1)
+        self.collect(api, self.at_tag("v1", 1, artifact="a", packages=packages), self.at_tag("v2", 2, artifact="a", packages=packages))
+        entry = self.stored()["releases"][1]
+        self.assertEqual((entry["commits"], entry["counted"]), (2, "repository"))
+
+    def test_when_a_compare_fails_the_old_file_stays_and_the_run_fails(self):
+        api = FakeGh(releases=[release("v2", "2026-11-18T00:00:00Z"), release("v1", "2026-11-10T00:00:00Z")],
+                     between={("v1", "v2"): [(sha(1), "2026-11-17T00:00:00Z")]})
+        self.collect(api, self.at_tag("v1", 1), self.at_tag("v2", 2))
+        before = (self.history / "jan-ru/cap-tools/deliveries.json").read_text(encoding="utf-8")
+        api.releases.insert(0, release("v3", "2026-11-19T00:00:00Z"))
+
+        class Broken(FakeGh):
+            def compare(self, rest):
+                if "...v3" in rest:
+                    raise collect.GhError(1, ["gh", "api", "x"], stderr=b"gh: Server Error (HTTP 502)")
+                return super().compare(rest)
+
+        broken = Broken(releases=api.releases, between=api.between)
+        report = self.collect(broken, self.at_tag("v3", 3), expect_errors=True)
+        self.assertEqual((self.history / "jan-ru/cap-tools/deliveries.json").read_text(encoding="utf-8"), before)
+        self.assertEqual(len(report.errors), 1)
+        self.assertIn("could not read its delivery history", report.errors[0])
+        self.assertIn("HTTP 502", report.errors[0])
 
 
 class Fetchers(unittest.TestCase):

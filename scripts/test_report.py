@@ -493,5 +493,103 @@ class Report(unittest.TestCase):
                 self.assertIn(f"## {report.label(data)}", report.render(history, SOURCES, NOW))
 
 
+class Performance(unittest.TestCase):
+    """The Performance section (docs/adr/0010-delivery-performance.md)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.history = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def deliveries(self, entries, repo="jan-ru/cap-tools", checked_at="2026-11-20T06:00:00Z"):
+        path = self.history / repo / "deliveries.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"repo": repo, "checked_at": checked_at, "releases": entries}), encoding="utf-8")
+
+    def section(self, **kw):
+        text = report.render(self.history, SOURCES, NOW, **kw)
+        return text.split("## Performance")[1].split("\n## ")[0]
+
+    def row(self, section, name):
+        return next(line for line in section.splitlines() if line.startswith(f"| {name} |"))
+
+    def test_figures_over_the_window_with_a_median_lead_time_and_fix_releases(self):
+        self.deliveries([
+            {"tag": "t1", "published_at": "2026-11-01T12:00:00Z"},
+            {"tag": "t2", "published_at": "2026-11-02T12:00:00Z", "previous": "t1", "commits": 3, "counted": "repository",
+             "lead_time_hours": [2.0, 4.0, 30.0]},  # one day after t1: t1 was followed by a fix release
+            {"tag": "t3", "published_at": "2026-11-10T12:00:00Z", "previous": "t2", "commits": 2, "counted": "repository",
+             "lead_time_hours": [10.0, 100.0]},
+        ])
+        row = self.row(self.section(), "cap-tools")
+        self.assertIn("| 3 |", row)
+        self.assertIn("10.0 h <sub>5 commits</sub>", row)  # the median of 2, 4, 10, 30, 100
+        self.assertIn("1 of 3 settled <sub>33 %</sub>", row)
+        self.assertIn("since 2026-11-01", row)
+
+    def test_a_release_younger_than_the_fix_window_without_a_next_one_is_not_settled(self):
+        self.deliveries([{"tag": "t1", "published_at": "2026-11-19T12:00:00Z"}])
+        row = self.row(self.section(), "cap-tools")
+        self.assertIn("| 1 |", row)
+        self.assertIn("— <sub>none settled yet</sub>", row)
+        self.assertIn("— <sub>needs two releases</sub>", row)
+
+    def test_releases_before_the_window_are_left_out_and_a_full_window_is_named(self):
+        self.deliveries([
+            {"tag": "old", "published_at": "2026-07-01T12:00:00Z"},
+            {"tag": "new", "published_at": "2026-11-10T12:00:00Z", "previous": "old", "commits": 1, "counted": "repository",
+             "lead_time_hours": [72.0]},
+        ])
+        row = self.row(self.section(), "cap-tools")
+        self.assertIn("| 1 |", row)
+        self.assertIn("3.0 days <sub>1 commit</sub>", row)
+        self.assertIn("last 90 days", row)
+        self.assertIn("0 of 1 settled <sub>0 %</sub>", row)
+
+    def test_the_settings_change_the_window_and_the_fix_releases(self):
+        self.deliveries([
+            {"tag": "t1", "published_at": "2026-11-01T12:00:00Z"},
+            {"tag": "t2", "published_at": "2026-11-05T12:00:00Z", "previous": "t1", "commits": 1, "counted": "repository",
+             "lead_time_hours": [1.0]},
+        ])
+        row = self.row(self.section(window_days=18, fix_days=5), "cap-tools")
+        self.assertIn("| 1 |", row)  # the window starts on 2026-11-02, after t1
+        self.assertIn("last 18 days", row)
+        self.assertIn("1.0 h <sub>1 commit</sub>", row)
+        self.assertIn("1 of 2 settled", self.row(self.section(window_days=30, fix_days=5), "cap-tools"))  # t2 came 4 days after t1
+        self.assertIn("0 of 2 settled", self.row(self.section(window_days=30), "cap-tools"))  # not within the default 2 days
+        # only t2 is in the window; it is 15 days old with no next release, so it is settled and was not fixed
+        self.assertIn("0 of 1 settled", row)
+
+    def test_each_artifact_has_its_own_row_with_its_lighthouse_score(self):
+        self.deliveries([{"artifact": "education", "tag": "e1", "published_at": "2026-11-01T12:00:00Z"},
+                         {"artifact": "finance", "tag": "f1", "published_at": "2026-11-02T12:00:00Z"}], repo="jan-ru/finance-tools")
+        path = collect.target(self.history, measurement(repo="jan-ru/finance-tools", artifact="finance",
+                                                        performance={"lighthouse": {"performance": 0.91}}))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(measurement(repo="jan-ru/finance-tools", artifact="finance",
+                                               performance={"lighthouse": {"performance": 0.91}})), encoding="utf-8")
+        collect.write_latest(self.history)
+        section = self.section()
+        self.assertIn(f"| {report.NM} |", self.row(section, "finance-tools · education"))
+        self.assertTrue(self.row(section, "finance-tools · finance").endswith("| 0.91 |"))
+
+    def test_a_file_the_collector_has_not_refreshed_is_marked(self):
+        self.deliveries([{"tag": "t1", "published_at": "2026-11-01T12:00:00Z"}], checked_at="2026-11-17T06:00:00Z")
+        self.assertIn("checked 3 days ago", self.row(self.section(), "cap-tools"))
+
+    def test_without_any_history_the_section_says_so_and_nothing_is_flagged(self):
+        text = report.render(self.history, SOURCES, NOW)
+        self.assertIn("No delivery history collected yet", text)
+        self.deliveries([{"tag": "t1", "published_at": "2026-11-01T12:00:00Z"},
+                         {"tag": "t2", "published_at": "2026-11-02T00:00:00Z", "previous": "t1", "commits": 1,
+                          "counted": "repository", "lead_time_hours": [500.0]}])
+        attention = report.render(self.history, SOURCES, NOW).split("## Needs attention")[1].split("## Overview")[0]
+        self.assertNotIn("fix release", attention)
+        self.assertNotIn("lead time", attention.lower())
+
+
 if __name__ == "__main__":
     unittest.main()

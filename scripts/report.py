@@ -20,6 +20,11 @@ stored file for the trends. It fetches nothing and judges nothing beyond the rul
 overall score is shown and never ranked, the checks that reward a second reviewer are marked not actionable, and a
 Scorecard version change between a repository's last two results is noted.
 
+"Performance" shows each artifact's delivery figures, computed here from the deliveries.json the collector stored
+(docs/adr/0010-delivery-performance.md): its releases in the last `dora_window_days` (sources.toml, 90), the median lead
+time of their commits, and how many settled releases were followed by a fix release within `fix_release_days` (2), next
+to its Lighthouse score. Nothing there is flagged.
+
 "Releases" shows the status the collector stored in <owner>/<name>/releases.json, which it reads and does not refresh.
 
 Advisories (docs/adr/0008-current-advisories.md): where the collector stored <owner>/<name>/advisories.json for a
@@ -36,6 +41,7 @@ from __future__ import annotations
 
 import json
 import math
+import statistics
 import sys
 import tomllib
 import urllib.parse
@@ -48,6 +54,8 @@ NM = "_not measured_"
 STALE_DAYS = 7
 OVERDUE_DAYS = 28  # the default of `release_overdue_days` in sources.toml
 GRACE_DAYS = 14  # the default of `advisory_grace_days` in sources.toml
+WINDOW_DAYS = 90  # the default of `dora_window_days` in sources.toml
+FIX_DAYS = 2  # the default of `fix_release_days` in sources.toml
 SEVERITIES = ("critical", "high", "medium", "low", "unscored")
 TREND_POINTS = 30  # the newest measurements a trend chart shows
 
@@ -345,6 +353,71 @@ def releases_section(releases: dict[str, Checked | None], now: datetime) -> list
     return [*out, ""]
 
 
+def read_deliveries(history: Path, listed: list[str]) -> dict[str, tuple[datetime, list[dict]]]:
+    """repo -> (when checked, its delivery entries, each carrying its repo), for each deliveries.json stored."""
+    found = {}
+    for repo in listed:
+        path = history / repo / "deliveries.json"
+        if path.exists():
+            data = json.loads(path.read_text(encoding="utf-8"))
+            found[repo] = (instant(data["checked_at"]), [{"repo": repo, **e} for e in data["releases"]])
+    return found
+
+
+def lead_text(hours: float) -> str:
+    return f"{hours:.1f} h" if hours < 48 else f"{hours / 24:.1f} days"
+
+
+def delivery(entries: list[dict], now: datetime, window_days: int, fix_days: int) -> dict:
+    """One artifact's figures over the window (ADR-0010): releases, median lead time, fix releases among settled ones."""
+    ordered = sorted(entries, key=lambda e: instant(e["published_at"]))
+    start = now - timedelta(days=window_days)
+    leads, releases, fixed, settled = [], 0, 0, 0
+    for i, e in enumerate(ordered):
+        published = instant(e["published_at"])
+        if published < start:
+            continue
+        releases += 1
+        leads += e.get("lead_time_hours", [])
+        following = instant(ordered[i + 1]["published_at"]) if i + 1 < len(ordered) else None
+        if following is not None or now - published > timedelta(days=fix_days):
+            settled += 1
+            fixed += following is not None and following - published <= timedelta(days=fix_days)
+    first = instant(ordered[0]["published_at"])
+    return {"releases": releases, "lead": statistics.median(leads) if leads else None, "commits": len(leads),
+            "fixed": fixed, "settled": settled, "since": max(start, first), "full": first <= start}
+
+
+def performance_section(deliveries: dict[str, tuple[datetime, list[dict]]], docs: list[dict], now: datetime,
+                        window_days: int, fix_days: int) -> list[str]:
+    out = ["## Performance", ""]
+    by_artifact: dict[tuple[str, str | None], list[dict]] = {}
+    checked: dict[str, datetime] = {}
+    for repo, (checked_at, entries) in deliveries.items():
+        checked[repo] = checked_at
+        for e in entries:
+            by_artifact.setdefault((repo, e.get("artifact")), []).append(e)
+    if not by_artifact:
+        return [*out, "No delivery history collected yet (docs/adr/0010-delivery-performance.md).", ""]
+    lighthouse = {(d["repo"], d.get("artifact")): lighthouse_short(d.get("performance", {})) for d in docs}
+    out += ["| Repository | Releases | Lead time, median | Fix releases | Over | Lighthouse |", "|---|---|---|---|---|---|"]
+    for key in sorted(by_artifact, key=lambda k: (k[0], k[1] is not None, k[1] or "")):
+        entries = by_artifact[key]
+        f = delivery(entries, now, window_days, fix_days)
+        lead = f"{lead_text(f['lead'])} <sub>{num(f['commits'])} {'commit' if f['commits'] == 1 else 'commits'}</sub>" if f["lead"] is not None \
+            else "— <sub>needs two releases</sub>"
+        fixes = "— <sub>none settled yet</sub>" if not f["settled"] else \
+            f"{f['fixed']} of {f['settled']} settled <sub>{100 * f['fixed'] / f['settled']:.0f} %</sub>"
+        over = f"last {days_text(window_days)}" if f["full"] else f"since {f['since']:%Y-%m-%d}"
+        out.append(f"| {label(entries[0])} | {num(f['releases'])} | {lead} | {fixes} | {over}{frozen_text(checked[key[0]], now)} | "
+                   f"{lighthouse.get(key, NM)} |")
+    return [*out, "", f"<sub>DORA's keys with release in place of deployment, from each artifact's releases since its first with a "
+            f"metrics.json (docs/adr/0010-delivery-performance.md). Lead time: from a commit's committer date to its release, "
+            f"the median over the window's commits. A fix release is the artifact's next release within {days_text(fix_days)}; a "
+            f"release is settled once it is older than that or has a next one. Time to restore is left out: nothing records an "
+            f"incident. Shown, never rated against DORA's bands.</sub>", ""]
+
+
 def section(d: dict, current: Current | None = None, now: datetime | None = None) -> list[str]:
     q, s, p = d.get("quality", {}), d.get("security", {}), d.get("performance", {})
     now = now or datetime.now(timezone.utc)
@@ -428,7 +501,8 @@ def trends(history: Path, keys: list[str]) -> list[str]:
     return out
 
 
-def render(history: Path, sources: list[dict], now: datetime, overdue_days: int = OVERDUE_DAYS, grace_days: int = GRACE_DAYS) -> str:
+def render(history: Path, sources: list[dict], now: datetime, overdue_days: int = OVERDUE_DAYS, grace_days: int = GRACE_DAYS,
+           window_days: int = WINDOW_DAYS, fix_days: int = FIX_DAYS) -> str:
     latest = json.loads((history / "latest.json").read_text(encoding="utf-8")) if (history / "latest.json").exists() else []
     entries = sorted(latest, key=lambda e: e["file"])
     docs = [json.loads((history / e["file"]).read_text(encoding="utf-8")) for e in entries]
@@ -473,6 +547,7 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
             "Lighthouse: performance score of the measured page, 0 to 1." + "".join(f" {n}" for n in note) + "</sub>", ""]
 
     out += releases_section(releases, now)
+    out += performance_section(read_deliveries(history, listed), docs, now, window_days, fix_days)
     out += scorecard_section(history, docs, [Path(e["file"]).parent.as_posix() for e in entries])
 
     for d in docs:
@@ -485,7 +560,8 @@ def main() -> int:
     history = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "history"
     config = tomllib.loads((ROOT / "sources.toml").read_text(encoding="utf-8"))
     text = render(history, config["source"], datetime.now(timezone.utc), config.get("release_overdue_days", OVERDUE_DAYS),
-                  config.get("advisory_grace_days", GRACE_DAYS))
+                  config.get("advisory_grace_days", GRACE_DAYS), config.get("dora_window_days", WINDOW_DAYS),
+                  config.get("fix_release_days", FIX_DAYS))
     history.mkdir(parents=True, exist_ok=True)
     (history / "REPORT.md").write_text(text, encoding="utf-8")
     print(f"Wrote {history / 'REPORT.md'}")
