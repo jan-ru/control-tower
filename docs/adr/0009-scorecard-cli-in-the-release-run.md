@@ -1,11 +1,11 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-11-24
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0009: Run Scorecard's command-line tool in each release run, against the repository as it is then
 
-- **Proposed:** 2026-11-24.
+- **Accepted:** 2026-11-24, by the maintainer, in #20.
 - **Component:** each repository's release run (the job that writes `metrics.json`), the `security.scorecard` object of
   [ADR-0005](0005-openssf-scorecard.md)
 - **Replaces** one rule of ADR-0005, "Measured in the repository, in the metrics run". The rest of ADR-0005 (the
