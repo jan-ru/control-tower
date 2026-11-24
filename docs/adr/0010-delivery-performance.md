@@ -1,11 +1,11 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-11-24
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0010: Show delivery performance per artifact, computed from its releases: frequency, lead time and fix releases
 
-- **Proposed:** 2026-11-24.
+- **Accepted:** 2026-11-24, by the maintainer, in #21.
 - **Component:** [`scripts/collect.py`](../../scripts/collect.py), [`scripts/report.py`](../../scripts/report.py),
   [`sources.toml`](../../sources.toml), `<owner>/<repo>/deliveries.json` on the `history` branch
 
