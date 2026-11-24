@@ -31,9 +31,8 @@ current tree), with its default rules and no allowlist:
 Four things follow:
 
 - **A real secret did reach `main`**, in a private repository, and stayed there unnoticed. Nothing in any gate looks
-  for one. The key is revoked, and cap-tools#216 removed the file.
-- **Most findings are false positives.** A count with no allowlist
-  would never be 0 and would soon be ignored, so each repository needs a reviewed list of what is not a secret before
+  for one. cap-tools#216 removed the file; the key itself has to be revoked, because it stays in the history.
+- **Most findings are false positives.** A count with no allowlist would never be 0 and would soon be ignored, so each repository needs a reviewed list of what is not a secret before
   the count means anything.
 - **The history is a different question from the tree.** A secret in an old commit is not in the release, but it is
   readable by anyone who can read the repository, so the fix is to revoke it. Rewriting the history would break every
@@ -50,8 +49,14 @@ Four things follow:
    the gates in finance-tools and cap-tools) runs
    `gitleaks git --redact --log-opts="<base sha>..<head sha>"`, which covers exactly the commits the pull request
    adds, and nothing it inherits from `main`. Any finding fails the check. The gate is the repository's own (ADR-0001).
+   The step first checks that both commits are present (`git cat-file -e`) and fails if either is not, because
+   gitleaks given a range git cannot resolve scans nothing and reports no leaks (tried with 8.30.1). It runs on
+   `pull_request` events only; a push to `main` carries the commits its pull request was already gated on.
 3. **A count over the tag's tree in the release run.** The job that writes `metrics.json` runs
    `gitleaks dir --redact` over the checked-out tag and writes the number of findings to `security.secrets_found`.
+   It covers the files tracked at the tag, so the step runs straight after the checkout, before any install, build or
+   test writes into the tree. (`gitleaks dir` skips what `.gitignore` names, such as `node_modules`, but not other
+   files a job creates.)
    It is measured, not a gate: a count above 0 does not stop the release (the gate is step 2), and a scan that fails
    leaves the field out, never 0 (ADR-0003).
 4. **One reviewed config per repository**, `.gitleaks.toml` at its root, used by both steps. It extends the default
@@ -85,8 +90,8 @@ Four things follow:
   but the pull request step has to run inside each repository's existing required check (my-svelte-app's ruleset binds
   to the job `test`), and the step is a few lines. A shared workflow can replace the copies later if they drift.
 - **detect-secrets or TruffleHog.** detect-secrets works from a baseline file of every current finding, which is the
-  fingerprint problem of step 4 at a larger scale. TruffleHog's strength is verifying a secret against its service,
-  which means sending found values to third parties; that is ruled out here.
+  fingerprint problem of step 4 at a larger scale. TruffleHog's strength is verifying a secret against its service by
+  sending the value there; with verification off, it has no advantage over gitleaks.
 
 ## Consequences
 
@@ -96,7 +101,7 @@ Four things follow:
 - **False positives fail a pull request** until they are allowed in `.gitleaks.toml`, which is one more file to review.
   That is the price of a count that can be trusted.
 - **The pull request gate needs the base commit**, so its checkout fetches enough history (`fetch-depth: 0`, or the
-  pull request's commits and its base). A shallow clone would make gitleaks scan nothing and pass.
+  pull request's commits and its base). The presence check of step 2 turns a clone without them into a failure rather than a silent pass.
 - **The version changes only when a repository bumps its pin**, together with its hash, as for Scorecard. A new
   gitleaks version can add rules and so new findings; that shows on the bump's own pull request.
 - **Implementation, one pull request per repository:** the config, the pull request step, the release-run count and
