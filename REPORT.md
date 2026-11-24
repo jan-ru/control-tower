@@ -1,6 +1,6 @@
 # System health
 
-Generated 2026-11-23 14:58 UTC · 3 of 3 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
+Generated 2026-11-24 06:43 UTC · 3 of 3 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
 
 ## Needs attention
 
@@ -23,10 +23,10 @@ Generated 2026-11-23 14:58 UTC · 3 of 3 sources reporting · format [v1](https:
 
 | Repository | Release | Published | Age | Commits since |
 |---|---|---|---|---|
-| cap-tools | [2026.11.22](https://github.com/jan-ru/cap-tools/releases/tag/2026.11.22) | 2026-11-22 | 0 days | 1 <sub>whole repository</sub> |
-| finance-tools · education | [edu-2026.11.22](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.11.22) | 2026-11-22 | 0 days | 2 <sub>in its packages</sub> |
-| finance-tools · finance | [2026.11.22](https://github.com/jan-ru/finance-tools/releases/tag/2026.11.22) | 2026-11-22 | 0 days | 4 <sub>in its packages</sub> |
-| my-svelte-app | [2026.11.23](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.11.23) | 2026-11-23 | 0 days | 0 <sub>whole repository</sub> |
+| cap-tools | [2026.11.22](https://github.com/jan-ru/cap-tools/releases/tag/2026.11.22) | 2026-11-22 | 1 day | 4 <sub>whole repository</sub> |
+| finance-tools · education | [edu-2026.11.22](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.11.22) | 2026-11-22 | 1 day | 4 <sub>in its packages</sub> |
+| finance-tools · finance | [2026.11.22](https://github.com/jan-ru/finance-tools/releases/tag/2026.11.22) | 2026-11-22 | 1 day | 9 <sub>in its packages</sub> |
+| my-svelte-app | [2026.11.23](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.11.23) | 2026-11-23 | 0 days | 2 <sub>whole repository</sub> |
 
 ## cap-tools
 
