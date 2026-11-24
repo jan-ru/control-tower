@@ -432,6 +432,55 @@ class Report(unittest.TestCase):
         self.assertIn("🔴 1 critical, 0 high <sub>osv · 2026.11.29</sub>", self.overview(text))
         self.assertIn("| critical 9.8 | [GHSA-1]", text)
 
+    # --- OpenSSF Scorecard (docs/adr/0005-openssf-scorecard.md) ---
+
+    @staticmethod
+    def scorecard(score=7.4, version="v5.3.0", **checks):
+        return {"scorecard": {"version": version, "score": score, **({"checks": checks} if checks else {})}}
+
+    def scorecard_part(self, text):
+        return text.split("## Scorecard")[1].split("\n## ")[0]
+
+    def test_without_results_the_section_says_so_and_the_cell_is_not_measured(self):
+        self.store(measurement())
+        text = self.render()
+        self.assertIn("No repository publishes an OpenSSF Scorecard result yet", self.scorecard_part(text))
+        self.assertIn(f"| Scorecard | {report.NM} |", text)
+
+    def test_checks_are_compared_side_by_side_and_an_undecided_one_is_a_dash(self):
+        self.store(measurement(security=self.scorecard(7.4, **{"Pinned-Dependencies": 10, "SAST": 0})),
+                   measurement(repo="jan-ru/my-svelte-app", commit="b" * 40, security=self.scorecard(6.1, "v5.2.1", **{"SAST": 7})))
+        part = self.scorecard_part(self.render())
+        self.assertIn("| Check | cap-tools | my-svelte-app |", part)
+        self.assertIn("| Pinned-Dependencies | 10 | — |", part)
+        self.assertIn("| SAST | 0 | 7 |", part)
+        self.assertIn("| _Overall_ | _7.4_ <sub>v5.3.0</sub> | _6.1_ <sub>v5.2.1</sub> |", part)
+        self.assertIn("not a ranking", part)
+
+    def test_checks_that_need_a_second_reviewer_are_marked_not_actionable(self):
+        self.store(measurement(security=self.scorecard(**{"Code-Review": 0, "Contributors": 3, "Token-Permissions": 10})))
+        part = self.scorecard_part(self.render())
+        self.assertIn("| Code-Review <sub>not actionable</sub> | 0 |", part)
+        self.assertIn("| Contributors <sub>not actionable</sub> | 3 |", part)
+        self.assertIn("| Token-Permissions | 10 |", part)
+
+    def test_the_overview_and_the_section_show_the_overall_score_and_version(self):
+        self.store(measurement(security=self.scorecard(7.4, **{"SAST": 0, "Maintained": 10})))
+        text = self.render()
+        self.assertIn("| 7.4 <sub>v5.3.0</sub> |", text.split("## Overview")[1].split("## Releases")[0])
+        self.assertIn("| Scorecard | 7.4 of 10 <sub>Scorecard v5.3.0, 2 checks decided</sub> |", text)
+
+    def test_a_version_change_between_the_last_two_results_is_noted(self):
+        self.store(measurement(commit="a" * 40, measured_at="2026-11-18T10:00:00Z", security=self.scorecard(version="v5.2.1", SAST=0)),
+                   measurement(commit="b" * 40, measured_at="2026-11-19T10:00:00Z", security=self.scorecard(version="v5.2.1", SAST=0)),
+                   measurement(commit="c" * 40, security=self.scorecard(version="v5.3.0", SAST=0)))
+        self.assertIn("cap-tools: Scorecard changed from v5.2.1 to v5.3.0 at its latest measurement", self.scorecard_part(self.render()))
+
+    def test_the_same_version_is_not_noted(self):
+        self.store(measurement(commit="a" * 40, measured_at="2026-11-18T10:00:00Z", security=self.scorecard(SAST=0)),
+                   measurement(commit="b" * 40, security=self.scorecard(SAST=0)))
+        self.assertNotIn("Scorecard changed", self.render())
+
     def test_the_real_examples_render(self):
         for path in sorted((collect.ROOT / "examples" / "valid").glob("*.json")):
             data = json.loads(path.read_text(encoding="utf-8"))
