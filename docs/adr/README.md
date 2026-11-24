@@ -14,3 +14,4 @@ lists every ADR with the same status as its file.
 | ADR-0006 | Show the results as one Markdown page, written by the collector to the history branch | Accepted | [0006-markdown-report.md](0006-markdown-report.md) |
 | ADR-0007 | Show each repository's release status: the latest release per artifact, its age and the commits since | Accepted | [0007-release-status.md](0007-release-status.md) |
 | ADR-0008 | Keep each release's advisories current: the collector looks up the release's SBOM in OSV on every run | Accepted | [0008-current-advisories.md](0008-current-advisories.md) |
+| ADR-0009 | Run Scorecard's command-line tool in each release run, against the repository as it is then | Accepted | [0009-scorecard-cli-in-the-release-run.md](0009-scorecard-cli-in-the-release-run.md) |

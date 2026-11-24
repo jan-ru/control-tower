@@ -6,6 +6,8 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 # ADR-0005: Record how each repository is run: OpenSSF Scorecard results in `security.scorecard`
 
 - **Accepted:** 2026-11-20, in #7.
+- **Its rule "Measured in the repository, in the metrics run" is replaced by [ADR-0009](0009-scorecard-cli-in-the-release-run.md)**
+  (Accepted 2026-11-24): the command-line tool in each release run, in default mode. The rest of this ADR stands.
 - **Component:** [`schema/metrics.v1.schema.json`](../../schema/metrics.v1.schema.json), `examples/`, each repository's
   metrics step
 
