@@ -297,7 +297,8 @@ def published_releases(api: Callable[..., bytes], repo: str) -> list[dict]:
     return [r for r in all_releases(api, repo) if not r.get("draft")]
 
 
-def release_status(source: dict, history: Path, api: Callable[..., bytes], now: datetime, releases: list[dict] | None = None) -> dict:
+def release_status(source: dict, history: Path, api: Callable[..., bytes], now: datetime, releases: list[dict] | None = None,
+                   shared: dict[str, Lookups] | None = None) -> dict:
     """`releases`: the repository's published releases, newest first, when the caller has listed them already."""
     repo = source["repo"]
     branch = json.loads(api(f"repos/{repo}"))["default_branch"]
@@ -321,7 +322,7 @@ def release_status(source: dict, history: Path, api: Callable[..., bytes], now: 
                 newest[key] = (release, names if artifact else None)  # a repository-level status counts every commit
 
     compared: dict[str, tuple[int, list[str], bool]] = {}  # tag -> (ahead_by, SHAs, were they listed), shared by the artifacts released at that tag
-    lookups = Lookups(api, repo, branch)
+    lookups = (shared if shared is not None else {}).setdefault(branch, Lookups(api, repo, branch))
 
     entries = []
     for key, (release, names) in sorted(newest.items(), key=lambda kv: (kv[0] != WHOLE_REPOSITORY, kv[0])):
@@ -378,7 +379,8 @@ def hours_between(start: datetime, end: datetime) -> float:
 DELIVERED = ("previous", "commits", "counted", "lead_time_hours")  # what an entry keeps from its compare
 
 
-def deliveries_status(source: dict, history: Path, releases: list[dict], branch: str, api: Callable[..., bytes], now: datetime) -> dict:
+def deliveries_status(source: dict, history: Path, releases: list[dict], branch: str, api: Callable[..., bytes], now: datetime,
+                      shared: dict[str, Lookups] | None = None) -> dict:
     """deliveries.json: one entry per release attributed to an artifact, oldest first per artifact (ADR-0010).
 
     An entry with an earlier release of its artifact carries the commits between the two and each commit's lead time,
@@ -394,7 +396,7 @@ def deliveries_status(source: dict, history: Path, releases: list[dict], branch:
     for release in releases:
         for artifact, names in at_tags.get(release["tag_name"], []):
             by_artifact.setdefault(artifact, []).append((release, names if artifact else None))
-    lookups = Lookups(api, repo, branch)
+    lookups = (shared if shared is not None else {}).setdefault(branch, Lookups(api, repo, branch))
     entries = []
     for artifact in sorted(by_artifact, key=lambda a: (a is not None, a or "")):
         ordered = sorted(by_artifact[artifact], key=lambda rn: instant(rn[0]["published_at"]))
@@ -699,7 +701,8 @@ def collect(
         repo = source["repo"]
         try:
             releases = published_releases(api, repo)
-            status = release_status(source, history, api, now, releases)
+            shared: dict[str, Lookups] = {}  # one set of path and commit lookups per source, for both statuses
+            status = release_status(source, history, api, now, releases, shared)
         except Exception as error:  # the old releases.json stays, and the other sources go on
             report.errors.append(f"{repo}: could not read releases: {error}")
             continue
@@ -707,7 +710,7 @@ def collect(
         (history / repo / "releases.json").write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
         report.releases[repo] = status
         try:
-            delivered = deliveries_status(source, history, releases, status["branch"], api, now)
+            delivered = deliveries_status(source, history, releases, status["branch"], api, now, shared)
         except Exception as error:  # the old deliveries.json stays, and the page shows how old it is
             report.errors.append(f"{repo}: could not read its delivery history: {error}")
         else:

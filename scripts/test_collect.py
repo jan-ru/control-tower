@@ -899,6 +899,16 @@ class Deliveries(unittest.TestCase):
         self.collect(api, self.at_tag("v1", 1, artifact="a", packages=packages), self.at_tag("v2", 2, artifact="a", packages=packages))
         entry = self.stored()["releases"][1]
         self.assertEqual((entry["commits"], entry["counted"]), (2, "repository"))
+        # Only a listed commit has a date: the lead times cover what the compare listed, and the page counts those.
+        self.assertEqual(len(entry["lead_time_hours"]), 1)
+
+    def test_a_path_lookup_is_shared_with_the_release_status(self):
+        packages = [{"name": "edu"}]
+        api = FakeGh(releases=[release("v2", "2026-11-18T12:00:00Z"), release("v1", "2026-11-10T12:00:00Z")],
+                     unreleased={"v2": [sha(3)]}, between={("v1", "v2"): [(sha(1), "2026-11-17T12:00:00Z")]},
+                     paths={"edu"}, files={sha(1): ["edu/a"], sha(3): ["edu/b"]})
+        self.collect(api, self.at_tag("v1", 1, artifact="a", packages=packages), self.at_tag("v2", 2, artifact="a", packages=packages))
+        self.assertEqual(sum(1 for c in api.calls if "/contents/edu" in c), 1)
 
     def test_when_a_compare_fails_the_old_file_stays_and_the_run_fails(self):
         api = FakeGh(releases=[release("v2", "2026-11-18T00:00:00Z"), release("v1", "2026-11-10T00:00:00Z")],
