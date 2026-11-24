@@ -1,11 +1,11 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-11-24
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0011: Scan for secrets with gitleaks: a gate on each pull request's commits, and a count over the tag's tree
 
-- **Proposed:** 2026-11-24, by the maintainer, for system-health#13 step 6.
+- **Accepted:** 2026-11-24, by the maintainer, in #23, for #13 step 6.
 - **Component:** each source repository's required check and its release run (the job that writes `metrics.json`),
   the `security.secrets_found` field of the v1 format (ADR-0003), [`scripts/report.py`](../../scripts/report.py)
 

@@ -16,4 +16,4 @@ lists every ADR with the same status as its file.
 | ADR-0008 | Keep each release's advisories current: the collector looks up the release's SBOM in OSV on every run | Accepted | [0008-current-advisories.md](0008-current-advisories.md) |
 | ADR-0009 | Run Scorecard's command-line tool in each release run, against the repository as it is then | Accepted | [0009-scorecard-cli-in-the-release-run.md](0009-scorecard-cli-in-the-release-run.md) |
 | ADR-0010 | Show delivery performance per artifact, computed from its releases: frequency, lead time and fix releases | Accepted | [0010-delivery-performance.md](0010-delivery-performance.md) |
-| ADR-0011 | Scan for secrets with gitleaks: a gate on each pull request's commits, and a count over the tag's tree | Proposed | [0011-secret-scanning.md](0011-secret-scanning.md) |
+| ADR-0011 | Scan for secrets with gitleaks: a gate on each pull request's commits, and a count over the tag's tree | Accepted | [0011-secret-scanning.md](0011-secret-scanning.md) |
