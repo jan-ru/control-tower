@@ -34,7 +34,7 @@ releases.json whose release carries sbom.cdx.json, it reads the SBOM's purls (ne
 one without a version is counted as not_checked), asks api.osv.dev which advisories affect them (querybatch, then each
 advisory once per run) and stores history/<owner>/<name>/advisories.json, rewritten every run: per release the
 components, the advisories by severity and each advisory. Only the purls are sent. Ids that are aliases of each other
-count as one advisory, with the highest score. Severity is the highest CVSS v3.x base score, computed by FIRST's formula;
+count as one advisory, with the highest score; an advisory counts once per affected package version. Severity is the highest CVSS v3.x base score, computed by FIRST's formula;
 an advisory without a v3 vector is `unscored`. Releases with a stored file but no SBOM, from the first release that
 carried one, are listed in `missing_sbom`. A source none of whose releases carries an SBOM gets no file (an old one is
 removed). When GitHub or OSV fails for a source its old file stays; an unreadable SBOM is an error for that release only.
@@ -374,7 +374,10 @@ def cvss3_score(vector: str) -> float | None:
     parts = vector.strip().split("/")
     if not parts or parts[0] not in ("CVSS:3.0", "CVSS:3.1"):
         return None
-    metrics = dict(p.split(":", 1) for p in parts[1:] if ":" in p)
+    pairs = [p.split(":", 1) for p in parts[1:]]
+    metrics = dict(p for p in pairs if len(p) == 2)
+    if len(metrics) != len(pairs):  # a metric given twice, or a part that is no metric, makes the vector invalid
+        return None
     try:
         scope = metrics["S"]
         w = {k: CVSS3_WEIGHTS[k][metrics[k]] for k in CVSS3_WEIGHTS}
@@ -409,7 +412,8 @@ def checkable(purl: object) -> str | None:
     if not isinstance(purl, str) or not purl.startswith("pkg:"):
         return None
     bare = purl.split("#")[0].split("?")[0]
-    return bare if "@" in bare and not bare.endswith("@") else None
+    version = bare.rsplit("/", 1)[-1].partition("@")[2]  # after the last `/`: an npm scope's `@` is no version
+    return bare if version else None
 
 
 def sbom_purls(content: bytes) -> tuple[int, list[str], int]:
@@ -457,7 +461,7 @@ def grouped(vulns: list[dict]) -> list[list[dict]]:
     """The advisories of one package, grouped so that ids that are aliases of each other count once."""
     groups: list[tuple[set[str], list[dict]]] = []
     for vuln in vulns:
-        names = {vuln["id"], *vuln.get("aliases", [])}
+        names = {vuln["id"], *(vuln.get("aliases") or [])}
         joined = [g for g in groups if g[0] & names]
         groups = [g for g in groups if not g[0] & names]
         groups.append((names.union(*[g[0] for g in joined]), [v for g in joined for v in g[1]] + [vuln]))
@@ -473,15 +477,21 @@ def advisory(purl: str, members: list[dict]) -> dict:
     ids = {v["id"] for v in members}
     entry = {
         "id": first["id"],
-        "aliases": sorted((ids | {a for v in members for a in v.get("aliases", [])}) - {first["id"]}),
+        "aliases": sorted((ids | {a for v in members for a in v.get("aliases") or []}) - {first["id"]}),
         "purl": purl,
         "severity": severity,
         "score": score,
-        "published": min((v["published"] for v in members if v.get("published")), default=None, key=instant),
+        "published": min((v["published"] for v in members if v.get("published")), default=None, key=utc),
     }
     if why:
         entry["unscored"] = why
     return entry
+
+
+def utc(timestamp: str) -> datetime:
+    """An OSV timestamp as an aware instant; one without a zone (or a bare date) is taken as UTC."""
+    parsed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
 
 
 RANK = {s: i for i, s in enumerate(("critical", "high", "medium", "low", "none", "unscored"))}

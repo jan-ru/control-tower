@@ -57,6 +57,11 @@ def cell(value: object) -> str:
     return str(value).replace("\\", "\\\\").replace("|", "\\|").replace("\n", " ")
 
 
+def osv_cell(value: object) -> str:
+    """A value from OSV, safe in a table cell, as link text and inside <sub>."""
+    return cell(value).replace("[", "\\[").replace("]", "\\]").replace("<", "&lt;").replace(">", "&gt;")
+
+
 def num(n: int) -> str:
     return f"{n:,}"
 
@@ -149,14 +154,17 @@ def advisories_table(c: Current, now: datetime) -> list[str]:
            "| Severity | Advisory | Package | Published |", "|---|---|---|---|"]
     for a in found:
         score = f" {a['score']:.1f}" if a.get("score") is not None else ""
-        aliases = f" <sub>{cell(', '.join(a['aliases']))}</sub>" if a.get("aliases") else ""
+        aliases = f" <sub>{osv_cell(', '.join(a['aliases']))}</sub>" if a.get("aliases") else ""
         published = f"{instant(a['published']):%Y-%m-%d}, {days_text((now - instant(a['published'])).days)} ago" if a.get("published") else ""
-        link = f"[{cell(a['id'])}](https://osv.dev/vulnerability/{urllib.parse.quote(a['id'], safe='')})"
-        out.append(f"| {a['severity']}{score} | {link}{aliases} | {cell(package_of(a['purl']))} | {published} |")
+        link = f"[{osv_cell(a['id'])}](https://osv.dev/vulnerability/{urllib.parse.quote(a['id'], safe='')})"
+        out.append(f"| {a['severity']}{score} | {link}{aliases} | {osv_cell(package_of(a['purl']))} | {published} |")
     v4 = sum(1 for a in found if a.get("unscored") == "cvss_v4_only")
+    notes = ["An advisory counts once per affected package version."]
     if c["counts"]["unscored"]:
-        out += ["", f"<sub>Unscored: no CVSS v3 vector to score; {v4} of {c['counts']['unscored']} have only a CVSS v4 one "
-                "(docs/adr/0008-current-advisories.md).</sub>"]
+        notes.append(f"Unscored: no CVSS v3 vector to score; {v4} of {c['counts']['unscored']} have only a CVSS v4 one.")
+    if any(a["severity"] == "none" for a in found):
+        notes.append("Severity none: a CVSS score of 0.0, listed but not counted.")
+    out += ["", f"<sub>{' '.join(notes)} (docs/adr/0008-current-advisories.md)</sub>"]
     return [*out, "", "</details>", ""]
 
 
@@ -208,7 +216,7 @@ def attention(docs: list[dict], silent: list[str], now: datetime, releases: list
     for d in docs:
         name = label(d)
         v = d.get("security", {}).get("vulnerabilities")
-        if v and (v["critical"] or v["high"]) and (d["repo"], d.get("artifact")) not in (current or {}):  # osv's count replaces it
+        if v and (v["critical"] or v["high"]) and "counts" not in (current or {}).get((d["repo"], d.get("artifact")), {}):  # osv's count replaces it
             flags.append(f"🔴 **{name}**: {v['critical']} critical and {v['high']} high advisories ({cell(v['scanner'])})")
         failed = [cell(g["name"]) for g in d.get("gates", []) if not g["passed"]]
         if failed:

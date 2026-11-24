@@ -587,7 +587,8 @@ class Cvss(unittest.TestCase):
 
     def test_what_is_not_a_v3_vector_has_no_score(self):
         for vector in ["CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N", "AV:N/AC:L/Au:N/C:P/I:P/A:P",
-                       "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/C:H/I:H/A:H", "CVSS:3.1/AV:X/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", ""]:
+                       "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/C:H/I:H/A:H", "CVSS:3.1/AV:X/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", "",
+                       "CVSS:3.1/AV:N/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/junk"]:
             with self.subTest(vector):
                 self.assertIsNone(collect.cvss3_score(vector))
 
@@ -614,6 +615,11 @@ class Sbom(unittest.TestCase):
         content = sbom("pkg:pypi/a@1.0", extra=[{"type": "library", "name": "x"}, {"name": "y", "purl": "pkg:pypi/y"},
                                                 {"name": "z", "purl": "pkg:pypi/z@"}])
         self.assertEqual(collect.sbom_purls(content), (4, ["pkg:pypi/a@1.0"], 3))
+
+    def test_an_npm_scope_is_no_version(self):
+        self.assertIsNone(collect.checkable("pkg:npm/@scope/name"))
+        self.assertIsNone(collect.checkable("pkg:npm/%40scope/name"))
+        self.assertEqual(collect.checkable("pkg:npm/@scope/name@1.0.0"), "pkg:npm/@scope/name@1.0.0")
 
     def test_qualifiers_and_subpath_are_not_sent(self):
         self.assertEqual(collect.checkable("pkg:npm/left-pad@1.3.0?vcs_url=git%2Bhttps://x#sub/dir"), "pkg:npm/left-pad@1.3.0")
@@ -693,6 +699,14 @@ class Advisories(unittest.TestCase):
         [found] = self.entry()["advisories"]
         self.assertEqual((found["id"], found["aliases"], found["severity"], found["published"]),
                          ("GHSA-zzzz", ["CVE-2026-9", "PYSEC-2026-1"], "high", "2026-11-02T00:00:00Z"))
+
+    def test_null_aliases_and_a_published_date_without_a_zone_are_read(self):
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom("pkg:pypi/a@1.0")})
+        osv = FakeOsv({"pkg:pypi/a@1.0": [vuln("GHSA-1", aliases=None, published="2026-11-02"),
+                                          vuln("PYSEC-1", aliases=["GHSA-1"], published="2026-11-03T00:00:00Z")]})
+        self.collect(api, osv, self.at_tag("v1"))
+        [found] = self.entry()["advisories"]
+        self.assertEqual((found["aliases"], found["published"]), (["PYSEC-1"], "2026-11-02"))
 
     def test_withdrawn_advisories_are_ignored_and_unscored_ones_counted(self):
         api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom("pkg:pypi/a@1.0")})

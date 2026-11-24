@@ -388,6 +388,18 @@ class Report(unittest.TestCase):
         self.assertIn("**finance-tools · finance**: the SBOM of 2026.11.29 could not be read", self.attention(text))
         self.assertIn("| Advisories | ❌ sbom.cdx.json could not be read: not JSON |", text)
 
+    def test_an_unreadable_sbom_does_not_hide_the_count_at_measurement(self):
+        self.store(self.finance(security={"vulnerabilities": {"scanner": "pip-audit", "critical": 2, "high": 0}}))
+        self.store_advisories("jan-ru/finance-tools", {"artifact": "finance", "tag": "2026.11.29", "error": "sbom.cdx.json could not be read: x"})
+        self.assertIn("0 high advisories (pip-audit)", self.attention(self.render()))
+
+    def test_values_from_osv_cannot_break_the_table(self):
+        self.store(self.finance())
+        odd = self.advisory("GHSA-[x]|y", aliases=["<b>CVE</b>"])
+        self.store_advisories("jan-ru/finance-tools", self.current(advisories=[odd]))
+        text = self.render()
+        self.assertIn("[GHSA-\\[x\\]\\|y](https://osv.dev/vulnerability/GHSA-%5Bx%5D%7Cy) <sub>&lt;b&gt;CVE&lt;/b&gt;</sub>", text)
+
     def test_a_check_older_than_a_day_says_so(self):
         self.store(self.finance())
         self.store_advisories("jan-ru/finance-tools", self.current(), checked_at="2026-11-17T06:30:00Z")
