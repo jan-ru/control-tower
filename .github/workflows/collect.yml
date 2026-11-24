@@ -15,6 +15,9 @@ name: Collect metrics
 #
 # The current advisories (docs/adr/0008-current-advisories.md) read each latest release's sbom.cdx.json with the same
 # token and send its purls, and nothing else, to api.osv.dev, which needs no account. Newly needed: none.
+#
+# The delivery history (docs/adr/0010-delivery-performance.md) compares each artifact's consecutive release tags with
+# the same token. Newly needed: none.
 on:
   schedule:
     - cron: "30 6 * * *" # daily, 06:30 UTC

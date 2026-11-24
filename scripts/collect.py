@@ -29,6 +29,12 @@ is no path on the branch (the report names it) and when the compare lists fewer 
 undercount. The collector reads only the first 300 files of a commit (the API pages up to 3000) and does not page
 them. A source whose releases cannot be read keeps its old file.
 
+From the same releases it keeps each artifact's delivery history (docs/adr/0010-delivery-performance.md) in
+history/<owner>/<name>/deliveries.json, rewritten every run: one entry per release attributed to an artifact, and for
+each that has an earlier one the commits between them (by packages, as above) with each commit's lead time, from its
+committer date to the release's published_at, in hours. An entry already stored with the same previous release is
+reused, so only new releases cost a compare. A source whose history cannot be read keeps its old file.
+
 Then it keeps each latest release's advisories current (docs/adr/0008-current-advisories.md): for each entry of
 releases.json whose release carries sbom.cdx.json, it reads the SBOM's purls (nested components included, deduplicated;
 one without a version is counted as not_checked), asks api.osv.dev which advisories affect them (querybatch, then each
@@ -84,6 +90,7 @@ class Report:
     empty: list[str] = field(default_factory=list)
     releases: dict[str, dict] = field(default_factory=dict)  # repo -> what was stored in its releases.json
     advisories: dict[str, dict] = field(default_factory=dict)  # repo -> what was stored in its advisories.json
+    deliveries: dict[str, dict] = field(default_factory=dict)  # repo -> what was stored in its deliveries.json
 
     @property
     def failed(self) -> bool:
@@ -258,11 +265,40 @@ def unreleased_commits(api: Callable[..., bytes], repo: str, tag: str, branch: s
         page += 1
 
 
+class Lookups:
+    """Which package names are paths on the branch, and which files a commit touches: each asked once per source."""
+
+    def __init__(self, api: Callable[..., bytes], repo: str, branch: str):
+        self.api, self.repo, self.branch = api, repo, branch
+        self.exists: dict[str, bool] = {}
+        self.touched: dict[str, list[str]] = {}
+
+    def is_path(self, name: str) -> bool:
+        if name not in self.exists:
+            try:
+                self.api(f"repos/{self.repo}/contents/{urllib.parse.quote(name, safe='/')}?ref={urllib.parse.quote(self.branch, safe='')}")
+                self.exists[name] = True
+            except subprocess.CalledProcessError as error:
+                if not is_not_found(error):
+                    raise
+                self.exists[name] = False
+        return self.exists[name]
+
+    def files_of(self, commit: str) -> list[str]:
+        if commit not in self.touched:
+            self.touched[commit] = [f["filename"] for f in json.loads(self.api(f"repos/{self.repo}/commits/{commit}")).get("files", [])]
+        return self.touched[commit]
+
+    def touches(self, commit: str, names: list[str]) -> bool:
+        return any(f == n or f.startswith(n + "/") for f in self.files_of(commit) for n in names)
+
+
 def published_releases(api: Callable[..., bytes], repo: str) -> list[dict]:
     return [r for r in all_releases(api, repo) if not r.get("draft")]
 
 
-def release_status(source: dict, history: Path, api: Callable[..., bytes], now: datetime, releases: list[dict] | None = None) -> dict:
+def release_status(source: dict, history: Path, api: Callable[..., bytes], now: datetime, releases: list[dict] | None = None,
+                   shared: dict[str, Lookups] | None = None) -> dict:
     """`releases`: the repository's published releases, newest first, when the caller has listed them already."""
     repo = source["repo"]
     branch = json.loads(api(f"repos/{repo}"))["default_branch"]
@@ -286,24 +322,7 @@ def release_status(source: dict, history: Path, api: Callable[..., bytes], now: 
                 newest[key] = (release, names if artifact else None)  # a repository-level status counts every commit
 
     compared: dict[str, tuple[int, list[str], bool]] = {}  # tag -> (ahead_by, SHAs, were they listed), shared by the artifacts released at that tag
-    touched: dict[str, list[str]] = {}  # commit SHA -> its file names, fetched once per source
-    exists: dict[str, bool] = {}  # package name -> is it a path on the branch
-
-    def is_path(name: str) -> bool:
-        if name not in exists:
-            try:
-                api(f"repos/{repo}/contents/{urllib.parse.quote(name, safe='/')}?ref={urllib.parse.quote(branch, safe='')}")
-                exists[name] = True
-            except subprocess.CalledProcessError as error:
-                if not is_not_found(error):
-                    raise
-                exists[name] = False
-        return exists[name]
-
-    def files_of(commit: str) -> list[str]:
-        if commit not in touched:
-            touched[commit] = [f["filename"] for f in json.loads(api(f"repos/{repo}/commits/{commit}")).get("files", [])]
-        return touched[commit]
+    lookups = (shared if shared is not None else {}).setdefault(branch, Lookups(api, repo, branch))
 
     entries = []
     for key, (release, names) in sorted(newest.items(), key=lambda kv: (kv[0] != WHOLE_REPOSITORY, kv[0])):
@@ -319,17 +338,89 @@ def release_status(source: dict, history: Path, api: Callable[..., bytes], now: 
             "commits_since": ahead,
             "counted": "repository",
         }
-        missing = sorted(n for n in names or [] if not is_path(n))
+        missing = sorted(n for n in names or [] if not lookups.is_path(n))
         if missing:
             entry["unmatched"] = missing
         elif names and len(shas) == ahead:  # fewer SHAs than ahead_by would undercount: keep the repository count
             entry["counted"] = "paths"
-            entry["commits_since"] = sum(1 for c in shas if any(f == n or f.startswith(n + "/") for f in files_of(c) for n in names))
+            entry["commits_since"] = sum(1 for c in shas if lookups.touches(c, names))
         entries.append(entry)
     status = {"repo": repo, "branch": branch, "checked_at": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "releases": entries}
     if without_metrics:
         status["missing_metrics"] = sorted(without_metrics, key=lambda m: instant(m["published_at"]), reverse=True)
     return status
+
+
+# --- delivery performance (docs/adr/0010-delivery-performance.md) -------------------------------------------------
+
+
+def released_commits(api: Callable[..., bytes], repo: str, base: str, head: str) -> tuple[int, list[tuple[str, str]]]:
+    """(ahead_by, the (SHA, committer date) of each commit in `head` and not in `base`), page by page.
+
+    The list can fall short of ahead_by when a page lists nothing new; the caller must not filter it then.
+    """
+    spec = f"{urllib.parse.quote(base, safe='')}...{urllib.parse.quote(head, safe='')}"
+    found: list[tuple[str, str]] = []
+    page = 1
+    while True:
+        compared = json.loads(api(f"repos/{repo}/compare/{spec}?per_page=100&page={page}"))
+        ahead = compared["ahead_by"]
+        listed = [(c["sha"], c["commit"]["committer"]["date"]) for c in compared.get("commits", [])]
+        found += listed
+        if not listed or len(found) >= ahead:
+            return ahead, found
+        page += 1
+
+
+def hours_between(start: datetime, end: datetime) -> float:
+    return round((end - start).total_seconds() / 3600, 1)
+
+
+DELIVERED = ("previous", "commits", "counted", "lead_time_hours")  # what an entry keeps from its compare
+
+
+def deliveries_status(source: dict, history: Path, releases: list[dict], branch: str, api: Callable[..., bytes], now: datetime,
+                      shared: dict[str, Lookups] | None = None) -> dict:
+    """deliveries.json: one entry per release attributed to an artifact, oldest first per artifact (ADR-0010).
+
+    An entry with an earlier release of its artifact carries the commits between the two and each commit's lead time,
+    from its committer date to the release's published_at. A release's commits never change, so an entry already stored
+    with the same previous release is reused, and only new releases cost a compare.
+    """
+    repo = source["repo"]
+    at_tags = stored_at_tags(history, repo)
+    path = history / repo / "deliveries.json"
+    stored = json.loads(path.read_text(encoding="utf-8"))["releases"] if path.exists() else []
+    known = {(e.get("artifact"), e["tag"]): e for e in stored}
+    by_artifact: dict[str | None, list[tuple[dict, list[str] | None]]] = {}
+    for release in releases:
+        for artifact, names in at_tags.get(release["tag_name"], []):
+            by_artifact.setdefault(artifact, []).append((release, names if artifact else None))
+    lookups = (shared if shared is not None else {}).setdefault(branch, Lookups(api, repo, branch))
+    entries = []
+    for artifact in sorted(by_artifact, key=lambda a: (a is not None, a or "")):
+        ordered = sorted(by_artifact[artifact], key=lambda rn: instant(rn[0]["published_at"]))
+        for i, (release, names) in enumerate(ordered):
+            tag = release["tag_name"]
+            entry = {**({"artifact": artifact} if artifact else {}), "tag": tag, "published_at": release["published_at"]}
+            if i == 0:  # an artifact's first counted release has nothing to compare with
+                entries.append(entry)
+                continue
+            previous = ordered[i - 1][0]["tag_name"]
+            reused = known.get((artifact, tag))
+            if reused and reused.get("previous") == previous and all(k in reused for k in DELIVERED):
+                entries.append({**entry, **{k: reused[k] for k in DELIVERED}})
+                continue
+            ahead, commits = released_commits(api, repo, previous, tag)
+            counted, count = "repository", ahead
+            # As ADR-0007: only the commits in the artifact's packages, unless a name is no path or the list fell short.
+            if names and len(commits) == ahead and all(lookups.is_path(n) for n in names):
+                commits = [c for c in commits if lookups.touches(c[0], names)]
+                counted, count = "paths", len(commits)
+            published = instant(release["published_at"])
+            entries.append({**entry, "previous": previous, "commits": count, "counted": counted,
+                            "lead_time_hours": [hours_between(instant(date), published) for _, date in commits]})
+    return {"repo": repo, "checked_at": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "releases": entries}
 
 
 # --- current advisories (docs/adr/0008-current-advisories.md) ----------------------------------------------------
@@ -610,13 +701,21 @@ def collect(
         repo = source["repo"]
         try:
             releases = published_releases(api, repo)
-            status = release_status(source, history, api, now, releases)
+            shared: dict[str, Lookups] = {}  # one set of path and commit lookups per source, for both statuses
+            status = release_status(source, history, api, now, releases, shared)
         except Exception as error:  # the old releases.json stays, and the other sources go on
             report.errors.append(f"{repo}: could not read releases: {error}")
             continue
         (history / repo).mkdir(parents=True, exist_ok=True)
         (history / repo / "releases.json").write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
         report.releases[repo] = status
+        try:
+            delivered = deliveries_status(source, history, releases, status["branch"], api, now, shared)
+        except Exception as error:  # the old deliveries.json stays, and the page shows how old it is
+            report.errors.append(f"{repo}: could not read its delivery history: {error}")
+        else:
+            (history / repo / "deliveries.json").write_text(json.dumps(delivered, indent=2) + "\n", encoding="utf-8")
+            report.deliveries[repo] = delivered
         try:
             doc, unreadable = advisories_status(source, history, status, releases, api, osv, vulns, now)
         except Exception as error:  # the old advisories.json stays: the page shows how old it is
@@ -666,6 +765,17 @@ def summary(report: Report) -> str:
                 lines.append(f"- {label}: {e['tag']}, {e['components']} components: {counts}")
             for m in doc.get("missing_sbom", []):
                 lines.append(f"- {name}: {m['tag']} has no {SBOM_ASSET}")
+        lines.append("")
+    if report.deliveries:
+        lines += ["**Deliveries**", ""]
+        for repo, doc in report.deliveries.items():
+            name = repo.split("/")[1]
+            counts: dict[str | None, list[int]] = {}
+            for e in doc["releases"]:
+                counts.setdefault(e.get("artifact"), []).append(len(e.get("lead_time_hours", [])))
+            for artifact, leads in counts.items():
+                label = f"{name} · {artifact}" if artifact else name
+                lines.append(f"- {label}: {len(leads)} {'release' if len(leads) == 1 else 'releases'}, lead times of {sum(leads)} commits")
         lines.append("")
     return "\n".join(lines)
 
