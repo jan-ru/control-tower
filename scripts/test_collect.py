@@ -502,6 +502,292 @@ class Releases(unittest.TestCase):
         self.assertIn("- cap-tools: no release", collect.summary(self.collect(FakeGh())))
 
 
+def sbom(*purls, nested=(), extra=()) -> bytes:
+    """A CycloneDX SBOM whose components have these purls; `nested` sits inside the first, `extra` are raw components."""
+    components = [{"type": "library", "name": p, "purl": p} for p in purls]
+    if nested:
+        components[0]["components"] = [{"type": "library", "name": p, "purl": p} for p in nested]
+    return json.dumps({"bomFormat": "CycloneDX", "specVersion": "1.5", "components": components + list(extra)}).encode()
+
+
+def vuln(id, published="2026-11-01T00:00:00Z", vector="CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N", **over) -> dict:
+    data = {"id": id, "published": published, "modified": published, "aliases": []}
+    if vector:
+        data["severity"] = [{"type": "CVSS_V3", "score": vector}]
+    data.update(over)
+    return data
+
+
+CRITICAL = "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"  # 9.8
+HIGH = "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"  # 7.5
+
+
+class FakeOsv:
+    """A stand-in for api.osv.dev: `db` maps a purl to the advisories that affect it. Lists `page_size` ids per page."""
+
+    def __init__(self, db=None, page_size=1000, fail=False):
+        self.db, self.page_size, self.fail = db or {}, page_size, fail
+        self.calls: list[tuple[str, dict | None]] = []
+
+    def __call__(self, path, body=None):
+        self.calls.append((path, body))
+        if self.fail:
+            raise OSError("api.osv.dev: connection refused")
+        if path == "/v1/querybatch":
+            results = []
+            for query in body["queries"]:
+                found = self.db.get(query["package"]["purl"], [])
+                start = int(query.get("page_token", 0))
+                page = found[start : start + self.page_size]
+                result = {"vulns": [{"id": v["id"], "modified": v["modified"]} for v in page]} if page else {}
+                if start + self.page_size < len(found):
+                    result["next_page_token"] = str(start + self.page_size)
+                results.append(result)
+            return {"results": results}
+        vuln_id = urllib.parse.unquote(path.removeprefix("/v1/vulns/"))
+        return next(v for found in self.db.values() for v in found if v["id"] == vuln_id)
+
+    def fetched(self):
+        return [p for p, _ in self.calls if p.startswith("/v1/vulns/")]
+
+
+class GhWithSboms(FakeGh):
+    """FakeGh whose releases carry assets: `sboms` maps an asset id to its content."""
+
+    def __init__(self, sboms=None, **kwargs):
+        super().__init__(**kwargs)
+        self.sboms = sboms or {}
+
+    def __call__(self, *args):
+        endpoint = args[-1]
+        if "/releases/assets/" in endpoint:
+            self.calls.append(endpoint)
+            return self.sboms[int(endpoint.rsplit("/", 1)[1])]
+        return super().__call__(*args)
+
+
+def with_sbom(tag, asset_id, published_at="2026-11-15T10:00:00Z") -> dict:
+    return release(tag, published_at, assets=[{"id": 1, "name": "metrics.json"}, {"id": asset_id, "name": "sbom.cdx.json"}])
+
+
+class Cvss(unittest.TestCase):
+    def test_base_scores_match_the_specification(self):
+        for vector, score in [
+            (CRITICAL, 9.8),
+            ("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H", 10.0),
+            (HIGH, 7.5),
+            ("CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N", 6.1),
+            ("CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H", 7.8),
+            ("CVSS:3.1/AV:N/AC:H/PR:H/UI:R/S:U/C:L/I:N/A:N", 2.0),
+            ("CVSS:3.0/AV:N/AC:L/PR:L/UI:N/S:C/C:L/I:L/A:N", 6.4),
+            ("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N", 0.0),
+        ]:
+            with self.subTest(vector):
+                self.assertEqual(collect.cvss3_score(vector), score)
+
+    def test_what_is_not_a_v3_vector_has_no_score(self):
+        for vector in ["CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N", "AV:N/AC:L/Au:N/C:P/I:P/A:P",
+                       "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/C:H/I:H/A:H", "CVSS:3.1/AV:X/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", "",
+                       "CVSS:3.1/AV:N/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/junk"]:
+            with self.subTest(vector):
+                self.assertIsNone(collect.cvss3_score(vector))
+
+    def test_the_bands(self):
+        self.assertEqual([collect.band(s) for s in (10, 9.0, 8.9, 7.0, 6.9, 4.0, 3.9, 0.1, 0.0)],
+                         ["critical", "critical", "high", "high", "medium", "medium", "low", "low", "none"])
+
+    def test_the_highest_v3_score_wins_and_affected_entries_count(self):
+        data = vuln("GHSA-1", vector=HIGH, affected=[{"severity": [{"type": "CVSS_V3", "score": CRITICAL}]}])
+        self.assertEqual(collect.severity_of(data), ("critical", 9.8, None))
+
+    def test_an_advisory_without_a_v3_vector_is_unscored_and_says_why(self):
+        v4 = [{"type": "CVSS_V4", "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"}]
+        self.assertEqual(collect.severity_of(vuln("A", vector=None, severity=v4)), ("unscored", None, "cvss_v4_only"))
+        self.assertEqual(collect.severity_of(vuln("B", vector=None, database_specific={"severity": "HIGH"})), ("unscored", None, "no_cvss"))
+
+
+class Sbom(unittest.TestCase):
+    def test_nested_components_count_and_purls_are_deduplicated(self):
+        content = sbom("pkg:pypi/a@1.0", "pkg:npm/%40scope/b@2.0", "pkg:pypi/a@1.0", nested=["pkg:pypi/c@3.0"])
+        self.assertEqual(collect.sbom_purls(content), (4, ["pkg:npm/%40scope/b@2.0", "pkg:pypi/a@1.0", "pkg:pypi/c@3.0"], 0))
+
+    def test_a_component_without_a_versioned_purl_is_not_checked_and_counted(self):
+        content = sbom("pkg:pypi/a@1.0", extra=[{"type": "library", "name": "x"}, {"name": "y", "purl": "pkg:pypi/y"},
+                                                {"name": "z", "purl": "pkg:pypi/z@"}])
+        self.assertEqual(collect.sbom_purls(content), (4, ["pkg:pypi/a@1.0"], 3))
+
+    def test_an_npm_scope_is_no_version(self):
+        self.assertIsNone(collect.checkable("pkg:npm/@scope/name"))
+        self.assertIsNone(collect.checkable("pkg:npm/%40scope/name"))
+        self.assertEqual(collect.checkable("pkg:npm/@scope/name@1.0.0"), "pkg:npm/@scope/name@1.0.0")
+
+    def test_qualifiers_and_subpath_are_not_sent(self):
+        self.assertEqual(collect.checkable("pkg:npm/left-pad@1.3.0?vcs_url=git%2Bhttps://x#sub/dir"), "pkg:npm/left-pad@1.3.0")
+
+    def test_what_is_not_a_cyclonedx_sbom_is_refused(self):
+        for content in [b"{broken", b"[]", json.dumps({"bomFormat": "SPDX"}).encode(), json.dumps({"bomFormat": "CycloneDX", "components": [1]}).encode()]:
+            with self.subTest(content):
+                with self.assertRaises(ValueError):
+                    collect.sbom_purls(content)
+
+
+class Advisories(unittest.TestCase):
+    """The current advisories of each latest release (docs/adr/0008-current-advisories.md)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.history = Path(self.tmp.name) / "history"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def collect(self, api, osv, *stored, sources=None, expect_errors=False):
+        sources = sources or [{"repo": "jan-ru/cap-tools", "kind": "fake"}]
+        fetchers = {"fake": lambda _s: [candidate(m) for m in stored]}
+        report = collect.collect(sources, self.history, fetchers, passes, api=api, now=NOW, osv=osv)
+        if not expect_errors:
+            self.assertEqual(report.errors, [])
+        return report
+
+    def at_tag(self, tag, **over) -> dict:
+        return measurement(ref=f"refs/tags/{tag}", commit=over.pop("commit", sha(900)), **over)
+
+    def stored(self, repo="jan-ru/cap-tools") -> dict:
+        return json.loads((self.history / repo / "advisories.json").read_text(encoding="utf-8"))
+
+    def entry(self, artifact=None) -> dict:
+        found = [e for e in self.stored()["releases"] if e.get("artifact") == artifact]
+        self.assertEqual(len(found), 1, found)
+        return found[0]
+
+    def test_the_latest_release_is_looked_up_and_stored_as_adr_0008_shows(self):
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom("pkg:pypi/a@1.0", "pkg:pypi/b@2.0")})
+        osv = FakeOsv({"pkg:pypi/a@1.0": [vuln("GHSA-aaaa", aliases=["CVE-2026-1"], vector=CRITICAL)]})
+        self.collect(api, osv, self.at_tag("v1", artifact="finance"))
+        stored = self.stored()
+        self.assertEqual((stored["repo"], stored["checked_at"], stored["source"]), ("jan-ru/cap-tools", "2026-11-20T12:00:00Z", "osv"))
+        self.assertEqual(self.entry("finance"), {
+            "artifact": "finance", "tag": "v1", "components": 2, "not_checked": 0,
+            "counts": {"critical": 1, "high": 0, "medium": 0, "low": 0, "unscored": 0},
+            "advisories": [{"id": "GHSA-aaaa", "aliases": ["CVE-2026-1"], "purl": "pkg:pypi/a@1.0", "severity": "critical",
+                            "score": 9.8, "published": "2026-11-01T00:00:00Z"}],
+        })
+        self.assertNotIn("missing_sbom", stored)
+
+    def test_an_advisory_published_after_the_tag_appears_on_the_next_run_with_no_change_in_the_repository(self):
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom("pkg:pypi/a@1.0")})
+        osv = FakeOsv()
+        self.collect(api, osv, self.at_tag("v1"))
+        self.assertEqual(self.entry()["advisories"], [])
+        osv.db["pkg:pypi/a@1.0"] = [vuln("GHSA-late", published="2026-11-19T00:00:00Z", vector=HIGH)]
+        self.collect(api, osv, self.at_tag("v1"))
+        self.assertEqual([(a["id"], a["severity"]) for a in self.entry()["advisories"]], [("GHSA-late", "high")])
+
+    def test_only_purls_are_sent_to_osv(self):
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom("pkg:pypi/a@1.0?arch=x86")})
+        osv = FakeOsv({"pkg:pypi/a@1.0": [vuln("GHSA-1")]})
+        self.collect(api, osv, self.at_tag("v1"))
+        batches = [b for p, b in osv.calls if p == "/v1/querybatch"]
+        self.assertEqual(batches, [{"queries": [{"package": {"purl": "pkg:pypi/a@1.0"}}]}])
+        self.assertEqual([b for p, b in osv.calls if p != "/v1/querybatch"], [None])  # the advisory itself: a GET with no body
+
+    def test_aliases_of_one_advisory_count_once_with_the_highest_score(self):
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom("pkg:pypi/a@1.0")})
+        osv = FakeOsv({"pkg:pypi/a@1.0": [vuln("PYSEC-2026-1", aliases=["CVE-2026-9"], vector=None, published="2026-11-02T00:00:00Z"),
+                                          vuln("GHSA-zzzz", aliases=["CVE-2026-9"], vector=HIGH, published="2026-11-03T00:00:00Z")]})
+        self.collect(api, osv, self.at_tag("v1"))
+        [found] = self.entry()["advisories"]
+        self.assertEqual((found["id"], found["aliases"], found["severity"], found["published"]),
+                         ("GHSA-zzzz", ["CVE-2026-9", "PYSEC-2026-1"], "high", "2026-11-02T00:00:00Z"))
+
+    def test_null_aliases_and_a_published_date_without_a_zone_are_read(self):
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom("pkg:pypi/a@1.0")})
+        osv = FakeOsv({"pkg:pypi/a@1.0": [vuln("GHSA-1", aliases=None, published="2026-11-02"),
+                                          vuln("PYSEC-1", aliases=["GHSA-1"], published="2026-11-03T00:00:00Z")]})
+        self.collect(api, osv, self.at_tag("v1"))
+        [found] = self.entry()["advisories"]
+        self.assertEqual((found["aliases"], found["published"]), (["PYSEC-1"], "2026-11-02"))
+
+    def test_withdrawn_advisories_are_ignored_and_unscored_ones_counted(self):
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom("pkg:pypi/a@1.0")})
+        v4 = [{"type": "CVSS_V4", "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"}]
+        osv = FakeOsv({"pkg:pypi/a@1.0": [vuln("GHSA-gone", withdrawn="2026-11-10T00:00:00Z"), vuln("GHSA-v4", vector=None, severity=v4)]})
+        self.collect(api, osv, self.at_tag("v1"))
+        self.assertEqual(self.entry()["counts"], {"critical": 0, "high": 0, "medium": 0, "low": 0, "unscored": 1})
+        self.assertEqual(self.entry()["advisories"][0]["unscored"], "cvss_v4_only")
+
+    def test_osv_is_paged_and_batched(self):
+        purls = ["pkg:pypi/a@1.0", "pkg:pypi/b@1.0", "pkg:pypi/c@1.0"]
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom(*purls)})
+        osv = FakeOsv({"pkg:pypi/b@1.0": [vuln("GHSA-1"), vuln("GHSA-2"), vuln("GHSA-3")]}, page_size=2)
+        with mock.patch.object(collect, "OSV_BATCH", 2):
+            self.collect(api, osv, self.at_tag("v1"))
+        self.assertEqual(sorted(a["id"] for a in self.entry()["advisories"]), ["GHSA-1", "GHSA-2", "GHSA-3"])
+        self.assertTrue(all(len(b["queries"]) <= 2 for p, b in osv.calls if p == "/v1/querybatch"))
+
+    def test_an_advisory_is_fetched_once_per_run_across_sources(self):
+        sources = [{"repo": "jan-ru/cap-tools", "kind": "fake"}, {"repo": "jan-ru/other", "kind": "fake"}]
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom("pkg:pypi/a@1.0")})
+        osv = FakeOsv({"pkg:pypi/a@1.0": [vuln("GHSA-1")]})
+        self.collect(api, osv, self.at_tag("v1"), self.at_tag("v1", repo="jan-ru/other"), sources=sources)
+        self.assertEqual(osv.fetched(), ["/v1/vulns/GHSA-1"])
+        self.assertEqual(len(self.stored("jan-ru/other")["releases"][0]["advisories"]), 1)
+
+    def test_when_osv_fails_the_old_file_stays_and_the_run_fails(self):
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom("pkg:pypi/a@1.0")})
+        self.collect(api, FakeOsv(), self.at_tag("v1"))
+        before = (self.history / "jan-ru/cap-tools/advisories.json").read_text(encoding="utf-8")
+        report = self.collect(api, FakeOsv(fail=True), self.at_tag("v1"), expect_errors=True)
+        self.assertEqual((self.history / "jan-ru/cap-tools/advisories.json").read_text(encoding="utf-8"), before)
+        self.assertEqual(len(report.errors), 1)
+        self.assertIn("jan-ru/cap-tools: could not check advisories: api.osv.dev", report.errors[0])
+        self.assertTrue((self.history / "jan-ru/cap-tools/releases.json").exists())
+
+    def test_a_malformed_sbom_is_an_error_for_its_release_and_the_others_are_still_checked(self):
+        api = GhWithSboms(releases=[with_sbom("edu-1", 8), with_sbom("v1", 7, "2026-11-16T00:00:00Z")],
+                          sboms={7: sbom("pkg:pypi/a@1.0"), 8: b"{broken"})
+        osv = FakeOsv({"pkg:pypi/a@1.0": [vuln("GHSA-1")]})
+        report = self.collect(api, osv, self.at_tag("edu-1", artifact="education"), self.at_tag("v1", artifact="finance", commit=sha(901)),
+                              expect_errors=True)
+        self.assertIn("could not be read: not JSON", self.entry("education")["error"])
+        self.assertNotIn("counts", self.entry("education"))
+        self.assertEqual(len(self.entry("finance")["advisories"]), 1)
+        self.assertEqual(len(report.errors), 1)
+        self.assertTrue(report.errors[0].startswith("jan-ru/cap-tools: sbom.cdx.json of edu-1:"))
+
+    def test_a_release_without_an_sbom_after_the_first_one_is_listed_and_before_it_ignored(self):
+        api = GhWithSboms(releases=[release("v3", "2026-11-18T00:00:00Z"), with_sbom("v2", 7, "2026-11-16T00:00:00Z"),
+                                    release("v1", "2026-11-10T00:00:00Z")], sboms={7: sbom("pkg:pypi/a@1.0")})
+        self.collect(api, FakeOsv(), self.at_tag("v3", commit=sha(903)), self.at_tag("v2", commit=sha(902)), self.at_tag("v1", commit=sha(901)))
+        self.assertEqual(self.stored()["missing_sbom"],
+                         [{"tag": "v3", "published_at": "2026-11-18T00:00:00Z", "url": "https://github.com/jan-ru/cap-tools/releases/tag/v3"}])
+        self.assertEqual(self.stored()["releases"], [])  # the latest release, v3, has no SBOM to check
+
+    def test_without_any_sbom_no_file_is_written_and_an_old_one_goes(self):
+        (self.history / "jan-ru/cap-tools").mkdir(parents=True)
+        (self.history / "jan-ru/cap-tools/advisories.json").write_text("{}", encoding="utf-8")
+        osv = FakeOsv()
+        self.collect(GhWithSboms(releases=[release("v1")]), osv, self.at_tag("v1"))
+        self.assertFalse((self.history / "jan-ru/cap-tools/advisories.json").exists())
+        self.assertEqual(osv.calls, [])
+
+    def test_the_releases_are_listed_once_for_both_files(self):
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom("pkg:pypi/a@1.0")})
+        self.collect(api, FakeOsv(), self.at_tag("v1"))
+        self.assertEqual(len([c for c in api.calls if "/releases?" in c]), 1)
+
+    def test_advisories_json_is_not_a_measurement(self):
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom("pkg:pypi/a@1.0")})
+        self.collect(api, FakeOsv(), self.at_tag("v1"))
+        latest = json.loads((self.history / "latest.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(latest), 1)
+
+    def test_the_summary_lists_the_counts(self):
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom("pkg:pypi/a@1.0")})
+        report = self.collect(api, FakeOsv({"pkg:pypi/a@1.0": [vuln("GHSA-1", vector=HIGH)]}), self.at_tag("v1", artifact="finance"))
+        self.assertIn("- cap-tools · finance: v1, 1 components: 0 critical, 1 high, 0 medium, 0 low, 0 unscored", collect.summary(report))
+
+
 class Fetchers(unittest.TestCase):
     @staticmethod
     def zipped(files: dict) -> bytes:

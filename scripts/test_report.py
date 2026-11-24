@@ -295,6 +295,143 @@ class Report(unittest.TestCase):
                 text = (history / "REPORT.md").read_text(encoding="utf-8")
                 self.assertEqual(f"last release v1 was {days} days ago" in self.attention(text), flagged)
 
+    # --- current advisories (docs/adr/0008-current-advisories.md) ---
+
+    def store_advisories(self, repo="jan-ru/finance-tools", *entries, checked_at="2026-11-20T06:30:00Z", missing=()):
+        path = self.history / repo / "advisories.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        data = {"repo": repo, "checked_at": checked_at, "source": "osv", "releases": list(entries)}
+        if missing:
+            data["missing_sbom"] = list(missing)
+        path.write_text(json.dumps(data), encoding="utf-8")
+
+    @staticmethod
+    def current(tag="2026.11.29", artifact="finance", advisories=(), not_checked=0, **counts) -> dict:
+        found = list(advisories)
+        full = {s: sum(1 for a in found if a["severity"] == s) for s in report.SEVERITIES}
+        full.update(counts)
+        entry = {"tag": tag, "components": 243, "not_checked": not_checked, "counts": full, "advisories": found}
+        return {"artifact": artifact, **entry} if artifact else entry
+
+    @staticmethod
+    def advisory(id="GHSA-xxxx", severity="high", score=7.5, published="2026-11-01T00:00:00Z", purl="pkg:pypi/polars@1.35.2", **over):
+        return {"id": id, "aliases": [], "purl": purl, "severity": severity, "score": score, "published": published, **over}
+
+    def finance(self, **over):
+        return measurement(**{"repo": "jan-ru/finance-tools", "artifact": "finance", "ref": "refs/tags/2026.11.29", **over})
+
+    def overview(self, text):
+        return text.split("## Overview")[1].split("## Releases")[0]
+
+    def test_the_overview_shows_the_current_count_labelled_osv(self):
+        self.store(self.finance(security={"vulnerabilities": {"scanner": "pip-audit", "critical": 0, "high": 0}}))
+        self.store_advisories("jan-ru/finance-tools", self.current(advisories=[self.advisory()]))
+        overview = self.overview(self.render())
+        self.assertIn("🟠 0 critical, 1 high <sub>osv · 2026.11.29</sub>", overview)
+        self.assertNotIn("pip-audit", overview)
+        self.assertIn("Advisories marked osv are current", overview)
+        self.assertNotIn("comparable only", overview)  # no row shows a tag-time count
+
+    def test_a_row_without_an_sbom_keeps_its_scanner_and_the_footnote(self):
+        self.store(measurement(security={"vulnerabilities": {"scanner": "npm-audit", "critical": 0, "high": 0}}), self.finance())
+        self.store_advisories("jan-ru/finance-tools", self.current())
+        overview = self.overview(self.render())
+        self.assertIn("✅ 0 critical, 0 high <sub>npm-audit</sub>", overview)
+        self.assertIn("The other advisory counts are as measured, comparable only between files from the same scanner.", overview)
+
+    def test_the_section_lists_the_advisories_and_the_count_at_measurement(self):
+        late = self.advisory("GHSA-late", "critical", 9.8, "2026-11-19T00:00:00Z", "pkg:npm/%40scope/pkg@2.0.0", aliases=["CVE-2026-1"])
+        unscored = self.advisory("PYSEC-1", "unscored", None, unscored="cvss_v4_only")
+        self.store(self.finance(security={"vulnerabilities": {"scanner": "pip-audit", "critical": 0, "high": 0, "medium": 0, "low": 0}}))
+        self.store_advisories("jan-ru/finance-tools", self.current(advisories=[late, self.advisory(), unscored], not_checked=2))
+        text = self.render()
+        self.assertIn("| Advisories | 1 critical · 1 high · 0 medium · 0 low · 1 unscored <sub>osv, release 2026.11.29, 243 components, "
+                      "2 not checked</sub> |", text)
+        self.assertIn("| Advisories at measurement | 0 critical · 0 high · 0 medium · 0 low <sub>pip-audit</sub> |", text)
+        self.assertIn("| critical 9.8 | [GHSA-late](https://osv.dev/vulnerability/GHSA-late) <sub>CVE-2026-1</sub> | @scope/pkg 2.0.0 | "
+                      "2026-11-19, 1 day ago |", text)
+        self.assertIn("| unscored | [PYSEC-1]", text)
+        self.assertIn("1 of 1 have only a CVSS v4 one", text)
+
+    def test_a_critical_is_flagged_and_replaces_the_tag_time_flag(self):
+        self.store(self.finance(security={"vulnerabilities": {"scanner": "pip-audit", "critical": 0, "high": 2}}))
+        self.store_advisories("jan-ru/finance-tools", self.current(advisories=[self.advisory("GHSA-c", "critical", 9.8)]))
+        flags = self.attention(self.render())
+        self.assertIn("🔴 **finance-tools · finance**: 1 critical advisory against 2026.11.29 (osv)", flags)
+        self.assertNotIn("pip-audit", flags)
+
+    def test_a_high_is_flagged_only_after_the_grace_period_counted_from_its_publication(self):
+        for published, flagged in (("2026-11-05T11:00:00Z", True), ("2026-11-06T13:00:00Z", False)):  # 15 and 13 whole days before NOW
+            with self.subTest(published):
+                self.store(self.finance())
+                self.store_advisories("jan-ru/finance-tools", self.current(advisories=[self.advisory(published=published)]))
+                flags = self.attention(self.render())
+                self.assertEqual("1 high advisory against 2026.11.29 published more than 14 days ago (osv)" in flags, flagged)
+
+    def test_the_grace_period_is_a_setting(self):
+        self.store(self.finance())
+        self.store_advisories("jan-ru/finance-tools", self.current(advisories=[self.advisory(published="2026-11-15T00:00:00Z")]))
+        text = report.render(self.history, SOURCES, NOW, grace_days=3)
+        self.assertIn("published more than 3 days ago", self.attention(text))
+
+    def test_a_release_without_an_sbom_is_flagged(self):
+        self.store(self.finance())
+        missing = {"tag": "edu-2026.11.29", "published_at": "2026-11-19T00:00:00Z", "url": "https://example.test/r"}
+        self.store_advisories("jan-ru/finance-tools", self.current(), missing=[missing])
+        self.assertIn("⚪ **finance-tools**: release edu-2026.11.29 published no sbom.cdx.json", self.attention(self.render()))
+
+    def test_an_unreadable_sbom_is_shown_and_flagged(self):
+        self.store(self.finance())
+        self.store_advisories("jan-ru/finance-tools", {"artifact": "finance", "tag": "2026.11.29", "error": "sbom.cdx.json could not be read: not JSON"})
+        text = self.render()
+        self.assertIn("❌ SBOM of 2026.11.29 unreadable", self.overview(text))
+        self.assertIn("**finance-tools · finance**: the SBOM of 2026.11.29 could not be read", self.attention(text))
+        self.assertIn("| Advisories | ❌ sbom.cdx.json could not be read: not JSON |", text)
+
+    def test_an_unreadable_sbom_does_not_hide_the_count_at_measurement(self):
+        self.store(self.finance(security={"vulnerabilities": {"scanner": "pip-audit", "critical": 2, "high": 0}}))
+        self.store_advisories("jan-ru/finance-tools", {"artifact": "finance", "tag": "2026.11.29", "error": "sbom.cdx.json could not be read: x"})
+        self.assertIn("0 high advisories (pip-audit)", self.attention(self.render()))
+
+    def test_values_from_osv_cannot_break_the_table(self):
+        self.store(self.finance())
+        odd = self.advisory("GHSA-[x]|y", aliases=["<b>CVE</b>"])
+        self.store_advisories("jan-ru/finance-tools", self.current(advisories=[odd]))
+        text = self.render()
+        self.assertIn("[GHSA-\\[x\\]\\|y](https://osv.dev/vulnerability/GHSA-%5Bx%5D%7Cy) <sub>&lt;b&gt;CVE&lt;/b&gt;</sub>", text)
+
+    def test_a_check_older_than_a_day_says_so(self):
+        self.store(self.finance())
+        self.store_advisories("jan-ru/finance-tools", self.current(), checked_at="2026-11-17T06:30:00Z")
+        self.assertIn("<sub>osv · 2026.11.29</sub> <sub>checked 3 days ago</sub>", self.overview(self.render()))
+
+    def test_main_reads_the_grace_setting_and_defaults_to_14(self):
+        for config, days, flagged in (('advisory_grace_days = 5\n', 6, True), ('', 15, True), ('', 14, False)):
+            with self.subTest(config=config, days=days), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / "sources.toml").write_text(config + '[[source]]\nrepo = "jan-ru/finance-tools"\nkind = "release"\n', encoding="utf-8")
+                self.history = root / "history"
+                published = (datetime.now(timezone.utc) - timedelta(days=days, hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+                self.store(self.finance(measured_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")))
+                self.store_advisories("jan-ru/finance-tools", self.current(advisories=[self.advisory(published=published)]),
+                                      checked_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+                with mock.patch.object(report, "ROOT", root), mock.patch.object(sys, "argv", ["report.py", str(self.history)]), contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(report.main(), 0)
+                text = (self.history / "REPORT.md").read_text(encoding="utf-8")
+                self.assertEqual("1 high advisory" in self.attention(text), flagged)
+
+    def test_what_the_collector_writes_renders(self):
+        sys.path.insert(0, str(Path(__file__).parent))
+        import test_collect as tc
+        api = tc.GhWithSboms(releases=[tc.with_sbom("2026.11.29", 7)], sboms={7: tc.sbom("pkg:pypi/polars@1.35.2")})
+        osv = tc.FakeOsv({"pkg:pypi/polars@1.35.2": [tc.vuln("GHSA-1", vector=tc.CRITICAL)]})
+        doc = self.finance()
+        collect.collect([{"repo": "jan-ru/finance-tools", "kind": "fake"}], self.history, {"fake": lambda _s: [tc.candidate(doc)]},
+                        tc.passes, api=api, now=NOW, osv=osv)
+        text = self.render()
+        self.assertIn("🔴 1 critical, 0 high <sub>osv · 2026.11.29</sub>", self.overview(text))
+        self.assertIn("| critical 9.8 | [GHSA-1]", text)
+
     def test_the_real_examples_render(self):
         for path in sorted((collect.ROOT / "examples" / "valid").glob("*.json")):
             data = json.loads(path.read_text(encoding="utf-8"))
