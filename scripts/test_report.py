@@ -82,6 +82,29 @@ class Report(unittest.TestCase):
         self.store(measurement(commit="b" * 40, measured_at="2026-11-14T10:00:00Z"))
         self.assertNotIn("last measured", self.attention(self.render()))
 
+    def test_secrets_found_are_flagged_once_per_repository_with_the_tag(self):
+        tag = {"ref": "refs/tags/2026.11.25", "security": {"secrets_found": 2}}
+        self.store(measurement(repo="jan-ru/finance-tools", artifact="finance", **tag),
+                   measurement(repo="jan-ru/finance-tools", artifact="education", **tag))
+        flags = self.attention(self.render())
+        self.assertIn("🔴 **finance-tools**: 2 secrets found in the files at 2026.11.25 (gitleaks)", flags)
+        self.assertEqual(flags.count("secrets found"), 1)
+
+    def test_one_secret_is_singular(self):
+        self.store(measurement(ref="refs/tags/2026.11.25", security={"secrets_found": 1}))
+        self.assertIn("**cap-tools**: 1 secret found in the files at 2026.11.25 (gitleaks)", self.attention(self.render()))
+
+    def test_no_secrets_or_none_counted_is_not_flagged(self):
+        self.store(measurement(security={"secrets_found": 0}), measurement(repo="jan-ru/my-svelte-app"))
+        self.assertNotIn("secret", self.attention(self.render()))
+
+    def test_the_newest_count_stands_for_the_repository(self):
+        self.store(measurement(repo="jan-ru/finance-tools", artifact="education", ref="refs/tags/edu-2026.11.24",
+                               measured_at="2026-11-19T10:00:00Z", security={"secrets_found": 3}),
+                   measurement(repo="jan-ru/finance-tools", artifact="finance", ref="refs/tags/2026.11.25",
+                               measured_at="2026-11-20T10:00:00Z", security={"secrets_found": 0}))
+        self.assertNotIn("secret", self.attention(self.render()))
+
     def test_nothing_to_flag_says_so(self):
         sources = [{"repo": "jan-ru/cap-tools"}]
         self.store(measurement())
