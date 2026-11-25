@@ -11,6 +11,8 @@ stored file for the trends. It fetches nothing and judges nothing beyond the rul
 - `extra` is shown and never compared;
 - "Needs attention" lists critical or high advisories, failed gates, failed tests, measurements older than STALE_DAYS
   and sources in sources.toml that have published nothing;
+- the same list flags secrets found (`security.secrets_found` above 0) once per repository, from its newest measurement
+  that counted them (ADR-0011);
 - the same list flags a latest release older than `release_overdue_days` (sources.toml, 28 when absent): the age of
   the release, never "no release" or a source whose releases were not collected yet;
 - and flags each release listed in `missing_metrics`: one that came after the first release with a metrics.json and
@@ -274,10 +276,26 @@ def current_flags(current: dict[tuple[str, str | None], Current], now: datetime,
     return flags
 
 
+def secrets_flags(docs: list[dict]) -> list[str]:
+    """🔴 once per repository whose newest measurement with `secrets_found` counts any (ADR-0011).
+
+    The scan covers the whole tree, so every artifact of a repository carries the same count for the same tag;
+    the newest measurement stands for the repository.
+    """
+    newest: dict[str, dict] = {}
+    for d in docs:
+        if "secrets_found" in d.get("security", {}) and (
+                d["repo"] not in newest or instant(d["measured_at"]) > instant(newest[d["repo"]]["measured_at"])):
+            newest[d["repo"]] = d
+    return [f"🔴 **{repo.split('/')[1]}**: {num(n)} {'secret' if n == 1 else 'secrets'} found in the files at "
+            f"{cell(d['ref'].removeprefix('refs/tags/'))} (gitleaks)"
+            for repo, d in sorted(newest.items()) if (n := d["security"]["secrets_found"])]
+
+
 def attention(docs: list[dict], silent: list[str], now: datetime, releases: list[dict] | None = None, overdue_days: int = OVERDUE_DAYS,
               without_metrics: list[dict] | None = None, current: dict[tuple[str, str | None], Current] | None = None,
               without_sbom: list[dict] | None = None, grace_days: int = GRACE_DAYS) -> list[str]:
-    flags = current_flags(current or {}, now, grace_days)
+    flags = current_flags(current or {}, now, grace_days) + secrets_flags(docs)
     for d in docs:
         name = label(d)
         v = d.get("security", {}).get("vulnerabilities")
