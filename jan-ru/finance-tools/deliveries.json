@@ -1,0 +1,16 @@
+{
+  "repo": "jan-ru/finance-tools",
+  "checked_at": "2026-11-25T06:43:53Z",
+  "releases": [
+    {
+      "artifact": "education",
+      "tag": "edu-2026.11.22",
+      "published_at": "2026-11-22T17:36:46Z"
+    },
+    {
+      "artifact": "finance",
+      "tag": "2026.11.22",
+      "published_at": "2026-11-22T16:49:39Z"
+    }
+  ]
+}
