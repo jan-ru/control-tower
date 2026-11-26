@@ -1,6 +1,6 @@
 # System health
 
-Generated 2026-11-25 06:44 UTC · 3 of 3 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
+Generated 2026-11-26 06:44 UTC · 3 of 3 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
 
 ## Needs attention
 
@@ -23,10 +23,10 @@ Generated 2026-11-25 06:44 UTC · 3 of 3 sources reporting · format [v1](https:
 
 | Repository | Release | Published | Age | Commits since |
 |---|---|---|---|---|
-| cap-tools | [2026.11.22](https://github.com/jan-ru/cap-tools/releases/tag/2026.11.22) | 2026-11-22 | 2 days | 6 <sub>whole repository</sub> |
-| finance-tools · education | [edu-2026.11.22](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.11.22) | 2026-11-22 | 2 days | 12 <sub>in its packages</sub> |
-| finance-tools · finance | [2026.11.22](https://github.com/jan-ru/finance-tools/releases/tag/2026.11.22) | 2026-11-22 | 2 days | 18 <sub>in its packages</sub> |
-| my-svelte-app | [2026.11.23](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.11.23) | 2026-11-23 | 1 day | 5 <sub>whole repository</sub> |
+| cap-tools | [2026.11.22](https://github.com/jan-ru/cap-tools/releases/tag/2026.11.22) | 2026-11-22 | 3 days | 10 <sub>whole repository</sub> |
+| finance-tools · education | [edu-2026.11.22](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.11.22) | 2026-11-22 | 3 days | 17 <sub>in its packages</sub> |
+| finance-tools · finance | [2026.11.22](https://github.com/jan-ru/finance-tools/releases/tag/2026.11.22) | 2026-11-22 | 3 days | 24 <sub>in its packages</sub> |
+| my-svelte-app | [2026.11.23](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.11.23) | 2026-11-23 | 2 days | 8 <sub>whole repository</sub> |
 
 ## Performance
 
@@ -35,7 +35,7 @@ Generated 2026-11-25 06:44 UTC · 3 of 3 sources reporting · format [v1](https:
 | cap-tools | 1 | — <sub>needs two releases</sub> | 0 of 1 settled <sub>0 %</sub> | since 2026-11-22 | _not measured_ |
 | finance-tools · education | 1 | — <sub>needs two releases</sub> | 0 of 1 settled <sub>0 %</sub> | since 2026-11-22 | _not measured_ |
 | finance-tools · finance | 1 | — <sub>needs two releases</sub> | 0 of 1 settled <sub>0 %</sub> | since 2026-11-22 | _not measured_ |
-| my-svelte-app | 1 | — <sub>needs two releases</sub> | — <sub>none settled yet</sub> | since 2026-11-23 | _not measured_ |
+| my-svelte-app | 1 | — <sub>needs two releases</sub> | 0 of 1 settled <sub>0 %</sub> | since 2026-11-23 | _not measured_ |
 
 <sub>DORA's keys with release in place of deployment, from each artifact's releases since its first with a metrics.json (docs/adr/0010-delivery-performance.md). Lead time: from a commit's committer date to its release, the median over the window's commits. A fix release is the artifact's next release within 2 days; a release is settled once it is older than that or has a next one. Time to restore is left out: nothing records an incident. Shown, never rated against DORA's bands.</sub>
 
