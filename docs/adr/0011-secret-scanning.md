@@ -106,3 +106,10 @@ Four things follow:
   gitleaks version can add rules and so new findings; that shows on the bump's own pull request.
 - **Implementation, one pull request per repository:** the config, the pull request step, the release-run count and
   the cleanup of step 8; then one here for the Needs attention flag, its test and the README.
+
+## Clarification, 2026-11-26: the Context7 keys are revoked
+
+The maintainer revoked both Context7 keys from the scan on 2026-11-26: the live key in cap-tools'
+`duck_ui5/.vscode/settings.json` (removed from the tree in cap-tools#216) and the older one in the history of
+finance-tools' `.kiro/settings/mcp.json` files. They stay readable in those histories, but no longer work. Their
+replacement is kept only in the maintainer's user-level Claude Code configuration, outside every repository.
