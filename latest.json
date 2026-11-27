@@ -24,9 +24,9 @@
   },
   {
     "repo": "jan-ru/my-svelte-app",
-    "commit": "1549f6c7644dad2a2dd408379f8993f3373c43ab",
-    "ref": "refs/tags/2026.11.23",
-    "measured_at": "2026-11-23T14:38:17Z",
-    "file": "jan-ru/my-svelte-app/_repository/1549f6c7644dad2a2dd408379f8993f3373c43ab.json"
+    "commit": "adab10e8a500c96e938b7b02cd150dc27b7fa42c",
+    "ref": "refs/tags/2026.11.26",
+    "measured_at": "2026-11-26T14:43:21Z",
+    "file": "jan-ru/my-svelte-app/_repository/adab10e8a500c96e938b7b02cd150dc27b7fa42c.json"
   }
 ]
