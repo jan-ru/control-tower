@@ -1,6 +1,6 @@
 # System health
 
-Generated 2026-11-27 06:44 UTC · 3 of 3 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
+Generated 2026-11-28 06:42 UTC · 3 of 3 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
 
 ## Needs attention
 
@@ -15,7 +15,7 @@ Generated 2026-11-27 06:44 UTC · 3 of 3 sources reporting · format [v1](https:
 | **cap-tools** | [2026-11-22](https://github.com/jan-ru/cap-tools/actions/runs/45070988657) · `56ef3a6` | ✅ 12 of 12 passed | _not measured_ | ✅ 1,021 passed, 0 failed, 27 skipped | 🔴 2 critical, 24 high <sub>npm-audit</sub> | _not measured_ | _not measured_ |
 | **finance-tools · education** | [2026-11-22](https://github.com/jan-ru/finance-tools/actions/runs/45050397538) · `7298d25` | ❌ 0 of 1 passed | _not measured_ | _not measured_ | _not measured_ | _not measured_ | _not measured_ |
 | **finance-tools · finance** | [2026-11-22](https://github.com/jan-ru/finance-tools/actions/runs/45045944867) · `6dad06e` | ❌ 0 of 1 passed | _not measured_ | _not measured_ | _not measured_ | _not measured_ | _not measured_ |
-| **my-svelte-app** | [2026-11-26](https://github.com/jan-ru/my-svelte-app/actions/runs/45841324929) · `adab10e` | ✅ 1 of 1 passed | 99.3 % | ✅ 1,207 passed, 0 failed | ✅ 0 critical, 0 high <sub>npm-audit</sub> | 6.3 <sub>v5.7.0</sub> | 0.93 |
+| **my-svelte-app** | [2026-11-27](https://github.com/jan-ru/my-svelte-app/actions/runs/46006818391) · `5583381` | ✅ 1 of 1 passed | 99.4 % | ✅ 1,230 passed, 0 failed | ✅ 0 critical, 0 high <sub>npm-audit</sub> | 6.3 <sub>v5.7.0</sub> | 0.72 |
 
 <sub>Coverage of the whole repository or artifact; per-package figures are in its section. Scorecard: OpenSSF Scorecard's overall score, 0 to 10, compared check by check below. Lighthouse: performance score of the measured page, 0 to 1. Advisory counts are as measured, comparable only between files from the same scanner.</sub>
 
@@ -23,10 +23,10 @@ Generated 2026-11-27 06:44 UTC · 3 of 3 sources reporting · format [v1](https:
 
 | Repository | Release | Published | Age | Commits since |
 |---|---|---|---|---|
-| cap-tools | [2026.11.22](https://github.com/jan-ru/cap-tools/releases/tag/2026.11.22) | 2026-11-22 | 4 days | 10 <sub>whole repository</sub> |
-| finance-tools · education | [edu-2026.11.22](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.11.22) | 2026-11-22 | 4 days | 22 <sub>in its packages</sub> |
-| finance-tools · finance | [2026.11.22](https://github.com/jan-ru/finance-tools/releases/tag/2026.11.22) | 2026-11-22 | 4 days | 30 <sub>in its packages</sub> |
-| my-svelte-app | [2026.11.26](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.11.26) | 2026-11-26 | 0 days | 0 <sub>whole repository</sub> |
+| cap-tools | [2026.11.22](https://github.com/jan-ru/cap-tools/releases/tag/2026.11.22) | 2026-11-22 | 5 days | 10 <sub>whole repository</sub> |
+| finance-tools · education | [edu-2026.11.22](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.11.22) | 2026-11-22 | 5 days | 22 <sub>in its packages</sub> |
+| finance-tools · finance | [2026.11.22](https://github.com/jan-ru/finance-tools/releases/tag/2026.11.22) | 2026-11-22 | 5 days | 32 <sub>in its packages</sub> |
+| my-svelte-app | [2026.11.27](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.11.27) | 2026-11-27 | 0 days | 5 <sub>whole repository</sub> |
 
 ## Performance
 
@@ -35,7 +35,7 @@ Generated 2026-11-27 06:44 UTC · 3 of 3 sources reporting · format [v1](https:
 | cap-tools | 1 | — <sub>needs two releases</sub> | 0 of 1 settled <sub>0 %</sub> | since 2026-11-22 | _not measured_ |
 | finance-tools · education | 1 | — <sub>needs two releases</sub> | 0 of 1 settled <sub>0 %</sub> | since 2026-11-22 | _not measured_ |
 | finance-tools · finance | 1 | — <sub>needs two releases</sub> | 0 of 1 settled <sub>0 %</sub> | since 2026-11-22 | _not measured_ |
-| my-svelte-app | 2 | 6.7 h <sub>20 commits</sub> | 0 of 1 settled <sub>0 %</sub> | since 2026-11-23 | 0.93 |
+| my-svelte-app | 3 | 5.4 h <sub>24 commits</sub> | 1 of 2 settled <sub>50 %</sub> | since 2026-11-23 | 0.72 |
 
 <sub>DORA's keys with release in place of deployment, from each artifact's releases since its first with a metrics.json (docs/adr/0010-delivery-performance.md). Lead time: from a commit's committer date to its release, the median over the window's commits. A fix release is the artifact's next release within 2 days; a release is settled once it is older than that or has a next one. Time to restore is left out: nothing records an incident. Shown, never rated against DORA's bands.</sub>
 
@@ -220,25 +220,25 @@ Generated 2026-11-27 06:44 UTC · 3 of 3 sources reporting · format [v1](https:
 
 ## my-svelte-app
 
-`refs/tags/2026.11.26` at `adab10e`, measured 2026-11-26 14:43 UTC
+`refs/tags/2026.11.27` at `5583381`, measured 2026-11-27 13:27 UTC
 
 | | |
 |---|---|
-| Coverage | 99.3 % |
-| Tests | ✅ 1,207 passed, 0 failed |
+| Coverage | 99.4 % |
+| Tests | ✅ 1,230 passed, 0 failed |
 | Type errors | 0 |
 | Lint errors | 0 |
 | Advisories | 0 critical · 0 high · 4 medium · 0 low <sub>npm-audit</sub> |
 | Secrets found | 0 |
 | Scorecard | 6.3 of 10 <sub>Scorecard v5.7.0, 17 checks decided</sub> |
-| Lighthouse | performance 0.93 · accessibility 1.00 · best practices 0.96 · seo 1.00 |
+| Lighthouse | performance 0.72 · accessibility 1.00 · best practices 0.96 · seo 1.00 |
 
 ## Trends
 
 ```mermaid
 xychart-beta
     title "my-svelte-app: line coverage (%)"
-    x-axis ["11-20 21:25", "11-23 05:45", "11-23 13:17", "11-23 14:38", "11-26 14:43"]
+    x-axis ["11-20 21:25", "11-23 05:45", "11-23 13:17", "11-23 14:38", "11-26 14:43", "11-27 13:27"]
     y-axis "coverage %" 97 --> 100
-    line [99, 99.1, 99.1, 99.1, 99.3]
+    line [99, 99.1, 99.1, 99.1, 99.3, 99.4]
 ```

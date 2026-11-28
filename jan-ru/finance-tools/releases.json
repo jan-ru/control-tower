@@ -1,7 +1,7 @@
 {
   "repo": "jan-ru/finance-tools",
   "branch": "main",
-  "checked_at": "2026-11-27T06:43:51Z",
+  "checked_at": "2026-11-28T06:41:18Z",
   "releases": [
     {
       "artifact": "education",
@@ -16,7 +16,7 @@
       "tag": "2026.11.22",
       "published_at": "2026-11-22T16:49:39Z",
       "url": "https://github.com/jan-ru/finance-tools/releases/tag/2026.11.22",
-      "commits_since": 30,
+      "commits_since": 32,
       "counted": "paths"
     }
   ]
