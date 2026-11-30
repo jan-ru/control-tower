@@ -1,82 +1,82 @@
 # System health
 
-Generated 2026-11-29 06:42 UTC · 3 of 3 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
+Generated 2026-11-30 06:55 UTC · 3 of 3 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
 
 ## Needs attention
 
-- 🔴 **cap-tools**: 2 critical and 24 high advisories (npm-audit)
-- ❌ **finance-tools · education**: gate failed: coverage at tag
-- ❌ **finance-tools · finance**: gate failed: coverage at tag
+- 🟠 **finance-tools · finance**: 1 high advisory against 2026.11.29 published more than 14 days ago (osv)
+- 🔴 **cap-tools**: 0 critical and 8 high advisories (npm-audit)
 
 ## Overview
 
 | Repository | Measured | Gates | Coverage | Tests | Advisories | Scorecard | Lighthouse |
 |---|---|---|---|---|---|---|---|
-| **cap-tools** | [2026-11-22](https://github.com/jan-ru/cap-tools/actions/runs/45070988657) · `56ef3a6` | ✅ 12 of 12 passed | _not measured_ | ✅ 1,021 passed, 0 failed, 27 skipped | 🔴 2 critical, 24 high <sub>npm-audit</sub> | _not measured_ | _not measured_ |
-| **finance-tools · education** | [2026-11-22](https://github.com/jan-ru/finance-tools/actions/runs/45050397538) · `7298d25` | ❌ 0 of 1 passed | _not measured_ | _not measured_ | _not measured_ | _not measured_ | _not measured_ |
-| **finance-tools · finance** | [2026-11-22](https://github.com/jan-ru/finance-tools/actions/runs/45045944867) · `6dad06e` | ❌ 0 of 1 passed | _not measured_ | _not measured_ | _not measured_ | _not measured_ | _not measured_ |
-| **my-svelte-app** | [2026-11-27](https://github.com/jan-ru/my-svelte-app/actions/runs/46006818391) · `5583381` | ✅ 1 of 1 passed | 99.4 % | ✅ 1,230 passed, 0 failed | ✅ 0 critical, 0 high <sub>npm-audit</sub> | 6.3 <sub>v5.7.0</sub> | 0.72 |
+| **cap-tools** | [2026-11-29](https://github.com/jan-ru/cap-tools/actions/runs/46311717878) · `3f0b80a` | ✅ 12 of 12 passed | _not measured_ | ✅ 1,023 passed, 0 failed, 27 skipped | 🟠 0 critical, 8 high <sub>npm-audit</sub> | 5.2 <sub>v5.7.0</sub> | _not measured_ |
+| **finance-tools · education** | [2026-11-30](https://github.com/jan-ru/finance-tools/actions/runs/46358882969) · `8da2d8e` | ✅ 1 of 1 passed | 96.3 % | ✅ 8,363 passed, 0 failed, 1 skipped | ✅ 0 critical, 0 high <sub>osv · edu-2026.11.29</sub> | 5.6 <sub>v5.7.0</sub> | _not measured_ |
+| **finance-tools · finance** | [2026-11-29](https://github.com/jan-ru/finance-tools/actions/runs/46312482206) · `301d5cb` | ✅ 1 of 1 passed | 92.9 % | ✅ 17,396 passed, 0 failed, 28 skipped | 🟠 0 critical, 1 high <sub>osv · 2026.11.29</sub> | 5.6 <sub>v5.7.0</sub> | _not measured_ |
+| **my-svelte-app** | [2026-11-29](https://github.com/jan-ru/my-svelte-app/actions/runs/46306476683) · `bb4259a` | ✅ 1 of 1 passed | 99.4 % | ✅ 1,241 passed, 0 failed | ✅ 0 critical, 0 high <sub>npm-audit</sub> | 6.3 <sub>v5.7.0</sub> | 0.87 |
 
-<sub>Coverage of the whole repository or artifact; per-package figures are in its section. Scorecard: OpenSSF Scorecard's overall score, 0 to 10, compared check by check below. Lighthouse: performance score of the measured page, 0 to 1. Advisory counts are as measured, comparable only between files from the same scanner.</sub>
+<sub>Coverage of the whole repository or artifact; per-package figures are in its section. Scorecard: OpenSSF Scorecard's overall score, 0 to 10, compared check by check below. Lighthouse: performance score of the measured page, 0 to 1. Advisories marked osv are current: looked up in OSV for the latest release's SBOM on every collection. The other advisory counts are as measured, comparable only between files from the same scanner.</sub>
 
 ## Releases
 
 | Repository | Release | Published | Age | Commits since |
 |---|---|---|---|---|
-| cap-tools | [2026.11.22](https://github.com/jan-ru/cap-tools/releases/tag/2026.11.22) | 2026-11-22 | 6 days | 10 <sub>whole repository</sub> |
-| finance-tools · education | [edu-2026.11.22](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.11.22) | 2026-11-22 | 6 days | 22 <sub>in its packages</sub> |
-| finance-tools · finance | [2026.11.22](https://github.com/jan-ru/finance-tools/releases/tag/2026.11.22) | 2026-11-22 | 6 days | 32 <sub>in its packages</sub> |
-| my-svelte-app | [2026.11.27](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.11.27) | 2026-11-27 | 1 day | 5 <sub>whole repository</sub> |
+| cap-tools | [2026.11.29](https://github.com/jan-ru/cap-tools/releases/tag/2026.11.29) | 2026-11-29 | 0 days | 1 <sub>whole repository</sub> |
+| finance-tools · education | [edu-2026.11.29](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.11.29) | 2026-11-30 | 0 days | 0 <sub>in its packages</sub> |
+| finance-tools · finance | [2026.11.29](https://github.com/jan-ru/finance-tools/releases/tag/2026.11.29) | 2026-11-29 | 0 days | 1 <sub>in its packages</sub> |
+| my-svelte-app | [2026.11.29](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.11.29) | 2026-11-29 | 0 days | 1 <sub>whole repository</sub> |
 
 ## Performance
 
 | Repository | Releases | Lead time, median | Fix releases | Over | Lighthouse |
 |---|---|---|---|---|---|
-| cap-tools | 1 | — <sub>needs two releases</sub> | 0 of 1 settled <sub>0 %</sub> | since 2026-11-22 | _not measured_ |
-| finance-tools · education | 1 | — <sub>needs two releases</sub> | 0 of 1 settled <sub>0 %</sub> | since 2026-11-22 | _not measured_ |
-| finance-tools · finance | 1 | — <sub>needs two releases</sub> | 0 of 1 settled <sub>0 %</sub> | since 2026-11-22 | _not measured_ |
-| my-svelte-app | 3 | 5.4 h <sub>24 commits</sub> | 1 of 2 settled <sub>50 %</sub> | since 2026-11-23 | 0.72 |
+| cap-tools | 2 | 4.5 days <sub>13 commits</sub> | 0 of 1 settled <sub>0 %</sub> | since 2026-11-22 | _not measured_ |
+| finance-tools · education | 2 | 4.8 days <sub>27 commits</sub> | 0 of 1 settled <sub>0 %</sub> | since 2026-11-22 | _not measured_ |
+| finance-tools · finance | 2 | 4.4 days <sub>53 commits</sub> | 0 of 1 settled <sub>0 %</sub> | since 2026-11-22 | _not measured_ |
+| my-svelte-app | 4 | 6.7 h <sub>30 commits</sub> | 1 of 3 settled <sub>33 %</sub> | since 2026-11-23 | 0.87 |
 
 <sub>DORA's keys with release in place of deployment, from each artifact's releases since its first with a metrics.json (docs/adr/0010-delivery-performance.md). Lead time: from a commit's committer date to its release, the median over the window's commits. A fix release is the artifact's next release within 2 days; a release is settled once it is older than that or has a next one. Time to restore is left out: nothing records an incident. Shown, never rated against DORA's bands.</sub>
 
 ## Scorecard
 
-| Check | my-svelte-app |
-|---|---|
-| Binary-Artifacts | 10 |
-| Branch-Protection | 4 |
-| CI-Tests | 10 |
-| CII-Best-Practices <sub>not actionable</sub> | 0 |
-| Code-Review <sub>not actionable</sub> | 0 |
-| Contributors <sub>not actionable</sub> | 3 |
-| Dangerous-Workflow | 10 |
-| Dependency-Update-Tool | 10 |
-| Fuzzing | 0 |
-| License | 10 |
-| Maintained | 10 |
-| Pinned-Dependencies | 10 |
-| SAST | 0 |
-| Security-Policy | 10 |
-| Signed-Releases | 0 |
-| Token-Permissions | 10 |
-| Vulnerabilities | 6 |
-| _Overall_ | _6.3_ <sub>v5.7.0</sub> |
+| Check | cap-tools | finance-tools · education | finance-tools · finance | my-svelte-app |
+|---|---|---|---|---|
+| Binary-Artifacts | 9 | 8 | 8 | 10 |
+| Branch-Protection | 4 | 4 | 4 | 4 |
+| CI-Tests | 10 | 10 | 10 | 10 |
+| CII-Best-Practices <sub>not actionable</sub> | 0 | 0 | 0 | 0 |
+| Code-Review <sub>not actionable</sub> | 0 | 0 | 0 | 0 |
+| Contributors <sub>not actionable</sub> | 6 | 6 | 6 | 3 |
+| Dangerous-Workflow | 10 | 10 | 10 | 10 |
+| Dependency-Update-Tool | 10 | 10 | 10 | 10 |
+| Fuzzing | 10 | 10 | 10 | 0 |
+| License | 0 | 10 | 10 | 10 |
+| Maintained | 10 | 10 | 10 | 10 |
+| Packaging | — | 10 | 10 | — |
+| Pinned-Dependencies | 1 | 6 | 6 | 10 |
+| SAST | 0 | 0 | 0 | 0 |
+| Security-Policy | 0 | 10 | 10 | 10 |
+| Signed-Releases | 0 | 0 | 0 | 0 |
+| Token-Permissions | 10 | 0 | 0 | 10 |
+| Vulnerabilities | 0 | 0 | 0 | 6 |
+| _Overall_ | _5.2_ <sub>v5.7.0</sub> | _5.6_ <sub>v5.7.0</sub> | _5.6_ <sub>v5.7.0</sub> | _6.3_ <sub>v5.7.0</sub> |
 
 <sub>Scores 0 to 10 per check; — is a check Scorecard could not decide there. Compare check by check: the overall scores can be computed over different checks, so they are not a ranking. Not actionable: the check rewards a second person's review, which a repository with one maintainer cannot have.</sub>
 
 ## cap-tools
 
-`refs/tags/2026.11.22` at `56ef3a6`, measured 2026-11-22 21:19 UTC
+`refs/tags/2026.11.29` at `3f0b80a`, measured 2026-11-29 21:26 UTC
 
 | | |
 |---|---|
 | Coverage | _not measured_ |
-| Tests | ✅ 1,021 passed, 0 failed, 27 skipped |
+| Tests | ✅ 1,023 passed, 0 failed, 27 skipped |
 | Type errors | _not measured_ |
 | Lint errors | _not measured_ |
-| Advisories | 2 critical · 24 high · 60 medium · 2 low <sub>npm-audit</sub> |
-| Secrets found | _not measured_ |
-| Scorecard | _not measured_ |
+| Advisories | 0 critical · 8 high · 61 medium · 2 low <sub>npm-audit</sub> |
+| Secrets found | 0 |
+| Scorecard | 5.2 of 10 <sub>Scorecard v5.7.0, 17 checks decided</sub> |
 | Lighthouse | _not measured_ |
 
 <details><summary>Gates: ✅ 12 of 12 passed</summary>
@@ -102,143 +102,159 @@ Generated 2026-11-29 06:42 UTC · 3 of 3 sources reporting · format [v1](https:
 | shared/logger | _not measured_ | _not measured_ |  |
 | shared/middleware | _not measured_ | _not measured_ |  |
 | shared/analytics-core | _not measured_ | ✅ 43 passed, 0 failed |  |
-| cap_aas | 81.4 % | ✅ 908 passed, 0 failed, 27 skipped | maintainability_weighted_mi 13.7 |
+| cap_aas | 81.7 % | ✅ 910 passed, 0 failed, 27 skipped | maintainability_weighted_mi 14 |
 | cap_cds_fiori | _not measured_ | _not measured_ | maintainability_weighted_mi 25.1 |
-| cap_oclif_keycloack | _not measured_ | _not measured_ | maintainability_weighted_mi 15.7 |
+| cap_oclif_keycloack | _not measured_ | _not measured_ | maintainability_weighted_mi 16.3 |
 | confluence_structure | _not measured_ | ✅ 70 passed, 0 failed | maintainability_weighted_mi 20.9 |
 | duck_ui5 | _not measured_ | _not measured_ | maintainability_weighted_mi 29.6 |
 | analytics-dashboard | _not measured_ | _not measured_ | maintainability_weighted_mi 55 |
 | analytics-dashboard-wc | _not measured_ | _not measured_ |  |
 | archi_bpmn | _not measured_ | _not measured_ | maintainability_weighted_mi 44.9 |
 
-<sub>Repository-specific, shown and never compared: maintainability_weighted_mi 17.8, maintainability_rating D (difficult to maintain), complexity_offenders 22</sub>
+<sub>Repository-specific, shown and never compared: maintainability_weighted_mi 18.2, maintainability_rating D (difficult to maintain), complexity_offenders 19</sub>
 
 ## finance-tools · education
 
-`refs/tags/edu-2026.11.22` at `7298d25`, measured 2026-11-22 17:48 UTC
+`refs/tags/edu-2026.11.29` at `8da2d8e`, measured 2026-11-30 05:32 UTC
 
 | | |
 |---|---|
-| Coverage | _not measured_ |
-| Tests | _not measured_ |
+| Coverage | 96.3 % |
+| Tests | ✅ 8,363 passed, 0 failed, 1 skipped |
 | Type errors | _not measured_ |
 | Lint errors | _not measured_ |
-| Advisories | _not measured_ |
-| Secrets found | _not measured_ |
-| Scorecard | _not measured_ |
+| Advisories | 0 critical · 0 high · 0 medium · 0 low · 0 unscored <sub>osv, release edu-2026.11.29, 88 components</sub> |
+| Advisories at measurement | _not measured_ |
+| Secrets found | 0 |
+| Scorecard | 5.6 of 10 <sub>Scorecard v5.7.0, 18 checks decided</sub> |
 | Lighthouse | _not measured_ |
 
 | Package | Coverage | Tests | Extra |
 |---|---|---|---|
-| apps/connectors/brightspace | 96.0 % | _not measured_ |  |
-| apps/connectors/edumundo | 95.0 % | _not measured_ |  |
-| apps/connectors/excel | 98.0 % | _not measured_ |  |
-| apps/connectors/yfinance | 100.0 % | _not measured_ |  |
-| apps/hva-connectors | 98.0 % | _not measured_ |  |
-| apps/voortgang | 93.0 % | _not measured_ |  |
-| courses/698659_LSS | _not measured_ | _not measured_ |  |
-| shared/app_config | 99.0 % | _not measured_ |  |
-| shared/connectors_core | 92.0 % | _not measured_ |  |
-| shared/disclosure | 98.0 % | _not measured_ |  |
-| shared/duckdb_utils | 99.0 % | _not measured_ |  |
-| shared/errors | 99.0 % | _not measured_ |  |
-| shared/execution_core | 98.0 % | _not measured_ |  |
-| shared/financial_types | 94.0 % | _not measured_ |  |
-| shared/gleif | 97.0 % | _not measured_ |  |
-| shared/pipeline | 100.0 % | _not measured_ |  |
-| shared/result | 100.0 % | _not measured_ |  |
-| shared/rgs | 97.0 % | _not measured_ |  |
-| shared/sbr | 95.0 % | _not measured_ |  |
-| shared/test_fixtures | 70.0 % | _not measured_ |  |
-| shared/work_order | 99.0 % | _not measured_ |  |
-| shared/xaf | 97.0 % | _not measured_ |  |
-| shared/yahoo_finance | 99.0 % | _not measured_ |  |
+| apps/connectors/brightspace | 96.8 % | ✅ 6,181 passed, 0 failed |  |
+| apps/connectors/edumundo | 94.9 % | ✅ 11 passed, 0 failed |  |
+| apps/connectors/excel | 97.7 % | ✅ 14 passed, 0 failed |  |
+| apps/connectors/yfinance | 100.0 % | ✅ 54 passed, 0 failed |  |
+| apps/hva-connectors | 98.4 % | ✅ 162 passed, 0 failed |  |
+| apps/voortgang | 93.3 % | ✅ 131 passed, 0 failed |  |
+| courses/698659_LSS | 69.9 % | ✅ 4 passed, 0 failed |  |
+| shared/app_config | 99.2 % | ✅ 330 passed, 0 failed |  |
+| shared/connectors_core | 91.7 % | ✅ 223 passed, 0 failed |  |
+| shared/disclosure | 98.2 % | ✅ 95 passed, 0 failed |  |
+| shared/duckdb_utils | 98.5 % | ✅ 45 passed, 0 failed |  |
+| shared/errors | 99.1 % | ✅ 80 passed, 0 failed |  |
+| shared/execution_core | 97.8 % | ✅ 23 passed, 0 failed |  |
+| shared/financial_types | 94.4 % | ✅ 174 passed, 0 failed |  |
+| shared/gleif | 97.1 % | ✅ 22 passed, 0 failed |  |
+| shared/pipeline | 100.0 % | ✅ 8 passed, 0 failed |  |
+| shared/result | 100.0 % | ✅ 34 passed, 0 failed |  |
+| shared/rgs | 96.9 % | ✅ 60 passed, 0 failed |  |
+| shared/sbr | 94.8 % | ✅ 177 passed, 0 failed, 1 skipped |  |
+| shared/test_fixtures | 70.0 % | ✅ 31 passed, 0 failed |  |
+| shared/work_order | 98.9 % | ✅ 274 passed, 0 failed |  |
+| shared/xaf | 97.4 % | ✅ 75 passed, 0 failed |  |
+| shared/yahoo_finance | 99.2 % | ✅ 155 passed, 0 failed |  |
 
-<sub>Repository-specific, shown and never compared: packages_measured 22, packages_not_measured 1, packages_data_only 0</sub>
+<sub>Repository-specific, shown and never compared: packages_measured 23, packages_not_measured 0, packages_data_only 0</sub>
 
 ## finance-tools · finance
 
-`refs/tags/2026.11.22` at `6dad06e`, measured 2026-11-22 17:12 UTC
+`refs/tags/2026.11.29` at `301d5cb`, measured 2026-11-29 21:52 UTC
 
 | | |
 |---|---|
-| Coverage | _not measured_ |
-| Tests | _not measured_ |
+| Coverage | 92.9 % |
+| Tests | ✅ 17,396 passed, 0 failed, 28 skipped |
 | Type errors | _not measured_ |
 | Lint errors | _not measured_ |
-| Advisories | _not measured_ |
-| Secrets found | _not measured_ |
-| Scorecard | _not measured_ |
+| Advisories | 0 critical · 1 high · 0 medium · 0 low · 1 unscored <sub>osv, release 2026.11.29, 244 components</sub> |
+| Advisories at measurement | _not measured_ |
+| Secrets found | 0 |
+| Scorecard | 5.6 of 10 <sub>Scorecard v5.7.0, 18 checks decided</sub> |
 | Lighthouse | _not measured_ |
+
+<details><summary>Advisories against 2026.11.29: 2</summary>
+
+| Severity | Advisory | Package | Published |
+|---|---|---|---|
+| high 8.8 | [GHSA-27vj-qcqg-25rc](https://osv.dev/vulnerability/GHSA-27vj-qcqg-25rc) <sub>CVE-2026-104851, PYSEC-2026-4217</sub> | fsspec 2026.2.0 | 2026-10-05, 55 days ago |
+| unscored | [GHSA-w8v5-vhqr-4h9v](https://osv.dev/vulnerability/GHSA-w8v5-vhqr-4h9v) <sub>CVE-2025-69872, PYSEC-2026-2447</sub> | diskcache 5.6.3 | 2026-02-11, 291 days ago |
+
+<sub>An advisory counts once per affected package version. Unscored: no CVSS v3 vector to score; 1 of 1 have only a CVSS v4 one. (docs/adr/0008-current-advisories.md)</sub>
+
+</details>
 
 | Package | Coverage | Tests | Extra |
 |---|---|---|---|
-| B2T/engine | 87.0 % | _not measured_ |  |
-| B2T/ui | 49.0 % | _not measured_ |  |
-| apps/connectors/brightspace | 96.0 % | _not measured_ |  |
-| apps/connectors/edumundo | 95.0 % | _not measured_ |  |
-| apps/connectors/excel | 98.0 % | _not measured_ |  |
-| apps/connectors/yfinance | 100.0 % | _not measured_ |  |
-| apps/hva-connectors | 98.0 % | _not measured_ |  |
-| apps/voortgang | 93.0 % | _not measured_ |  |
-| caseware | 94.0 % | _not measured_ |  |
-| clients/_support | 76.0 % | _not measured_ |  |
-| clients/prive | 44.0 % | _not measured_ |  |
-| clients/telco | 47.0 % | _not measured_ |  |
-| cockpit | 91.0 % | _not measured_ |  |
-| connectors/alphavantage | 97.0 % | _not measured_ |  |
-| connectors/ecb | 93.0 % | _not measured_ |  |
-| connectors/exactonline | 92.0 % | _not measured_ |  |
-| connectors/exactonline_core | 96.0 % | _not measured_ |  |
-| connectors/exactonline_read | 100.0 % | _not measured_ |  |
-| connectors/marketaux | 100.0 % | _not measured_ |  |
-| connectors/nautilus_node | 97.0 % | _not measured_ |  |
-| connectors/polymarket | 85.0 % | _not measured_ |  |
-| courses/698659_LSS | _not measured_ | _not measured_ |  |
-| excel2budget/backend | 95.0 % | _not measured_ |  |
-| fintran | 97.0 % | _not measured_ |  |
-| fpa_xaf | 81.0 % | _not measured_ |  |
-| overview | 97.0 % | _not measured_ |  |
-| shared/app_config | 99.0 % | _not measured_ |  |
-| shared/connectors_core | 92.0 % | _not measured_ |  |
-| shared/disclosure | 98.0 % | _not measured_ |  |
-| shared/duckdb_utils | 99.0 % | _not measured_ |  |
-| shared/errors | 99.0 % | _not measured_ |  |
-| shared/execution_core | 98.0 % | _not measured_ |  |
-| shared/financial_types | 94.0 % | _not measured_ |  |
-| shared/gleif | 97.0 % | _not measured_ |  |
-| shared/pipeline | 100.0 % | _not measured_ |  |
-| shared/result | 100.0 % | _not measured_ |  |
-| shared/rgs | 97.0 % | _not measured_ |  |
-| shared/sbr | 95.0 % | _not measured_ |  |
-| shared/test_fixtures | 70.0 % | _not measured_ |  |
-| shared/work_order | 99.0 % | _not measured_ |  |
-| shared/xaf | 97.0 % | _not measured_ |  |
-| shared/yahoo_finance | 99.0 % | _not measured_ |  |
+| B2T/engine | 86.8 % | ✅ 618 passed, 0 failed |  |
+| B2T/ui | 49.1 % | ✅ 206 passed, 0 failed |  |
+| a-bos | 99.3 % | ✅ 171 passed, 0 failed |  |
+| apps/connectors/brightspace | 96.8 % | ✅ 6,181 passed, 0 failed |  |
+| apps/connectors/edumundo | 94.9 % | ✅ 11 passed, 0 failed |  |
+| apps/connectors/excel | 97.7 % | ✅ 14 passed, 0 failed |  |
+| apps/connectors/yfinance | 100.0 % | ✅ 54 passed, 0 failed |  |
+| apps/hva-connectors | 98.4 % | ✅ 162 passed, 0 failed |  |
+| apps/voortgang | 93.3 % | ✅ 131 passed, 0 failed |  |
+| caseware | 94.3 % | ✅ 2,265 passed, 0 failed, 15 skipped |  |
+| clients/_support | 75.6 % | ✅ 22 passed, 0 failed |  |
+| clients/prive | 44.2 % | ✅ 10 passed, 0 failed |  |
+| clients/telco | 46.7 % | ✅ 20 passed, 0 failed |  |
+| cockpit | 91.4 % | ✅ 250 passed, 0 failed |  |
+| connectors/alphavantage | 96.9 % | ✅ 57 passed, 0 failed |  |
+| connectors/ecb | 93.1 % | ✅ 34 passed, 0 failed |  |
+| connectors/exactonline | 91.6 % | ✅ 83 passed, 0 failed |  |
+| connectors/exactonline_core | 95.7 % | ✅ 19 passed, 0 failed |  |
+| connectors/exactonline_read | 100.0 % | ✅ 17 passed, 0 failed, 4 skipped |  |
+| connectors/marketaux | 100.0 % | ✅ 68 passed, 0 failed |  |
+| connectors/nautilus_node | 97.1 % | ✅ 81 passed, 0 failed |  |
+| connectors/polymarket | 84.5 % | ✅ 41 passed, 0 failed |  |
+| courses/698659_LSS | 69.9 % | ✅ 4 passed, 0 failed |  |
+| excel2budget/backend | 95.4 % | ✅ 285 passed, 0 failed |  |
+| fintran | 96.6 % | ✅ 3,311 passed, 0 failed, 8 skipped |  |
+| fpa_xaf | 81.2 % | ✅ 429 passed, 0 failed |  |
+| overview | 97.1 % | ✅ 1,046 passed, 0 failed |  |
+| shared/app_config | 99.2 % | ✅ 330 passed, 0 failed |  |
+| shared/connectors_core | 91.7 % | ✅ 223 passed, 0 failed |  |
+| shared/disclosure | 98.2 % | ✅ 95 passed, 0 failed |  |
+| shared/duckdb_utils | 98.5 % | ✅ 45 passed, 0 failed |  |
+| shared/errors | 99.1 % | ✅ 80 passed, 0 failed |  |
+| shared/execution_core | 97.8 % | ✅ 23 passed, 0 failed |  |
+| shared/financial_types | 94.4 % | ✅ 174 passed, 0 failed |  |
+| shared/gleif | 97.1 % | ✅ 22 passed, 0 failed |  |
+| shared/pipeline | 100.0 % | ✅ 8 passed, 0 failed |  |
+| shared/result | 100.0 % | ✅ 34 passed, 0 failed |  |
+| shared/rgs | 96.9 % | ✅ 60 passed, 0 failed |  |
+| shared/sbr | 94.8 % | ✅ 177 passed, 0 failed, 1 skipped |  |
+| shared/test_fixtures | 70.0 % | ✅ 31 passed, 0 failed |  |
+| shared/work_order | 98.9 % | ✅ 274 passed, 0 failed |  |
+| shared/xaf | 97.4 % | ✅ 75 passed, 0 failed |  |
+| shared/yahoo_finance | 99.2 % | ✅ 155 passed, 0 failed |  |
 
-<sub>Repository-specific, shown and never compared: packages_measured 41, packages_not_measured 1, packages_data_only 1</sub>
+<sub>Repository-specific, shown and never compared: packages_measured 43, packages_not_measured 0, packages_data_only 1</sub>
 
 ## my-svelte-app
 
-`refs/tags/2026.11.27` at `5583381`, measured 2026-11-27 13:27 UTC
+`refs/tags/2026.11.29` at `bb4259a`, measured 2026-11-29 20:29 UTC
 
 | | |
 |---|---|
 | Coverage | 99.4 % |
-| Tests | ✅ 1,230 passed, 0 failed |
+| Tests | ✅ 1,241 passed, 0 failed |
 | Type errors | 0 |
 | Lint errors | 0 |
 | Advisories | 0 critical · 0 high · 4 medium · 0 low <sub>npm-audit</sub> |
 | Secrets found | 0 |
 | Scorecard | 6.3 of 10 <sub>Scorecard v5.7.0, 17 checks decided</sub> |
-| Lighthouse | performance 0.72 · accessibility 1.00 · best practices 0.96 · seo 1.00 |
+| Lighthouse | performance 0.87 · accessibility 1.00 · best practices 0.96 · seo 1.00 |
 
 ## Trends
 
 ```mermaid
 xychart-beta
     title "my-svelte-app: line coverage (%)"
-    x-axis ["11-20 21:25", "11-23 05:45", "11-23 13:17", "11-23 14:38", "11-26 14:43", "11-27 13:27"]
+    x-axis ["11-20 21:25", "11-23 05:45", "11-23 13:17", "11-23 14:38", "11-26 14:43", "11-27 13:27", "11-29 20:29"]
     y-axis "coverage %" 97 --> 100
-    line [99, 99.1, 99.1, 99.1, 99.3, 99.4]
+    line [99, 99.1, 99.1, 99.1, 99.3, 99.4, 99.4]
 ```
+
+<sub>A coverage trend needs two measurements with coverage; one so far: finance-tools · education, finance-tools · finance.</sub>

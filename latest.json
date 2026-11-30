@@ -1,32 +1,32 @@
 [
   {
     "repo": "jan-ru/cap-tools",
-    "commit": "56ef3a63ceac17543d0f0eb96fdfc2d1399db09e",
-    "ref": "refs/tags/2026.11.22",
-    "measured_at": "2026-11-22T21:19:23Z",
-    "file": "jan-ru/cap-tools/_repository/56ef3a63ceac17543d0f0eb96fdfc2d1399db09e.json"
+    "commit": "3f0b80a7f31dbba86b48543306dc400cefe2e52e",
+    "ref": "refs/tags/2026.11.29",
+    "measured_at": "2026-11-29T21:26:41Z",
+    "file": "jan-ru/cap-tools/_repository/3f0b80a7f31dbba86b48543306dc400cefe2e52e.json"
   },
   {
     "repo": "jan-ru/finance-tools",
     "artifact": "education",
-    "commit": "7298d2581b168e26aae77713cda56d69f74f39ea",
-    "ref": "refs/tags/edu-2026.11.22",
-    "measured_at": "2026-11-22T17:48:59+00:00",
-    "file": "jan-ru/finance-tools/education/7298d2581b168e26aae77713cda56d69f74f39ea.json"
+    "commit": "8da2d8eb1bdf071fcff34dd7006294394d2a27c8",
+    "ref": "refs/tags/edu-2026.11.29",
+    "measured_at": "2026-11-30T05:32:06+00:00",
+    "file": "jan-ru/finance-tools/education/8da2d8eb1bdf071fcff34dd7006294394d2a27c8.json"
   },
   {
     "repo": "jan-ru/finance-tools",
     "artifact": "finance",
-    "commit": "6dad06ea56ab385ae375aa7f06ae33e6a124145b",
-    "ref": "refs/tags/2026.11.22",
-    "measured_at": "2026-11-22T17:12:26+00:00",
-    "file": "jan-ru/finance-tools/finance/6dad06ea56ab385ae375aa7f06ae33e6a124145b.json"
+    "commit": "301d5cb64bd0d0f5cf7267365bc755e5c76c3b71",
+    "ref": "refs/tags/2026.11.29",
+    "measured_at": "2026-11-29T21:52:34+00:00",
+    "file": "jan-ru/finance-tools/finance/301d5cb64bd0d0f5cf7267365bc755e5c76c3b71.json"
   },
   {
     "repo": "jan-ru/my-svelte-app",
-    "commit": "5583381b468e2b4085cf3510d5d5a3348a532b2e",
-    "ref": "refs/tags/2026.11.27",
-    "measured_at": "2026-11-27T13:27:42Z",
-    "file": "jan-ru/my-svelte-app/_repository/5583381b468e2b4085cf3510d5d5a3348a532b2e.json"
+    "commit": "bb4259a04ce0a499dfe9030bf2e62df03cae2719",
+    "ref": "refs/tags/2026.11.29",
+    "measured_at": "2026-11-29T20:29:23Z",
+    "file": "jan-ru/my-svelte-app/_repository/bb4259a04ce0a499dfe9030bf2e62df03cae2719.json"
   }
 ]

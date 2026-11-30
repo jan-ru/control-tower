@@ -1,0 +1,59 @@
+{
+  "repo": "jan-ru/finance-tools",
+  "checked_at": "2026-11-30T06:54:28Z",
+  "source": "osv",
+  "releases": [
+    {
+      "artifact": "education",
+      "tag": "edu-2026.11.29",
+      "components": 88,
+      "not_checked": 0,
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "unscored": 0
+      },
+      "advisories": []
+    },
+    {
+      "artifact": "finance",
+      "tag": "2026.11.29",
+      "components": 244,
+      "not_checked": 0,
+      "counts": {
+        "critical": 0,
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "unscored": 1
+      },
+      "advisories": [
+        {
+          "id": "GHSA-27vj-qcqg-25rc",
+          "aliases": [
+            "CVE-2026-104851",
+            "PYSEC-2026-4217"
+          ],
+          "purl": "pkg:pypi/fsspec@2026.2.0",
+          "severity": "high",
+          "score": 8.8,
+          "published": "2026-10-05T22:53:22Z"
+        },
+        {
+          "id": "GHSA-w8v5-vhqr-4h9v",
+          "aliases": [
+            "CVE-2025-69872",
+            "PYSEC-2026-2447"
+          ],
+          "purl": "pkg:pypi/diskcache@5.6.3",
+          "severity": "unscored",
+          "score": null,
+          "published": "2026-02-11T21:30:39Z",
+          "unscored": "cvss_v4_only"
+        }
+      ]
+    }
+  ]
+}
