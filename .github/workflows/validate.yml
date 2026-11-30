@@ -20,9 +20,9 @@ jobs:
       # pipx is on the runner image, so nothing has to be installed first.
       - run: scripts/validate.sh
         env:
-          CHECK: pipx run check-jsonschema==0.39.0
+          CHECK: pipx run check-jsonschema==0.40.0
       # The collector's tests (scripts/test_collect.py), with the real schema check over the examples.
       - run: python3 -m unittest discover -s scripts -v
         env:
-          CHECK: pipx run check-jsonschema==0.39.0
+          CHECK: pipx run check-jsonschema==0.40.0
           CHECK_REAL: "1"

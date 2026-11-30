@@ -153,7 +153,7 @@ FETCHERS = {"artifact": fetch_artifact, "release": fetch_releases}
 
 def check_schema(data: dict) -> str | None:
     """None when the file passes the schema, else check-jsonschema's message."""
-    command = shlex.split(os.environ.get("CHECK", "uvx check-jsonschema@0.39.0"))
+    command = shlex.split(os.environ.get("CHECK", "uvx check-jsonschema@0.40.0"))
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
         json.dump(data, f)
     try:

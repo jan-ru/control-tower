@@ -6,11 +6,11 @@
 #     rule that silently stops being enforced turns this script red.
 #
 # Usage: scripts/validate.sh            (uses `uvx`)
-#        CHECK="pipx run check-jsonschema==0.39.0" scripts/validate.sh
+#        CHECK="pipx run check-jsonschema==0.40.0" scripts/validate.sh
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-read -r -a check <<<"${CHECK:-uvx check-jsonschema@0.39.0}"
+read -r -a check <<<"${CHECK:-uvx check-jsonschema@0.40.0}"
 schema=schema/metrics.v1.schema.json
 failed=0
 

@@ -49,7 +49,7 @@ jobs:
       - name: Collect and commit
         env:
           GH_TOKEN: ${{ secrets.METRICS_READ_TOKEN }}
-          CHECK: pipx run check-jsonschema==0.39.0
+          CHECK: pipx run check-jsonschema==0.40.0
         run: |
           if [ -z "$GH_TOKEN" ]; then
             echo "::error::METRICS_READ_TOKEN is not set: the collector cannot read the other repositories"
