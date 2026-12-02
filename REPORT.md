@@ -1,6 +1,6 @@
 # System health
 
-Generated 2026-12-01 06:57 UTC · 3 of 3 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
+Generated 2026-12-02 06:56 UTC · 3 of 3 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
 
 ## Needs attention
 
@@ -22,19 +22,19 @@ Generated 2026-12-01 06:57 UTC · 3 of 3 sources reporting · format [v1](https:
 
 | Repository | Release | Published | Age | Commits since |
 |---|---|---|---|---|
-| cap-tools | [2026.11.29](https://github.com/jan-ru/cap-tools/releases/tag/2026.11.29) | 2026-11-29 | 1 day | 8 <sub>whole repository</sub> |
-| finance-tools · education | [edu-2026.11.29](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.11.29) | 2026-11-30 | 1 day | 0 <sub>in its packages</sub> |
-| finance-tools · finance | [2026.11.29](https://github.com/jan-ru/finance-tools/releases/tag/2026.11.29) | 2026-11-29 | 1 day | 2 <sub>in its packages</sub> |
-| my-svelte-app | [2026.11.29](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.11.29) | 2026-11-29 | 1 day | 1 <sub>whole repository</sub> |
+| cap-tools | [2026.11.29](https://github.com/jan-ru/cap-tools/releases/tag/2026.11.29) | 2026-11-29 | 2 days | 8 <sub>whole repository</sub> |
+| finance-tools · education | [edu-2026.11.29](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.11.29) | 2026-11-30 | 2 days | 0 <sub>in its packages</sub> |
+| finance-tools · finance | [2026.11.29](https://github.com/jan-ru/finance-tools/releases/tag/2026.11.29) | 2026-11-29 | 2 days | 2 <sub>in its packages</sub> |
+| my-svelte-app | [2026.11.29](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.11.29) | 2026-11-29 | 2 days | 1 <sub>whole repository</sub> |
 
 ## Performance
 
 | Repository | Releases | Lead time, median | Fix releases | Over | Lighthouse |
 |---|---|---|---|---|---|
-| cap-tools | 2 | 4.5 days <sub>13 commits</sub> | 0 of 1 settled <sub>0 %</sub> | since 2026-11-22 | _not measured_ |
-| finance-tools · education | 2 | 4.8 days <sub>27 commits</sub> | 0 of 1 settled <sub>0 %</sub> | since 2026-11-22 | _not measured_ |
-| finance-tools · finance | 2 | 4.4 days <sub>53 commits</sub> | 0 of 1 settled <sub>0 %</sub> | since 2026-11-22 | _not measured_ |
-| my-svelte-app | 4 | 6.7 h <sub>30 commits</sub> | 1 of 3 settled <sub>33 %</sub> | since 2026-11-23 | 0.87 |
+| cap-tools | 2 | 4.5 days <sub>13 commits</sub> | 0 of 2 settled <sub>0 %</sub> | since 2026-11-22 | _not measured_ |
+| finance-tools · education | 2 | 4.8 days <sub>27 commits</sub> | 0 of 2 settled <sub>0 %</sub> | since 2026-11-22 | _not measured_ |
+| finance-tools · finance | 2 | 4.4 days <sub>53 commits</sub> | 0 of 2 settled <sub>0 %</sub> | since 2026-11-22 | _not measured_ |
+| my-svelte-app | 4 | 6.7 h <sub>30 commits</sub> | 1 of 4 settled <sub>25 %</sub> | since 2026-11-23 | 0.87 |
 
 <sub>DORA's keys with release in place of deployment, from each artifact's releases since its first with a metrics.json (docs/adr/0010-delivery-performance.md). Lead time: from a commit's committer date to its release, the median over the window's commits. A fix release is the artifact's next release within 2 days; a release is settled once it is older than that or has a next one. Time to restore is left out: nothing records an incident. Shown, never rated against DORA's bands.</sub>
 
@@ -177,8 +177,8 @@ Generated 2026-12-01 06:57 UTC · 3 of 3 sources reporting · format [v1](https:
 
 | Severity | Advisory | Package | Published |
 |---|---|---|---|
-| high 8.8 | [GHSA-27vj-qcqg-25rc](https://osv.dev/vulnerability/GHSA-27vj-qcqg-25rc) <sub>CVE-2026-104851, PYSEC-2026-4217</sub> | fsspec 2026.2.0 | 2026-10-05, 56 days ago |
-| unscored | [GHSA-w8v5-vhqr-4h9v](https://osv.dev/vulnerability/GHSA-w8v5-vhqr-4h9v) <sub>CVE-2025-69872, PYSEC-2026-2447</sub> | diskcache 5.6.3 | 2026-02-11, 292 days ago |
+| high 8.8 | [GHSA-27vj-qcqg-25rc](https://osv.dev/vulnerability/GHSA-27vj-qcqg-25rc) <sub>CVE-2026-104851, PYSEC-2026-4217</sub> | fsspec 2026.2.0 | 2026-10-05, 57 days ago |
+| unscored | [GHSA-w8v5-vhqr-4h9v](https://osv.dev/vulnerability/GHSA-w8v5-vhqr-4h9v) <sub>CVE-2025-69872, PYSEC-2026-2447</sub> | diskcache 5.6.3 | 2026-02-11, 293 days ago |
 
 <sub>An advisory counts once per affected package version. Unscored: no CVSS v3 vector to score; 1 of 1 have only a CVSS v4 one. (docs/adr/0008-current-advisories.md)</sub>
 
