@@ -46,7 +46,7 @@ The collector and the history follow [ADR-0002](docs/adr/0002-pull-metrics-do-no
 ## Checking
 
 ```sh
-scripts/validate.sh                              # needs uv; CI uses CHECK="pipx run check-jsonschema==0.39.0"
+scripts/validate.sh                              # needs uv; CI uses CHECK="pipx run check-jsonschema==0.40.0"
 python3 -m unittest discover -s scripts          # the collector and the report; CHECK_REAL=1 adds the real schema check
 python3 scripts/collect.py                       # a collection into ./history (ignored by git), with your gh login
 python3 scripts/report.py                        # ./history/REPORT.md from that collection
