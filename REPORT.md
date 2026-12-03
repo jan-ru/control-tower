@@ -1,6 +1,6 @@
 # System health
 
-Generated 2026-12-02 06:56 UTC · 3 of 3 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
+Generated 2026-12-03 06:57 UTC · 3 of 3 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
 
 ## Needs attention
 
@@ -22,10 +22,10 @@ Generated 2026-12-02 06:56 UTC · 3 of 3 sources reporting · format [v1](https:
 
 | Repository | Release | Published | Age | Commits since |
 |---|---|---|---|---|
-| cap-tools | [2026.11.29](https://github.com/jan-ru/cap-tools/releases/tag/2026.11.29) | 2026-11-29 | 2 days | 8 <sub>whole repository</sub> |
-| finance-tools · education | [edu-2026.11.29](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.11.29) | 2026-11-30 | 2 days | 0 <sub>in its packages</sub> |
-| finance-tools · finance | [2026.11.29](https://github.com/jan-ru/finance-tools/releases/tag/2026.11.29) | 2026-11-29 | 2 days | 2 <sub>in its packages</sub> |
-| my-svelte-app | [2026.11.29](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.11.29) | 2026-11-29 | 2 days | 1 <sub>whole repository</sub> |
+| cap-tools | [2026.11.29](https://github.com/jan-ru/cap-tools/releases/tag/2026.11.29) | 2026-11-29 | 3 days | 8 <sub>whole repository</sub> |
+| finance-tools · education | [edu-2026.11.29](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.11.29) | 2026-11-30 | 3 days | 0 <sub>in its packages</sub> |
+| finance-tools · finance | [2026.11.29](https://github.com/jan-ru/finance-tools/releases/tag/2026.11.29) | 2026-11-29 | 3 days | 3 <sub>in its packages</sub> |
+| my-svelte-app | [2026.11.29](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.11.29) | 2026-11-29 | 3 days | 1 <sub>whole repository</sub> |
 
 ## Performance
 
@@ -177,8 +177,8 @@ Generated 2026-12-02 06:56 UTC · 3 of 3 sources reporting · format [v1](https:
 
 | Severity | Advisory | Package | Published |
 |---|---|---|---|
-| high 8.8 | [GHSA-27vj-qcqg-25rc](https://osv.dev/vulnerability/GHSA-27vj-qcqg-25rc) <sub>CVE-2026-104851, PYSEC-2026-4217</sub> | fsspec 2026.2.0 | 2026-10-05, 57 days ago |
-| unscored | [GHSA-w8v5-vhqr-4h9v](https://osv.dev/vulnerability/GHSA-w8v5-vhqr-4h9v) <sub>CVE-2025-69872, PYSEC-2026-2447</sub> | diskcache 5.6.3 | 2026-02-11, 293 days ago |
+| high 8.8 | [GHSA-27vj-qcqg-25rc](https://osv.dev/vulnerability/GHSA-27vj-qcqg-25rc) <sub>CVE-2026-104851, PYSEC-2026-4217</sub> | fsspec 2026.2.0 | 2026-10-05, 58 days ago |
+| unscored | [GHSA-w8v5-vhqr-4h9v](https://osv.dev/vulnerability/GHSA-w8v5-vhqr-4h9v) <sub>CVE-2025-69872, PYSEC-2026-2447</sub> | diskcache 5.6.3 | 2026-02-11, 294 days ago |
 
 <sub>An advisory counts once per affected package version. Unscored: no CVSS v3 vector to score; 1 of 1 have only a CVSS v4 one. (docs/adr/0008-current-advisories.md)</sub>
 
