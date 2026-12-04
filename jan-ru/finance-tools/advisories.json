@@ -1,6 +1,6 @@
 {
   "repo": "jan-ru/finance-tools",
-  "checked_at": "2026-12-03T06:57:01Z",
+  "checked_at": "2026-12-04T06:43:46Z",
   "source": "osv",
   "releases": [
     {
@@ -25,9 +25,9 @@
       "counts": {
         "critical": 0,
         "high": 1,
-        "medium": 0,
+        "medium": 1,
         "low": 0,
-        "unscored": 1
+        "unscored": 2
       },
       "advisories": [
         {
@@ -40,6 +40,27 @@
           "severity": "high",
           "score": 8.8,
           "published": "2026-10-05T22:53:22Z"
+        },
+        {
+          "id": "GHSA-qm7q-q8h9-jg8q",
+          "aliases": [
+            "CVE-2026-140391"
+          ],
+          "purl": "pkg:npm/dompurify@3.4.17",
+          "severity": "medium",
+          "score": 6.1,
+          "published": "2026-12-03T18:07:54Z"
+        },
+        {
+          "id": "GHSA-hrxw-jjj6-2g2j",
+          "aliases": [
+            "CVE-2026-144292"
+          ],
+          "purl": "pkg:npm/dompurify@3.4.17",
+          "severity": "unscored",
+          "score": null,
+          "published": "2026-12-03T23:56:52Z",
+          "unscored": "cvss_v4_only"
         },
         {
           "id": "GHSA-w8v5-vhqr-4h9v",
