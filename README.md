@@ -1,12 +1,15 @@
-# system-health
+# control-tower
 
-[![Validate](https://github.com/jan-ru/system-health/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/jan-ru/system-health/actions/workflows/validate.yml)
+[![Validate](https://github.com/jan-ru/control-tower/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/jan-ru/control-tower/actions/workflows/validate.yml)
 [![Metrics format](https://img.shields.io/badge/metrics%20format-v1-blue)](schema/metrics.v1.schema.json)
 [![ADRs](https://img.shields.io/badge/ADRs-11-lightgrey)](docs/adr/README.md)
 
 Cross-repo quality, security and performance indicators for the maintainer's repositories. Each repository keeps its
 own gates; this one defines a common metrics format, collects what the repositories publish, and shows it in one place
 ([ADR-0001](docs/adr/0001-observe-centrally-gate-locally.md)).
+
+Formerly `jan-ru/system-health`, renamed in December 2026; GitHub redirects the old name. The ADRs keep the old name
+where they record history, such as `system-health#13`.
 
 ## How it fits together
 
