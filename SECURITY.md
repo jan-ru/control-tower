@@ -1,6 +1,6 @@
 # Security policy
 
-`system-health` collects quality, security and performance metrics that the maintainer's other
+`control-tower` (formerly `system-health`) collects quality, security and performance metrics that the maintainer's other
 repositories publish, and shows them in one report. It is a private, one-person project; only the
 latest commit on `main` is supported.
 
