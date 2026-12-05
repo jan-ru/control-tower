@@ -1,0 +1,7 @@
+# One package, but pnpm reads its settings from this file.
+peerDependencyRules:
+  allowedVersions:
+    # @distilled.cloud/github rc.23 (under @alchemy.run/github beta.88) asks for effect ~4.1.7,
+    # while alchemy beta.88 itself asks for ~4.2.0. Alchemy's own tests run them on 4.2.0.
+    "@distilled.cloud/core>effect": "4.2.0"
+    "@distilled.cloud/github>effect": "4.2.0"
