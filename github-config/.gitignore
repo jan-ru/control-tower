@@ -1,0 +1,6 @@
+node_modules/
+# Alchemy's local state: which live repositories this stack manages. It stays on the machine
+# that deploys (see README, "State").
+.alchemy/
+# What `pnpm generate` writes, to be copied into jan-ru/.github by a pull request there.
+out/
