@@ -8,13 +8,17 @@
  *   reporting flag, and jan-ru/.github's files, and lists where they differ from `Repos.ts`
  *   and the convention. Read-only; needs `GITHUB_TOKEN`. Exit 3 when it finds something.
  *   A settings difference is what the next `pnpm deploy` would change.
+ * - `matrix [--config]` prints the managed repositories as rows and their settings as
+ *   columns, live from GitHub, marking each value `Repos.ts` would change. Read-only; needs
+ *   `GITHUB_TOKEN`. With `--config` it prints what `Repos.ts` declares and reads nothing.
  *
  * Repository settings are not here: `alchemy.run.ts` manages those.
  */
 import { Console, Effect, FileSystem, Path } from "effect"
 import { Command, Flag } from "effect/cli"
-import { GitHub } from "./GitHub.ts"
+import { GitHub, type GitHubError } from "./GitHub.ts"
 import { DOT_GITHUB, managed, OWNER } from "./Repos.ts"
+import * as Matrix from "./Matrix.ts"
 import * as Security from "./Security.ts"
 import * as Settings from "./Settings.ts"
 
@@ -86,23 +90,41 @@ export const findings = Effect.gen(function*() {
   ]
 })
 
+/** Run `effect` against the live GitHub, turning its failures into a one-line error. */
+const withGitHub = <A>(effect: Effect.Effect<A, GitHubError, GitHub>) =>
+  effect.pipe(
+    Effect.provide(GitHub.layer(OWNER)),
+    Effect.catchTag("GitHubError", (e) => stop(`${e.message}${e.status === undefined ? "" : ` (HTTP ${e.status})`}`)),
+    Effect.catchTag("ConfigError", () => stop("set GITHUB_TOKEN to a token that can read the repositories"))
+  )
+
 const checkLive = Command.make("check-live", {}, () =>
-  Effect.gen(function*() {
+  withGitHub(Effect.gen(function*() {
     const found = yield* findings
     for (const f of found) yield* Console.log(`${OWNER}/${f.repository}: ${f.problem}`)
     yield* Console.log(found.length === 0 ? "all repositories follow the convention" : `${found.length} finding(s)`)
     if (found.length > 0) process.exitCode = CHECKS_FAILED
-  }).pipe(
-    Effect.provide(GitHub.layer(OWNER)),
-    Effect.catchTag("GitHubError", (e) => stop(`${e.message}${e.status === undefined ? "" : ` (HTTP ${e.status})`}`)),
-    Effect.catchTag("ConfigError", () => stop("set GITHUB_TOKEN to a token that can read the repositories"))
-  ))
+  })))
+
+/** The live matrix: every managed repository's settings, read from GitHub. */
+export const liveMatrix = Effect.gen(function*() {
+  const github = yield* GitHub
+  const live = yield* Effect.forEach(managed, (repo) => github.settings(repo.name), { concurrency: 4 })
+  return Matrix.fromLive(managed.map((repo, i) => [repo, live[i]] as const))
+})
+
+const matrix = Command.make("matrix", {
+  config: Flag.Boolean("config").pipe(Flag.withDescription("Show what Repos.ts declares; do not read GitHub."), Flag.withDefault(false))
+}, ({ config }) =>
+  config
+    ? Console.log(Matrix.render(Matrix.fromConfig(managed), OWNER))
+    : withGitHub(liveMatrix.pipe(Effect.flatMap((m) => Console.log(Matrix.render(m, OWNER))))))
 
 /** Report a failure in one line and exit 1, without a stack trace. */
 const stop = (message: string) =>
   Console.error(`error: ${message}`).pipe(Effect.andThen(Effect.sync(() => (process.exitCode = 1))))
 
 export const cli = Command.make("github-config").pipe(
-  Command.withDescription("jan-ru's repositories: generate the shared files, and check the live ones."),
-  Command.withSubcommands([generate, checkLive])
+  Command.withDescription("jan-ru's repositories: generate the shared files, check the live ones, and show their settings."),
+  Command.withSubcommands([generate, checkLive, matrix])
 )

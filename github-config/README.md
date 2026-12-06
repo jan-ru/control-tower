@@ -14,9 +14,10 @@ package; the Python next to it does not use it.
 | [`src/Repos.ts`](src/Repos.ts) | **The config.** Every managed repository and its settings. The archived ones are listed so they are never managed. |
 | [`alchemy.run.ts`](alchemy.run.ts) | The Alchemy stack: one `GitHub.Repository` per entry in `Repos.ts`. |
 | [`src/Security.ts`](src/Security.ts) | The security policy convention: jan-ru/.github's `SECURITY.md`, and the rule each repository's policy must follow for its visibility. Pure. |
-| [`src/Settings.ts`](src/Settings.ts) | Declared settings against live ones: what a deploy would change. Pure. |
-| [`src/GitHub.ts`](src/GitHub.ts) | The read-only GitHub reader `check-live` uses, as an Effect service. |
-| [`src/Cli.ts`](src/Cli.ts), [`src/bin.ts`](src/bin.ts) | The `generate` and `check-live` commands. |
+| [`src/Settings.ts`](src/Settings.ts) | The compared settings, and declared against live: what a deploy would change. Pure. |
+| [`src/Matrix.ts`](src/Matrix.ts) | The `matrix` table: repositories as rows, settings as columns. Pure. |
+| [`src/GitHub.ts`](src/GitHub.ts) | The read-only GitHub reader `check-live` and `matrix` use, as an Effect service. |
+| [`src/Cli.ts`](src/Cli.ts), [`src/bin.ts`](src/bin.ts) | The `generate`, `check-live` and `matrix` commands. |
 | `test/` | Vitest, offline; GitHub is a fake layer. |
 
 ## Commands
@@ -28,13 +29,15 @@ pnpm check               # type-check and tests; what CI runs, offline
 
 pnpm generate            # writes out/.github/SECURITY.md, for a pull request in jan-ru/.github
 pnpm check-live          # read-only: what differs between GitHub and the config (exit 3 if anything)
+pnpm matrix              # read-only: repositories × settings, live, marking what a deploy would change
+pnpm matrix --config     # the same table from Repos.ts alone; reads nothing
 pnpm plan                # alchemy plan --adopt
 pnpm deploy              # alchemy deploy --adopt: asks before it changes anything
 ```
 
-`check-live`, `plan` and `deploy` need a token in `GITHUB_TOKEN` (or, for Alchemy, the `gh` CLI's login). A
+`check-live`, `matrix`, `plan` and `deploy` need a token in `GITHUB_TOKEN` (or, for Alchemy, the `gh` CLI's login). A
 fine-grained token on the managed repositories with **Administration: read and write**, **Contents: read** and
-**Metadata: read** covers all three; `check-live` alone needs only the read permissions. Keep it in your shell or
+**Metadata: read** covers them all; `check-live` and `matrix` alone needs only the read permissions. Keep it in your shell or
 in a `.env` file, which git ignores. Never commit it.
 
 ## Changing a setting
