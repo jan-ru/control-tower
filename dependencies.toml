@@ -1,16 +1,15 @@
-# How the repositories depend on each other (docs/adr/0014-dependency-graph.md). scripts/dependencies.py reads the
+# How the repositories depend on each other (docs/adr/0015-dependency-graph.md). scripts/dependencies.py reads the
 # repositories in sources.toml, those under `repos` and the `collector`, finds the edges their files state (workflows,
 # actions, package manifests, submodules) and adds what the collector reads. The report draws them as one graph.
 #
 # An edge points from the repository that depends to the one it depends on.
 
-# This repository: it collects from every source in sources.toml.
+# This repository: it collects from every other source in sources.toml.
 collector = "jan-ru/control-tower"
 
 # Read for edges too, though they publish no metrics.json. Each needs Contents: read for METRICS_READ_TOKEN.
 repos = [
   "jan-ru/.github",
-  "jan-ru/businessglossary",
 ]
 
 # Declared edges: what no file states. Keep one only while no file states it; the report lists a declared edge that a

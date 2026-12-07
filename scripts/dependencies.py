@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Find how the repositories depend on each other (docs/adr/0014-dependency-graph.md).
+"""Find how the repositories depend on each other (docs/adr/0015-dependency-graph.md).
 
     python3 scripts/dependencies.py [HISTORY]  # reads sources.toml and dependencies.toml, writes HISTORY/dependencies.json
 
@@ -158,7 +158,7 @@ def found_edges(repo: str, files: dict[str, str], known: dict[str, str], owners:
 
 def collected_edges(collector: str, sources: list[str], with_sbom: set[str]) -> list[Edge]:
     return [Edge(collector, repo, "collects", "metrics.json, sbom.cdx.json" if repo in with_sbom else "metrics.json",
-                 f"https://github.com/{collector}/blob/main/sources.toml") for repo in sources]
+                 f"https://github.com/{collector}/blob/main/sources.toml") for repo in sources if repo != collector]
 
 
 def declared_edges(config: dict) -> list[Edge]:

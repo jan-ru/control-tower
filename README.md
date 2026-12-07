@@ -2,7 +2,7 @@
 
 [![Validate](https://github.com/jan-ru/system-health/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/jan-ru/system-health/actions/workflows/validate.yml)
 [![Metrics format](https://img.shields.io/badge/metrics%20format-v1-blue)](schema/metrics.v1.schema.json)
-[![ADRs](https://img.shields.io/badge/ADRs-11-lightgrey)](docs/adr/README.md)
+[![ADRs](https://img.shields.io/badge/ADRs-12-lightgrey)](docs/adr/README.md)
 
 Cross-repo quality, security and performance indicators for the maintainer's repositories. Each repository keeps its
 own gates; this one defines a common metrics format, collects what the repositories publish, and shows it in one place
@@ -39,9 +39,10 @@ The collector and the history follow [ADR-0002](docs/adr/0002-pull-metrics-do-no
 | [`scripts/validate.sh`](scripts/validate.sh) | Checks the schema against both sets of examples; CI runs it |
 | [`sources.toml`](sources.toml) | The repositories the collector pulls from, and where each publishes its `metrics.json`; `release_overdue_days`, after how many days the report flags a release as overdue ([ADR-0007](docs/adr/0007-release-status.md)); `advisory_grace_days`, after how many days a high advisory is flagged ([ADR-0008](docs/adr/0008-current-advisories.md)); and `dora_window_days` and `fix_release_days`, the Performance section's window and how soon a next release counts as a fix release ([ADR-0010](docs/adr/0010-delivery-performance.md)) |
 | [`scripts/collect.py`](scripts/collect.py) | The collector: fetches, validates and stores each `metrics.json` ([ADR-0002](docs/adr/0002-pull-metrics-do-not-push.md)), each repository's release status in `releases.json` ([ADR-0007](docs/adr/0007-release-status.md)), and the current advisories of each latest release's SBOM, looked up in OSV, in `advisories.json` ([ADR-0008](docs/adr/0008-current-advisories.md)), and each artifact's releases with the lead time of each commit they shipped, in `deliveries.json` ([ADR-0010](docs/adr/0010-delivery-performance.md)) |
-| [`dependencies.toml`](dependencies.toml), [`scripts/dependencies.py`](scripts/dependencies.py) | How the repositories depend on each other ([ADR-0014](docs/adr/0014-dependency-graph.md)): edges found in their workflows and manifests, what the collector reads, and declared edges no file states, stored as `dependencies.json` and drawn as a graph in the report |
+| [`dependencies.toml`](dependencies.toml), [`scripts/dependencies.py`](scripts/dependencies.py) | How the repositories depend on each other ([ADR-0015](docs/adr/0015-dependency-graph.md)): edges found in their workflows and manifests, what the collector reads, and declared edges no file states, stored as `dependencies.json` and drawn as a graph in the report |
 | [`scripts/report.py`](scripts/report.py) | The page: renders what is stored into `REPORT.md` ([ADR-0006](docs/adr/0006-markdown-report.md)) |
-| [`history` branch](../../tree/history) | What was collected: `<owner>/<repo>/<artifact>/<commit>.json` (`_repository` when the file names no artifact), `latest.json`, the newest per repository and artifact, `<owner>/<repo>/releases.json`, each repository's release status (latest release per artifact and the commits since it, plus `missing_metrics`: releases after the first one with a `metrics.json` that published none, [ADR-0007](docs/adr/0007-release-status.md)), `<owner>/<repo>/advisories.json`, the current advisories of each latest release with an SBOM ([ADR-0008](docs/adr/0008-current-advisories.md)), `<owner>/<repo>/deliveries.json`, each artifact's releases since its first with a `metrics.json` and the lead time of each commit in them ([ADR-0010](docs/adr/0010-delivery-performance.md)), and `REPORT.md`. Written by [`collect.yml`](.github/workflows/collect.yml) daily; on its own branch because main takes changes only through pull requests |
+| [`scripts/self_metrics.py`](scripts/self_metrics.py), [`metrics.yml`](.github/workflows/metrics.yml) | control-tower's own `metrics.json`, built on every push to main and collected like any other source's: the tests and coverage of `scripts/`, github-config's tests and advisories, and the outcomes of the schema, test and github-config steps |
+| [`history` branch](../../tree/history) | What was collected: `<owner>/<repo>/<artifact>/<commit>.json` (`_repository` when the file names no artifact), `latest.json`, the newest per repository and artifact, `<owner>/<repo>/releases.json`, each repository's release status (latest release per artifact and the commits since it, plus `missing_metrics`: releases after the first one with a `metrics.json` that published none, [ADR-0007](docs/adr/0007-release-status.md)), `<owner>/<repo>/advisories.json`, the current advisories of each latest release with an SBOM ([ADR-0008](docs/adr/0008-current-advisories.md)), with the repository's own "not affected" analyses from the SBOM's VEX ([ADR-0013](docs/adr/0013-recorded-not-affected-analyses.md)), `<owner>/<repo>/deliveries.json`, each artifact's releases since its first with a `metrics.json` and the lead time of each commit in them ([ADR-0010](docs/adr/0010-delivery-performance.md)), and `REPORT.md`. Written by [`collect.yml`](.github/workflows/collect.yml) daily; on its own branch because main takes changes only through pull requests |
 | [`docs/adr/`](docs/adr/README.md) | The design decisions |
 | [`github-config/`](github-config/README.md) | The repositories' settings and shared files as code: TypeScript, Effect and Alchemy, its own pnpm package ([ADR-0012](docs/adr/0012-github-config-as-code.md)) |
 
@@ -57,9 +58,11 @@ python3 scripts/report.py                        # ./history/REPORT.md from that
 
 ## Status
 
-The decisions, the format, the collector and the report are in place. cap-tools and my-svelte-app publish a
-`metrics.json` on every push to their main. finance-tools (at its release tags) is in `sources.toml` but publishes
-nothing yet, which the report flags. Next: finance-tools.
+The decisions, the format, the collector and the report are in place. cap-tools, finance-tools (both trains),
+my-svelte-app and businessglossary publish a `metrics.json` with each release, and finance-tools and my-svelte-app (from
+2026.12.07) an SBOM with it. control-tower measures itself on every push to main (`metrics.yml`) and is a source like
+the others.
 
-my-svelte-app is the one public source: its development moved back there from the private my-svelte-app-dev, archived
-on 2026-11-19, which ADR-0001 and ADR-0002 still name as of their date.
+my-svelte-app, businessglossary and control-tower itself are the public sources. my-svelte-app's development moved
+back there from the private my-svelte-app-dev, archived on 2026-11-19, which ADR-0001 and ADR-0002 still name as of
+their date.

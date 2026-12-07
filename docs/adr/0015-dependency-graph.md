@@ -3,7 +3,7 @@ status: Proposed
 date: 2026-12-07
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
-# ADR-0014: Show how the repositories depend on each other as one graph, found in their files where it can be
+# ADR-0015: Show how the repositories depend on each other as one graph, found in their files where it can be
 
 - **Proposed:** 2026-12-07.
 - **Component:** [`scripts/dependencies.py`](../../scripts/dependencies.py), [`scripts/report.py`](../../scripts/report.py),
@@ -51,9 +51,9 @@ Those are real dependencies too, and the graph is incomplete without them.
 
 ## Consequences
 
-- `METRICS_READ_TOKEN` needs Contents: read on each repository under `repos` in `dependencies.toml` (today
-  jan-ru/.github and jan-ru/businessglossary) and on this repository. Until it has them, runs fail and the section
-  names the repositories not read.
+- `METRICS_READ_TOKEN` needs Contents: read on every repository read, including those under `repos` in
+  `dependencies.toml` (today jan-ru/.github) and this repository; granted on 2026-12-07. A repository it cannot read
+  fails the run, and the section names it.
 - Each collection costs two API calls per repository plus one per manifest or workflow file.
 - A repository whose tree is too large for one listing call is reported as not read rather than half-read.
 - A dependency stated in a file type not listed in 1 (a Dockerfile, a script that clones) is not found; declare it, or

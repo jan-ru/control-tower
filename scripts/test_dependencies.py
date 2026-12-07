@@ -154,6 +154,10 @@ class Build(unittest.TestCase):
         self.assertEqual(len(data["declared"]), 2)
         self.assertEqual([(e["source"], e["target"]) for e in data["redundant"]], [("jan-ru/finance-tools", "jan-ru/businessglossary")])
 
+    def test_the_collector_as_a_source_gets_no_edge_to_itself(self):
+        edges = dep.collected_edges("jan-ru/control-tower", ["jan-ru/a", "jan-ru/control-tower"], set())
+        self.assertEqual([e.target for e in edges], ["jan-ru/a"])
+
     def test_an_unreadable_repository_keeps_its_last_edges_and_date(self):
         first = self.build(fake_api(self.trees))
         (self.history / dep.OUTPUT).write_text(json.dumps(first))

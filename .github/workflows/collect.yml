@@ -19,7 +19,7 @@ name: Collect metrics
 # The delivery history (docs/adr/0010-delivery-performance.md) compares each artifact's consecutive release tags with
 # the same token. Newly needed: none.
 #
-# The dependency graph (docs/adr/0014-dependency-graph.md) reads the workflows and manifests at each default branch of
+# The dependency graph (docs/adr/0015-dependency-graph.md) reads the workflows and manifests at each default branch of
 # the sources, of the `repos` in dependencies.toml and of this repository. Newly needed: Contents: read and Metadata:
 # read on jan-ru/.github, jan-ru/businessglossary and jan-ru/control-tower.
 on:
