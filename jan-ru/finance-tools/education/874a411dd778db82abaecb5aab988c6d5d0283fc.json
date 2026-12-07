@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "repo": "jan-ru/finance-tools",
+  "artifact": "education",
+  "commit": "874a411dd778db82abaecb5aab988c6d5d0283fc",
+  "ref": "refs/tags/edu-2026.12.06",
+  "measured_at": "2026-12-06T20:06:33+00:00",
+  "gates": [
+    {
+      "name": "coverage at tag",
+      "passed": true
+    }
+  ],
+  "extra": {
+    "packages_measured": 23,
+    "packages_not_measured": 0,
+    "packages_data_only": 0
+  },
+  "source": {
+    "run_url": "https://github.com/jan-ru/finance-tools/actions/runs/47694009838"
+  },
+  "packages": [
+    {
+      "name": "apps/connectors/brightspace",
+      "quality": {
+        "coverage_pct": 96.8,
+        "tests": {
+          "passed": 6181,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "apps/connectors/edumundo",
+      "quality": {
+        "coverage_pct": 94.9,
+        "tests": {
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "apps/connectors/excel",
+      "quality": {
+        "coverage_pct": 97.7,
+        "tests": {
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "apps/connectors/yfinance",
+      "quality": {
+        "coverage_pct": 100.0,
+        "tests": {
+          "passed": 54,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "apps/hva-connectors",
+      "quality": {
+        "coverage_pct": 98.4,
+        "tests": {
+          "passed": 162,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "apps/voortgang",
+      "quality": {
+        "coverage_pct": 93.3,
+        "tests": {
+          "passed": 131,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "courses/698659_LSS",
+      "quality": {
+        "coverage_pct": 69.9,
+        "tests": {
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "shared/app_config",
+      "quality": {
+        "coverage_pct": 99.2,
+        "tests": {
+          "passed": 330,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "shared/connectors_core",
+      "quality": {
+        "coverage_pct": 91.7,
+        "tests": {
+          "passed": 223,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "shared/disclosure",
+      "quality": {
+        "coverage_pct": 98.2,
+        "tests": {
+          "passed": 95,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "shared/duckdb_utils",
+      "quality": {
+        "coverage_pct": 98.5,
+        "tests": {
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "shared/errors",
+      "quality": {
+        "coverage_pct": 99.1,
+        "tests": {
+          "passed": 80,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "shared/execution_core",
+      "quality": {
+        "coverage_pct": 97.8,
+        "tests": {
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "shared/financial_types",
+      "quality": {
+        "coverage_pct": 94.4,
+        "tests": {
+          "passed": 174,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "shared/gleif",
+      "quality": {
+        "coverage_pct": 97.1,
+        "tests": {
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "shared/pipeline",
+      "quality": {
+        "coverage_pct": 100.0,
+        "tests": {
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "shared/result",
+      "quality": {
+        "coverage_pct": 100.0,
+        "tests": {
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "shared/rgs",
+      "quality": {
+        "coverage_pct": 96.9,
+        "tests": {
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "shared/sbr",
+      "quality": {
+        "coverage_pct": 94.8,
+        "tests": {
+          "passed": 177,
+          "failed": 0,
+          "skipped": 1
+        }
+      }
+    },
+    {
+      "name": "shared/test_fixtures",
+      "quality": {
+        "coverage_pct": 70.0,
+        "tests": {
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "shared/work_order",
+      "quality": {
+        "coverage_pct": 98.9,
+        "tests": {
+          "passed": 274,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "shared/xaf",
+      "quality": {
+        "coverage_pct": 97.4,
+        "tests": {
+          "passed": 75,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "shared/yahoo_finance",
+      "quality": {
+        "coverage_pct": 99.2,
+        "tests": {
+          "passed": 155,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    }
+  ],
+  "quality": {
+    "coverage_pct": 96.3,
+    "tests": {
+      "passed": 8363,
+      "failed": 0,
+      "skipped": 1
+    }
+  },
+  "security": {
+    "scorecard": {
+      "version": "v5.7.0",
+      "score": 5.5,
+      "checks": {
+        "Binary-Artifacts": 8,
+        "Branch-Protection": 4,
+        "CI-Tests": 10,
+        "CII-Best-Practices": 0,
+        "Code-Review": 0,
+        "Contributors": 6,
+        "Dangerous-Workflow": 10,
+        "Dependency-Update-Tool": 10,
+        "Fuzzing": 10,
+        "License": 10,
+        "Maintained": 10,
+        "Packaging": 10,
+        "Pinned-Dependencies": 5,
+        "SAST": 0,
+        "Security-Policy": 10,
+        "Signed-Releases": 0,
+        "Token-Permissions": 0,
+        "Vulnerabilities": 0
+      }
+    },
+    "secrets_found": 0
+  }
+}

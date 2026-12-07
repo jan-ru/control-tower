@@ -9,18 +9,18 @@
   {
     "repo": "jan-ru/finance-tools",
     "artifact": "education",
-    "commit": "8da2d8eb1bdf071fcff34dd7006294394d2a27c8",
-    "ref": "refs/tags/edu-2026.11.29",
-    "measured_at": "2026-11-30T05:32:06+00:00",
-    "file": "jan-ru/finance-tools/education/8da2d8eb1bdf071fcff34dd7006294394d2a27c8.json"
+    "commit": "874a411dd778db82abaecb5aab988c6d5d0283fc",
+    "ref": "refs/tags/edu-2026.12.06",
+    "measured_at": "2026-12-06T20:06:33+00:00",
+    "file": "jan-ru/finance-tools/education/874a411dd778db82abaecb5aab988c6d5d0283fc.json"
   },
   {
     "repo": "jan-ru/finance-tools",
     "artifact": "finance",
-    "commit": "301d5cb64bd0d0f5cf7267365bc755e5c76c3b71",
-    "ref": "refs/tags/2026.11.29",
-    "measured_at": "2026-11-29T21:52:34+00:00",
-    "file": "jan-ru/finance-tools/finance/301d5cb64bd0d0f5cf7267365bc755e5c76c3b71.json"
+    "commit": "5ee19744a7ba192ae0fe6e9c4847abee345660b8",
+    "ref": "refs/tags/2026.12.06",
+    "measured_at": "2026-12-06T19:50:31+00:00",
+    "file": "jan-ru/finance-tools/finance/5ee19744a7ba192ae0fe6e9c4847abee345660b8.json"
   },
   {
     "repo": "jan-ru/my-svelte-app",
