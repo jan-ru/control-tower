@@ -1,6 +1,6 @@
 # System health
 
-Generated 2026-12-07 05:50 UTC · 3 of 3 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
+Generated 2026-12-07 06:54 UTC · 3 of 3 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
 
 ## Needs attention
 
@@ -258,7 +258,7 @@ Generated 2026-12-07 05:50 UTC · 3 of 3 sources reporting · format [v1](https:
 | Severity | Advisory | Package | Published |
 |---|---|---|---|
 | high 7.8 | [GHSA-4r6h-8v6p-xvw6](https://osv.dev/vulnerability/GHSA-4r6h-8v6p-xvw6) <sub>CVE-2023-30533</sub> | xlsx 0.20.3 | 2023-04-24, 1322 days ago |
-| high 7.5 | [GHSA-5pgg-2g8v-p4x9](https://osv.dev/vulnerability/GHSA-5pgg-2g8v-p4x9) <sub>CVE-2024-22363</sub> | xlsx 0.20.3 | 2024-04-05, 975 days ago |
+| high 7.5 | [GHSA-5pgg-2g8v-p4x9](https://osv.dev/vulnerability/GHSA-5pgg-2g8v-p4x9) <sub>CVE-2024-22363</sub> | xlsx 0.20.3 | 2024-04-05, 976 days ago |
 | medium 5.4 | [GHSA-c859-jr93-m5j4](https://osv.dev/vulnerability/GHSA-c859-jr93-m5j4) <sub>CVE-2026-140006</sub> | minimatch 10.2.6 | 2026-12-01, 5 days ago |
 | unscored | [GHSA-g3hv-75wg-m249](https://osv.dev/vulnerability/GHSA-g3hv-75wg-m249) <sub>CVE-2026-118764</sub> | minimatch 10.2.6 | 2026-10-30, 37 days ago |
 
