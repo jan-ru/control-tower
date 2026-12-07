@@ -27,6 +27,11 @@ Scorecard version change between a repository's last two results is noted.
 time of their commits, and how many settled releases were followed by a fix release within `fix_release_days` (2), next
 to its Lighthouse score. Nothing there is flagged.
 
+"Dependencies" draws how the repositories depend on each other, from the dependencies.json that
+scripts/dependencies.py stored (docs/adr/0014-dependency-graph.md): edges stated in files and read by the collector as
+solid arrows, edges declared in dependencies.toml as dashed ones, each listed with where it is stated. It notes a
+repository that could not be read and a declared edge that a file now states. Nothing there is flagged.
+
 "Releases" shows the status the collector stored in <owner>/<name>/releases.json, which it reads and does not refresh.
 
 Advisories (docs/adr/0008-current-advisories.md): where the collector stored <owner>/<name>/advisories.json for a
@@ -519,6 +524,64 @@ def trends(history: Path, keys: list[str]) -> list[str]:
     return out
 
 
+DEPENDENCY_KINDS = {"workflow": "reusable workflow", "action": "action", "npm": "npm", "python": "Python",
+                    "submodule": "submodule"}
+
+
+def mermaid_text(text: str) -> str:
+    return text.replace('"', "#quot;")
+
+
+def dependencies_section(history: Path) -> list[str]:
+    """The graph of how the repositories depend on each other, from dependencies.json (docs/adr/0014-dependency-graph.md)."""
+    path = history / "dependencies.json"
+    if not path.exists():
+        return []
+    data = json.loads(path.read_text(encoding="utf-8"))
+    found = [e for r in data["repos"].values() for e in r["edges"]]
+    edges = found + data["collected"] + data["declared"]
+    names = sorted({*data["repos"], *(e["source"] for e in edges), *(e["target"] for e in edges)}, key=str.lower)
+    one_owner = len({n.split("/")[0] for n in names}) == 1
+    node = {n: f"n{i}" for i, n in enumerate(names)}
+
+    def how(e: dict) -> str:
+        return {"collects": f"collects {e['detail']}", "declared": e["detail"]}.get(e["kind"], DEPENDENCY_KINDS.get(e["kind"], e["kind"]))
+
+    out = ["## Dependencies", "", "```mermaid", "flowchart LR"]
+    out += [f'    {node[n]}["{mermaid_text(n.split("/")[1] if one_owner else n)}"]' for n in names]
+    pairs: dict[tuple[str, str], list[dict]] = {}
+    for e in edges:
+        pairs.setdefault((e["source"], e["target"]), []).append(e)
+    for (source, target), group in sorted(pairs.items(), key=lambda p: (p[0][0].lower(), p[0][1].lower())):
+        text = mermaid_text(", ".join(dict.fromkeys(how(e) for e in group)))
+        if all(e["kind"] == "declared" for e in group):
+            out.append(f'    {node[source]} -. "{text}" .-> {node[target]}')
+        else:
+            out.append(f'    {node[source]} -- "{text}" --> {node[target]}')
+    out += ["```", "",
+            "<sub>An arrow points from a repository to what it depends on. Solid: stated in its files or read by the "
+            "collector; dashed: declared in `dependencies.toml`, which no file states.</sub>", ""]
+
+    notes = [f"- **{r}** could not be read; its edges are from "
+             f"{v['checked_at'][:10] if v.get('checked_at') else 'no earlier run (none shown)'}: {cell(v['error'])}"
+             for r, v in sorted(data["repos"].items()) if "error" in v]
+    notes += [f"- {e['source']} → {e['target']} is declared in `dependencies.toml` and now stated by a file or the "
+              "collector: drop it there." for e in data.get("redundant", [])]
+    out += [*notes, *([""] if notes else [])]
+
+    out += ["| From | To | How | Where |", "|---|---|---|---|"]
+    for e in sorted(edges, key=lambda e: (e["source"].lower(), e["target"].lower(), e["kind"], e["detail"])):
+        if e["kind"] == "declared":
+            where = "`dependencies.toml`" + (f" · [source]({e['url']})" if e.get("url") else "")
+        else:
+            where = "`sources.toml`" if e["kind"] == "collects" else f"`{e['detail']}`"
+            where = f"[{where}]({e['url']})" if e.get("url") else where
+        kind = "declared" if e["kind"] == "declared" else "collected" if e["kind"] == "collects" else DEPENDENCY_KINDS.get(e["kind"], e["kind"])
+        what = f"{kind}: {e['detail']}" if e["kind"] in ("declared", "collects") else kind
+        out.append(f"| {e['source']} | {e['target']} | {cell(what)} | {where} |")
+    return [*out, ""]
+
+
 def render(history: Path, sources: list[dict], now: datetime, overdue_days: int = OVERDUE_DAYS, grace_days: int = GRACE_DAYS,
            window_days: int = WINDOW_DAYS, fix_days: int = FIX_DAYS) -> str:
     latest = json.loads((history / "latest.json").read_text(encoding="utf-8")) if (history / "latest.json").exists() else []
@@ -563,6 +626,8 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
     out += ["", "<sub>Coverage of the whole repository or artifact; per-package figures are in its section. "
             "Scorecard: OpenSSF Scorecard's overall score, 0 to 10, compared check by check below. "
             "Lighthouse: performance score of the measured page, 0 to 1." + "".join(f" {n}" for n in note) + "</sub>", ""]
+
+    out += dependencies_section(history)
 
     out += releases_section(releases, now)
     out += performance_section(read_deliveries(history, listed), docs, now, window_days, fix_days)
