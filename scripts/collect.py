@@ -65,6 +65,7 @@ import shlex
 import subprocess
 import sys
 import tempfile
+import time
 import tomllib
 import zipfile
 from dataclasses import dataclass, field
@@ -72,11 +73,12 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Mapping
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = ROOT / "schema" / "metrics.v1.schema.json"
 RELEASES_PER_PAGE = 100  # GitHub's largest page; a lower value only lets a test page a short list
+RUN_FILE = "run.json"  # when the last collection ran and how long it took, per source; report.py reads it
 WHOLE_REPOSITORY = "_repository"  # `_` is not allowed in an artifact name, so it cannot collide with one
 
 
@@ -98,6 +100,7 @@ class Report:
     releases: dict[str, dict] = field(default_factory=dict)  # repo -> what was stored in its releases.json
     advisories: dict[str, dict] = field(default_factory=dict)  # repo -> what was stored in its advisories.json
     deliveries: dict[str, dict] = field(default_factory=dict)  # repo -> what was stored in its deliveries.json
+    timings: dict[str, dict[str, float]] = field(default_factory=dict)  # repo -> seconds spent on it, per phase
 
     @property
     def failed(self) -> bool:
@@ -808,72 +811,109 @@ def collect(
     api: Callable[..., bytes] = gh,
     now: datetime | None = None,
     osv: Callable[..., dict] = osv_api,
+    clock: Callable[[], float] = time.monotonic,
 ) -> Report:
     report = Report()
     now = now or datetime.now(timezone.utc)
     for source in sources:
         repo = source["repo"]
+        started = clock()
         try:
-            candidates = fetchers[source["kind"]](source)
-        except Exception as error:  # one unreadable source must not stop the others
-            report.errors.append(f"{repo}: could not fetch: {error}")
-            continue
-        if not candidates:
-            report.empty.append(repo)
-            continue
-        for candidate in candidates:
-            try:
-                data = json.loads(candidate.content)
-            except ValueError as error:
-                report.invalid.append(f"{candidate.origin}: not JSON: {error}")
-                continue
-            found = problems(data, repo, schema)
-            if found:
-                report.invalid.append(f"{candidate.origin}: " + "; ".join(found))
-                continue
-            path = target(history, data)
-            label = path.relative_to(history).as_posix()
-            if path.exists():
-                report.already.append(label)
-                continue
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-            report.stored.append(label)
+            _fetch_and_store(source, history, fetchers, schema, report)
+        finally:
+            report.timings.setdefault(repo, {})["metrics"] = round(clock() - started, 2)
     history.mkdir(parents=True, exist_ok=True)
     write_latest(history)
     vulns: dict[str, dict] = {}  # each advisory fetched from OSV in this run, shared by the sources
     for source in sources:
         repo = source["repo"]
+        started = clock()
         try:
-            releases = published_releases(api, repo)
-            shared: dict[str, Lookups] = {}  # one set of path and commit lookups per source, for both statuses
-            status = release_status(source, history, api, now, releases, shared)
-        except Exception as error:  # the old releases.json stays, and the other sources go on
-            report.errors.append(f"{repo}: could not read releases: {error}")
-            continue
-        (history / repo).mkdir(parents=True, exist_ok=True)
-        (history / repo / "releases.json").write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
-        report.releases[repo] = status
-        try:
-            delivered = deliveries_status(source, history, releases, status["branch"], api, now, shared)
-        except Exception as error:  # the old deliveries.json stays, and the page shows how old it is
-            report.errors.append(f"{repo}: could not read its delivery history: {error}")
-        else:
-            (history / repo / "deliveries.json").write_text(json.dumps(delivered, indent=2) + "\n", encoding="utf-8")
-            report.deliveries[repo] = delivered
-        try:
-            doc, unreadable = advisories_status(source, history, status, releases, api, osv, vulns, now)
-        except Exception as error:  # the old advisories.json stays: the page shows how old it is
-            report.errors.append(f"{repo}: could not check advisories: {error}")
-            continue
-        report.errors += unreadable
-        path = history / repo / "advisories.json"
-        if doc is None:
-            path.unlink(missing_ok=True)  # no release of it carries an SBOM (any more): the page shows metrics.json's count
-            continue
-        path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
-        report.advisories[repo] = doc
+            _statuses(source, history, api, now, osv, vulns, report)
+        finally:
+            report.timings.setdefault(repo, {})["status"] = round(clock() - started, 2)
     return report
+
+
+def _fetch_and_store(source: dict, history: Path, fetchers: dict[str, Callable[[dict], list[Candidate]]],
+                     schema: Callable[[dict], str | None], report: Report) -> None:
+    """Fetch one source's metrics.json files and store each new, valid one."""
+    repo = source["repo"]
+    try:
+        candidates = fetchers[source["kind"]](source)
+    except Exception as error:  # one unreadable source must not stop the others
+        report.errors.append(f"{repo}: could not fetch: {error}")
+        return
+    if not candidates:
+        report.empty.append(repo)
+        return
+    for candidate in candidates:
+        try:
+            data = json.loads(candidate.content)
+        except ValueError as error:
+            report.invalid.append(f"{candidate.origin}: not JSON: {error}")
+            continue
+        found = problems(data, repo, schema)
+        if found:
+            report.invalid.append(f"{candidate.origin}: " + "; ".join(found))
+            continue
+        path = target(history, data)
+        label = path.relative_to(history).as_posix()
+        if path.exists():
+            report.already.append(label)
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        report.stored.append(label)
+
+
+def _statuses(source: dict, history: Path, api: Callable[..., bytes], now: datetime, osv: Callable[..., dict],
+              vulns: dict[str, dict], report: Report) -> None:
+    """Write one source's releases.json, deliveries.json and advisories.json."""
+    repo = source["repo"]
+    try:
+        releases = published_releases(api, repo)
+        shared: dict[str, Lookups] = {}  # one set of path and commit lookups per source, for both statuses
+        status = release_status(source, history, api, now, releases, shared)
+    except Exception as error:  # the old releases.json stays, and the other sources go on
+        report.errors.append(f"{repo}: could not read releases: {error}")
+        return
+    (history / repo).mkdir(parents=True, exist_ok=True)
+    (history / repo / "releases.json").write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
+    report.releases[repo] = status
+    try:
+        delivered = deliveries_status(source, history, releases, status["branch"], api, now, shared)
+    except Exception as error:  # the old deliveries.json stays, and the page shows how old it is
+        report.errors.append(f"{repo}: could not read its delivery history: {error}")
+    else:
+        (history / repo / "deliveries.json").write_text(json.dumps(delivered, indent=2) + "\n", encoding="utf-8")
+        report.deliveries[repo] = delivered
+    try:
+        doc, unreadable = advisories_status(source, history, status, releases, api, osv, vulns, now)
+    except Exception as error:  # the old advisories.json stays: the page shows how old it is
+        report.errors.append(f"{repo}: could not check advisories: {error}")
+        return
+    report.errors += unreadable
+    path = history / repo / "advisories.json"
+    if doc is None:
+        path.unlink(missing_ok=True)  # no release of it carries an SBOM (any more): the page shows metrics.json's count
+        return
+    path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    report.advisories[repo] = doc
+
+
+def run_record(started: datetime, finished: datetime, timings: dict[str, dict[str, float]],
+               env: Mapping[str, str]) -> dict:
+    """What run.json says about this collection: when it ran, how long it took, per source, and its Actions run."""
+    record: dict = {
+        "started": started.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "finished": finished.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "seconds": round((finished - started).total_seconds(), 2),
+        "sources": [{"repo": repo, **phases} for repo, phases in timings.items()],
+    }
+    if all(env.get(k) for k in ("GITHUB_SERVER_URL", "GITHUB_REPOSITORY", "GITHUB_RUN_ID")):
+        record["url"] = f"{env['GITHUB_SERVER_URL']}/{env['GITHUB_REPOSITORY']}/actions/runs/{env['GITHUB_RUN_ID']}"
+    return record
 
 
 def summary(report: Report) -> str:
@@ -932,7 +972,12 @@ def main() -> int:
             print(f"sources.toml: {source.get('repo')}: unknown kind {source.get('kind')!r}", file=sys.stderr)
             return 2
     history = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "history"
+    (history / RUN_FILE).unlink(missing_ok=True)  # a run that crashes must not leave the last run's timing behind
+    started = datetime.now(timezone.utc)
     report = collect(sources, history)
+    finished = datetime.now(timezone.utc)
+    record = run_record(started, finished, report.timings, os.environ)
+    (history / RUN_FILE).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     text = summary(report)
     print(text)
     if os.environ.get("GITHUB_STEP_SUMMARY"):

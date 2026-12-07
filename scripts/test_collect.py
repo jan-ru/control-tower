@@ -215,6 +215,51 @@ class Collect(unittest.TestCase):
         self.assertEqual(sorted(e.get("artifact", "-") for e in latest), ["-", "education", "finance"])
 
 
+class RunTiming(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.history = Path(self.tmp.name) / "history"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_each_source_is_timed_in_both_phases_even_when_it_fails(self):
+        ticks = iter(range(0, 1000, 2))  # every call of the clock is 2 seconds after the last
+
+        def broken(_s):
+            raise RuntimeError("HTTP 404")
+
+        sources = [{"repo": "jan-ru/gone", "kind": "broken"}, {"repo": "jan-ru/cap-tools", "kind": "fake"}]
+        fetchers = {"broken": broken, "fake": lambda _s: [candidate(measurement())]}
+        report = collect.collect(sources, self.history, fetchers, passes, api=FakeGh(), now=NOW, clock=lambda: float(next(ticks)))
+        self.assertEqual(report.timings, {
+            "jan-ru/gone": {"metrics": 2.0, "status": 2.0},
+            "jan-ru/cap-tools": {"metrics": 2.0, "status": 2.0},
+        })
+
+    def test_the_run_record_has_start_finish_duration_sources_and_the_run_link(self):
+        started = datetime(2026, 11, 20, 11, 58, 8, tzinfo=timezone.utc)
+        finished = datetime(2026, 11, 20, 12, 0, 0, tzinfo=timezone.utc)
+        timings = {"jan-ru/cap-tools": {"metrics": 1.25, "status": 30.5}, "jan-ru/finance-tools": {"metrics": 2.0, "status": 70.0}}
+        env = {"GITHUB_SERVER_URL": "https://github.com", "GITHUB_REPOSITORY": "jan-ru/control-tower", "GITHUB_RUN_ID": "123"}
+        self.assertEqual(collect.run_record(started, finished, timings, env), {
+            "started": "2026-11-20T11:58:08Z",
+            "finished": "2026-11-20T12:00:00Z",
+            "seconds": 112.0,
+            "sources": [
+                {"repo": "jan-ru/cap-tools", "metrics": 1.25, "status": 30.5},
+                {"repo": "jan-ru/finance-tools", "metrics": 2.0, "status": 70.0},
+            ],
+            "url": "https://github.com/jan-ru/control-tower/actions/runs/123",
+        })
+
+    def test_a_local_run_has_no_link(self):
+        at = datetime(2026, 11, 20, 12, 0, tzinfo=timezone.utc)
+        self.assertNotIn("url", collect.run_record(at, at, {}, {}))
+        partial = {"GITHUB_SERVER_URL": "https://github.com", "GITHUB_REPOSITORY": "jan-ru/control-tower"}
+        self.assertNotIn("url", collect.run_record(at, at, {}, partial))  # no run id: no link to a run that is not there
+
+
 class Releases(unittest.TestCase):
     """The release status of a source (docs/adr/0007-release-status.md), from the files the collector stored."""
 
