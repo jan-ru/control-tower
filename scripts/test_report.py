@@ -416,6 +416,18 @@ class Report(unittest.TestCase):
         self.store_advisories("jan-ru/finance-tools", {"artifact": "finance", "tag": "2026.11.29", "error": "sbom.cdx.json could not be read: x"})
         self.assertIn("0 high advisories (pip-audit)", self.attention(self.render()))
 
+    def test_advisories_outside_githubs_stated_range_are_named_not_counted(self):
+        self.store(self.finance())
+        excluded = [{"id": "GHSA-4r6h-8v6p-xvw6", "purl": "pkg:npm/xlsx@0.20.3", "range": "< 0.19.3"}]
+        for found in ([], [self.advisory()]):
+            with self.subTest(found=found):
+                self.store_advisories("jan-ru/finance-tools", {**self.current(advisories=found), "outside_stated_range": excluded})
+                text = self.render()
+                self.assertIn("Not counted, outside the range GitHub states although OSV lists them: GHSA-4r6h-8v6p-xvw6 "
+                              "(xlsx 0.20.3, affected &lt; 0.19.3)", text)
+                if not found:
+                    self.assertNotIn("high advisory against", self.attention(text))
+
     def test_values_from_osv_cannot_break_the_table(self):
         self.store(self.finance())
         odd = self.advisory("GHSA-[x]|y", aliases=["<b>CVE</b>"])

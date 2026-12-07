@@ -660,6 +660,65 @@ class Sbom(unittest.TestCase):
                     collect.sbom_purls(content)
 
 
+def ghsa(id, stated, name="xlsx", events=({"introduced": "0"},), vector=HIGH, **over) -> dict:
+    """An advisory as GitHub publishes it to OSV, with its stated range in database_specific (the xlsx records' shape)."""
+    affected = {"package": {"ecosystem": "npm", "name": name}, "ranges": [{"type": "ECOSYSTEM", "events": list(events)}]}
+    if stated is not None:
+        affected["database_specific"] = {"last_known_affected_version_range": stated}
+    return vuln(id, vector=vector, affected=[affected], **over)
+
+
+class StatedRange(unittest.TestCase):
+    """GitHub's stated range where OSV's is open (docs/adr/0014-github-stated-range.md)."""
+
+    def test_semver_precedence(self):
+        ordered = ["0.9.9", "0.19.2", "0.19.3-alpha", "0.19.3-alpha.1", "0.19.3-alpha.beta", "0.19.3-beta.2",
+                   "0.19.3-beta.11", "0.19.3-rc.1", "0.19.3", "0.20.3", "1.0.0+build"]
+        self.assertEqual(sorted(ordered, key=collect.semver), ordered)
+        for bad in ("1.0", "latest", "1.0.0.0", "", "01.x.2"):
+            with self.subTest(bad):
+                self.assertIsNone(collect.semver(bad))
+
+    def test_only_a_version_past_an_exclusive_upper_bound_is_outside(self):
+        for version, stated, outside in [
+            ("0.20.3", "< 0.19.3", True), ("0.19.3", "< 0.19.3", True), ("0.19.2", "< 0.19.3", False),
+            ("0.19.3-rc.1", "< 0.19.3", False),
+            ("11.0.1", ">= 7.0.0, < 11.0.1", True), ("6.2.0", ">= 7.0.0, < 11.0.1", True), ("10.2.6", ">= 7.0.0, < 11.0.1", False),
+            ("2.0.0", "<= 1.2.3", False),  # past the last known affected version nothing is known
+            ("2.0.0", ">= 1.0.0", False), ("2.0.0", "= 1.0.0", False),
+            ("2.0.0", "< 1.x", False), ("2.0.0", "", False), ("next", "< 1.0.0", False),
+        ]:
+            with self.subTest(version=version, stated=stated):
+                self.assertEqual(collect.outside_stated_range(version, stated), outside)
+
+    def test_the_xlsx_records_are_outside_their_stated_range_at_the_cdn_version(self):
+        self.assertEqual(collect.stated_range("pkg:npm/xlsx@0.20.3", ghsa("GHSA-4r6h-8v6p-xvw6", "< 0.19.3")), "< 0.19.3")
+        self.assertEqual(collect.stated_range("pkg:npm/xlsx@0.20.3", ghsa("GHSA-5pgg-2g8v-p4x9", "< 0.20.2")), "< 0.20.2")
+        self.assertIsNone(collect.stated_range("pkg:npm/xlsx@0.18.5", ghsa("GHSA-4r6h-8v6p-xvw6", "< 0.19.3")))
+
+    def test_osvs_answer_stands_for_any_other_shape(self):
+        purl = "pkg:npm/xlsx@0.20.3"
+        for why, data in [
+            ("a bounded range", ghsa("A", "< 0.19.3", events=({"introduced": "0"}, {"fixed": "0.21.0"}))),
+            ("no stated range", ghsa("B", None)),
+            ("an inclusive bound", ghsa("C", "<= 0.19.2")),
+            ("another package", ghsa("D", "< 0.19.3", name="other")),
+            ("the version listed", vuln("E", affected=[{**ghsa("E", "< 0.19.3")["affected"][0], "versions": ["0.20.3"]}])),
+            ("one entry without a stated range", vuln("F", affected=ghsa("F", "< 0.19.3")["affected"] + ghsa("F", None)["affected"])),
+            ("no affected entries", vuln("G")),
+        ]:
+            with self.subTest(why):
+                self.assertIsNone(collect.stated_range(purl, data))
+        self.assertIsNone(collect.stated_range("pkg:pypi/xlsx@0.20.3", ghsa("H", "< 0.19.3")))  # SemVer is npm's ordering
+
+    def test_a_registry_version_list_that_omits_the_version_does_not_keep_it(self):
+        data = vuln("A", affected=[{**ghsa("A", "< 0.19.3")["affected"][0], "versions": ["0.18.5", "0.19.2"]}])
+        self.assertEqual(collect.stated_range("pkg:npm/xlsx@0.20.3", data), "< 0.19.3")
+
+    def test_a_scoped_package_is_matched_by_its_decoded_name(self):
+        self.assertEqual(collect.stated_range("pkg:npm/%40s/x@2.0.0", ghsa("A", "< 1.0.0", name="@s/x")), "< 1.0.0")
+
+
 class Advisories(unittest.TestCase):
     """The current advisories of each latest release (docs/adr/0008-current-advisories.md)."""
 
@@ -745,6 +804,20 @@ class Advisories(unittest.TestCase):
         self.collect(api, osv, self.at_tag("v1"))
         self.assertEqual(self.entry()["counts"], {"critical": 0, "high": 0, "medium": 0, "low": 0, "unscored": 1, "not_affected": 0})
         self.assertEqual(self.entry()["advisories"][0]["unscored"], "cvss_v4_only")
+
+    def test_an_advisory_outside_githubs_stated_range_is_listed_not_counted(self):
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom("pkg:npm/xlsx@0.20.3", "pkg:npm/minimatch@10.2.6")})
+        osv = FakeOsv({"pkg:npm/xlsx@0.20.3": [ghsa("GHSA-4r6h-8v6p-xvw6", "< 0.19.3"), ghsa("GHSA-5pgg-2g8v-p4x9", "< 0.20.2")],
+                       "pkg:npm/minimatch@10.2.6": [ghsa("GHSA-real", ">= 7.0.0, < 11.0.1", name="minimatch",
+                                                          events=({"introduced": "7.0.0"}, {"fixed": "11.0.1"}))]})
+        self.collect(api, osv, self.at_tag("v1"))
+        entry = self.entry()
+        self.assertEqual([(a["id"], a["purl"]) for a in entry["advisories"]], [("GHSA-real", "pkg:npm/minimatch@10.2.6")])
+        self.assertEqual(entry["counts"]["high"], 1)
+        self.assertEqual(entry["outside_stated_range"], [
+            {"id": "GHSA-4r6h-8v6p-xvw6", "purl": "pkg:npm/xlsx@0.20.3", "range": "< 0.19.3"},
+            {"id": "GHSA-5pgg-2g8v-p4x9", "purl": "pkg:npm/xlsx@0.20.3", "range": "< 0.20.2"},
+        ])
 
     def test_osv_is_paged_and_batched(self):
         purls = ["pkg:pypi/a@1.0", "pkg:pypi/b@1.0", "pkg:pypi/c@1.0"]

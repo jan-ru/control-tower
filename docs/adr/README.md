@@ -19,3 +19,4 @@ lists every ADR with the same status as its file.
 | ADR-0011 | Scan for secrets with gitleaks: a gate on each pull request's commits, and a count over the tag's tree | Accepted | [0011-secret-scanning.md](0011-secret-scanning.md) |
 | ADR-0012 | Keep the repositories' settings and shared files as code here, with Alchemy for the settings | Proposed | [0012-github-config-as-code.md](0012-github-config-as-code.md) |
 | ADR-0013 | Show a repository's recorded "not affected" analysis beside the advisory, from VEX in the release's SBOM | Accepted | [0013-recorded-not-affected-analyses.md](0013-recorded-not-affected-analyses.md) |
+| ADR-0014 | Where OSV's range for a GitHub advisory is open, the range GitHub states decides for an npm version | Proposed | [0014-github-stated-range.md](0014-github-stated-range.md) |
