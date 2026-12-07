@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "repo": "jan-ru/businessglossary",
+  "commit": "113903a95bb62bc896757f5454630004256a2220",
+  "ref": "refs/tags/v0.1.1",
+  "measured_at": "2026-12-07T14:30:48+00:00",
+  "source": {
+    "run_url": "https://github.com/jan-ru/businessglossary/actions/runs/47842720332"
+  },
+  "quality": {
+    "coverage_pct": 79.7,
+    "lint_errors": 0,
+    "type_errors": 0,
+    "tests": {
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "gates": [
+    {
+      "name": "ruff check",
+      "passed": true
+    },
+    {
+      "name": "ruff format",
+      "passed": true
+    },
+    {
+      "name": "ty",
+      "passed": true
+    },
+    {
+      "name": "pytest",
+      "passed": true
+    }
+  ]
+}

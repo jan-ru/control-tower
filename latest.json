@@ -1,5 +1,12 @@
 [
   {
+    "repo": "jan-ru/businessglossary",
+    "commit": "113903a95bb62bc896757f5454630004256a2220",
+    "ref": "refs/tags/v0.1.1",
+    "measured_at": "2026-12-07T14:30:48+00:00",
+    "file": "jan-ru/businessglossary/_repository/113903a95bb62bc896757f5454630004256a2220.json"
+  },
+  {
     "repo": "jan-ru/cap-tools",
     "commit": "3f0b80a7f31dbba86b48543306dc400cefe2e52e",
     "ref": "refs/tags/2026.11.29",

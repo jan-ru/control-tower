@@ -1,0 +1,32 @@
+{
+  "repo": "jan-ru/businessglossary",
+  "checked_at": "2026-12-07T14:33:55Z",
+  "releases": [
+    {
+      "tag": "v0.1.0",
+      "published_at": "2026-12-06T16:08:44Z"
+    },
+    {
+      "tag": "v0.1.1",
+      "published_at": "2026-12-06T19:01:00Z",
+      "previous": "v0.1.0",
+      "commits": 2,
+      "counted": "repository",
+      "lead_time_hours": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "tag": "v0.1.2",
+      "published_at": "2026-12-06T20:24:36Z",
+      "previous": "v0.1.1",
+      "commits": 2,
+      "counted": "repository",
+      "lead_time_hours": [
+        0.0,
+        0.0
+      ]
+    }
+  ]
+}
