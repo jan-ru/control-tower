@@ -41,3 +41,19 @@ releases = 10
 repo = "jan-ru/my-svelte-app"
 kind = "release"
 releases = 10
+
+[[source]]
+# Public. Releases from semver tags (v0.1.0 onwards). Its own release-assets.yml attaches metrics.json, measured at the
+# tag (businessglossary#33); run by hand, it gives an older release one too.
+repo = "jan-ru/businessglossary"
+kind = "release"
+releases = 10
+
+[[source]]
+# control-tower itself, measured on every push to main by .github/workflows/metrics.yml (scripts/self_metrics.py).
+# Public, so the collector's token reads its artifacts without being granted this repository. It does not release, so
+# the Releases section shows "no release" for it and does not flag it.
+repo = "jan-ru/control-tower"
+kind = "artifact"
+name = "metrics"
+branch = "main"

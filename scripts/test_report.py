@@ -423,6 +423,55 @@ class Report(unittest.TestCase):
         text = self.render()
         self.assertIn("[GHSA-\\[x\\]\\|y](https://osv.dev/vulnerability/GHSA-%5Bx%5D%7Cy) <sub>&lt;b&gt;CVE&lt;/b&gt;</sub>", text)
 
+    # --- recorded not-affected analyses (docs/adr/0013-recorded-not-affected-analyses.md) ---
+
+    NOT_AFFECTED = {"state": "not_affected", "justification": "code_not_reachable", "detail": "no reference:// is opened; #1470"}
+
+    def excused(self, **over):
+        """One high advisory, published long ago, that the repository's VEX declares not affected."""
+        return self.current(advisories=[self.advisory(analysis=self.NOT_AFFECTED)], high=0, not_affected=1, **over)
+
+    def test_a_not_affected_high_is_not_flagged_and_is_counted_apart(self):
+        self.store(self.finance())
+        self.store_advisories("jan-ru/finance-tools", self.excused())
+        text = self.render()
+        self.assertNotIn("high advisory", self.attention(text))
+        self.assertIn("✅ 0 critical, 0 high, 1 not affected <sub>osv · 2026.11.29</sub>", self.overview(text))
+        self.assertIn("| Advisories | 0 critical · 0 high · 0 medium · 0 low · 0 unscored · 1 not affected <sub>osv", text)
+
+    def test_the_section_shows_the_justification_and_the_detail(self):
+        self.store(self.finance())
+        other = self.advisory("GHSA-open", published="2026-11-18T00:00:00Z")
+        self.store_advisories("jan-ru/finance-tools", self.current(advisories=[self.advisory(analysis=self.NOT_AFFECTED), other],
+                                                                   high=1, not_affected=1))
+        text = self.render()
+        self.assertIn("| Severity | Advisory | Package | Published | Not affected |", text)
+        self.assertIn("| polars 1.35.2 | 2026-11-01, 19 days ago | code_not_reachable: no reference:// is opened; #1470 |", text)
+        self.assertIn("[GHSA-open](https://osv.dev/vulnerability/GHSA-open) | polars 1.35.2 | 2026-11-18, 2 days ago | |", text)
+        self.assertIn("Not affected: the repository's own analysis", text)
+
+    def test_without_analyses_the_table_keeps_its_four_columns(self):
+        self.store(self.finance())
+        self.store_advisories("jan-ru/finance-tools", self.current(advisories=[self.advisory()]))
+        text = self.render()
+        self.assertIn("| Severity | Advisory | Package | Published |\n|---|---|---|---|\n", text)
+        self.assertNotIn("not affected", text.lower())
+
+    def test_an_analysis_that_applied_to_nothing_is_flagged_white(self):
+        for ignored, flagged in ((2, True), (0, False)):
+            with self.subTest(ignored):
+                self.store(self.finance())
+                self.store_advisories("jan-ru/finance-tools", {**self.current(), "ignored_analyses": ignored})
+                flags = self.attention(self.render())
+                self.assertEqual("⚪ **finance-tools · finance**: 2 not-affected analyses in the SBOM of 2026.11.29 applied to no advisory"
+                                 in flags, flagged)
+
+    def test_a_detail_cannot_break_the_table(self):
+        self.store(self.finance())
+        odd = {**self.NOT_AFFECTED, "detail": "a|b\nc"}
+        self.store_advisories("jan-ru/finance-tools", self.current(advisories=[self.advisory(analysis=odd)], high=0, not_affected=1))
+        self.assertIn("| code_not_reachable: a\\|b c |\n", self.render())
+
     def test_a_check_older_than_a_day_says_so(self):
         self.store(self.finance())
         self.store_advisories("jan-ru/finance-tools", self.current(), checked_at="2026-11-17T06:30:00Z")

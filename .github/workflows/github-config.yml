@@ -1,0 +1,31 @@
+name: Check github-config
+
+# Type-checks and tests github-config/ (docs/adr/0012-github-config-as-code.md). Offline: it never
+# reads or changes the live repositories, so it needs no token. The job name `github-config` is
+# what a ruleset on main would require.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  github-config:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: github-config
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      # Corepack, bundled with Node 22, runs the pnpm that package.json's packageManager pins.
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check

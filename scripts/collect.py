@@ -44,6 +44,10 @@ count as one advisory, with the highest score; an advisory counts once per affec
 an advisory without a v3 vector is `unscored`. Releases with a stored file but no SBOM, from the first release that
 carried one, are listed in `missing_sbom`. A source none of whose releases carries an SBOM gets no file (an old one is
 removed). When GitHub or OSV fails for a source its old file stays; an unreadable SBOM is an error for that release only.
+The SBOM's VEX (docs/adr/0013-recorded-not-affected-analyses.md): a `not_affected` entry with a justification from
+CycloneDX's list and a detail is stored as `analysis` beside each advisory it names (by id or alias) on the components its
+`affects` names (by bom-ref). Such an advisory leaves the severity counts for `not_affected`; an analysis that applies to
+nothing is counted in `ignored_analyses`.
 
 Standard library only, Python 3.11+. Exits 1 when any file was invalid, a source could not be read or checked, after storing
 everything else, so one broken repository does not hold back the others.
@@ -531,6 +535,69 @@ def sbom_purls(content: bytes) -> tuple[int, list[str], int]:
     return components, sorted(purls), not_checked
 
 
+# CycloneDX's `analysis.justification` values (docs/adr/0013-recorded-not-affected-analyses.md).
+JUSTIFICATIONS = frozenset({
+    "code_not_present", "code_not_reachable", "requires_configuration", "requires_dependency", "requires_environment",
+    "protected_by_compiler", "protected_at_runtime", "protected_at_perimeter", "protected_by_mitigating_control",
+})
+
+
+def sbom_analyses(content: bytes) -> list[dict]:
+    """The `not_affected` entries of the SBOM's VEX, `vulnerabilities[]` (docs/adr/0013-recorded-not-affected-analyses.md).
+
+    Each as {"ids": the advisory ids it names (`id` and `references[].id`), "purls": the checkable purls of the
+    components its `affects[].ref` names by `bom-ref`, "analysis": what is stored beside the advisory, or None when the
+    entry lacks a justification from CycloneDX's list or a detail}. An entry in another state changes nothing and is
+    left out; one that is no JSON object counts as an analysis that applies to nothing. Called after sbom_purls, which
+    has refused what is no CycloneDX JSON; ValueError when `vulnerabilities` is not a list.
+    """
+    bom = json.loads(content)
+    refs: dict[str, str] = {}
+    pending = list(bom.get("components") or [])
+    while pending:
+        component = pending.pop()
+        pending += component.get("components") or []
+        purl = checkable(component.get("purl"))
+        if isinstance(component.get("bom-ref"), str) and purl:
+            refs[component["bom-ref"]] = purl
+    entries = bom.get("vulnerabilities") or []
+    if not isinstance(entries, list):
+        raise ValueError("vulnerabilities is not a list")
+    found = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            found.append({"ids": set(), "purls": set(), "analysis": None})
+            continue
+        analysis = entry.get("analysis") if isinstance(entry.get("analysis"), dict) else {}
+        if analysis.get("state") != "not_affected":
+            continue
+        names = [entry.get("id"), *(r.get("id") for r in entry.get("references") or [] if isinstance(r, dict))]
+        affects = [a.get("ref") for a in entry.get("affects") or [] if isinstance(a, dict)]
+        detail = analysis.get("detail")
+        valid = analysis.get("justification") in JUSTIFICATIONS and isinstance(detail, str) and detail.strip()
+        found.append({
+            "ids": {n for n in names if isinstance(n, str)},
+            "purls": {refs[r] for r in affects if isinstance(r, str) and r in refs},
+            "analysis": {"state": "not_affected", "justification": analysis["justification"], "detail": detail.strip()} if valid else None,
+        })
+    return found
+
+
+def apply_analyses(found: list[dict], analyses: list[dict]) -> int:
+    """Store each valid analysis beside the advisories it names (by id or alias) on the components it affects.
+
+    Returns the analyses that applied to none: malformed, or naming no advisory found against those components.
+    """
+    used: set[int] = set()
+    for adv in found:
+        names = {adv["id"], *adv["aliases"]}
+        matching = [i for i, a in enumerate(analyses) if a["analysis"] and adv["purl"] in a["purls"] and names & a["ids"]]
+        if matching:
+            adv["analysis"] = analyses[matching[0]]["analysis"]
+            used.update(matching)
+    return len(analyses) - len(used)
+
+
 def affecting(purls: list[str], osv: Callable[..., dict]) -> dict[str, list[str]]:
     """purl -> the ids of the advisories OSV lists for it, every page of every batch."""
     found: dict[str, list[str]] = {p: [] for p in purls}
@@ -622,13 +689,13 @@ def advisories_status(
         if at_tags.get(r["tag_name"]) and not sbom_asset(r) and instant(r["published_at"]) >= split_at
     ]
     by_tag = {r["tag_name"]: r for r in releases}
-    read: dict[str, tuple[int, list[str], int] | str] = {}  # tag -> what its SBOM holds, or why it could not be read
+    read: dict[str, tuple[int, list[str], int, list[dict]] | str] = {}  # tag -> what its SBOM holds, or why it could not be read
     for entry in status["releases"]:
         asset = sbom_asset(by_tag.get(entry["tag"], {}))
         if asset and entry["tag"] not in read:
             content = api("-H", "Accept: application/octet-stream", f"repos/{repo}/releases/assets/{asset['id']}")
             try:
-                read[entry["tag"]] = sbom_purls(content)
+                read[entry["tag"]] = (*sbom_purls(content), sbom_analyses(content))
             except ValueError as error:
                 read[entry["tag"]] = str(error)
     purls = sorted({p for r in read.values() if not isinstance(r, str) for p in r[1]})
@@ -645,10 +712,13 @@ def advisories_status(
             entries.append({**head, "error": f"{SBOM_ASSET} could not be read: {held}"})
             unreadable.append(f"{repo}: {SBOM_ASSET} of {entry['tag']}: {held}")
             continue
-        components, release_purls, not_checked = held
+        components, release_purls, not_checked, analyses = held
         found = release_advisories(release_purls, ids, vulns)
-        counts = {s: sum(1 for a in found if a["severity"] == s) for s in SEVERITIES}
-        entries.append({**head, "components": components, "not_checked": not_checked, "counts": counts, "advisories": found})
+        ignored = apply_analyses(found, analyses)
+        counts = {s: sum(1 for a in found if a["severity"] == s and "analysis" not in a) for s in SEVERITIES}
+        counts["not_affected"] = sum(1 for a in found if "analysis" in a)
+        entries.append({**head, "components": components, "not_checked": not_checked, "counts": counts,
+                        "ignored_analyses": ignored, "advisories": found})
     doc = {"repo": repo, "checked_at": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "source": "osv", "releases": entries}
     if without_sbom:
         doc["missing_sbom"] = sorted(without_sbom, key=lambda m: instant(m["published_at"]), reverse=True)
@@ -761,7 +831,7 @@ def summary(report: Report) -> str:
                 if "error" in e:
                     lines.append(f"- {label}: {e['tag']}: {e['error']}")
                     continue
-                counts = ", ".join(f"{e['counts'][s]} {s}" for s in SEVERITIES)
+                counts = ", ".join(f"{e['counts'][s]} {s}" for s in (*SEVERITIES, "not_affected"))
                 lines.append(f"- {label}: {e['tag']}, {e['components']} components: {counts}")
             for m in doc.get("missing_sbom", []):
                 lines.append(f"- {name}: {m['tag']} has no {SBOM_ASSET}")

@@ -1,0 +1,82 @@
+# github-config
+
+jan-ru's GitHub repositories as code: their settings, managed with
+[Alchemy](https://alchemy.run) v2, and the files they share, generated from one config. Why it lives here and what
+it leaves out: [ADR-0012](../docs/adr/0012-github-config-as-code.md).
+
+TypeScript with [Effect](https://effect.website) 4, in the same style as jan-ru/a-bos-effect. It is its own pnpm
+package; the Python next to it does not use it.
+
+## Layout
+
+| Path | What it holds |
+|---|---|
+| [`src/Repos.ts`](src/Repos.ts) | **The config.** Every managed repository and its settings. The archived ones are listed so they are never managed. |
+| [`alchemy.run.ts`](alchemy.run.ts) | The Alchemy stack: one `GitHub.Repository` per entry in `Repos.ts`. |
+| [`src/Security.ts`](src/Security.ts) | The security policy convention: jan-ru/.github's `SECURITY.md`, and the rule each repository's policy must follow for its visibility. Pure. |
+| [`src/Settings.ts`](src/Settings.ts) | The compared settings, and declared against live: what a deploy would change. Pure. |
+| [`src/Matrix.ts`](src/Matrix.ts) | The `matrix` table: repositories as rows, settings as columns. Pure. |
+| [`src/GitHub.ts`](src/GitHub.ts) | The read-only GitHub reader `check-live` and `matrix` use, as an Effect service. |
+| [`src/Cli.ts`](src/Cli.ts), [`src/bin.ts`](src/bin.ts) | The `generate`, `check-live` and `matrix` commands. |
+| `test/` | Vitest, offline; GitHub is a fake layer. |
+
+## Commands
+
+```sh
+corepack enable          # once: runs the pnpm that package.json pins
+pnpm install
+pnpm check               # type-check and tests; what CI runs, offline
+
+pnpm generate            # writes out/.github/SECURITY.md, for a pull request in jan-ru/.github
+pnpm check-live          # read-only: what differs between GitHub and the config (exit 3 if anything)
+pnpm matrix              # read-only: repositories × settings, live, marking what a deploy would change
+pnpm matrix --config     # the same table from Repos.ts alone; reads nothing
+pnpm plan                # alchemy plan --adopt
+pnpm deploy              # alchemy deploy --adopt: asks before it changes anything
+```
+
+`check-live`, `matrix`, `plan` and `deploy` need a token in `GITHUB_TOKEN` (or, for Alchemy, the `gh` CLI's login). A
+fine-grained token on the managed repositories with **Administration: read and write**, **Contents: read** and
+**Metadata: read** covers them all; `check-live` and `matrix` alone needs only the read permissions. Keep it in your shell or
+in a `.env` file, which git ignores. Never commit it.
+
+## Changing a setting
+
+1. Edit the repository's entry in `src/Repos.ts`, in a pull request here.
+2. `pnpm check-live` names each setting a deploy would change, as `name: live → declared`.
+3. After the merge, `pnpm deploy` on your machine.
+
+## The first deploy
+
+With no state yet, `pnpm plan` lists all nine repositories as **create**. That is how Alchemy plans a resource it
+has no state for. During the deploy, `GitHub.Repository` finds the existing repository and updates it in place
+instead; it never creates a second one. So check first:
+
+1. `pnpm check-live`. On 2026-12-05 it found no settings difference, so the first deploy sends the settings the
+   repositories already have. It did find two policy findings: finance-tools' `SECURITY.md` offers **Report a
+   vulnerability** although the repository is private, and control-tower has no `SECURITY.md` yet (#27 adds one).
+2. `pnpm deploy`. It asks for confirmation before it changes anything.
+3. `pnpm plan` again: it should now show no changes.
+
+## State
+
+Alchemy keeps what it manages in `.alchemy/`, on the machine that deploys, and git ignores it. Losing it costs
+nothing: the next `pnpm deploy` (which passes `--adopt`) takes the repositories over again. Removing a repository
+from `Repos.ts` stops managing it; it never deletes it, because `GitHub.Repository` retains what it removes.
+
+## Versions
+
+Alchemy v2 is a beta, so every version is pinned exactly: `alchemy` and `@alchemy.run/github` 2.0.0-beta.88, and
+`effect` 4.2.0. `@alchemy.run/github` beta.88 brings `@distilled.cloud/github` rc.23, which asks for effect ~4.1.7
+while alchemy asks for ~4.2.0; `pnpm-workspace.yaml` allows 4.2.0, which is what alchemy's own build uses. Upgrade
+all three together, in one pull request, and re-run `pnpm check` and `pnpm check-live`.
+
+## What Alchemy teaches here
+
+- **Resources are Effects.** `GitHub.Repository(id, props)` is an Effect yielded inside the stack's
+  `Effect.gen`; the logical id (the repository name here) is how state finds it again.
+- **Providers are Layers.** `GitHub.providers()` supplies the resource implementations and the credentials, as
+  `NodeServices.layer` does for the CLI.
+- **Plan, then deploy.** The same program runs in both; only the deploy calls GitHub's write endpoints.
+- **Renames are in place.** Changing `name` while keeping the logical id renames the repository once it is managed
+  (system-health could have become control-tower this way); only a change of `owner` would replace it.

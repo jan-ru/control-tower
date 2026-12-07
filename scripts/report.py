@@ -34,7 +34,9 @@ repository and artifact, the Overview shows its current count, labelled osv, and
 the count measured at the tag. "Needs attention" then flags a critical advisory, a high one published more than
 `advisory_grace_days` ago (sources.toml, 14 when absent; counted from its publication in OSV), an SBOM that could not be
 read and each release in `missing_sbom`; the tag-time advisory flag is not raised for that row. Rows without it show
-`security.vulnerabilities` with its scanner, as before.
+`security.vulnerabilities` with its scanner, as before. An advisory the repository's VEX declares not affected
+(docs/adr/0013-recorded-not-affected-analyses.md) is counted as "not affected" and listed with its justification and
+detail, and raises no flag; a release whose VEX has analyses that applied to nothing gets a ⚪.
 
 Standard library only, Python 3.11+.
 """
@@ -141,7 +143,8 @@ def current_short(c: Current, now: datetime) -> str:
         return f"❌ SBOM of {cell(c['tag'])} unreadable{frozen}"
     n = c["counts"]
     mark = "🔴" if n["critical"] else "🟠" if n["high"] else "✅"
-    return f"{mark} {n['critical']} critical, {n['high']} high <sub>osv · {cell(c['tag'])}</sub>{frozen}"
+    excused = f", {n['not_affected']} not affected" if n.get("not_affected") else ""
+    return f"{mark} {n['critical']} critical, {n['high']} high{excused} <sub>osv · {cell(c['tag'])}</sub>{frozen}"
 
 
 def current_long(c: Current, now: datetime) -> str:
@@ -150,6 +153,8 @@ def current_long(c: Current, now: datetime) -> str:
         return f"❌ {cell(c['error'])}{frozen}"
     unchecked = f", {num(c['not_checked'])} not checked" if c["not_checked"] else ""
     counts = " · ".join(f"{c['counts'][s]} {s}" for s in SEVERITIES)
+    if c["counts"].get("not_affected"):
+        counts += f" · {c['counts']['not_affected']} not affected"
     return f"{counts} <sub>osv, release {cell(c['tag'])}, {num(c['components'])} components{unchecked}</sub>{frozen}"
 
 
@@ -164,20 +169,29 @@ def advisories_table(c: Current, now: datetime) -> list[str]:
     found = c.get("advisories") or []
     if not found:
         return []
+    analysed = any("analysis" in a for a in found)
     out = [f"<details><summary>Advisories against {cell(c['tag'])}: {len(found)}</summary>", "",
-           "| Severity | Advisory | Package | Published |", "|---|---|---|---|"]
+           "| Severity | Advisory | Package | Published |" + (" Not affected |" if analysed else ""),
+           "|---|---|---|---|" + ("---|" if analysed else "")]
     for a in found:
         score = f" {a['score']:.1f}" if a.get("score") is not None else ""
         aliases = f" <sub>{osv_cell(', '.join(a['aliases']))}</sub>" if a.get("aliases") else ""
         published = f"{instant(a['published']):%Y-%m-%d}, {days_text((now - instant(a['published'])).days)} ago" if a.get("published") else ""
         link = f"[{osv_cell(a['id'])}](https://osv.dev/vulnerability/{urllib.parse.quote(a['id'], safe='')})"
-        out.append(f"| {a['severity']}{score} | {link}{aliases} | {osv_cell(package_of(a['purl']))} | {published} |")
+        why = ""
+        if analysed:
+            x = a.get("analysis")
+            why = f" {cell(x['justification'])}: {cell(x['detail'])} |" if x else " |"
+        out.append(f"| {a['severity']}{score} | {link}{aliases} | {osv_cell(package_of(a['purl']))} | {published} |{why}")
     v4 = sum(1 for a in found if a.get("unscored") == "cvss_v4_only")
     notes = ["An advisory counts once per affected package version."]
     if c["counts"]["unscored"]:
         notes.append(f"Unscored: no CVSS v3 vector to score; {v4} of {c['counts']['unscored']} have only a CVSS v4 one.")
     if any(a["severity"] == "none" for a in found):
         notes.append("Severity none: a CVSS score of 0.0, listed but not counted.")
+    if analysed:
+        notes.append("Not affected: the repository's own analysis, from the VEX in its SBOM; counted apart and not flagged "
+                     "(docs/adr/0013-recorded-not-affected-analyses.md).")
     out += ["", f"<sub>{' '.join(notes)} (docs/adr/0008-current-advisories.md)</sub>"]
     return [*out, "", "</details>", ""]
 
@@ -268,11 +282,15 @@ def current_flags(current: dict[tuple[str, str | None], Current], now: datetime,
         if c["counts"]["critical"]:
             flags.append(f"🔴 **{name}**: {c['counts']['critical']} critical {'advisory' if c['counts']['critical'] == 1 else 'advisories'} "
                          f"against {cell(c['tag'])} (osv)")
-        late = [a for a in c["advisories"] if a["severity"] == "high" and a.get("published")
+        late = [a for a in c["advisories"] if a["severity"] == "high" and "analysis" not in a and a.get("published")
                 and (now - instant(a["published"])).days > grace_days]
         if late:
             flags.append(f"🟠 **{name}**: {len(late)} high {'advisory' if len(late) == 1 else 'advisories'} against {cell(c['tag'])} "
                          f"published more than {days_text(grace_days)} ago (osv)")
+        if c.get("ignored_analyses"):
+            n = c["ignored_analyses"]
+            flags.append(f"⚪ **{name}**: {n} not-affected {'analysis' if n == 1 else 'analyses'} in the SBOM of {cell(c['tag'])} "
+                         "applied to no advisory: malformed, or naming none found (ADR-0013)")
     return flags
 
 
