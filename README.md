@@ -59,5 +59,5 @@ The decisions, the format, the collector and the report are in place. cap-tools 
 `metrics.json` on every push to their main. finance-tools (at its release tags) is in `sources.toml` but publishes
 nothing yet, which the report flags. Next: finance-tools.
 
-my-svelte-app is the one public source: its development moved back there from the private my-svelte-app-dev, archived
-on 2026-11-19, which ADR-0001 and ADR-0002 still name as of their date.
+my-svelte-app and businessglossary are the public sources. my-svelte-app's development moved back there from the
+private my-svelte-app-dev, archived on 2026-11-19, which ADR-0001 and ADR-0002 still name as of their date.
