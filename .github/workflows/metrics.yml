@@ -1,0 +1,70 @@
+name: Metrics
+
+# control-tower's own metrics.json (docs/adr/0003-metrics-format-v1.md), which the collector pulls like any other
+# source's (sources.toml: kind "artifact", the artifact `metrics` from a run on main). scripts/self_metrics.py says what
+# each figure is and where it comes from. Measured, not a gate: each measuring step may fail, its outcome goes into
+# `gates`, and the file is still written. The required checks stay in validate.yml and github-config.yml.
+#
+# A pull request builds and checks the file without uploading it, so a change here shows before it reaches main.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  metrics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      COVERAGE: pipx run --spec coverage==7.18.0 coverage
+      CHECK: pipx run check-jsonschema==0.40.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: schema
+        continue-on-error: true
+        run: scripts/validate.sh
+      # The collector's and the report's tests under coverage.py, test files omitted; the counts in unittest.json.
+      - id: tests
+        continue-on-error: true
+        env:
+          CHECK_REAL: "1"
+        run: |
+          status=0
+          $COVERAGE run --source=scripts --omit='scripts/test_*.py' scripts/unittest_json.py reports/unittest.json || status=$?
+          $COVERAGE json -o reports/coverage.json
+          exit "$status"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+        working-directory: github-config
+      - id: github-config
+        continue-on-error: true
+        working-directory: github-config
+        run: pnpm typecheck && pnpm exec vitest run --reporter=default --reporter=json --outputFile.json=../reports/vitest.json
+      - name: Audit github-config's dependencies
+        working-directory: github-config
+        run: pnpm audit --json > ../reports/pnpm-audit.json || true
+      - name: metrics.json
+        env:
+          SCHEMA: ${{ steps.schema.outcome }}
+          TESTS: ${{ steps.tests.outcome }}
+          GITHUB_CONFIG: ${{ steps.github-config.outcome }}
+        run: |
+          python3 scripts/self_metrics.py reports --gate "schema examples=$SCHEMA" --gate "tests=$TESTS" \
+            --gate "github-config=$GITHUB_CONFIG" > metrics.json
+          $CHECK --schemafile schema/metrics.v1.schema.json metrics.json
+          cat metrics.json
+      - if: github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: metrics
+          path: metrics.json
+          retention-days: 90
+          if-no-files-found: error

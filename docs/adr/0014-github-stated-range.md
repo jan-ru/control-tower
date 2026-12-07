@@ -3,12 +3,14 @@ status: Proposed
 date: 2026-12-07
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
-# ADR-0013: Where OSV's range for a GitHub advisory is open, the range GitHub states decides for an npm version
+# ADR-0014: Where OSV's range for a GitHub advisory is open, the range GitHub states decides for an npm version
 
 - **Proposed:** 2026-12-07.
 - **Component:** [`scripts/collect.py`](../../scripts/collect.py), [`scripts/report.py`](../../scripts/report.py),
   `<owner>/<repo>/advisories.json` on the `history` branch
 - **Refines:** ADR-0008's known limit "OSV's version matching is trusted as it is".
+- **Related:** [ADR-0013](0013-recorded-not-affected-analyses.md): a VEX analysis that names an advisory left out
+  here applies to nothing and counts as `ignored_analyses`.
 
 ## Context
 
@@ -27,6 +29,11 @@ plus the advisory's own range in a GitHub-specific field:
 
 OSV evaluates only `ranges` and `versions`, so it answers that every version of `xlsx` is affected, and will keep doing
 so for any later CDN version. `osv-scanner` reports the same. The GitHub advisory page itself says `< 0.19.3`.
+
+my-svelte-app has since dropped xlsx's purl from its SBOM (jan-ru/my-svelte-app#248), since the CDN version is not on
+the npm registry. That clears the flag, but OSV would answer the same for a purl carrying a `repository_url` qualifier,
+and without one no later advisory against xlsx is seen at all (ADR-0013 makes the same point). This ADR makes the
+collector right about such records whatever a repository's SBOM does.
 
 ## Decision
 
