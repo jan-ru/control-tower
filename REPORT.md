@@ -1,6 +1,6 @@
 # System health
 
-Generated 2026-12-07 14:34 UTC · 4 of 4 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
+Generated 2026-12-07 14:37 UTC · 4 of 4 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
 
 ## Needs attention
 
