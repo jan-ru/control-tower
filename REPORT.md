@@ -1,6 +1,6 @@
 # System health
 
-Generated 2026-12-07 15:42 UTC · 5 of 5 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
+Generated 2026-12-07 15:51 UTC · 5 of 5 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
 
 ## Needs attention
 
@@ -12,7 +12,7 @@ Generated 2026-12-07 15:42 UTC · 5 of 5 sources reporting · format [v1](https:
 
 | Repository | Measured | Gates | Coverage | Tests | Advisories | Scorecard | Lighthouse |
 |---|---|---|---|---|---|---|---|
-| **businessglossary** | [2026-12-07](https://github.com/jan-ru/businessglossary/actions/runs/47846537648) · `d49de6d` | ✅ 4 of 4 passed | 95.2 % | ✅ 92 passed, 0 failed | ✅ 0 critical, 0 high <sub>osv · v0.1.3</sub> | _not measured_ | _not measured_ |
+| **businessglossary** | [2026-12-07](https://github.com/jan-ru/businessglossary/actions/runs/47857036199) · `d49de6d` | ✅ 4 of 4 passed | 95.2 % | ✅ 92 passed, 0 failed | ✅ 0 critical, 0 high <sub>osv · v0.1.3</sub> | 5.4 <sub>v5.7.0</sub> | _not measured_ |
 | **cap-tools** | [2026-11-29](https://github.com/jan-ru/cap-tools/actions/runs/46311717878) · `3f0b80a` | ✅ 12 of 12 passed | _not measured_ | ✅ 1,023 passed, 0 failed, 27 skipped | 🟠 0 critical, 8 high <sub>npm-audit</sub> | 5.2 <sub>v5.7.0</sub> | _not measured_ |
 | **control-tower** | [2026-12-07](https://github.com/jan-ru/control-tower/actions/runs/47846701227) · `5373dd4` | ✅ 3 of 3 passed | _not measured_ | ✅ 193 passed, 0 failed | ✅ 0 critical, 0 high <sub>pnpm-audit</sub> | _not measured_ | _not measured_ |
 | **finance-tools · education** | [2026-12-06](https://github.com/jan-ru/finance-tools/actions/runs/47694009838) · `874a411` | ✅ 1 of 1 passed | 96.3 % | ✅ 8,363 passed, 0 failed, 1 skipped | ✅ 0 critical, 0 high <sub>osv · edu-2026.12.06</sub> | 5.5 <sub>v5.7.0</sub> | _not measured_ |
@@ -46,33 +46,33 @@ Generated 2026-12-07 15:42 UTC · 5 of 5 sources reporting · format [v1](https:
 
 ## Scorecard
 
-| Check | cap-tools | finance-tools · education | finance-tools · finance | my-svelte-app |
-|---|---|---|---|---|
-| Binary-Artifacts | 9 | 8 | 8 | 10 |
-| Branch-Protection | 4 | 4 | 4 | 4 |
-| CI-Tests | 10 | 10 | 10 | 10 |
-| CII-Best-Practices <sub>not actionable</sub> | 0 | 0 | 0 | 0 |
-| Code-Review <sub>not actionable</sub> | 0 | 0 | 0 | 0 |
-| Contributors <sub>not actionable</sub> | 6 | 6 | 6 | 3 |
-| Dangerous-Workflow | 10 | 10 | 10 | 10 |
-| Dependency-Update-Tool | 10 | 10 | 10 | 10 |
-| Fuzzing | 10 | 10 | 10 | 0 |
-| License | 0 | 10 | 10 | 10 |
-| Maintained | 10 | 10 | 10 | 10 |
-| Packaging | — | 10 | 10 | — |
-| Pinned-Dependencies | 1 | 5 | 5 | 10 |
-| SAST | 0 | 0 | 0 | 10 |
-| Security-Policy | 0 | 10 | 10 | 10 |
-| Signed-Releases | 0 | 0 | 0 | 0 |
-| Token-Permissions | 10 | 0 | 0 | 10 |
-| Vulnerabilities | 0 | 0 | 0 | 6 |
-| _Overall_ | _5.2_ <sub>v5.7.0</sub> | _5.5_ <sub>v5.7.0</sub> | _5.5_ <sub>v5.7.0</sub> | _6.8_ <sub>v5.7.0</sub> |
+| Check | businessglossary | cap-tools | finance-tools · education | finance-tools · finance | my-svelte-app |
+|---|---|---|---|---|---|
+| Binary-Artifacts | 10 | 9 | 8 | 8 | 10 |
+| Branch-Protection | 0 | 4 | 4 | 4 | 4 |
+| CI-Tests | 10 | 10 | 10 | 10 | 10 |
+| CII-Best-Practices <sub>not actionable</sub> | 0 | 0 | 0 | 0 | 0 |
+| Code-Review <sub>not actionable</sub> | 0 | 0 | 0 | 0 | 0 |
+| Contributors <sub>not actionable</sub> | 3 | 6 | 6 | 6 | 3 |
+| Dangerous-Workflow | 10 | 10 | 10 | 10 | 10 |
+| Dependency-Update-Tool | 10 | 10 | 10 | 10 | 10 |
+| Fuzzing | 0 | 10 | 10 | 10 | 0 |
+| License | 10 | 0 | 10 | 10 | 10 |
+| Maintained | 10 | 10 | 10 | 10 | 10 |
+| Packaging | — | — | 10 | 10 | — |
+| Pinned-Dependencies | 7 | 1 | 5 | 5 | 10 |
+| SAST | 0 | 0 | 0 | 0 | 10 |
+| Security-Policy | 10 | 0 | 10 | 10 | 10 |
+| Signed-Releases | 0 | 0 | 0 | 0 | 0 |
+| Token-Permissions | 0 | 10 | 0 | 0 | 10 |
+| Vulnerabilities | 10 | 0 | 0 | 0 | 6 |
+| _Overall_ | _5.4_ <sub>v5.7.0</sub> | _5.2_ <sub>v5.7.0</sub> | _5.5_ <sub>v5.7.0</sub> | _5.5_ <sub>v5.7.0</sub> | _6.8_ <sub>v5.7.0</sub> |
 
 <sub>Scores 0 to 10 per check; — is a check Scorecard could not decide there. Compare check by check: the overall scores can be computed over different checks, so they are not a ranking. Not actionable: the check rewards a second person's review, which a repository with one maintainer cannot have.</sub>
 
 ## businessglossary
 
-`refs/tags/v0.1.3` at `d49de6d`, measured 2026-12-07 14:49 UTC
+`refs/tags/v0.1.3` at `d49de6d`, measured 2026-12-07 15:41 UTC
 
 | | |
 |---|---|
@@ -82,8 +82,8 @@ Generated 2026-12-07 15:42 UTC · 5 of 5 sources reporting · format [v1](https:
 | Lint errors | 0 |
 | Advisories | 0 critical · 0 high · 0 medium · 0 low · 0 unscored <sub>osv, release v0.1.3, 9 components</sub> |
 | Advisories at measurement | _not measured_ |
-| Secrets found | _not measured_ |
-| Scorecard | _not measured_ |
+| Secrets found | 0 |
+| Scorecard | 5.4 of 10 <sub>Scorecard v5.7.0, 17 checks decided</sub> |
 | Lighthouse | _not measured_ |
 
 <details><summary>Gates: ✅ 4 of 4 passed</summary>
@@ -329,7 +329,7 @@ Generated 2026-12-07 15:42 UTC · 5 of 5 sources reporting · format [v1](https:
 ```mermaid
 xychart-beta
     title "businessglossary: line coverage (%)"
-    x-axis ["12-07 14:30", "12-07 14:30", "12-07 14:30", "12-07 14:49"]
+    x-axis ["12-07 14:30", "12-07 14:30", "12-07 14:30", "12-07 15:41"]
     y-axis "coverage %" 77 --> 97
     line [79.7, 79.7, 80.8, 95.2]
 ```
