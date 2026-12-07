@@ -1,6 +1,6 @@
 # System health
 
-Generated 2026-12-07 14:52 UTC · 5 of 5 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
+Generated 2026-12-07 15:42 UTC · 5 of 5 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
 
 ## Needs attention
 
@@ -29,7 +29,7 @@ Generated 2026-12-07 14:52 UTC · 5 of 5 sources reporting · format [v1](https:
 | finance-tools · education | [edu-2026.12.06](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.12.06) | 2026-12-06 | 0 days | 1 <sub>in its packages</sub> |
 | finance-tools · finance | [2026.12.06](https://github.com/jan-ru/finance-tools/releases/tag/2026.12.06) | 2026-12-06 | 0 days | 5 <sub>in its packages</sub> |
 | my-svelte-app | [2026.12.07](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.12.07) | 2026-12-07 | 0 days | 1 <sub>whole repository</sub> |
-| businessglossary | [v0.1.3](https://github.com/jan-ru/businessglossary/releases/tag/v0.1.3) | 2026-12-07 | 0 days | 0 <sub>whole repository</sub> |
+| businessglossary | [v0.1.3](https://github.com/jan-ru/businessglossary/releases/tag/v0.1.3) | 2026-12-07 | 0 days | 7 <sub>whole repository</sub> |
 | control-tower | _no release_ | | | |
 
 ## Performance
