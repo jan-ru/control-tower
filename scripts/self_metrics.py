@@ -1,0 +1,105 @@
+"""control-tower's own metrics.json, format v1 (docs/adr/0003-metrics-format-v1.md), from the reports its metrics
+workflow (.github/workflows/metrics.yml) leaves in one directory. The collector pulls it like any other source's
+(sources.toml, kind "artifact"): control-tower is measured by the rules it applies to the others.
+
+Two packages (docs/adr/0004-artifact-and-packages.md), each figure read from a report that may be missing, which leaves
+the figure out (not measured, never 0):
+
+- `scripts`, the collector and the report: tests from unittest.json (scripts/unittest_json.py), line coverage from
+  coverage.json (coverage.py's JSON report, test files omitted).
+- `github-config` (docs/adr/0012-github-config-as-code.md): tests from vitest.json (Vitest's JSON reporter), advisories
+  from pnpm-audit.json (`pnpm audit --json`, scanner `pnpm-audit`; pnpm's `moderate` is the format's `medium`).
+
+The repository's tests are the two packages' together. Its coverage is left out: only `scripts` measures any, so a
+repository figure would claim more than was measured. Its advisories are github-config's, the one package with
+dependencies (the scripts are standard library only). The gates are given as --gate NAME=OUTCOME, a step's outcome;
+`success` passed, anything else did not.
+
+Usage: python3 scripts/self_metrics.py REPORTS [--gate NAME=OUTCOME ...] > metrics.json
+The commit, ref and run come from GitHub Actions' environment (GITHUB_REPOSITORY, GITHUB_SHA, GITHUB_REF,
+GITHUB_SERVER_URL, GITHUB_RUN_ID).
+
+Standard library only, Python 3.11+.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from collections.abc import Mapping
+from datetime import datetime, timezone
+from pathlib import Path
+
+
+def read(reports: Path, name: str) -> dict | None:
+    path = reports / name
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def vitest_tests(report: dict) -> dict[str, int]:
+    return {"passed": report["numPassedTests"], "failed": report["numFailedTests"],
+            "skipped": report.get("numPendingTests", 0) + report.get("numTodoTests", 0)}
+
+
+def pnpm_vulnerabilities(report: dict) -> dict:
+    found = report["metadata"]["vulnerabilities"]
+    return {"scanner": "pnpm-audit", "critical": found.get("critical", 0), "high": found.get("high", 0),
+            "medium": found.get("moderate", 0), "low": found.get("low", 0)}
+
+
+def compose(reports: Mapping[str, dict | None], gates: list[tuple[str, str]], env: Mapping[str, str], now: datetime) -> dict:
+    """metrics.json from the reports by file name (None: missing), the gates as (name, outcome) and the CI environment."""
+    scripts, config = {}, {}
+    if reports.get("unittest.json") is not None:
+        scripts["tests"] = reports["unittest.json"]
+    if reports.get("coverage.json") is not None:
+        scripts["coverage_pct"] = round(reports["coverage.json"]["totals"]["percent_covered"], 1)
+    if reports.get("vitest.json") is not None:
+        config["tests"] = vitest_tests(reports["vitest.json"])
+    packages = [{"name": "scripts", **({"quality": scripts} if scripts else {})},
+                {"name": "github-config", **({"quality": config} if config else {})}]
+    doc: dict = {
+        "schema_version": 1,
+        "repo": env["GITHUB_REPOSITORY"],
+        "commit": env["GITHUB_SHA"],
+        "ref": env["GITHUB_REF"],
+        "measured_at": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+    if env.get("GITHUB_RUN_ID"):
+        doc["source"] = {"run_url": f"{env.get('GITHUB_SERVER_URL', 'https://github.com')}/{env['GITHUB_REPOSITORY']}"
+                                    f"/actions/runs/{env['GITHUB_RUN_ID']}"}
+    measured = [q["tests"] for q in (scripts, config) if "tests" in q]
+    if measured:
+        doc["quality"] = {"tests": {k: sum(t.get(k, 0) for t in measured) for k in ("passed", "failed", "skipped")}}
+    if reports.get("pnpm-audit.json") is not None:
+        vulnerabilities = pnpm_vulnerabilities(reports["pnpm-audit.json"])
+        doc["security"] = {"vulnerabilities": vulnerabilities}
+        packages[1]["security"] = {"vulnerabilities": vulnerabilities}
+    if gates:
+        doc["gates"] = [{"name": name, "passed": outcome == "success"} for name, outcome in gates]
+    doc["packages"] = packages
+    return doc
+
+
+def gate(text: str) -> tuple[str, str]:
+    name, sep, outcome = text.partition("=")
+    if not sep or not name:
+        raise argparse.ArgumentTypeError(f"not NAME=OUTCOME: {text!r}")
+    return name, outcome
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("reports", type=Path)
+    parser.add_argument("--gate", type=gate, action="append", default=[])
+    args = parser.parse_args(argv[1:])
+    names = ("unittest.json", "coverage.json", "vitest.json", "pnpm-audit.json")
+    doc = compose({n: read(args.reports, n) for n in names}, args.gate, os.environ, datetime.now(timezone.utc))
+    print(json.dumps(doc, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
