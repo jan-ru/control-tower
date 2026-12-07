@@ -1,11 +1,11 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-07
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0013: Show a repository's recorded "not affected" analysis beside the advisory, from VEX in the release's SBOM
 
-- **Proposed:** 2026-12-07.
+- **Accepted:** 2026-12-07, by the maintainer, in #33.
 - **Component:** [`scripts/collect.py`](../../scripts/collect.py), [`scripts/report.py`](../../scripts/report.py),
   `<owner>/<repo>/advisories.json` on the `history` branch, each repository's release workflow (the step that writes
   `sbom.cdx.json`)
