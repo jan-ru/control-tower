@@ -61,7 +61,14 @@ pub fn hours_between(start: DateTime<FixedOffset>, end: DateTime<FixedOffset>) -
 }
 
 pub fn round1(x: f64) -> f64 {
-    format!("{x:.1}").parse().expect("a formatted float parses")
+    round_to(x, 1)
+}
+
+/// Python's `round(x, digits)`.
+pub fn round_to(x: f64, digits: usize) -> f64 {
+    format!("{x:.digits$}")
+        .parse()
+        .expect("a formatted float parses")
 }
 
 #[cfg(test)]

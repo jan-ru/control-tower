@@ -64,6 +64,8 @@ class SameFilesAsCollect(unittest.TestCase):
             self.assertEqual(collect.summary(got), collect.summary(expected))
             self.assertIn("counted", json.loads((fast / REPO / "releases.json").read_text())["releases"][0])
             self.assertEqual(len(got.invalid), 1)
+            self.assertEqual(list(got.timings), list(expected.timings))
+            self.assertEqual(sorted(got.timings[REPO]), ["metrics", "status"])
 
     def test_a_source_that_cannot_be_listed_fails_both_stages_and_not_the_others(self):
         class Broken(Gh):

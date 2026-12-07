@@ -44,6 +44,43 @@ class Report(unittest.TestCase):
     def attention(self, text):
         return text.split("## Needs attention")[1].split("## Overview")[0]
 
+    def write_run(self, **over):
+        run = {"started": "2026-11-20T11:58:08Z", "finished": "2026-11-20T12:00:00Z", "seconds": 112.0,
+               "sources": [{"repo": "jan-ru/cap-tools", "metrics": 1.25, "status": 30.5},
+                           {"repo": "jan-ru/finance-tools", "metrics": 2.0, "status": 78.25}],
+               "url": "https://github.com/jan-ru/control-tower/actions/runs/123"}
+        run.update(over)
+        (self.history / "run.json").write_text(json.dumps(run), encoding="utf-8")
+
+    def header(self, text):
+        return text.split("## Needs attention")[0]
+
+    def test_the_header_says_when_the_collection_ran_and_how_long_it_took(self):
+        self.store(measurement())
+        self.write_run()
+        self.assertIn("Collected 2026-11-20 11:58:08 UTC in 1 min 52 s ([run](https://github.com/jan-ru/control-tower/actions/runs/123))",
+                      self.header(self.render()))
+
+    def test_the_time_per_source_is_listed_by_phase(self):
+        self.store(measurement())
+        self.write_run()
+        header = self.header(self.render())
+        self.assertIn("| cap-tools | 1.2 s | 30.5 s | 31.8 s |", header)
+        self.assertIn("| finance-tools | 2.0 s | 1 min 18 s | 1 min 20 s |", header)
+
+    def test_a_local_run_has_no_link(self):
+        self.store(measurement())
+        self.write_run(url=None)
+        self.assertIn("Collected 2026-11-20 11:58:08 UTC in 1 min 52 s\n", self.header(self.render()))
+
+    def test_without_a_run_record_there_is_no_collection_line(self):
+        self.store(measurement())
+        self.assertNotIn("Collected", self.render())
+
+    def test_durations_read_in_seconds_minutes_and_hours(self):
+        self.assertEqual([report.duration(s) for s in (0.4, 9.96, 59.9, 60, 112, 3599, 3600, 3725)],
+                         ["0.4 s", "10.0 s", "59.9 s", "1 min 0 s", "1 min 52 s", "59 min 59 s", "1 h 0 min", "1 h 2 min"])
+
     def test_an_omitted_field_is_not_measured_and_zero_is_zero(self):
         self.store(measurement(quality={"lint_errors": 0}))
         text = self.render()

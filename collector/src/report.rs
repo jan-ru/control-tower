@@ -17,12 +17,67 @@ pub struct Report {
     pub advisories: IndexMap<String, Value>,
     /// repo -> what was stored in its deliveries.json
     pub deliveries: IndexMap<String, Value>,
+    /// repo -> seconds spent on it, per phase (`metrics`, `status`), rounded to hundredths, for run.json
+    pub timings: IndexMap<String, IndexMap<String, f64>>,
 }
 
 impl Report {
     pub fn failed(&self) -> bool {
         !self.invalid.is_empty() || !self.errors.is_empty()
     }
+
+    pub fn time(&mut self, repo: &str, phase: &str, elapsed: std::time::Duration) {
+        let seconds = crate::time::round_to(elapsed.as_secs_f64(), 2);
+        self.timings
+            .entry(repo.to_string())
+            .or_default()
+            .insert(phase.to_string(), seconds);
+    }
+}
+
+/// run.json: when the collection ran, how long it took, per source and phase, and its Actions run, if any.
+pub fn run_record(
+    started: chrono::DateTime<chrono::Utc>,
+    finished: chrono::DateTime<chrono::Utc>,
+    timings: &IndexMap<String, IndexMap<String, f64>>,
+    env: impl Fn(&str) -> Option<String>,
+) -> Value {
+    let seconds = (finished - started).num_microseconds().unwrap_or(i64::MAX) as f64 / 1e6;
+    let sources: Vec<Value> = timings
+        .iter()
+        .map(|(repo, phases)| {
+            let mut entry = serde_json::Map::new();
+            entry.insert("repo".into(), Value::String(repo.clone()));
+            entry.extend(
+                phases
+                    .iter()
+                    .map(|(phase, s)| (phase.clone(), serde_json::json!(s))),
+            );
+            Value::Object(entry)
+        })
+        .collect();
+    let mut record = serde_json::Map::new();
+    record.insert("started".into(), Value::String(crate::time::stamp(started)));
+    record.insert(
+        "finished".into(),
+        Value::String(crate::time::stamp(finished)),
+    );
+    record.insert(
+        "seconds".into(),
+        serde_json::json!(crate::time::round_to(seconds, 2)),
+    );
+    record.insert("sources".into(), Value::Array(sources));
+    if let (Some(server), Some(repository), Some(run)) = (
+        env("GITHUB_SERVER_URL"),
+        env("GITHUB_REPOSITORY"),
+        env("GITHUB_RUN_ID"),
+    ) {
+        record.insert(
+            "url".into(),
+            Value::String(format!("{server}/{repository}/actions/runs/{run}")),
+        );
+    }
+    Value::Object(record)
 }
 
 fn name_of(repo: &str) -> &str {
@@ -157,4 +212,37 @@ pub fn summary(report: &Report) -> String {
         lines.push(String::new());
     }
     lines.join("\n")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use chrono::TimeZone;
+
+    #[test]
+    fn run_record_is_shaped_as_collect_py_writes_it() {
+        let mut report = Report::default();
+        report.time("o/a", "metrics", std::time::Duration::from_millis(1234));
+        report.time("o/a", "status", std::time::Duration::from_millis(5));
+        let start = chrono::Utc.with_ymd_and_hms(2026, 12, 7, 6, 30, 0).unwrap();
+        let env = |k: &str| {
+            let v = match k {
+                "GITHUB_SERVER_URL" => "https://github.com",
+                "GITHUB_REPOSITORY" => "o/ct",
+                "GITHUB_RUN_ID" => "9",
+                _ => return None,
+            };
+            Some(v.to_string())
+        };
+        let finish = start + chrono::Duration::milliseconds(41_005);
+        let record = run_record(start, finish, &report.timings, env);
+        let want = serde_json::json!({"started": "2026-12-07T06:30:00Z", "finished": "2026-12-07T06:30:41Z", "seconds": 41.01,
+            "sources": [{"repo": "o/a", "metrics": 1.23, "status": 0.01}], "url": "https://github.com/o/ct/actions/runs/9"});
+        assert_eq!(record, want);
+        assert!(
+            run_record(start, finish, &report.timings, |_| None)
+                .get("url")
+                .is_none()
+        );
+    }
 }

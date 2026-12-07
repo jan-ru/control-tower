@@ -1,8 +1,8 @@
 # collector: a Rust port of `scripts/collect.py`
 
 It does the same run and writes the same files to `history/`: the metrics (ADR-0002, ADR-0004), `latest.json`,
-`releases.json` (ADR-0007), `deliveries.json` (ADR-0010) and `advisories.json` (ADR-0008, ADR-0013, ADR-0014). The
-summary and the exit codes are the same too. `scripts/report.py` is not ported: it reads `history/` and does not
+`releases.json` (ADR-0007), `deliveries.json` (ADR-0010), `advisories.json` (ADR-0008, ADR-0013, ADR-0014) and
+`run.json`, the run's timing per source. The summary and the exit codes are the same too. `scripts/report.py` is not ported: it reads `history/` and does not
 depend on which collector wrote it.
 
 It lives beside the Python collector until the cutover, together with `scripts/collect_fast.py`. That script is
@@ -49,6 +49,9 @@ against all sources with `METRICS_READ_TOKEN`.
 
 ### Known differences
 
+- **run.json.** Its timings differ by nature, so the parity checks compare its shape: the keys, and one entry per
+  repository with `metrics` and `status`. Sources run side by side here, so a source's time is its own work, and
+  the times add up to more than `seconds`.
 - **Error wording.** Messages come from other libraries: ureq instead of `gh`, the `jsonschema` crate instead of
   check-jsonschema. Only the summary's error lines differ, and `parity.py` compares those up to the error's kind.
   The one exception is a file: an SBOM that is not JSON at all is stored in `advisories.json` with the parser's

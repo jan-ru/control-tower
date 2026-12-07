@@ -195,6 +195,24 @@ def run_rust(binary: Path, root: Path, history: Path, now: datetime, fixtures: P
     return result.stdout.removesuffix("\n"), (datetime.now() - started).total_seconds(), result.returncode
 
 
+RUN_FILE = "run.json"  # timings: never equal, so only its shape is compared (run_shape)
+
+
+def run_shape(history: Path, sources: list[dict]) -> list[str]:
+    """What is wrong with the run.json a collector's main wrote: its keys, and one entry per repository, in order."""
+    path = history / RUN_FILE
+    if not path.exists():
+        return [f"no {RUN_FILE}"]
+    record = json.loads(path.read_text(encoding="utf-8"))
+    repos = list(dict.fromkeys(s["repo"] for s in sources))
+    found = []
+    if not {"started", "finished", "seconds", "sources"} <= record.keys():
+        found.append(f"{RUN_FILE} has the keys {sorted(record)}")
+    if [(e.get("repo"), sorted(e)) for e in record.get("sources", [])] != [(r, ["metrics", "repo", "status"]) for r in repos]:
+        found.append(f"{RUN_FILE} lists {record.get('sources')}, not each of {repos} with metrics and status")
+    return found
+
+
 def differences(a: Path, b: Path, name: str) -> list[str]:
     found = []
     def walk(cmp: filecmp.dircmp, prefix: str) -> None:
@@ -207,7 +225,7 @@ def differences(a: Path, b: Path, name: str) -> list[str]:
                 found.append("\n".join(list(diff)[:40]))
         for sub_name, sub in cmp.subdirs.items():
             walk(sub, f"{prefix}{sub_name}/")
-    walk(filecmp.dircmp(a, b, ignore=[".git"]), "")
+    walk(filecmp.dircmp(a, b, ignore=[".git", RUN_FILE]), "")
     return found
 
 
@@ -250,6 +268,8 @@ def compare_runs(sources_path: Path, history: Path, rust: Path, fixtures: Path |
                   "(one run each; use hyperfine for a benchmark)")
         for name, (text, _, code) in candidates.items():
             found = differences(work / "python", work / name, name)
+            if name == "rust":  # its main writes run.json; collect.py's collect() leaves that to main()
+                found += run_shape(work / name, sources)
             if normalized(reference[0]) != normalized(text):
                 diff = difflib.unified_diff(normalized(reference[0]).splitlines(), normalized(text).splitlines(), "python summary", f"{name} summary", lineterm="")
                 found.append("\n".join(diff))

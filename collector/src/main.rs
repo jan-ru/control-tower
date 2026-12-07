@@ -7,7 +7,7 @@ use collector::fixtures::Fixtures;
 use collector::http::{HttpGitHub, HttpOsv, agent};
 use collector::metrics::Schema;
 use collector::py;
-use collector::report::summary;
+use collector::report::{run_record, summary};
 use serde_json::Value;
 use std::io::Write;
 use std::path::PathBuf;
@@ -94,12 +94,20 @@ fn run(args: Args) -> Result<ExitCode> {
         schema: &schema,
         jobs: args.jobs.max(1),
     };
-    let report = collect(
-        sources,
-        &history,
-        &services,
-        args.now.unwrap_or_else(Utc::now),
-    )?;
+    // A run that fails must not leave the last run's timing behind.
+    let run_file = history.join("run.json");
+    if let Err(error) = std::fs::remove_file(&run_file) {
+        anyhow::ensure!(
+            error.kind() == std::io::ErrorKind::NotFound,
+            "removing {}: {error}",
+            run_file.display()
+        );
+    }
+    let started = Utc::now();
+    let report = collect(sources, &history, &services, args.now.unwrap_or(started))?;
+    let env = |k: &str| std::env::var(k).ok().filter(|v| !v.is_empty());
+    let record = run_record(started, Utc::now(), &report.timings, env);
+    std::fs::write(&run_file, collector::pyjson::dumps(&record))?;
 
     let text = summary(&report);
     println!("{text}");

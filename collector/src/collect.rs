@@ -17,6 +17,7 @@ use chrono::{DateTime, Utc};
 use indexmap::IndexMap;
 use serde_json::Value;
 use std::path::Path;
+use std::time::{Duration, Instant};
 
 pub struct Services<'a> {
     pub github: &'a dyn GitHub,
@@ -55,58 +56,77 @@ fn store_metrics(
     services: &Services,
     report: &mut Report,
 ) -> Result<()> {
-    let fetched = par_map(sources, sources.len(), |s| fetch(s, services));
-    for (source, fetched) in sources.iter().zip(fetched) {
+    let fetched = par_map(sources, sources.len(), |s| {
+        let started = Instant::now();
+        (fetch(s, services), started.elapsed())
+    });
+    for (source, (fetched, fetching)) in sources.iter().zip(fetched) {
         let repo = py::str_at(source, "repo")?;
-        let candidates = match fetched {
-            Ok(c) => c,
+        let started = Instant::now();
+        let stored = store_source(repo, fetched, history, services, report);
+        // The fetches ran side by side, the storing runs in turn: a source's time is its own two together.
+        report.time(repo, "metrics", fetching + started.elapsed());
+        stored?;
+    }
+    Ok(())
+}
+
+/// Validates one source's fetched files and stores each new, valid one.
+fn store_source(
+    repo: &str,
+    fetched: Result<Vec<Candidate>>,
+    history: &Path,
+    services: &Services,
+    report: &mut Report,
+) -> Result<()> {
+    let candidates = match fetched {
+        Ok(c) => c,
+        Err(error) => {
+            report
+                .errors
+                .push(format!("{repo}: could not fetch: {error}"));
+            return Ok(());
+        }
+    };
+    if candidates.is_empty() {
+        report.empty.push(repo.into());
+        return Ok(());
+    }
+    for candidate in candidates {
+        let content = candidate
+            .content
+            .strip_prefix(b"\xef\xbb\xbf")
+            .unwrap_or(&candidate.content);
+        let data: Value = match serde_json::from_slice(content) {
+            Ok(d) => d,
             Err(error) => {
                 report
-                    .errors
-                    .push(format!("{repo}: could not fetch: {error}"));
+                    .invalid
+                    .push(format!("{}: not JSON: {error}", candidate.origin));
                 continue;
             }
         };
-        if candidates.is_empty() {
-            report.empty.push(repo.into());
+        let found = problems(&data, repo, services.schema);
+        if !found.is_empty() {
+            report
+                .invalid
+                .push(format!("{}: {}", candidate.origin, found.join("; ")));
             continue;
         }
-        for candidate in candidates {
-            let content = candidate
-                .content
-                .strip_prefix(b"\xef\xbb\xbf")
-                .unwrap_or(&candidate.content);
-            let data: Value = match serde_json::from_slice(content) {
-                Ok(d) => d,
-                Err(error) => {
-                    report
-                        .invalid
-                        .push(format!("{}: not JSON: {error}", candidate.origin));
-                    continue;
-                }
-            };
-            let found = problems(&data, repo, services.schema);
-            if !found.is_empty() {
-                report
-                    .invalid
-                    .push(format!("{}: {}", candidate.origin, found.join("; ")));
-                continue;
-            }
-            let path = target(history, &data)?;
-            let label = path
-                .strip_prefix(history)?
-                .components()
-                .map(|c| c.as_os_str().to_string_lossy())
-                .collect::<Vec<_>>()
-                .join("/");
-            if path.exists() {
-                report.already.push(label);
-                continue;
-            }
-            std::fs::create_dir_all(path.parent().expect("a stored file has a directory"))?;
-            std::fs::write(&path, dumps(&data))?;
-            report.stored.push(label);
+        let path = target(history, &data)?;
+        let label = path
+            .strip_prefix(history)?
+            .components()
+            .map(|c| c.as_os_str().to_string_lossy())
+            .collect::<Vec<_>>()
+            .join("/");
+        if path.exists() {
+            report.already.push(label);
+            continue;
         }
+        std::fs::create_dir_all(path.parent().expect("a stored file has a directory"))?;
+        std::fs::write(&path, dumps(&data))?;
+        report.stored.push(label);
     }
     Ok(())
 }
@@ -143,16 +163,21 @@ fn check_sources(
     let outcomes = par_map(&groups, groups.len(), |(repo, members)| {
         members
             .iter()
-            .map(|i| (*i, check_source(repo, history, services, &vulns, now)))
+            .map(|i| {
+                let started = Instant::now();
+                let outcome = check_source(repo, history, services, &vulns, now);
+                (*i, outcome, started.elapsed())
+            })
             .collect::<Vec<_>>()
     });
-    let mut ordered: Vec<(usize, &str, Outcome)> = groups
+    let mut ordered: Vec<(usize, &str, Outcome, Duration)> = groups
         .iter()
         .zip(outcomes)
-        .flat_map(|((repo, _), o)| o.into_iter().map(move |(i, o)| (i, repo.as_str(), o)))
+        .flat_map(|((repo, _), o)| o.into_iter().map(move |(i, o, d)| (i, repo.as_str(), o, d)))
         .collect();
-    ordered.sort_by_key(|(i, _, _)| *i);
-    for (_, repo, outcome) in ordered {
+    ordered.sort_by_key(|(i, ..)| *i);
+    for (_, repo, outcome, took) in ordered {
+        report.time(repo, "status", took);
         report.errors.extend(outcome.errors);
         // A repository listed twice keeps its first position with the last value, as a Python dict does.
         for (map, value) in [

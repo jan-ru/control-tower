@@ -29,6 +29,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import tomllib
 import urllib.parse
 import urllib.request
@@ -236,16 +237,22 @@ def check_source(source: dict, history: Path, api, osv, vulns: dict, now: dateti
 
 
 def collect(sources: list[dict], history: Path, api: Callable[..., bytes], osv: Callable[..., dict] = base.osv_api,
-            now: datetime | None = None, schemas: Callable[[list[dict]], list[str | None]] = check_schemas) -> base.Report:
+            now: datetime | None = None, schemas: Callable[[list[dict]], list[str | None]] = check_schemas,
+            clock: Callable[[], float] = time.monotonic) -> base.Report:
     report = base.Report()
     now = now or datetime.now(timezone.utc)
     listings = Listings(api)
     with ThreadPoolExecutor(IO_WORKERS) as pool, ThreadPoolExecutor(max(1, len(sources))) as per_source:
         def fetch(source: dict) -> list[base.Candidate]:
-            if source["kind"] == "release":
-                return fetch_releases(source, api, listings, pool)
-            return base.fetch_artifact(source, api)
+            started = clock()
+            try:
+                if source["kind"] == "release":
+                    return fetch_releases(source, api, listings, pool)
+                return base.fetch_artifact(source, api)
+            finally:
+                fetching[id(source)] = clock() - started
 
+        fetching: dict[int, float] = {}  # the time each source's fetch took, beside the others
         fetched = [per_source.submit(fetch, s) for s in sources]
         parsed: list[tuple[str, base.Candidate, object]] = []  # (repo, candidate, its JSON or why it is none)
         for source, future in zip(sources, fetched):
@@ -261,6 +268,7 @@ def collect(sources: list[dict], history: Path, api: Callable[..., bytes], osv: 
                     parsed.append((source["repo"], candidate, json.loads(candidate.content)))
                 except ValueError as error:
                     parsed.append((source["repo"], candidate, ValueError(f"not JSON: {error}")))
+        validating = clock()
         objects = [data for _, _, data in parsed if isinstance(data, dict)]
         verdicts = dict(zip(map(id, objects), schemas(objects)))
         for repo, candidate, data in parsed:
@@ -279,6 +287,10 @@ def collect(sources: list[dict], history: Path, api: Callable[..., bytes], osv: 
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
             report.stored.append(label)
+        # A source's metrics time: its own fetch, beside the others, and its share of the one schema check and storing.
+        shared = (clock() - validating) / max(1, len(sources))
+        for source in sources:
+            report.timings.setdefault(source["repo"], {})["metrics"] = round(fetching.get(id(source), 0.0) + shared, 2)
         history.mkdir(parents=True, exist_ok=True)
         base.write_latest(history)
 
@@ -290,11 +302,17 @@ def collect(sources: list[dict], history: Path, api: Callable[..., bytes], osv: 
         # OSV for each advisory once per run, across sources.
         prefetching = PrefetchingOsv(osv, pool)
 
-        def run_group(members: list[int]) -> list[tuple[int, base.Report]]:
-            return [(i, check_source(sources[i], history, api, prefetching, {}, now, listings)) for i in members]
+        def run_group(members: list[int]) -> list[tuple[int, base.Report, float]]:
+            done = []
+            for i in members:
+                started = clock()
+                part = check_source(sources[i], history, api, prefetching, {}, now, listings)
+                done.append((i, part, clock() - started))
+            return done
         outcomes = sorted((pair for f in [per_source.submit(run_group, m) for m in groups.values()] for pair in f.result()),
                           key=lambda pair: pair[0])
-    for _, part in outcomes:
+    for i, part, took in outcomes:
+        report.timings.setdefault(sources[i]["repo"], {})["status"] = round(took, 2)
         report.errors += part.errors
         report.releases.update(part.releases)
         report.deliveries.update(part.deliveries)
@@ -309,7 +327,11 @@ def main() -> int:
             print(f"sources.toml: {source.get('repo')}: unknown kind {source.get('kind')!r}", file=sys.stderr)
             return 2
     history = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else base.ROOT / "history"
+    (history / base.RUN_FILE).unlink(missing_ok=True)  # a run that crashes must not leave the last run's timing behind
+    started = datetime.now(timezone.utc)
     report = collect(sources, history, GitHub())
+    record = base.run_record(started, datetime.now(timezone.utc), report.timings, os.environ)
+    (history / base.RUN_FILE).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     text = base.summary(report)
     print(text)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
