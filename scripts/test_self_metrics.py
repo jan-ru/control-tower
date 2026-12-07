@@ -55,6 +55,12 @@ class Compose(unittest.TestCase):
         self.assertNotIn("source", doc)
         self.assertEqual(doc["packages"], [{"name": "scripts"}, {"name": "github-config"}])
 
+    def test_a_pull_request_names_its_head_branch_as_the_ref(self):
+        env = {**ENV, "GITHUB_REF": "refs/pull/36/merge", "GITHUB_HEAD_REF": "feat/self-metrics"}
+        doc = self_metrics.compose({}, [], env, NOW)
+        self.assertEqual((doc["ref"], doc["commit"]), ("refs/heads/feat/self-metrics", "a" * 40))
+        self.assertEqual(self_metrics.compose({}, [], ENV, NOW)["ref"], "refs/heads/main")
+
     def test_a_gate_passes_only_on_success(self):
         doc = self_metrics.compose({}, [("a", "success"), ("b", "failure"), ("c", "cancelled"), ("d", "skipped")], ENV, NOW)
         self.assertEqual([g["passed"] for g in doc["gates"]], [True, False, False, False])

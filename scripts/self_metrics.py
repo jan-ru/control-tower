@@ -17,7 +17,7 @@ dependencies (the scripts are standard library only). The gates are given as --g
 
 Usage: python3 scripts/self_metrics.py REPORTS [--gate NAME=OUTCOME ...] > metrics.json
 The commit, ref and run come from GitHub Actions' environment (GITHUB_REPOSITORY, GITHUB_SHA, GITHUB_REF,
-GITHUB_SERVER_URL, GITHUB_RUN_ID).
+GITHUB_HEAD_REF on a pull request, GITHUB_SERVER_URL, GITHUB_RUN_ID).
 
 Standard library only, Python 3.11+.
 """
@@ -49,6 +49,17 @@ def pnpm_vulnerabilities(report: dict) -> dict:
             "medium": found.get("moderate", 0), "low": found.get("low", 0)}
 
 
+def ref(env: Mapping[str, str]) -> str:
+    """GITHUB_REF; on a pull request, whose ref is refs/pull/N/merge and outside the format, its head branch instead.
+
+    A pull request's file is only built and checked against the schema, never uploaded (metrics.yml), so the ref need
+    only have the format's shape; the commit stays the merge commit that was measured.
+    """
+    if env["GITHUB_REF"].startswith("refs/pull/") and env.get("GITHUB_HEAD_REF"):
+        return f"refs/heads/{env['GITHUB_HEAD_REF']}"
+    return env["GITHUB_REF"]
+
+
 def compose(reports: Mapping[str, dict | None], gates: list[tuple[str, str]], env: Mapping[str, str], now: datetime) -> dict:
     """metrics.json from the reports by file name (None: missing), the gates as (name, outcome) and the CI environment."""
     scripts, config = {}, {}
@@ -64,7 +75,7 @@ def compose(reports: Mapping[str, dict | None], gates: list[tuple[str, str]], en
         "schema_version": 1,
         "repo": env["GITHUB_REPOSITORY"],
         "commit": env["GITHUB_SHA"],
-        "ref": env["GITHUB_REF"],
+        "ref": ref(env),
         "measured_at": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
     if env.get("GITHUB_RUN_ID"):
