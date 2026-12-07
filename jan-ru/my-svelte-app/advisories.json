@@ -1,6 +1,6 @@
 {
   "repo": "jan-ru/my-svelte-app",
-  "checked_at": "2026-12-07T14:44:17Z",
+  "checked_at": "2026-12-07T14:51:17Z",
   "source": "osv",
   "releases": [
     {
@@ -12,8 +12,10 @@
         "high": 2,
         "medium": 1,
         "low": 0,
-        "unscored": 1
+        "unscored": 1,
+        "not_affected": 0
       },
+      "ignored_analyses": 0,
       "advisories": [
         {
           "id": "GHSA-4r6h-8v6p-xvw6",

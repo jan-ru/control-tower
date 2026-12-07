@@ -1,10 +1,10 @@
 [
   {
     "repo": "jan-ru/businessglossary",
-    "commit": "113903a95bb62bc896757f5454630004256a2220",
-    "ref": "refs/tags/v0.1.1",
-    "measured_at": "2026-12-07T14:30:48+00:00",
-    "file": "jan-ru/businessglossary/_repository/113903a95bb62bc896757f5454630004256a2220.json"
+    "commit": "d49de6d4e7ff5778bdfa04032c6ba7dcd4196a18",
+    "ref": "refs/tags/v0.1.3",
+    "measured_at": "2026-12-07T14:49:57+00:00",
+    "file": "jan-ru/businessglossary/_repository/d49de6d4e7ff5778bdfa04032c6ba7dcd4196a18.json"
   },
   {
     "repo": "jan-ru/cap-tools",
@@ -12,6 +12,13 @@
     "ref": "refs/tags/2026.11.29",
     "measured_at": "2026-11-29T21:26:41Z",
     "file": "jan-ru/cap-tools/_repository/3f0b80a7f31dbba86b48543306dc400cefe2e52e.json"
+  },
+  {
+    "repo": "jan-ru/control-tower",
+    "commit": "5373dd468d49655b5533d68d065f72f510a04beb",
+    "ref": "refs/heads/main",
+    "measured_at": "2026-12-07T14:51:00Z",
+    "file": "jan-ru/control-tower/_repository/5373dd468d49655b5533d68d065f72f510a04beb.json"
   },
   {
     "repo": "jan-ru/finance-tools",
