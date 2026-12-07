@@ -525,6 +525,20 @@ def sbom(*purls, nested=(), extra=()) -> bytes:
     return json.dumps({"bomFormat": "CycloneDX", "specVersion": "1.5", "components": components + list(extra)}).encode()
 
 
+def vex_sbom(purls, vulnerabilities) -> bytes:
+    """A CycloneDX SBOM whose components have these purls, each its own bom-ref, and this VEX."""
+    components = [{"type": "library", "name": p, "purl": p, "bom-ref": p} for p in purls]
+    return json.dumps({"bomFormat": "CycloneDX", "specVersion": "1.6", "components": components,
+                       "vulnerabilities": vulnerabilities}).encode()
+
+
+def not_affected(id, *refs, justification="code_not_reachable", detail="nothing opens it; #1470", state="not_affected", **over) -> dict:
+    entry = {"id": id, "affects": [{"ref": r} for r in refs],
+             "analysis": {k: v for k, v in (("state", state), ("justification", justification), ("detail", detail)) if v is not None}}
+    entry.update(over)
+    return entry
+
+
 def vuln(id, published="2026-11-01T00:00:00Z", vector="CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N", **over) -> dict:
     data = {"id": id, "published": published, "modified": published, "aliases": []}
     if vector:
@@ -683,7 +697,8 @@ class Advisories(unittest.TestCase):
         self.assertEqual((stored["repo"], stored["checked_at"], stored["source"]), ("jan-ru/cap-tools", "2026-11-20T12:00:00Z", "osv"))
         self.assertEqual(self.entry("finance"), {
             "artifact": "finance", "tag": "v1", "components": 2, "not_checked": 0,
-            "counts": {"critical": 1, "high": 0, "medium": 0, "low": 0, "unscored": 0},
+            "counts": {"critical": 1, "high": 0, "medium": 0, "low": 0, "unscored": 0, "not_affected": 0},
+            "ignored_analyses": 0,
             "advisories": [{"id": "GHSA-aaaa", "aliases": ["CVE-2026-1"], "purl": "pkg:pypi/a@1.0", "severity": "critical",
                             "score": 9.8, "published": "2026-11-01T00:00:00Z"}],
         })
@@ -728,7 +743,7 @@ class Advisories(unittest.TestCase):
         v4 = [{"type": "CVSS_V4", "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"}]
         osv = FakeOsv({"pkg:pypi/a@1.0": [vuln("GHSA-gone", withdrawn="2026-11-10T00:00:00Z"), vuln("GHSA-v4", vector=None, severity=v4)]})
         self.collect(api, osv, self.at_tag("v1"))
-        self.assertEqual(self.entry()["counts"], {"critical": 0, "high": 0, "medium": 0, "low": 0, "unscored": 1})
+        self.assertEqual(self.entry()["counts"], {"critical": 0, "high": 0, "medium": 0, "low": 0, "unscored": 1, "not_affected": 0})
         self.assertEqual(self.entry()["advisories"][0]["unscored"], "cvss_v4_only")
 
     def test_osv_is_paged_and_batched(self):
@@ -796,6 +811,69 @@ class Advisories(unittest.TestCase):
         self.collect(api, FakeOsv(), self.at_tag("v1"))
         latest = json.loads((self.history / "latest.json").read_text(encoding="utf-8"))
         self.assertEqual(len(latest), 1)
+
+    # --- recorded not-affected analyses (docs/adr/0013-recorded-not-affected-analyses.md) ---
+
+    def vex_run(self, vulnerabilities, db=None, purls=("pkg:pypi/a@1.0", "pkg:pypi/b@1.0")):
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: vex_sbom(list(purls), vulnerabilities)})
+        osv = FakeOsv(db if db is not None else {"pkg:pypi/a@1.0": [vuln("GHSA-aaaa", aliases=["CVE-2026-1"], vector=HIGH)]})
+        self.collect(api, osv, self.at_tag("v1"))
+        return self.entry()
+
+    def test_a_not_affected_analysis_is_stored_beside_its_advisory_and_counted_apart(self):
+        e = self.vex_run([not_affected("GHSA-aaaa", "pkg:pypi/a@1.0")])
+        self.assertEqual(e["counts"], {"critical": 0, "high": 0, "medium": 0, "low": 0, "unscored": 0, "not_affected": 1})
+        self.assertEqual(e["advisories"][0]["analysis"],
+                         {"state": "not_affected", "justification": "code_not_reachable", "detail": "nothing opens it; #1470"})
+        self.assertEqual(e["ignored_analyses"], 0)
+
+    def test_an_analysis_may_name_the_advisory_by_an_alias_or_a_reference(self):
+        for entry in [not_affected("CVE-2026-1", "pkg:pypi/a@1.0"),
+                      not_affected("PYSEC-0", "pkg:pypi/a@1.0", references=[{"id": "CVE-2026-1", "source": {"name": "NVD"}}])]:
+            with self.subTest(entry["id"]):
+                e = self.vex_run([entry])
+                self.assertEqual((e["counts"]["high"], e["counts"]["not_affected"], e["ignored_analyses"]), (0, 1, 0))
+
+    def test_an_analysis_covers_only_the_components_it_affects(self):
+        db = {p: [vuln("GHSA-aaaa", vector=HIGH)] for p in ("pkg:pypi/a@1.0", "pkg:pypi/b@1.0")}
+        e = self.vex_run([not_affected("GHSA-aaaa", "pkg:pypi/a@1.0")], db=db)
+        self.assertEqual([(a["purl"], "analysis" in a) for a in e["advisories"]], [("pkg:pypi/a@1.0", True), ("pkg:pypi/b@1.0", False)])
+        self.assertEqual((e["counts"]["high"], e["counts"]["not_affected"]), (1, 1))
+
+    def test_an_analysis_without_a_listed_justification_or_a_detail_changes_nothing_and_is_counted(self):
+        for entry in [not_affected("GHSA-aaaa", "pkg:pypi/a@1.0", justification=None),
+                      not_affected("GHSA-aaaa", "pkg:pypi/a@1.0", justification="we_checked"),
+                      not_affected("GHSA-aaaa", "pkg:pypi/a@1.0", detail=None),
+                      not_affected("GHSA-aaaa", "pkg:pypi/a@1.0", detail="   "),
+                      "not an object"]:
+            with self.subTest(entry):
+                e = self.vex_run([entry])
+                self.assertEqual((e["counts"]["high"], e["counts"]["not_affected"], e["ignored_analyses"]), (1, 0, 1))
+                self.assertNotIn("analysis", e["advisories"][0])
+
+    def test_an_analysis_naming_no_advisory_found_or_no_known_component_is_counted(self):
+        for entry in [not_affected("GHSA-other", "pkg:pypi/a@1.0"), not_affected("GHSA-aaaa", "pkg:pypi/b@1.0"),
+                      not_affected("GHSA-aaaa", "no-such-ref"), not_affected("GHSA-aaaa")]:
+            with self.subTest(entry):
+                e = self.vex_run([entry])
+                self.assertEqual((e["counts"]["high"], e["counts"]["not_affected"], e["ignored_analyses"]), (1, 0, 1))
+
+    def test_other_states_change_nothing_and_are_not_counted(self):
+        for state in ("exploitable", "in_triage", "resolved", "false_positive", None):
+            with self.subTest(state):
+                e = self.vex_run([not_affected("GHSA-aaaa", "pkg:pypi/a@1.0", state=state)])
+                self.assertEqual((e["counts"]["high"], e["counts"]["not_affected"], e["ignored_analyses"]), (1, 0, 0))
+
+    def test_two_analyses_of_one_advisory_are_both_used(self):
+        e = self.vex_run([not_affected("GHSA-aaaa", "pkg:pypi/a@1.0"), not_affected("CVE-2026-1", "pkg:pypi/a@1.0", detail="again")])
+        self.assertEqual((e["counts"]["not_affected"], e["ignored_analyses"]), (1, 0))
+        self.assertEqual(e["advisories"][0]["analysis"]["detail"], "nothing opens it; #1470")
+
+    def test_vulnerabilities_that_are_not_a_list_make_the_sbom_unreadable(self):
+        api = GhWithSboms(releases=[with_sbom("v1", 7)],
+                          sboms={7: json.dumps({"bomFormat": "CycloneDX", "components": [], "vulnerabilities": {"id": "GHSA-1"}}).encode()})
+        self.collect(api, FakeOsv(), self.at_tag("v1"), expect_errors=True)
+        self.assertIn("vulnerabilities is not a list", self.entry()["error"])
 
     def test_the_summary_lists_the_counts(self):
         api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom("pkg:pypi/a@1.0")})
