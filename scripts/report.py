@@ -58,7 +58,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SCHEMA_URL = "https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json"
+SCHEMA_URL = "https://github.com/jan-ru/control-tower/blob/main/schema/metrics.v1.schema.json"
 NM = "_not measured_"
 STALE_DAYS = 7
 OVERDUE_DAYS = 28  # the default of `release_overdue_days` in sources.toml
