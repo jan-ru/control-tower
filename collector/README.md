@@ -60,10 +60,17 @@ against all sources with `METRICS_READ_TOKEN`.
   are not read as SemVer. Upstream JSON of an unexpected shape fails the source in both collectors, with different
   messages.
 
-## Cutover, once the benchmark has run
+## Benchmark and decision
 
-1. Run the `benchmark` job (`collector.yml`) and decide between the Rust port and `collect_fast.py`.
-2. Shadow run: `collect.yml` also runs the chosen candidate on a copy of the history for a week and fails on any
-   difference (`parity.py live`).
-3. One pull request switches `collect.yml` to it and removes `collect.py`, its tests, the parity tools and the
-   candidate that lost.
+`collector.yml`'s `benchmark` job (2026-12-07, live GitHub and OSV, 5 runs each): `collect.py` 61.1 s,
+`collect_fast.py` 17.7 s, the Rust port 15.0 s, all with identical files. The roughly 15 s left is waiting on the
+network. The gap between the two candidates does not pay for a second language and a build step in the daily job, so
+**`collect_fast.py` replaces `collect.py`**. The Rust port stays here as a learning project, checked by the same
+parity scenarios.
+
+## Cutover
+
+1. Shadow week: `collect.yml` runs `collect_fast.py` on a copy of the history after `collect.py`, diffs the two
+   (ignoring `checked_at` and `run.json`) and warns on any difference, with the diff in the step summary.
+2. After a week of identical days, one pull request makes `collect.yml` run `collect_fast.py`. It folds it into
+   `collect.py` or keeps it beside it, and removes the shadow step.
