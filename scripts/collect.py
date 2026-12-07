@@ -40,7 +40,9 @@ releases.json whose release carries sbom.cdx.json, it reads the SBOM's purls (ne
 one without a version is counted as not_checked), asks api.osv.dev which advisories affect them (querybatch, then each
 advisory once per run) and stores history/<owner>/<name>/advisories.json, rewritten every run: per release the
 components, the advisories by severity and each advisory. Only the purls are sent. Ids that are aliases of each other
-count as one advisory, with the highest score; an advisory counts once per affected package version. Severity is the highest CVSS v3.x base score, computed by FIRST's formula;
+count as one advisory, with the highest score; an advisory counts once per affected package version. An npm advisory
+that OSV lists only through an open range, while GitHub's stated range (`last_known_affected_version_range`) ends before
+the version, is not counted but listed in `outside_stated_range` (docs/adr/0013-github-stated-range.md). Severity is the highest CVSS v3.x base score, computed by FIRST's formula;
 an advisory without a v3 vector is `unscored`. Releases with a stored file but no SBOM, from the first release that
 carried one, are listed in `missing_sbom`. A source none of whose releases carries an SBOM gets no file (an old one is
 removed). When GitHub or OSV fails for a source its old file stays; an unreadable SBOM is an error for that release only.
@@ -54,6 +56,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -588,12 +591,83 @@ def utc(timestamp: str) -> datetime:
 RANK = {s: i for i, s in enumerate(("critical", "high", "medium", "low", "none", "unscored"))}
 
 
-def release_advisories(purls: list[str], ids: dict[str, list[str]], vulns: dict[str, dict]) -> list[dict]:
-    found = []
+# --- GitHub's stated range where OSV's is open (docs/adr/0013-github-stated-range.md) ---------------------------------
+
+SEMVER = re.compile(r"v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?")
+CONSTRAINT = re.compile(r"(<=|>=|<|>|=)?\s*(\S+)")
+
+
+def semver(version: str) -> tuple | None:
+    """A Semantic Versioning 2.0 version as a key that sorts by its precedence; None when it is not one."""
+    match = SEMVER.fullmatch(version.strip())
+    if not match:
+        return None
+    major, minor, patch, pre = match.groups()
+    # A release sorts after its pre-releases; numeric identifiers sort below alphanumeric ones and by value.
+    ids = tuple((0, int(i), "") if i.isdigit() else (1, 0, i) for i in pre.split(".")) if pre else ()
+    return int(major), int(minor), int(patch), not pre, ids
+
+
+def outside_stated_range(version: str, stated: str) -> bool:
+    """Whether `version` lies outside a GitHub range such as `< 0.19.3` or `>= 7.0.0, < 11.0.1`.
+
+    True only when the range ends in an exclusive upper bound, which names the first fixed version: past `<= X`
+    nothing is known, so a version there is not taken as fixed. False whenever a part cannot be read.
+    """
+    key = semver(version)
+    parts = [CONSTRAINT.fullmatch(p.strip()) for p in stated.split(",")]
+    if key is None or not parts or not all(parts):
+        return False
+    bounds = [(m.group(1) or "=", semver(m.group(2))) for m in parts]
+    if any(k is None for _, k in bounds) or not any(op == "<" for op, _ in bounds):
+        return False
+    holds = {"<": lambda k: key < k, "<=": lambda k: key <= k, ">": lambda k: key > k, ">=": lambda k: key >= k,
+             "=": lambda k: key == k}
+    return not all(holds[op](k) for op, k in bounds)
+
+
+def purl_package(purl: str) -> tuple[str, str, str]:
+    """(OSV ecosystem name for the purl type, package name, version): `pkg:npm/%40s/x@1.0` as `npm`, `@s/x`, `1.0`."""
+    path, _, version = purl.removeprefix("pkg:").rpartition("@")
+    kind, _, name = path.partition("/")
+    return kind, urllib.parse.unquote(name), urllib.parse.unquote(version)
+
+
+def stated_range(purl: str, vuln: dict) -> str | None:
+    """GitHub's stated range when it shows that this npm version is not affected although OSV lists it; else None.
+
+    GitHub publishes an advisory whose fix is not on the registry (SheetJS's xlsx ships from its own CDN) with an
+    open OSV range, `introduced: 0` and nothing after it, and puts the advisory's range in
+    `database_specific.last_known_affected_version_range`. OSV then matches every version. This returns that range
+    only when every entry of the advisory for the package is such an open range, whose version list (OSV fills it from
+    the registry) does not name this version, and the version lies outside it; any other shape keeps OSV's answer.
+    """
+    kind, name, version = purl_package(purl)
+    if kind != "npm":  # the ranges are compared as SemVer, which is npm's ordering
+        return None
+    entries = [a for a in vuln.get("affected") or []
+               if (a.get("package") or {}).get("ecosystem") == "npm" and (a.get("package") or {}).get("name") == name]
+    stated = [str((a.get("database_specific") or {}).get("last_known_affected_version_range") or "") for a in entries]
+    open_only = all(
+        version not in (a.get("versions") or []) and a.get("ranges")
+        and all(set(e) <= {"introduced"} for r in a["ranges"] for e in r.get("events") or [])
+        for a in entries
+    )
+    if entries and open_only and all(s and outside_stated_range(version, s) for s in stated):
+        return "; ".join(dict.fromkeys(stated))
+    return None
+
+
+def release_advisories(purls: list[str], ids: dict[str, list[str]], vulns: dict[str, dict]) -> tuple[list[dict], list[dict]]:
+    """(the advisories that affect the purls, those OSV lists that GitHub's stated range excludes)."""
+    found, excluded = [], []
     for purl in purls:
         live = [vulns[i] for i in dict.fromkeys(ids[purl]) if not vulns[i].get("withdrawn")]
-        found += [advisory(purl, members) for members in grouped(live)]
-    return sorted(found, key=lambda a: (RANK[a["severity"]], -(a["score"] or 0), a["id"], a["purl"]))
+        outside = {v["id"]: r for v in live if (r := stated_range(purl, v))}
+        excluded += [{"id": i, "purl": purl, "range": r} for i, r in outside.items()]
+        found += [advisory(purl, members) for members in grouped([v for v in live if v["id"] not in outside])]
+    ranked = sorted(found, key=lambda a: (RANK[a["severity"]], -(a["score"] or 0), a["id"], a["purl"]))
+    return ranked, sorted(excluded, key=lambda e: (e["purl"], e["id"]))
 
 
 def sbom_asset(release: dict) -> dict | None:
@@ -646,9 +720,10 @@ def advisories_status(
             unreadable.append(f"{repo}: {SBOM_ASSET} of {entry['tag']}: {held}")
             continue
         components, release_purls, not_checked = held
-        found = release_advisories(release_purls, ids, vulns)
+        found, excluded = release_advisories(release_purls, ids, vulns)
         counts = {s: sum(1 for a in found if a["severity"] == s) for s in SEVERITIES}
-        entries.append({**head, "components": components, "not_checked": not_checked, "counts": counts, "advisories": found})
+        entries.append({**head, "components": components, "not_checked": not_checked, "counts": counts, "advisories": found,
+                        **({"outside_stated_range": excluded} if excluded else {})})
     doc = {"repo": repo, "checked_at": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "source": "osv", "releases": entries}
     if without_sbom:
         doc["missing_sbom"] = sorted(without_sbom, key=lambda m: instant(m["published_at"]), reverse=True)

@@ -34,7 +34,8 @@ repository and artifact, the Overview shows its current count, labelled osv, and
 the count measured at the tag. "Needs attention" then flags a critical advisory, a high one published more than
 `advisory_grace_days` ago (sources.toml, 14 when absent; counted from its publication in OSV), an SBOM that could not be
 read and each release in `missing_sbom`; the tag-time advisory flag is not raised for that row. Rows without it show
-`security.vulnerabilities` with its scanner, as before.
+`security.vulnerabilities` with its scanner, as before. Advisories the collector left out because they fall outside
+GitHub's stated range (`outside_stated_range`, docs/adr/0013-github-stated-range.md) are named under the list, not counted.
 
 Standard library only, Python 3.11+.
 """
@@ -160,10 +161,20 @@ def package_of(purl: str) -> str:
     return f"{name} {urllib.parse.unquote(version)}"
 
 
+def outside_range_lines(c: Current) -> list[str]:
+    """The advisories OSV lists but GitHub's stated range excludes (docs/adr/0013-github-stated-range.md), if any."""
+    excluded = c.get("outside_stated_range") or []
+    if not excluded:
+        return []
+    items = "; ".join(f"{osv_cell(e['id'])} ({osv_cell(package_of(e['purl']))}, affected {osv_cell(e['range'])})" for e in excluded)
+    return [f"<sub>Not counted, outside the range GitHub states although OSV lists them: {items} "
+            "(docs/adr/0013-github-stated-range.md)</sub>", ""]
+
+
 def advisories_table(c: Current, now: datetime) -> list[str]:
     found = c.get("advisories") or []
     if not found:
-        return []
+        return outside_range_lines(c)
     out = [f"<details><summary>Advisories against {cell(c['tag'])}: {len(found)}</summary>", "",
            "| Severity | Advisory | Package | Published |", "|---|---|---|---|"]
     for a in found:
@@ -179,7 +190,7 @@ def advisories_table(c: Current, now: datetime) -> list[str]:
     if any(a["severity"] == "none" for a in found):
         notes.append("Severity none: a CVSS score of 0.0, listed but not counted.")
     out += ["", f"<sub>{' '.join(notes)} (docs/adr/0008-current-advisories.md)</sub>"]
-    return [*out, "", "</details>", ""]
+    return [*out, "", "</details>", "", *outside_range_lines(c)]
 
 
 # Checks that reward a second person's review: with one maintainer they stay low whatever is done (ADR-0005).
