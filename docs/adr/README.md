@@ -18,3 +18,4 @@ lists every ADR with the same status as its file.
 | ADR-0010 | Show delivery performance per artifact, computed from its releases: frequency, lead time and fix releases | Accepted | [0010-delivery-performance.md](0010-delivery-performance.md) |
 | ADR-0011 | Scan for secrets with gitleaks: a gate on each pull request's commits, and a count over the tag's tree | Accepted | [0011-secret-scanning.md](0011-secret-scanning.md) |
 | ADR-0012 | Keep the repositories' settings and shared files as code here, with Alchemy for the settings | Proposed | [0012-github-config-as-code.md](0012-github-config-as-code.md) |
+| ADR-0013 | Show a repository's recorded "not affected" analysis beside the advisory, from VEX in the release's SBOM | Proposed | [0013-recorded-not-affected-analyses.md](0013-recorded-not-affected-analyses.md) |
