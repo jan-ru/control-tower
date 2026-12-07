@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/jan-ru/system-health/schema/metrics.v1.schema.json",
+  "$id": "https://github.com/jan-ru/control-tower/schema/metrics.v1.schema.json",
   "title": "Repository metrics, version 1",
   "description": "One measurement of one repository, or of one artifact it ships, at one commit. A field that is left out was not measured; 0 means measured and zero; null is never allowed. See docs/adr/0003-metrics-format-v1.md, docs/adr/0004-artifact-and-packages.md and docs/adr/0005-openssf-scorecard.md.",
   "type": "object",
