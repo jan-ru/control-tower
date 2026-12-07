@@ -1,10 +1,11 @@
 # System health
 
-Generated 2026-12-07 05:28 UTC · 3 of 3 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
+Generated 2026-12-07 05:50 UTC · 3 of 3 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
 
 ## Needs attention
 
 - 🟠 **finance-tools · finance**: 2 high advisories against 2026.12.06 published more than 14 days ago (osv)
+- 🟠 **my-svelte-app**: 2 high advisories against 2026.12.07 published more than 14 days ago (osv)
 - 🔴 **cap-tools**: 0 critical and 8 high advisories (npm-audit)
 
 ## Overview
@@ -14,7 +15,7 @@ Generated 2026-12-07 05:28 UTC · 3 of 3 sources reporting · format [v1](https:
 | **cap-tools** | [2026-11-29](https://github.com/jan-ru/cap-tools/actions/runs/46311717878) · `3f0b80a` | ✅ 12 of 12 passed | _not measured_ | ✅ 1,023 passed, 0 failed, 27 skipped | 🟠 0 critical, 8 high <sub>npm-audit</sub> | 5.2 <sub>v5.7.0</sub> | _not measured_ |
 | **finance-tools · education** | [2026-12-06](https://github.com/jan-ru/finance-tools/actions/runs/47694009838) · `874a411` | ✅ 1 of 1 passed | 96.3 % | ✅ 8,363 passed, 0 failed, 1 skipped | ✅ 0 critical, 0 high <sub>osv · edu-2026.12.06</sub> | 5.5 <sub>v5.7.0</sub> | _not measured_ |
 | **finance-tools · finance** | [2026-12-06](https://github.com/jan-ru/finance-tools/actions/runs/47691515713) · `5ee1974` | ✅ 1 of 1 passed | 92.9 % | ✅ 17,422 passed, 0 failed, 28 skipped | 🟠 0 critical, 2 high <sub>osv · 2026.12.06</sub> | 5.5 <sub>v5.7.0</sub> | _not measured_ |
-| **my-svelte-app** | [2026-12-05](https://github.com/jan-ru/my-svelte-app/actions/runs/47481462242) · `dea684b` | ✅ 1 of 1 passed | 99.4 % | ✅ 1,439 passed, 0 failed | ✅ 0 critical, 0 high <sub>npm-audit</sub> | 6.7 <sub>v5.7.0</sub> | 0.89 |
+| **my-svelte-app** | [2026-12-07](https://github.com/jan-ru/my-svelte-app/actions/runs/47758635090) · `247e935` | ✅ 1 of 1 passed | 99.4 % | ✅ 1,450 passed, 0 failed | 🟠 0 critical, 2 high <sub>osv · 2026.12.07</sub> | 6.8 <sub>v5.7.0</sub> | 0.97 |
 
 <sub>Coverage of the whole repository or artifact; per-package figures are in its section. Scorecard: OpenSSF Scorecard's overall score, 0 to 10, compared check by check below. Lighthouse: performance score of the measured page, 0 to 1. Advisories marked osv are current: looked up in OSV for the latest release's SBOM on every collection. The other advisory counts are as measured, comparable only between files from the same scanner.</sub>
 
@@ -25,7 +26,7 @@ Generated 2026-12-07 05:28 UTC · 3 of 3 sources reporting · format [v1](https:
 | cap-tools | [2026.11.29](https://github.com/jan-ru/cap-tools/releases/tag/2026.11.29) | 2026-11-29 | 7 days | 13 <sub>whole repository</sub> |
 | finance-tools · education | [edu-2026.12.06](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.12.06) | 2026-12-06 | 0 days | 1 <sub>in its packages</sub> |
 | finance-tools · finance | [2026.12.06](https://github.com/jan-ru/finance-tools/releases/tag/2026.12.06) | 2026-12-06 | 0 days | 5 <sub>in its packages</sub> |
-| my-svelte-app | [2026.12.05](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.12.05) | 2026-12-05 | 2 days | 6 <sub>whole repository</sub> |
+| my-svelte-app | [2026.12.07](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.12.07) | 2026-12-07 | 0 days | 0 <sub>whole repository</sub> |
 
 ## Performance
 
@@ -34,7 +35,7 @@ Generated 2026-12-07 05:28 UTC · 3 of 3 sources reporting · format [v1](https:
 | cap-tools | 2 | 4.5 days <sub>13 commits</sub> | 0 of 2 settled <sub>0 %</sub> | since 2026-11-22 | _not measured_ |
 | finance-tools · education | 3 | 4.2 days <sub>32 commits</sub> | 0 of 2 settled <sub>0 %</sub> | since 2026-11-22 | _not measured_ |
 | finance-tools · finance | 3 | 3.6 days <sub>68 commits</sub> | 0 of 2 settled <sub>0 %</sub> | since 2026-11-22 | _not measured_ |
-| my-svelte-app | 6 | 11.7 h <sub>56 commits</sub> | 2 of 6 settled <sub>33 %</sub> | since 2026-11-23 | 0.89 |
+| my-svelte-app | 7 | 12.0 h <sub>64 commits</sub> | 2 of 6 settled <sub>33 %</sub> | since 2026-11-23 | 0.97 |
 
 <sub>DORA's keys with release in place of deployment, from each artifact's releases since its first with a metrics.json (docs/adr/0010-delivery-performance.md). Lead time: from a commit's committer date to its release, the median over the window's commits. A fix release is the artifact's next release within 2 days; a release is settled once it is older than that or has a next one. Time to restore is left out: nothing records an incident. Shown, never rated against DORA's bands.</sub>
 
@@ -55,12 +56,12 @@ Generated 2026-12-07 05:28 UTC · 3 of 3 sources reporting · format [v1](https:
 | Maintained | 10 | 10 | 10 | 10 |
 | Packaging | — | 10 | 10 | — |
 | Pinned-Dependencies | 1 | 5 | 5 | 10 |
-| SAST | 0 | 0 | 0 | 8 |
+| SAST | 0 | 0 | 0 | 10 |
 | Security-Policy | 0 | 10 | 10 | 10 |
 | Signed-Releases | 0 | 0 | 0 | 0 |
 | Token-Permissions | 10 | 0 | 0 | 10 |
 | Vulnerabilities | 0 | 0 | 0 | 6 |
-| _Overall_ | _5.2_ <sub>v5.7.0</sub> | _5.5_ <sub>v5.7.0</sub> | _5.5_ <sub>v5.7.0</sub> | _6.7_ <sub>v5.7.0</sub> |
+| _Overall_ | _5.2_ <sub>v5.7.0</sub> | _5.5_ <sub>v5.7.0</sub> | _5.5_ <sub>v5.7.0</sub> | _6.8_ <sub>v5.7.0</sub> |
 
 <sub>Scores 0 to 10 per check; — is a check Scorecard could not decide there. Compare check by check: the overall scores can be computed over different checks, so they are not a ranking. Not actionable: the check rewards a second person's review, which a repository with one maintainer cannot have.</sub>
 
@@ -238,18 +239,32 @@ Generated 2026-12-07 05:28 UTC · 3 of 3 sources reporting · format [v1](https:
 
 ## my-svelte-app
 
-`refs/tags/2026.12.05` at `dea684b`, measured 2026-12-05 05:02 UTC
+`refs/tags/2026.12.07` at `247e935`, measured 2026-12-07 05:48 UTC
 
 | | |
 |---|---|
 | Coverage | 99.4 % |
-| Tests | ✅ 1,439 passed, 0 failed |
+| Tests | ✅ 1,450 passed, 0 failed |
 | Type errors | 0 |
 | Lint errors | 0 |
-| Advisories | 0 critical · 0 high · 2 medium · 0 low <sub>npm-audit</sub> |
+| Advisories | 0 critical · 2 high · 1 medium · 0 low · 1 unscored <sub>osv, release 2026.12.07, 488 components</sub> |
+| Advisories at measurement | 0 critical · 0 high · 2 medium · 0 low <sub>pnpm-audit</sub> |
 | Secrets found | 0 |
-| Scorecard | 6.7 of 10 <sub>Scorecard v5.7.0, 17 checks decided</sub> |
-| Lighthouse | performance 0.89 · accessibility 1.00 · best practices 0.96 · seo 1.00 |
+| Scorecard | 6.8 of 10 <sub>Scorecard v5.7.0, 17 checks decided</sub> |
+| Lighthouse | performance 0.97 · accessibility 1.00 · best practices 0.96 · seo 1.00 |
+
+<details><summary>Advisories against 2026.12.07: 4</summary>
+
+| Severity | Advisory | Package | Published |
+|---|---|---|---|
+| high 7.8 | [GHSA-4r6h-8v6p-xvw6](https://osv.dev/vulnerability/GHSA-4r6h-8v6p-xvw6) <sub>CVE-2023-30533</sub> | xlsx 0.20.3 | 2023-04-24, 1322 days ago |
+| high 7.5 | [GHSA-5pgg-2g8v-p4x9](https://osv.dev/vulnerability/GHSA-5pgg-2g8v-p4x9) <sub>CVE-2024-22363</sub> | xlsx 0.20.3 | 2024-04-05, 975 days ago |
+| medium 5.4 | [GHSA-c859-jr93-m5j4](https://osv.dev/vulnerability/GHSA-c859-jr93-m5j4) <sub>CVE-2026-140006</sub> | minimatch 10.2.6 | 2026-12-01, 5 days ago |
+| unscored | [GHSA-g3hv-75wg-m249](https://osv.dev/vulnerability/GHSA-g3hv-75wg-m249) <sub>CVE-2026-118764</sub> | minimatch 10.2.6 | 2026-10-30, 37 days ago |
+
+<sub>An advisory counts once per affected package version. Unscored: no CVSS v3 vector to score; 1 of 1 have only a CVSS v4 one. (docs/adr/0008-current-advisories.md)</sub>
+
+</details>
 
 ## Trends
 
@@ -272,7 +287,7 @@ xychart-beta
 ```mermaid
 xychart-beta
     title "my-svelte-app: line coverage (%)"
-    x-axis ["11-20 21:25", "11-23 05:45", "11-23 13:17", "11-23 14:38", "11-26 14:43", "11-27 13:27", "11-29 20:29", "12-04 06:21", "12-05 05:02"]
+    x-axis ["11-20 21:25", "11-23 05:45", "11-23 13:17", "11-23 14:38", "11-26 14:43", "11-27 13:27", "11-29 20:29", "12-04 06:21", "12-05 05:02", "12-07 05:48"]
     y-axis "coverage %" 97 --> 100
-    line [99, 99.1, 99.1, 99.1, 99.3, 99.4, 99.4, 99.3, 99.4]
+    line [99, 99.1, 99.1, 99.1, 99.3, 99.4, 99.4, 99.3, 99.4, 99.4]
 ```

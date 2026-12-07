@@ -1,0 +1,62 @@
+{
+  "repo": "jan-ru/my-svelte-app",
+  "checked_at": "2026-12-07T05:50:17Z",
+  "source": "osv",
+  "releases": [
+    {
+      "tag": "2026.12.07",
+      "components": 488,
+      "not_checked": 0,
+      "counts": {
+        "critical": 0,
+        "high": 2,
+        "medium": 1,
+        "low": 0,
+        "unscored": 1
+      },
+      "advisories": [
+        {
+          "id": "GHSA-4r6h-8v6p-xvw6",
+          "aliases": [
+            "CVE-2023-30533"
+          ],
+          "purl": "pkg:npm/xlsx@0.20.3",
+          "severity": "high",
+          "score": 7.8,
+          "published": "2023-04-24T09:30:19Z"
+        },
+        {
+          "id": "GHSA-5pgg-2g8v-p4x9",
+          "aliases": [
+            "CVE-2024-22363"
+          ],
+          "purl": "pkg:npm/xlsx@0.20.3",
+          "severity": "high",
+          "score": 7.5,
+          "published": "2024-04-05T06:30:46Z"
+        },
+        {
+          "id": "GHSA-c859-jr93-m5j4",
+          "aliases": [
+            "CVE-2026-140006"
+          ],
+          "purl": "pkg:npm/minimatch@10.2.6",
+          "severity": "medium",
+          "score": 5.4,
+          "published": "2026-12-01T18:06:47Z"
+        },
+        {
+          "id": "GHSA-g3hv-75wg-m249",
+          "aliases": [
+            "CVE-2026-118764"
+          ],
+          "purl": "pkg:npm/minimatch@10.2.6",
+          "severity": "unscored",
+          "score": null,
+          "published": "2026-10-30T23:09:55Z",
+          "unscored": "cvss_v4_only"
+        }
+      ]
+    }
+  ]
+}
