@@ -1,0 +1,74 @@
+name: Rust collector
+
+# The Rust port of scripts/collect.py (collector/README.md), built and checked beside the Python collector until the
+# cutover. `check` lints and tests the crate, then runs the differential scenarios: edge cases from
+# scripts/test_collect.py through collect.py, the Rust port and scripts/collect_fast.py, which must write the same
+# files. `benchmark` runs all three against the real repositories and OSV on a copy of the history branch: once to
+# compare their files, then timed with hyperfine. It reads the other repositories with METRICS_READ_TOKEN, as
+# collect.yml does, so it runs only for branches of this repository and when started by hand.
+on:
+  pull_request:
+    paths:
+      - "collector/**"
+      - "scripts/collect.py"
+      - "scripts/collect_fast.py"
+      - "scripts/test_collect.py"
+      - ".github/workflows/collector.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: collector-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CHECK: pipx run check-jsonschema==0.40.0
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: collector
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - name: Differential scenarios (collect.py, the Rust port and collect_fast.py must agree)
+        run: python3 parity/scenarios.py
+
+  benchmark:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out the history branch
+        run: |
+          git fetch --depth=1 origin history
+          git worktree add --detach history FETCH_HEAD
+      - run: cargo build --release --locked
+        working-directory: collector
+      - run: sudo apt-get install -y --no-install-recommends hyperfine
+      - name: Same files from all three against the real services
+        env:
+          GH_TOKEN: ${{ secrets.METRICS_READ_TOKEN }}
+        run: python3 collector/parity/parity.py live --history history | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Time all three (hyperfine, a fresh copy of the history before each run)
+        env:
+          GH_TOKEN: ${{ secrets.METRICS_READ_TOKEN }}
+        run: |
+          # A run exits 1 when a source fails; that is a result here, not a reason to stop timing (-i).
+          hyperfine --warmup 1 --runs 5 -i \
+            --prepare 'rm -rf /tmp/h && cp -r history /tmp/h && rm -f /tmp/h/.git' \
+            --export-markdown /tmp/bench.md \
+            -n 'collect.py' 'python3 scripts/collect.py /tmp/h' \
+            -n 'collect_fast.py' 'python3 scripts/collect_fast.py /tmp/h' \
+            -n 'Rust collector' 'collector/target/release/collector /tmp/h'
+          { echo "### Collector benchmark (live GitHub and OSV, history branch)"; echo; cat /tmp/bench.md; } >> "$GITHUB_STEP_SUMMARY"
