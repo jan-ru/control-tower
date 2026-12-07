@@ -1,13 +1,13 @@
 {
   "repo": "jan-ru/businessglossary",
   "branch": "master",
-  "checked_at": "2026-12-07T14:37:02Z",
+  "checked_at": "2026-12-07T14:44:17Z",
   "releases": [
     {
       "tag": "v0.1.2",
       "published_at": "2026-12-06T20:24:36Z",
       "url": "https://github.com/jan-ru/businessglossary/releases/tag/v0.1.2",
-      "commits_since": 20,
+      "commits_since": 22,
       "counted": "repository"
     }
   ]

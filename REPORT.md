@@ -1,6 +1,6 @@
 # System health
 
-Generated 2026-12-07 14:37 UTC · 4 of 4 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
+Generated 2026-12-07 14:45 UTC · 4 of 4 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
 
 ## Needs attention
 
@@ -12,7 +12,7 @@ Generated 2026-12-07 14:37 UTC · 4 of 4 sources reporting · format [v1](https:
 
 | Repository | Measured | Gates | Coverage | Tests | Advisories | Scorecard | Lighthouse |
 |---|---|---|---|---|---|---|---|
-| **businessglossary** | [2026-12-07](https://github.com/jan-ru/businessglossary/actions/runs/47842720332) · `113903a` | ✅ 4 of 4 passed | 79.7 % | ✅ 13 passed, 0 failed | _not measured_ | _not measured_ | _not measured_ |
+| **businessglossary** | [2026-12-07](https://github.com/jan-ru/businessglossary/actions/runs/47842720332) · `113903a` | ✅ 4 of 4 passed | 79.7 % | ✅ 13 passed, 0 failed | ✅ 0 critical, 0 high <sub>osv · v0.1.2</sub> | _not measured_ | _not measured_ |
 | **cap-tools** | [2026-11-29](https://github.com/jan-ru/cap-tools/actions/runs/46311717878) · `3f0b80a` | ✅ 12 of 12 passed | _not measured_ | ✅ 1,023 passed, 0 failed, 27 skipped | 🟠 0 critical, 8 high <sub>npm-audit</sub> | 5.2 <sub>v5.7.0</sub> | _not measured_ |
 | **finance-tools · education** | [2026-12-06](https://github.com/jan-ru/finance-tools/actions/runs/47694009838) · `874a411` | ✅ 1 of 1 passed | 96.3 % | ✅ 8,363 passed, 0 failed, 1 skipped | ✅ 0 critical, 0 high <sub>osv · edu-2026.12.06</sub> | 5.5 <sub>v5.7.0</sub> | _not measured_ |
 | **finance-tools · finance** | [2026-12-06](https://github.com/jan-ru/finance-tools/actions/runs/47691515713) · `5ee1974` | ✅ 1 of 1 passed | 92.9 % | ✅ 17,422 passed, 0 failed, 28 skipped | 🟠 0 critical, 2 high <sub>osv · 2026.12.06</sub> | 5.5 <sub>v5.7.0</sub> | _not measured_ |
@@ -28,7 +28,7 @@ Generated 2026-12-07 14:37 UTC · 4 of 4 sources reporting · format [v1](https:
 | finance-tools · education | [edu-2026.12.06](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.12.06) | 2026-12-06 | 0 days | 1 <sub>in its packages</sub> |
 | finance-tools · finance | [2026.12.06](https://github.com/jan-ru/finance-tools/releases/tag/2026.12.06) | 2026-12-06 | 0 days | 5 <sub>in its packages</sub> |
 | my-svelte-app | [2026.12.07](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.12.07) | 2026-12-07 | 0 days | 1 <sub>whole repository</sub> |
-| businessglossary | [v0.1.2](https://github.com/jan-ru/businessglossary/releases/tag/v0.1.2) | 2026-12-06 | 0 days | 20 <sub>whole repository</sub> |
+| businessglossary | [v0.1.2](https://github.com/jan-ru/businessglossary/releases/tag/v0.1.2) | 2026-12-06 | 0 days | 22 <sub>whole repository</sub> |
 
 ## Performance
 
@@ -78,7 +78,8 @@ Generated 2026-12-07 14:37 UTC · 4 of 4 sources reporting · format [v1](https:
 | Tests | ✅ 13 passed, 0 failed |
 | Type errors | 0 |
 | Lint errors | 0 |
-| Advisories | _not measured_ |
+| Advisories | 0 critical · 0 high · 0 medium · 0 low · 0 unscored <sub>osv, release v0.1.2, 6 components</sub> |
+| Advisories at measurement | _not measured_ |
 | Secrets found | _not measured_ |
 | Scorecard | _not measured_ |
 | Lighthouse | _not measured_ |

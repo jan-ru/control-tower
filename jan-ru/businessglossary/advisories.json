@@ -1,0 +1,20 @@
+{
+  "repo": "jan-ru/businessglossary",
+  "checked_at": "2026-12-07T14:44:17Z",
+  "source": "osv",
+  "releases": [
+    {
+      "tag": "v0.1.2",
+      "components": 6,
+      "not_checked": 0,
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "unscored": 0
+      },
+      "advisories": []
+    }
+  ]
+}
