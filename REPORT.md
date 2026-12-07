@@ -1,11 +1,10 @@
 # System health
 
-Generated 2026-12-07 15:51 UTC · 5 of 5 sources reporting · format [v1](https://github.com/jan-ru/system-health/blob/main/schema/metrics.v1.schema.json)
+Generated 2026-12-07 17:07 UTC · 5 of 5 sources reporting · format [v1](https://github.com/jan-ru/control-tower/blob/main/schema/metrics.v1.schema.json)
 
 ## Needs attention
 
 - 🟠 **finance-tools · finance**: 2 high advisories against 2026.12.06 published more than 14 days ago (osv)
-- 🟠 **my-svelte-app**: 2 high advisories against 2026.12.07 published more than 14 days ago (osv)
 - 🔴 **cap-tools**: 0 critical and 8 high advisories (npm-audit)
 
 ## Overview
@@ -14,10 +13,10 @@ Generated 2026-12-07 15:51 UTC · 5 of 5 sources reporting · format [v1](https:
 |---|---|---|---|---|---|---|---|
 | **businessglossary** | [2026-12-07](https://github.com/jan-ru/businessglossary/actions/runs/47857036199) · `d49de6d` | ✅ 4 of 4 passed | 95.2 % | ✅ 92 passed, 0 failed | ✅ 0 critical, 0 high <sub>osv · v0.1.3</sub> | 5.4 <sub>v5.7.0</sub> | _not measured_ |
 | **cap-tools** | [2026-11-29](https://github.com/jan-ru/cap-tools/actions/runs/46311717878) · `3f0b80a` | ✅ 12 of 12 passed | _not measured_ | ✅ 1,023 passed, 0 failed, 27 skipped | 🟠 0 critical, 8 high <sub>npm-audit</sub> | 5.2 <sub>v5.7.0</sub> | _not measured_ |
-| **control-tower** | [2026-12-07](https://github.com/jan-ru/control-tower/actions/runs/47846701227) · `5373dd4` | ✅ 3 of 3 passed | _not measured_ | ✅ 193 passed, 0 failed | ✅ 0 critical, 0 high <sub>pnpm-audit</sub> | _not measured_ | _not measured_ |
+| **control-tower** | [2026-12-07](https://github.com/jan-ru/control-tower/actions/runs/47868214863) · `ce2170f` | ✅ 3 of 3 passed | _not measured_ | ✅ 201 passed, 0 failed | ✅ 0 critical, 0 high <sub>pnpm-audit</sub> | _not measured_ | _not measured_ |
 | **finance-tools · education** | [2026-12-06](https://github.com/jan-ru/finance-tools/actions/runs/47694009838) · `874a411` | ✅ 1 of 1 passed | 96.3 % | ✅ 8,363 passed, 0 failed, 1 skipped | ✅ 0 critical, 0 high <sub>osv · edu-2026.12.06</sub> | 5.5 <sub>v5.7.0</sub> | _not measured_ |
 | **finance-tools · finance** | [2026-12-06](https://github.com/jan-ru/finance-tools/actions/runs/47691515713) · `5ee1974` | ✅ 1 of 1 passed | 92.9 % | ✅ 17,422 passed, 0 failed, 28 skipped | 🟠 0 critical, 2 high <sub>osv · 2026.12.06</sub> | 5.5 <sub>v5.7.0</sub> | _not measured_ |
-| **my-svelte-app** | [2026-12-07](https://github.com/jan-ru/my-svelte-app/actions/runs/47758635090) · `247e935` | ✅ 1 of 1 passed | 99.4 % | ✅ 1,450 passed, 0 failed | 🟠 0 critical, 2 high <sub>osv · 2026.12.07</sub> | 6.8 <sub>v5.7.0</sub> | 0.97 |
+| **my-svelte-app** | [2026-12-07](https://github.com/jan-ru/my-svelte-app/actions/runs/47758635090) · `247e935` | ✅ 1 of 1 passed | 99.4 % | ✅ 1,450 passed, 0 failed | ✅ 0 critical, 0 high <sub>osv · 2026.12.07</sub> | 6.8 <sub>v5.7.0</sub> | 0.97 |
 
 <sub>Coverage of the whole repository or artifact; per-package figures are in its section. Scorecard: OpenSSF Scorecard's overall score, 0 to 10, compared check by check below. Lighthouse: performance score of the measured page, 0 to 1. Advisories marked osv are current: looked up in OSV for the latest release's SBOM on every collection. The other advisory counts are as measured, comparable only between files from the same scanner.</sub>
 
@@ -25,11 +24,11 @@ Generated 2026-12-07 15:51 UTC · 5 of 5 sources reporting · format [v1](https:
 
 | Repository | Release | Published | Age | Commits since |
 |---|---|---|---|---|
-| cap-tools | [2026.11.29](https://github.com/jan-ru/cap-tools/releases/tag/2026.11.29) | 2026-11-29 | 7 days | 13 <sub>whole repository</sub> |
+| cap-tools | [2026.11.29](https://github.com/jan-ru/cap-tools/releases/tag/2026.11.29) | 2026-11-29 | 7 days | 14 <sub>whole repository</sub> |
 | finance-tools · education | [edu-2026.12.06](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.12.06) | 2026-12-06 | 0 days | 1 <sub>in its packages</sub> |
-| finance-tools · finance | [2026.12.06](https://github.com/jan-ru/finance-tools/releases/tag/2026.12.06) | 2026-12-06 | 0 days | 5 <sub>in its packages</sub> |
-| my-svelte-app | [2026.12.07](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.12.07) | 2026-12-07 | 0 days | 1 <sub>whole repository</sub> |
-| businessglossary | [v0.1.3](https://github.com/jan-ru/businessglossary/releases/tag/v0.1.3) | 2026-12-07 | 0 days | 7 <sub>whole repository</sub> |
+| finance-tools · finance | [2026.12.06](https://github.com/jan-ru/finance-tools/releases/tag/2026.12.06) | 2026-12-06 | 0 days | 7 <sub>in its packages</sub> |
+| my-svelte-app | [2026.12.07](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.12.07) | 2026-12-07 | 0 days | 3 <sub>whole repository</sub> |
+| businessglossary | [v0.1.3](https://github.com/jan-ru/businessglossary/releases/tag/v0.1.3) | 2026-12-07 | 0 days | 11 <sub>whole repository</sub> |
 | control-tower | _no release_ | | | |
 
 ## Performance
@@ -146,12 +145,12 @@ Generated 2026-12-07 15:51 UTC · 5 of 5 sources reporting · format [v1](https:
 
 ## control-tower
 
-`refs/heads/main` at `5373dd4`, measured 2026-12-07 14:51 UTC
+`refs/heads/main` at `ce2170f`, measured 2026-12-07 16:35 UTC
 
 | | |
 |---|---|
 | Coverage | _not measured_ |
-| Tests | ✅ 193 passed, 0 failed |
+| Tests | ✅ 201 passed, 0 failed |
 | Type errors | _not measured_ |
 | Lint errors | _not measured_ |
 | Advisories | 0 critical · 0 high · 0 medium · 0 low <sub>pnpm-audit</sub> |
@@ -169,7 +168,7 @@ Generated 2026-12-07 15:51 UTC · 5 of 5 sources reporting · format [v1](https:
 
 | Package | Coverage | Tests | Advisories | Extra |
 |---|---|---|---|---|
-| scripts | 96.3 % | ✅ 168 passed, 0 failed | _not measured_ |  |
+| scripts | 96.4 % | ✅ 176 passed, 0 failed | _not measured_ |  |
 | github-config | _not measured_ | ✅ 25 passed, 0 failed | ✅ 0 critical, 0 high <sub>pnpm-audit</sub> |  |
 
 ## finance-tools · education
@@ -305,24 +304,24 @@ Generated 2026-12-07 15:51 UTC · 5 of 5 sources reporting · format [v1](https:
 | Tests | ✅ 1,450 passed, 0 failed |
 | Type errors | 0 |
 | Lint errors | 0 |
-| Advisories | 0 critical · 2 high · 1 medium · 0 low · 1 unscored <sub>osv, release 2026.12.07, 488 components</sub> |
+| Advisories | 0 critical · 0 high · 1 medium · 0 low · 1 unscored <sub>osv, release 2026.12.07, 488 components</sub> |
 | Advisories at measurement | 0 critical · 0 high · 2 medium · 0 low <sub>pnpm-audit</sub> |
 | Secrets found | 0 |
 | Scorecard | 6.8 of 10 <sub>Scorecard v5.7.0, 17 checks decided</sub> |
 | Lighthouse | performance 0.97 · accessibility 1.00 · best practices 0.96 · seo 1.00 |
 
-<details><summary>Advisories against 2026.12.07: 4</summary>
+<details><summary>Advisories against 2026.12.07: 2</summary>
 
 | Severity | Advisory | Package | Published |
 |---|---|---|---|
-| high 7.8 | [GHSA-4r6h-8v6p-xvw6](https://osv.dev/vulnerability/GHSA-4r6h-8v6p-xvw6) <sub>CVE-2023-30533</sub> | xlsx 0.20.3 | 2023-04-24, 1323 days ago |
-| high 7.5 | [GHSA-5pgg-2g8v-p4x9](https://osv.dev/vulnerability/GHSA-5pgg-2g8v-p4x9) <sub>CVE-2024-22363</sub> | xlsx 0.20.3 | 2024-04-05, 976 days ago |
 | medium 5.4 | [GHSA-c859-jr93-m5j4](https://osv.dev/vulnerability/GHSA-c859-jr93-m5j4) <sub>CVE-2026-140006</sub> | minimatch 10.2.6 | 2026-12-01, 5 days ago |
 | unscored | [GHSA-g3hv-75wg-m249](https://osv.dev/vulnerability/GHSA-g3hv-75wg-m249) <sub>CVE-2026-118764</sub> | minimatch 10.2.6 | 2026-10-30, 37 days ago |
 
 <sub>An advisory counts once per affected package version. Unscored: no CVSS v3 vector to score; 1 of 1 have only a CVSS v4 one. (docs/adr/0008-current-advisories.md)</sub>
 
 </details>
+
+<sub>Not counted, outside the range GitHub states although OSV lists them: GHSA-4r6h-8v6p-xvw6 (xlsx 0.20.3, affected &lt; 0.19.3); GHSA-5pgg-2g8v-p4x9 (xlsx 0.20.3, affected &lt; 0.20.2) (docs/adr/0014-github-stated-range.md)</sub>
 
 ## Trends
 
