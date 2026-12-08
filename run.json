@@ -1,33 +1,33 @@
 {
-  "started": "2026-12-08T06:43:37Z",
-  "finished": "2026-12-08T06:44:31Z",
-  "seconds": 54.54,
+  "started": "2026-12-08T08:03:07Z",
+  "finished": "2026-12-08T08:03:26Z",
+  "seconds": 19.42,
   "sources": [
     {
       "repo": "jan-ru/cap-tools",
-      "metrics": 7.07,
-      "status": 1.91
+      "metrics": 1.83,
+      "status": 0.88
     },
     {
       "repo": "jan-ru/finance-tools",
-      "metrics": 5.14,
-      "status": 24.05
+      "metrics": 2.18,
+      "status": 13.41
     },
     {
       "repo": "jan-ru/my-svelte-app",
-      "metrics": 5.48,
-      "status": 3.54
+      "metrics": 2.17,
+      "status": 3.14
     },
     {
       "repo": "jan-ru/businessglossary",
-      "metrics": 3.14,
-      "status": 2.23
+      "metrics": 1.79,
+      "status": 1.54
     },
     {
       "repo": "jan-ru/control-tower",
-      "metrics": 1.29,
-      "status": 0.68
+      "metrics": 1.85,
+      "status": 0.49
     }
   ],
-  "url": "https://github.com/jan-ru/control-tower/actions/runs/48004580642"
+  "url": "https://github.com/jan-ru/control-tower/actions/runs/48015928006"
 }

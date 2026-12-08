@@ -1,0 +1,157 @@
+{
+  "generated_at": "2026-12-08T08:03:26Z",
+  "repos": {
+    "jan-ru/cap-tools": {
+      "checked_at": "2026-12-08T08:03:26Z",
+      "edges": [
+        {
+          "source": "jan-ru/cap-tools",
+          "target": "jan-ru/.github",
+          "kind": "action",
+          "detail": ".github/workflows/code-quality.yml",
+          "url": "https://github.com/jan-ru/cap-tools/blob/main/.github/workflows/code-quality.yml"
+        },
+        {
+          "source": "jan-ru/cap-tools",
+          "target": "jan-ru/.github",
+          "kind": "workflow",
+          "detail": ".github/workflows/code-quality.yml",
+          "url": "https://github.com/jan-ru/cap-tools/blob/main/.github/workflows/code-quality.yml"
+        }
+      ]
+    },
+    "jan-ru/finance-tools": {
+      "checked_at": "2026-12-08T08:03:26Z",
+      "edges": [
+        {
+          "source": "jan-ru/finance-tools",
+          "target": "jan-ru/.github",
+          "kind": "action",
+          "detail": ".github/workflows/qa.yml",
+          "url": "https://github.com/jan-ru/finance-tools/blob/main/.github/workflows/qa.yml"
+        },
+        {
+          "source": "jan-ru/finance-tools",
+          "target": "jan-ru/.github",
+          "kind": "action",
+          "detail": ".github/workflows/release-assets.yml",
+          "url": "https://github.com/jan-ru/finance-tools/blob/main/.github/workflows/release-assets.yml"
+        },
+        {
+          "source": "jan-ru/finance-tools",
+          "target": "jan-ru/.github",
+          "kind": "workflow",
+          "detail": ".github/workflows/release-assets.yml",
+          "url": "https://github.com/jan-ru/finance-tools/blob/main/.github/workflows/release-assets.yml"
+        },
+        {
+          "source": "jan-ru/finance-tools",
+          "target": "jan-ru/businessglossary",
+          "kind": "python",
+          "detail": "pyproject.toml",
+          "url": "https://github.com/jan-ru/finance-tools/blob/main/pyproject.toml"
+        }
+      ]
+    },
+    "jan-ru/my-svelte-app": {
+      "checked_at": "2026-12-08T08:03:26Z",
+      "edges": [
+        {
+          "source": "jan-ru/my-svelte-app",
+          "target": "jan-ru/.github",
+          "kind": "action",
+          "detail": ".github/workflows/ci.yml",
+          "url": "https://github.com/jan-ru/my-svelte-app/blob/main/.github/workflows/ci.yml"
+        },
+        {
+          "source": "jan-ru/my-svelte-app",
+          "target": "jan-ru/.github",
+          "kind": "action",
+          "detail": ".github/workflows/release-assets.yml",
+          "url": "https://github.com/jan-ru/my-svelte-app/blob/main/.github/workflows/release-assets.yml"
+        },
+        {
+          "source": "jan-ru/my-svelte-app",
+          "target": "jan-ru/.github",
+          "kind": "workflow",
+          "detail": ".github/workflows/release-assets.yml",
+          "url": "https://github.com/jan-ru/my-svelte-app/blob/main/.github/workflows/release-assets.yml"
+        }
+      ]
+    },
+    "jan-ru/businessglossary": {
+      "checked_at": "2026-12-08T08:03:26Z",
+      "edges": [
+        {
+          "source": "jan-ru/businessglossary",
+          "target": "jan-ru/.github",
+          "kind": "action",
+          "detail": ".github/workflows/main.yml",
+          "url": "https://github.com/jan-ru/businessglossary/blob/master/.github/workflows/main.yml"
+        },
+        {
+          "source": "jan-ru/businessglossary",
+          "target": "jan-ru/.github",
+          "kind": "action",
+          "detail": ".github/workflows/release-assets.yml",
+          "url": "https://github.com/jan-ru/businessglossary/blob/master/.github/workflows/release-assets.yml"
+        }
+      ]
+    },
+    "jan-ru/control-tower": {
+      "checked_at": "2026-12-08T08:03:26Z",
+      "edges": []
+    },
+    "jan-ru/.github": {
+      "checked_at": "2026-12-08T08:03:26Z",
+      "edges": []
+    }
+  },
+  "collected": [
+    {
+      "source": "jan-ru/control-tower",
+      "target": "jan-ru/cap-tools",
+      "kind": "collects",
+      "detail": "metrics.json",
+      "url": "https://github.com/jan-ru/control-tower/blob/main/sources.toml"
+    },
+    {
+      "source": "jan-ru/control-tower",
+      "target": "jan-ru/finance-tools",
+      "kind": "collects",
+      "detail": "metrics.json, sbom.cdx.json",
+      "url": "https://github.com/jan-ru/control-tower/blob/main/sources.toml"
+    },
+    {
+      "source": "jan-ru/control-tower",
+      "target": "jan-ru/my-svelte-app",
+      "kind": "collects",
+      "detail": "metrics.json, sbom.cdx.json",
+      "url": "https://github.com/jan-ru/control-tower/blob/main/sources.toml"
+    },
+    {
+      "source": "jan-ru/control-tower",
+      "target": "jan-ru/businessglossary",
+      "kind": "collects",
+      "detail": "metrics.json, sbom.cdx.json",
+      "url": "https://github.com/jan-ru/control-tower/blob/main/sources.toml"
+    }
+  ],
+  "declared": [
+    {
+      "source": "jan-ru/my-svelte-app",
+      "target": "jan-ru/finance-tools",
+      "kind": "declared",
+      "detail": "follows its LOGGING.md",
+      "url": "https://github.com/jan-ru/my-svelte-app/blob/main/docs/logging.md"
+    },
+    {
+      "source": "jan-ru/.github",
+      "target": "jan-ru/control-tower",
+      "kind": "declared",
+      "detail": "SECURITY.md generated by github-config",
+      "url": "https://github.com/jan-ru/control-tower/blob/main/github-config/README.md"
+    }
+  ],
+  "redundant": []
+}
