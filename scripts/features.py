@@ -148,14 +148,17 @@ def ownership(files: Iterable[str], features: Sequence[Feature], ignore: Sequenc
 def statements(spec: str, text: str) -> list[Statement]:
     """The top-level bullets of the `## Behaviour` section of *text*, with their citations.
 
-    The section runs to the next `## ` heading; its `###` subsections are part of it. A bullet's continuation lines are
-    indented; nested bullets belong to the bullet above them.
+    The section runs to the next `## ` heading; its `###` subsections are part of it. A spec with no such section is
+    all statements (finance-tools' ADR-131 layout), so every top-level bullet in it counts. A bullet's continuation
+    lines are indented; nested bullets belong to the bullet above them.
     """
+    lines = text.splitlines()
+    whole = not any(line.rstrip() == BEHAVIOUR for line in lines)
     found: list[tuple[int, list[str]]] = []
-    inside = open_bullet = False
-    for number, line in enumerate(text.splitlines(), start=1):
+    inside, open_bullet = whole, False
+    for number, line in enumerate(lines, start=1):
         if line.startswith("## "):
-            inside = line.rstrip() == BEHAVIOUR
+            inside = whole or line.rstrip() == BEHAVIOUR
             open_bullet = False
         elif inside and line.startswith("- "):
             found.append((number, [line[2:].strip()]))
@@ -329,7 +332,7 @@ def check(root: Path, files: Iterable[str]) -> Result:
             continue
         found = statements(feature.spec, (root / feature.spec).read_text(encoding="utf-8"))
         if not found:
-            result.errors.append(f"{feature.spec}: no statements (top-level bullets under {BEHAVIOUR!r})")
+            result.errors.append(f"{feature.spec}: no statements (top-level bullets, under {BEHAVIOUR!r} if it has one)")
         for statement in found:
             for citation in statement.citations:
                 if (why := resolve(root, citation)) is not None:

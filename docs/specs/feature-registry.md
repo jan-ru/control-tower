@@ -29,7 +29,8 @@ Globs are relative to the repository root, and `**` spans directories. A file ma
 ## Specs and citations
 
 A spec's statements are the top-level bullets of its `## Behaviour` section (its `###` subsections included). The
-other sections (Goal, Decisions, Out of scope) are prose. A statement ends in one or more test ids, each in backticks:
+other sections (Goal, Decisions, Out of scope) are prose. A spec with no `## Behaviour` section is all statements, as
+finance-tools' ADR-131 specs are: every top-level bullet in it counts. A statement ends in one or more test ids, each in backticks:
 
 | Runner | Test id |
 |---|---|
@@ -59,15 +60,17 @@ The path is from the repository root.
 - A spec path that does not exist fails; a feature without a spec is reported, not failed.
   `scripts/test_features.py::Registry::test_a_missing_spec_fails`
   `scripts/test_features.py::Registry::test_a_feature_without_a_spec_is_reported_not_failed`
-- Only top-level bullets under `## Behaviour` are statements; a nested bullet belongs to the one above it.
+- Only top-level bullets under `## Behaviour` are statements; a nested bullet belongs to the one above it. A spec
+  without that section is all statements.
   `scripts/test_features.py::Statements::test_only_top_level_bullets_under_behaviour_are_statements`
+  `scripts/test_features.py::Statements::test_a_spec_without_a_behaviour_section_is_all_statements`
 - A citation is a backticked path with an extension followed by `::`, the path any characters but spaces (so SvelteKit's
   `(group)` and `[param]` work); other code spans are not citations.
   `scripts/test_features.py::Statements::test_citations_are_backticked_test_ids_and_other_code_spans_are_not`
   `scripts/test_features.py::Statements::test_a_path_with_route_groups_and_parameters_is_a_citation`
 - A statement without a citation is reported with its line, not failed; a spec with no statements fails.
   `scripts/test_features.py::Statements::test_a_statement_without_a_citation_is_reported_not_failed`
-  `scripts/test_features.py::Statements::test_a_spec_with_no_behaviour_section_fails`
+  `scripts/test_features.py::Statements::test_a_spec_with_no_statements_fails`
 - A citation that does not resolve fails, naming the spec, its line and why.
   `scripts/test_features.py::Statements::test_a_citation_that_does_not_resolve_fails_with_its_line`
 - A Python test id resolves, by the file's AST, to a `test` function in a class or at module level; anything else,

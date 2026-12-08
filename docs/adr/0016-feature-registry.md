@@ -33,8 +33,9 @@ finance-tools' ADR-103 avoids them), and both add a second format beside the Mar
 2. **Every tracked file is owned.** A file that no feature's `code` and no `ignore` glob matches fails the check. A
    file may belong to several features, since features cut across files. A glob that matches nothing fails too, so
    the registry cannot drift from the tree.
-3. **A spec's statements are the top-level bullets of its `## Behaviour` section.** The other sections stay prose. Each
-   statement ends in one or more test ids in backticks.
+3. **A spec's statements are the top-level bullets of its `## Behaviour` section.** The other sections stay prose. A
+   spec without that section is all statements, which is finance-tools' ADR-131 layout. Each statement ends in one or
+   more test ids in backticks.
 4. **A test id is the test file's path from the repository root, then each enclosing name, joined by `::`.** For
    pytest and unittest that is the node id (`scripts/test_x.py::Class::test_y`, a `[case]` suffix allowed); for
    Vitest and Jest it is the `describe` titles and the `it`/`test` title as written
