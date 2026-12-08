@@ -1,0 +1,76 @@
+# ct: the index from the command line
+
+- **Date:** 2026-12-08
+- **Status:** second layer of #42; the GUI comes later
+- **Decision record:** [ADR-0018](../adr/0018-ct-cli.md)
+- **Code:** [`scripts/ct.py`](../../scripts/ct.py), tests in [`scripts/test_ct.py`](../../scripts/test_ct.py)
+
+## Goal
+
+Answer questions about every repository's structure, features, specs and tests with one command each, as text for a
+person or JSON for an agent, from `index.json` alone ([index](index.md)).
+
+## Usage
+
+```sh
+alias ct='python3 scripts/ct.py'
+ct repos                                       # every repository, its metrics and any read error
+ct show finance-tools                          # branch, commit, metrics, workspaces, packages, features
+ct show finance-tools/fintran --specs          # a package (by path or name), with its features' specs
+ct show finance-tools/fintran --uncited        # its tests that no spec cites (--tests for all, --limit 0 for all)
+ct show finance-tools#camt053-reader --tests   # a feature, its modules and the tests its spec cites
+ct show control-tower/scripts/test_ct.py::Show # the tests under a file, class or describe, each cited or not
+ct show my-svelte-app/src/lib/at.ts            # a module, its package and the features that own it
+ct features cap-tools --without-spec
+ct gaps                                        # features without a spec, statements without a test
+ct find camt053                                # features, statements, modules and tests holding a text
+ct ... --json                                  # the same answer as JSON
+```
+
+## Behaviour
+
+- A repository is named in full or by its short name when only one repository has it.
+  `scripts/test_ct.py::Resolve::test_a_repository_is_named_in_full_or_by_its_short_name_when_that_is_unique`
+- A path after the repository names a package (by its path or its name), a module, a spec or a directory.
+  `scripts/test_ct.py::Resolve::test_a_path_names_a_package_by_path_or_name_a_module_a_spec_or_a_directory`
+- `<repo>#<id>` names a feature.
+  `scripts/test_ct.py::Resolve::test_a_hash_names_a_feature`
+- A test id names one test; a test file, class or `describe` names the tests under it.
+  `scripts/test_ct.py::Resolve::test_a_test_id_names_one_test_and_a_file_or_class_the_tests_under_it`
+- A reference that matches nothing exits 1, with near matches, as text on stderr or as JSON with `--json`.
+  `scripts/test_ct.py::Resolve::test_a_reference_that_matches_nothing_raises_with_near_matches`
+  `scripts/test_ct.py::Cli::test_a_reference_that_matches_nothing_exits_1_with_the_error_as_text_or_json`
+- A repository, package or directory lists the features at home in it, and apart from them the features homed higher
+  up that own some of its modules, with its counts of modules and tests.
+  `scripts/test_ct.py::Show::test_a_unit_lists_the_features_at_home_in_it_and_those_homed_higher_that_own_its_files`
+- `--specs` adds the specs of those features, statement by statement; on a module, the specs of its features.
+  `scripts/test_ct.py::Show::test_specs_adds_the_specs_of_the_features_at_home_there`
+- `--tests` and `--modules` add lists as `{"total", "items"}`, cut to `--limit` (100; 0 for all), and `--uncited` keeps
+  the tests no spec cites.
+  `scripts/test_ct.py::Show::test_tests_and_modules_are_paged_with_their_total_and_uncited_keeps_the_tests_no_spec_cites`
+- A feature shows its home, its modules and the tests its spec cites, a parametrized case counting as its test.
+  `scripts/test_ct.py::Show::test_a_feature_shows_its_modules_and_the_tests_its_spec_cites_a_parametrized_case_as_its_test`
+- A test shows whether it is cited and the statements that cite it.
+  `scripts/test_ct.py::Show::test_a_test_shows_the_statements_that_cite_it`
+- The answers are the same whether the index lists every test or only the uncited ones.
+  `scripts/test_ct.py::Show::test_the_answers_are_the_same_when_the_index_lists_only_uncited_tests`
+- `repos` lists every repository with its metrics and any read error.
+  `scripts/test_ct.py::Lists::test_repos_lists_every_repository_with_its_metrics_and_any_read_error`
+- `features` filters by repository and by whether a feature has a spec.
+  `scripts/test_ct.py::Lists::test_features_filters_by_repository_and_by_whether_a_spec_exists`
+- `gaps` lists the features without a spec, the statements without a test, and the uncited tests per repository.
+  `scripts/test_ct.py::Lists::test_gaps_lists_features_without_a_spec_and_statements_without_a_test`
+- `find` matches feature ids and names, statements, module paths and test ids, case ignored.
+  `scripts/test_ct.py::Lists::test_find_matches_feature_names_statements_modules_and_tests_ignoring_case`
+- Every command prints text, or with `--json` the same view as JSON; text drops a statement's citations.
+  `scripts/test_ct.py::Cli::test_json_prints_the_view_and_text_drops_the_citations_from_statements`
+- The index is read from `--index` or `CT_INDEX` (a path or URL), else from the `history` branch through a cache in
+  `$XDG_CACHE_HOME/ct` younger than an hour; `--refresh` fetches it anyway.
+  `scripts/test_ct.py::Load::test_the_index_comes_from_a_path_a_url_or_github_through_a_cache_younger_than_an_hour`
+  `scripts/test_ct.py::Load::test_settings_read_ct_index_and_the_xdg_cache`
+
+## Out of scope
+
+- Writing anything: `ct` only reads the index.
+- Spec contents beyond the statements, which the index does not copy (ADR-0017); read the file in the repository.
+- An MCP server: the views are the functions it would call.

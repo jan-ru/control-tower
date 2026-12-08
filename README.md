@@ -48,6 +48,7 @@ The collector and the history follow [ADR-0002](docs/adr/0002-pull-metrics-do-no
 | [`history` branch](../../tree/history) | What was collected: `<owner>/<repo>/<artifact>/<commit>.json` (`_repository` when the file names no artifact), `latest.json`, the newest per repository and artifact, `<owner>/<repo>/releases.json`, each repository's release status (latest release per artifact and the commits since it, plus `missing_metrics`: releases after the first one with a `metrics.json` that published none, [ADR-0007](docs/adr/0007-release-status.md)), `<owner>/<repo>/advisories.json`, the current advisories of each latest release with an SBOM ([ADR-0008](docs/adr/0008-current-advisories.md)), with the repository's own "not affected" analyses from the SBOM's VEX ([ADR-0013](docs/adr/0013-recorded-not-affected-analyses.md)), `<owner>/<repo>/deliveries.json`, each artifact's releases since its first with a `metrics.json` and the lead time of each commit in them ([ADR-0010](docs/adr/0010-delivery-performance.md)), `run.json`, the last collection's start, finish and seconds, overall and per source and phase, with its Actions run, and `REPORT.md`. Written by [`collect.yml`](.github/workflows/collect.yml) daily; on its own branch because main takes changes only through pull requests |
 | [`features.toml`](features.toml), [`scripts/features.py`](scripts/features.py) | The features: each owns its files, and its spec's statements cite the tests that prove them; a file no feature owns fails CI ([ADR-0016](docs/adr/0016-feature-registry.md)); [spec](docs/specs/feature-registry.md) |
 | [`scripts/index.py`](scripts/index.py) | One index of every repository read for the dependency graph: workspaces, packages, modules, features, spec statements and tests, with metrics such as features without a spec and tests no spec cites, stored as `index.json` on `history` ([ADR-0017](docs/adr/0017-cross-repo-index.md)); [spec](docs/specs/index.md) |
+| [`scripts/ct.py`](scripts/ct.py) | `ct`, the index from the command line, as text or `--json` for agents: `ct show finance-tools/fintran --specs`, `ct gaps`, `ct find camt053` ([ADR-0018](docs/adr/0018-ct-cli.md)); [spec](docs/specs/ct.md) |
 | [`docs/adr/`](docs/adr/README.md) | The design decisions |
 | [`github-config/`](github-config/README.md) | The repositories' settings and shared files as code: TypeScript, Effect and Alchemy, its own pnpm package ([ADR-0012](docs/adr/0012-github-config-as-code.md)) |
 
@@ -60,6 +61,7 @@ python3 scripts/features.py                      # every file owned by a feature
 python3 scripts/collect.py                       # a collection into ./history (ignored by git), with your gh login
 python3 scripts/dependencies.py                  # ./history/dependencies.json, with your gh login
 python3 scripts/report.py                        # ./history/REPORT.md from that collection
+python3 scripts/ct.py gaps                       # read index.json (from history, or --index ./history/index.json)
 ```
 
 ## Status
