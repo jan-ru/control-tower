@@ -215,7 +215,7 @@ def _defines(node: ast.stmt, name: str) -> bool:
 
 # A call to describe/it/test (with modifiers such as `.skip`, `.each`, `.effect`) whose first argument is a string.
 _JS_CALL = re.compile(r"""(?<![\w.$])(describe|suite|it|test)((?:\.\w+)*)\s*\(\s*(["'`])((?:\\.|(?!\3)[^\\\n])*)\3""")
-_GROUPS = {"describe", "suite"}
+GROUPS = {"describe", "suite"}
 
 
 def resolve_javascript(source: str, names: Sequence[str]) -> str | None:
@@ -224,14 +224,11 @@ def resolve_javascript(source: str, names: Sequence[str]) -> str | None:
     Nesting is checked: each title must be called inside the parentheses of the one before it. Titles are compared as
     written, so a title built at run time (`it.each`'s `%s`, a template with `${}`) does not resolve.
     """
-    calls = []
-    for match in _JS_CALL.finditer(source):
-        end = _closing_paren(source, source.index("(", match.end(2)))
-        calls.append((match.group(1), _unescape(match.group(4)), match.start(), end))
+    calls = [(kind, title, start, end) for kind, _, title, start, end in javascript_calls(source)]
     candidates = [(0, len(source))]
     for depth, name in enumerate(names):
         last = depth == len(names) - 1
-        kinds = {"it", "test"} if last else _GROUPS
+        kinds = {"it", "test"} if last else GROUPS
         candidates = [
             (start, end)
             for kind, title, start, end in calls
@@ -241,6 +238,16 @@ def resolve_javascript(source: str, names: Sequence[str]) -> str | None:
             what = "test" if last else "describe block"
             return f"no {what} titled {name!r}" + ("" if depth == 0 else f" inside {names[depth - 1]!r}")
     return None
+
+
+def javascript_calls(source: str) -> list[tuple[str, str, str, int, int]]:
+    """Each `describe`/`suite`/`it`/`test` call with a literal title: kind, modifiers (`.skip`), title, and the span
+    from the call's name to its closing parenthesis. The index (scripts/index.py) lists tests from the same scan."""
+    calls = []
+    for match in _JS_CALL.finditer(source):
+        end = _closing_paren(source, source.index("(", match.end(2)))
+        calls.append((match.group(1), match.group(2), _unescape(match.group(4)), match.start(), end))
+    return calls
 
 
 def _unescape(title: str) -> str:
