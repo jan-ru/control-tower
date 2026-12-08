@@ -211,8 +211,14 @@ class Statements(unittest.TestCase):
         self.assertEqual(result.features[0]["statements"], 4)
         self.assertEqual(result.features[0]["cited"], 3)
 
-    def test_a_spec_with_no_behaviour_section_fails(self):
-        with good_repo(**{"docs/alpha.md": "# Alpha\n\n- prose\n"}) as repo:
+    def test_a_spec_without_a_behaviour_section_is_all_statements(self):
+        spec = "# Alpha\n\n## Input\n\n- Reads a line. `tests/test_alpha.py::Parsing::test_reads_a_line`\n\n## Output\n\n- Prose.\n"
+        found = features.statements("docs/alpha.md", spec)
+        self.assertEqual([(s.line, s.citations) for s in found],
+                         [(5, ("tests/test_alpha.py::Parsing::test_reads_a_line",)), (9, ())])
+
+    def test_a_spec_with_no_statements_fails(self):
+        with good_repo(**{"docs/alpha.md": "# Alpha\n\nOnly prose.\n"}) as repo:
             errors = repo.check().errors
         self.assertEqual(len(errors), 1)
         self.assertIn("no statements", errors[0])
