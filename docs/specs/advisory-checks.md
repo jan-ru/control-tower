@@ -137,20 +137,113 @@ by severity, then score (high first), id, purl. Rewritten every run; not a measu
 GitHub through the collector's `METRICS_READ_TOKEN` (Contents: read); `api.osv.dev` needs no account. Per run: one
 SBOM download per latest release, one querybatch per 1,000 purls per source, one record per distinct advisory.
 
-## Tests (no network)
+## Behaviour
 
-`scripts/test_collect.py`, with `FakeGh`, `GhWithSboms` and `FakeOsv`:
+Each statement cites the tests that prove it (ADR-0016). They run with no network, over `FakeGh`, `GhWithSboms` and
+`FakeOsv`.
 
-- `Cvss`: base scores against FIRST's examples; invalid vectors; bands; highest v3 wins across `affected`; unscored
-  and why;
-- `Sbom`: nested and deduplicated purls; `not_checked`; npm scopes; qualifiers and subpath cut; non-CycloneDX refused;
-- `StatedRange`: SemVer precedence; only an exclusive upper bound excludes; the two xlsx records at 0.20.3; every other
-  shape keeps OSV's answer; a registry `versions` list that omits the version; scoped names;
-- `Advisories`: the stored shape; a new advisory appears with no change in the repository; only purls sent; aliases
-  count once; withdrawn ignored; stated range listed not counted; paging and batching; one fetch per advisory per
-  run; OSV failure keeps the old file and fails the run; a malformed SBOM fails only its release; `missing_sbom` and
-  the split point; no SBOM, no file; VEX by id, alias or reference, per component, invalid or unmatched counted, other
-  states ignored, `vulnerabilities` not a list.
+### Scoring
+
+- A CVSS v3.x base score is computed by FIRST's formula, matching the specification's examples; what is not a v3
+  vector has no score.
+  `scripts/test_collect.py::Cvss::test_base_scores_match_the_specification`
+  `scripts/test_collect.py::Cvss::test_what_is_not_a_v3_vector_has_no_score`
+- Scores fall in the standard bands: critical ≥ 9.0, high ≥ 7.0, medium ≥ 4.0, low > 0, none at 0.0.
+  `scripts/test_collect.py::Cvss::test_the_bands`
+- The highest v3 score wins, across `severity` and `affected[].severity`.
+  `scripts/test_collect.py::Cvss::test_the_highest_v3_score_wins_and_affected_entries_count`
+- An advisory without a v3 vector is `unscored`, with `cvss_v4_only` or `no_cvss` as the reason.
+  `scripts/test_collect.py::Cvss::test_an_advisory_without_a_v3_vector_is_unscored_and_says_why`
+
+### Stated range (ADR-0014)
+
+- Versions compare by SemVer 2.0 precedence.
+  `scripts/test_collect.py::StatedRange::test_semver_precedence`
+- Only a version past an exclusive upper bound is outside the stated range; every other shape keeps OSV's answer.
+  `scripts/test_collect.py::StatedRange::test_only_a_version_past_an_exclusive_upper_bound_is_outside`
+  `scripts/test_collect.py::StatedRange::test_osvs_answer_stands_for_any_other_shape`
+- The two xlsx records are outside their stated range at the CDN version 0.20.3.
+  `scripts/test_collect.py::StatedRange::test_the_xlsx_records_are_outside_their_stated_range_at_the_cdn_version`
+- A registry `versions` list that omits the version does not keep the advisory; a scoped package is matched by its
+  decoded name.
+  `scripts/test_collect.py::StatedRange::test_a_registry_version_list_that_omits_the_version_does_not_keep_it`
+  `scripts/test_collect.py::StatedRange::test_a_scoped_package_is_matched_by_its_decoded_name`
+- An advisory outside GitHub's stated range is listed in `outside_stated_range`, not counted.
+  `scripts/test_collect.py::Advisories::test_an_advisory_outside_githubs_stated_range_is_listed_not_counted`
+
+### Lookup
+
+- `advisories.json` has the shape shown above.
+  `scripts/test_collect.py::Advisories::test_the_latest_release_is_looked_up_and_stored_as_adr_0008_shows`
+- An advisory published after the tag appears on the next run, with no change in the repository.
+  `scripts/test_collect.py::Advisories::test_an_advisory_published_after_the_tag_appears_on_the_next_run_with_no_change_in_the_repository`
+- Only purls are sent to OSV.
+  `scripts/test_collect.py::Advisories::test_only_purls_are_sent_to_osv`
+- Advisories whose ids and aliases overlap count once, with the highest score.
+  `scripts/test_collect.py::Advisories::test_aliases_of_one_advisory_count_once_with_the_highest_score`
+- Null aliases and a `published` date without a zone are read.
+  `scripts/test_collect.py::Advisories::test_null_aliases_and_a_published_date_without_a_zone_are_read`
+- Withdrawn advisories are dropped; unscored ones are counted.
+  `scripts/test_collect.py::Advisories::test_withdrawn_advisories_are_ignored_and_unscored_ones_counted`
+- OSV is queried in batches and paged per purl; each advisory record is fetched once per run across sources.
+  `scripts/test_collect.py::Advisories::test_osv_is_paged_and_batched`
+  `scripts/test_collect.py::Advisories::test_an_advisory_is_fetched_once_per_run_across_sources`
+- When OSV fails, the old `advisories.json` stays and the run fails.
+  `scripts/test_collect.py::Advisories::test_when_osv_fails_the_old_file_stays_and_the_run_fails`
+- `advisories.json` is not a measurement.
+  `scripts/test_collect.py::Advisories::test_advisories_json_is_not_a_measurement`
+- The run summary lists the counts.
+  `scripts/test_collect.py::Advisories::test_the_summary_lists_the_counts`
+
+### VEX (ADR-0013)
+
+- A `not_affected` analysis is stored beside its advisory and counted apart from the severities.
+  `scripts/test_collect.py::Advisories::test_a_not_affected_analysis_is_stored_beside_its_advisory_and_counted_apart`
+- An analysis may name the advisory by its id, an alias or a reference.
+  `scripts/test_collect.py::Advisories::test_an_analysis_may_name_the_advisory_by_an_alias_or_a_reference`
+- An analysis covers only the components its `affects` names.
+  `scripts/test_collect.py::Advisories::test_an_analysis_covers_only_the_components_it_affects`
+- An analysis without a listed justification or a detail, or that applies to nothing found, changes nothing and counts
+  in `ignored_analyses`.
+  `scripts/test_collect.py::Advisories::test_an_analysis_without_a_listed_justification_or_a_detail_changes_nothing_and_is_counted`
+  `scripts/test_collect.py::Advisories::test_an_analysis_naming_no_advisory_found_or_no_known_component_is_counted`
+- Entries in another state change nothing and are not counted.
+  `scripts/test_collect.py::Advisories::test_other_states_change_nothing_and_are_not_counted`
+- Two analyses of one advisory are both used.
+  `scripts/test_collect.py::Advisories::test_two_analyses_of_one_advisory_are_both_used`
+
+### Report
+
+- The Overview shows the current count labelled `osv`; a row without an SBOM keeps its scanner and a footnote.
+  `scripts/test_report.py::Report::test_the_overview_shows_the_current_count_labelled_osv`
+  `scripts/test_report.py::Report::test_a_row_without_an_sbom_keeps_its_scanner_and_the_footnote`
+- The repository section lists the advisories, with the count at measurement beside them.
+  `scripts/test_report.py::Report::test_the_section_lists_the_advisories_and_the_count_at_measurement`
+- A critical advisory is flagged 🔴 and replaces the tag-time flag.
+  `scripts/test_report.py::Report::test_a_critical_is_flagged_and_replaces_the_tag_time_flag`
+- A high advisory is flagged 🟠 only after `advisory_grace_days` (14 by default), counted from its publication.
+  `scripts/test_report.py::Report::test_a_high_is_flagged_only_after_the_grace_period_counted_from_its_publication`
+  `scripts/test_report.py::Report::test_the_grace_period_is_a_setting`
+  `scripts/test_report.py::Report::test_main_reads_the_grace_setting_and_defaults_to_14`
+- A release in `missing_sbom` is flagged ⚪; an unreadable SBOM is shown and flagged ❌ without hiding the count at
+  measurement.
+  `scripts/test_report.py::Report::test_a_release_without_an_sbom_is_flagged`
+  `scripts/test_report.py::Report::test_an_unreadable_sbom_is_shown_and_flagged`
+  `scripts/test_report.py::Report::test_an_unreadable_sbom_does_not_hide_the_count_at_measurement`
+- Advisories outside GitHub's stated range are named under the table, not counted.
+  `scripts/test_report.py::Report::test_advisories_outside_githubs_stated_range_are_named_not_counted`
+- A `not_affected` high is not flagged and is counted apart; the section shows its justification and detail, and
+  keeps four columns when no advisory has an analysis.
+  `scripts/test_report.py::Report::test_a_not_affected_high_is_not_flagged_and_is_counted_apart`
+  `scripts/test_report.py::Report::test_the_section_shows_the_justification_and_the_detail`
+  `scripts/test_report.py::Report::test_without_analyses_the_table_keeps_its_four_columns`
+- An analysis that applied to nothing is flagged ⚪.
+  `scripts/test_report.py::Report::test_an_analysis_that_applied_to_nothing_is_flagged_white`
+- Text from OSV or a VEX detail cannot break the table.
+  `scripts/test_report.py::Report::test_values_from_osv_cannot_break_the_table`
+  `scripts/test_report.py::Report::test_a_detail_cannot_break_the_table`
+- A check older than a day says so.
+  `scripts/test_report.py::Report::test_a_check_older_than_a_day_says_so`
 
 ## Out of scope
 

@@ -109,19 +109,49 @@ Nothing in the section is flagged in Needs attention; a failed read already fail
 `METRICS_READ_TOKEN` needs Contents: read and Metadata: read on every repository read. Granted for jan-ru/.github,
 businessglossary and control-tower on 2026-12-07. Cost per run: two API calls per repository plus one per file read.
 
-## Tests (no network)
+## Behaviour
 
-`scripts/test_dependencies.py`, run by `python3 -m unittest discover -s scripts` in `validate.yml`:
+Each statement cites the tests that prove it (ADR-0016). They run with no network:
+`python3 -m unittest discover -s scripts` in `validate.yml`.
 
-- each parser: URL forms, `uses:` (workflow, action, local and docker skipped), npm sections and shorthand, pyproject
-  sections and uv sources, requirements comments, `.gitmodules`;
-- which paths are read and which are not;
-- owner filter, configured spelling, self-edges, unparsable manifests;
-- a run over a fake GitHub: only parsed files fetched, collected labels with and without SBOM, the collector not
-  collecting from itself, redundant declared edges, a failed repository keeping its last edges and date, a truncated
-  tree;
-- the section: solid and dashed arrows, quoting in Mermaid labels, notes, table links;
-- the real `dependencies.toml` parses.
+- A GitHub URL is read in its https, ssh and `github:` forms, with or without `.git`.
+  `scripts/test_dependencies.py::Parsing::test_github_repo_reads_https_ssh_and_npm_urls`
+- `uses:` names a `workflow` edge for a reusable workflow and an `action` edge otherwise; `./…` and `docker://…` are
+  skipped.
+  `scripts/test_dependencies.py::Parsing::test_uses_tells_reusable_workflows_from_actions_and_skips_local_and_docker`
+- `package.json` states an `npm` edge in every dependency section, by URL, `github:` or the `owner/repo` shorthand.
+  `scripts/test_dependencies.py::Parsing::test_package_json_reads_github_specs_in_every_dependency_section`
+- `pyproject.toml` states a `python` edge in its dependencies, optional dependencies, groups and uv sources.
+  `scripts/test_dependencies.py::Parsing::test_pyproject_reads_dependencies_groups_and_uv_sources`
+- `requirements*.txt` skips comment lines; `.gitmodules` is read from its `url =` lines only.
+  `scripts/test_dependencies.py::Parsing::test_requirements_skip_comments`
+  `scripts/test_dependencies.py::Parsing::test_gitmodules_read_url_lines_only`
+- Only the files in the table above are read: top-level workflows, any `action.yml`, manifests anywhere; never
+  documentation.
+  `scripts/test_dependencies.py::Parsing::test_parser_for_picks_the_files_that_state_dependencies`
+- An edge is kept only when its target's owner owns a repository read here, written in the configuration's spelling;
+  an unknown repository of that owner is kept; an edge to the repository itself is dropped.
+  `scripts/test_dependencies.py::FoundEdges::test_keeps_only_the_maintainers_other_repositories_in_the_configs_spelling`
+  `scripts/test_dependencies.py::FoundEdges::test_an_unknown_repository_of_the_same_owner_is_kept`
+- A manifest that does not parse states nothing.
+  `scripts/test_dependencies.py::FoundEdges::test_an_unparsable_manifest_states_nothing`
+- A run writes found, collected and declared edges, and lists a declared edge that is also found or collected as
+  redundant; only the files a parser reads are fetched.
+  `scripts/test_dependencies.py::Build::test_found_collected_declared_and_redundant`
+- The collector, when it is a source, gets no collected edge to itself.
+  `scripts/test_dependencies.py::Build::test_the_collector_as_a_source_gets_no_edge_to_itself`
+- A repository that cannot be read keeps the edges and `checked_at` of the last run that read it, and carries an
+  `error`.
+  `scripts/test_dependencies.py::Build::test_an_unreadable_repository_keeps_its_last_edges_and_date`
+- A truncated tree is an error, never a partial answer.
+  `scripts/test_dependencies.py::Build::test_a_truncated_tree_is_an_error_not_a_partial_answer`
+- Without `dependencies.json` the report has no Dependencies section.
+  `scripts/test_dependencies.py::Section::test_no_file_no_section`
+- The graph draws solid arrows for found and collected edges and dashed ones for declared edges, quotes its labels,
+  and adds the notes and the edge table with links.
+  `scripts/test_dependencies.py::Section::test_solid_for_found_and_collected_dashed_for_declared_with_notes`
+- The real `dependencies.toml` parses.
+  `scripts/test_dependencies.py::Section::test_the_real_config_parses`
 
 ## Out of scope
 

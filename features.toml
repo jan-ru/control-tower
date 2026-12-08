@@ -1,0 +1,58 @@
+# control-tower's features (docs/adr/0016-feature-registry.md). Every tracked file is owned by at least one feature or
+# matched by `ignore`; scripts/features.py checks it in validate.yml. A file may belong to several features: collect.py
+# serves the collector, the advisory checks and SBOM ingestion.
+
+# Not code: documentation, whose links are not checked here.
+ignore = ["README.md", "SECURITY.md", "docs/**", ".gitignore"]
+
+[[feature]]
+id = "metrics-format"
+name = "The metrics format, version 1, and its examples"   # ADR-0003, ADR-0004, ADR-0005
+code = ["schema/**", "examples/**", "scripts/validate.sh", ".github/workflows/validate.yml"]
+
+[[feature]]
+id = "collector"
+name = "The daily collection into the history branch"
+spec = "docs/specs/collector.md"
+code = ["scripts/collect.py", "scripts/test_collect.py", "scripts/test_collect_io.py", "sources.toml",
+        ".github/workflows/collect.yml"]
+
+[[feature]]
+id = "advisory-checks"
+name = "Each latest release's advisories, looked up in OSV"
+spec = "docs/specs/advisory-checks.md"
+code = ["scripts/collect.py", "scripts/test_collect.py", "scripts/report.py", "scripts/test_report.py"]
+
+[[feature]]
+id = "sbom-ingestion"
+name = "How each release's SBOM reaches control-tower"
+spec = "docs/specs/sbom-ingestion.md"
+code = ["scripts/collect.py", "scripts/test_collect.py"]
+
+[[feature]]
+id = "dependency-graph"
+name = "How the repositories depend on each other"
+spec = "docs/specs/dependency-graph.md"
+code = ["scripts/dependencies.py", "scripts/test_dependencies.py", "dependencies.toml", "scripts/report.py"]
+
+[[feature]]
+id = "report"
+name = "REPORT.md, rendered from what is stored"   # ADR-0006, ADR-0007, ADR-0010
+code = ["scripts/report.py", "scripts/test_report.py"]
+
+[[feature]]
+id = "self-metrics"
+name = "control-tower's own metrics.json"
+code = ["scripts/self_metrics.py", "scripts/test_self_metrics.py", "scripts/unittest_json.py",
+        ".github/workflows/metrics.yml"]
+
+[[feature]]
+id = "github-config"
+name = "The repositories' settings and shared files as code"   # ADR-0012
+code = ["github-config/**", ".github/workflows/github-config.yml"]
+
+[[feature]]
+id = "feature-registry"
+name = "Every file owned by a feature, every spec statement citing a test"
+spec = "docs/specs/feature-registry.md"
+code = ["features.toml", "scripts/features.py", "scripts/test_features.py"]
