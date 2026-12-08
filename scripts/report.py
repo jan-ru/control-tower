@@ -45,7 +45,7 @@ detail, and raises no flag; a release whose VEX has analyses that applied to not
 left out because they fall outside GitHub's stated range (`outside_stated_range`, docs/adr/0014-github-stated-range.md)
 are named under the list, not counted.
 
-Standard library only, Python 3.11+.
+Standard library only, Python 3.14+.
 """
 
 from __future__ import annotations

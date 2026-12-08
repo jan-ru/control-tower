@@ -19,7 +19,7 @@ another of the maintainer's repositories: one whose owner owns a repository read
 Every edge points from the repository that depends to the one it depends on. A repository that cannot be read keeps the
 edges found in it by the last run that could, with that run's date, and the run exits 1 after writing everything else.
 
-Standard library only, Python 3.11+.
+Standard library only, Python 3.14+.
 """
 
 from __future__ import annotations
