@@ -42,8 +42,9 @@ BEHAVIOUR = "## Behaviour"
 _ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 _FEATURE_KEYS = {"id", "name", "code", "spec"}
 _TOP_KEYS = {"ignore", "feature"}
-#: A code span that is a test id: a file path with an extension, then at least one `::name`.
-_CITATION = re.compile(r"`([\w./-]+\.[A-Za-z]+)::([^`]+)`")
+#: A code span that is a test id: a file path with an extension (any characters but spaces, so SvelteKit's
+#: `(group)`, `[param]` and `+page` paths work), then at least one `::name`.
+_CITATION = re.compile(r"`([^`\s]+?\.[A-Za-z]+)::([^`]+)`")
 _PYTHON = {".py"}
 _JAVASCRIPT = {".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts"}
 
