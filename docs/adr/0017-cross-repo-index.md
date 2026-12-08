@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-08
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0017: Index every repository's workspaces, packages, modules, features, specs and tests in one JSON file
 
 - **Proposed:** 2026-12-08, as the first layer of #42.
+- **Accepted:** 2026-12-08, by the maintainer, after the index merged in #46.
 - **Component:** [`scripts/index.py`](../../scripts/index.py), `index.json` on the `history` branch; spec:
   [index](../specs/index.md)
 - **Related:** [ADR-0015](0015-dependency-graph.md) (the repositories read, and `dependencies.json` beside it),
