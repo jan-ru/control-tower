@@ -199,6 +199,10 @@ class Statements(unittest.TestCase):
         found = features.statements("s.md", "## Behaviour\n\n- Uses `std::vector` and `a.b`.\n  `x/t.py::C::test_y`\n")
         self.assertEqual(found[0].citations, ("x/t.py::C::test_y",))
 
+    def test_a_path_with_route_groups_and_parameters_is_a_citation(self):
+        found = features.statements("s.md", "## Behaviour\n\n- Loads.\n  `src/routes/(app)/[id]/+page.test.ts::load::works`\n")
+        self.assertEqual(found[0].citations, ("src/routes/(app)/[id]/+page.test.ts::load::works",))
+
     def test_a_statement_without_a_citation_is_reported_not_failed(self):
         with good_repo() as repo:
             result = repo.check()

@@ -61,8 +61,10 @@ The path is from the repository root.
   `scripts/test_features.py::Registry::test_a_feature_without_a_spec_is_reported_not_failed`
 - Only top-level bullets under `## Behaviour` are statements; a nested bullet belongs to the one above it.
   `scripts/test_features.py::Statements::test_only_top_level_bullets_under_behaviour_are_statements`
-- A citation is a backticked path with an extension followed by `::`; other code spans are not citations.
+- A citation is a backticked path with an extension followed by `::`, the path any characters but spaces (so SvelteKit's
+  `(group)` and `[param]` work); other code spans are not citations.
   `scripts/test_features.py::Statements::test_citations_are_backticked_test_ids_and_other_code_spans_are_not`
+  `scripts/test_features.py::Statements::test_a_path_with_route_groups_and_parameters_is_a_citation`
 - A statement without a citation is reported with its line, not failed; a spec with no statements fails.
   `scripts/test_features.py::Statements::test_a_statement_without_a_citation_is_reported_not_failed`
   `scripts/test_features.py::Statements::test_a_spec_with_no_behaviour_section_fails`
