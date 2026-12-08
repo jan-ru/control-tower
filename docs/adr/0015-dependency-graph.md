@@ -1,11 +1,12 @@
 ---
-status: Proposed
-date: 2026-12-07
+status: Accepted
+date: 2026-12-08
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0015: Show how the repositories depend on each other as one graph, found in their files where it can be
 
 - **Proposed:** 2026-12-07.
+- **Accepted:** 2026-12-08, by the maintainer, in #32.
 - **Component:** [`scripts/dependencies.py`](../../scripts/dependencies.py), [`scripts/report.py`](../../scripts/report.py),
   [`dependencies.toml`](../../dependencies.toml), `dependencies.json` on the `history` branch
 
