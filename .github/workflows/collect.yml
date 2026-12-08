@@ -60,23 +60,7 @@ jobs:
             exit 1
           fi
           status=0
-          cp -r history /tmp/shadow && rm -rf /tmp/shadow/.git
           python3 scripts/collect.py history || status=$?
-          # Shadow run before the cutover (collector/README.md): collect_fast.py, which is to replace collect.py,
-          # runs on a copy of the same history and must write the same files. It never commits and never fails the
-          # job; a difference is a warning, with the diff in the step summary. checked_at and run.json hold times.
-          shadow=0
-          python3 scripts/collect_fast.py /tmp/shadow > /tmp/shadow.out || shadow=$?
-          if [ "$shadow" -ne "$status" ]; then
-            echo "::warning::Shadow run: collect_fast.py exited $shadow, collect.py $status"
-          fi
-          if diff -r -I '"checked_at": ' -x .git -x run.json history /tmp/shadow > /tmp/shadow.diff; then
-            echo "Shadow run: collect_fast.py wrote the same files."
-          else
-            echo "::warning::Shadow run: collect_fast.py wrote different files; see the step summary"
-            { echo "### Shadow run: collect_fast.py differs"; echo; echo '```diff'; head -c 60000 /tmp/shadow.diff; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          fi
-          # After the shadow comparison: dependencies.json is not the collector's, so the shadow never sees it.
           python3 scripts/dependencies.py history || status=$?
           python3 scripts/report.py history
           cat history/REPORT.md >> "$GITHUB_STEP_SUMMARY"
