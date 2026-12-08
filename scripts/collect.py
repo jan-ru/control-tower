@@ -58,7 +58,7 @@ CycloneDX's list and a detail is stored as `analysis` beside each advisory it na
 `affects` names (by bom-ref). Such an advisory leaves the severity counts for `not_affected`; an analysis that applies to
 nothing is counted in `ignored_analyses`.
 
-Standard library only, Python 3.11+. Exits 1 when any file was invalid, a source could not be read or checked, after storing
+Standard library only, Python 3.14+. Exits 1 when any file was invalid, a source could not be read or checked, after storing
 everything else, so one broken repository does not hold back the others.
 """
 

@@ -19,7 +19,7 @@ Usage: python3 scripts/self_metrics.py REPORTS [--gate NAME=OUTCOME ...] > metri
 The commit, ref and run come from GitHub Actions' environment (GITHUB_REPOSITORY, GITHUB_SHA, GITHUB_REF,
 GITHUB_HEAD_REF on a pull request, GITHUB_SERVER_URL, GITHUB_RUN_ID).
 
-Standard library only, Python 3.11+.
+Standard library only, Python 3.14+.
 """
 
 from __future__ import annotations

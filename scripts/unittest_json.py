@@ -6,7 +6,7 @@ unexpected success; an expected failure counts as none of them.
 
 Usage: python3 scripts/unittest_json.py OUT.json. Exits 1 when the suite fails, after writing OUT.json.
 
-Standard library only, Python 3.11+.
+Standard library only, Python 3.14+.
 """
 
 from __future__ import annotations
