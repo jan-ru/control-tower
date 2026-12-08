@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
 """Collect each repository's metrics.json into history/ (docs/adr/0002-pull-metrics-do-not-push.md).
 
-    python3 scripts/collect.py [HISTORY]  # reads sources.toml, writes HISTORY (default history/); needs gh, GH_TOKEN
+    python3 scripts/collect.py [HISTORY]  # reads sources.toml, writes HISTORY (default history/); needs GH_TOKEN or gh signed in
 
 CI keeps HISTORY on the `history` branch, because the ruleset on main takes changes only through pull requests.
+
+How the data arrives: GitHub is called over HTTPS from this process, one kept-alive connection per thread (a download
+follows GitHub's redirect without the token); one check-jsonschema process validates every fetched file; the sources,
+the metrics.json downloads and the advisories an OSV querybatch names are fetched side by side; and a repository's
+releases are listed once, for both the metrics and the release status. This replaced a run of one `gh` process per call
+and one check-jsonschema per file, which wrote the same files in about 61 s where this takes 18 s (2026-12-07, live); a
+Rust port took 15 s, too little to pay for a second language and a build step (control-tower#38).
 
 For every source in sources.toml it fetches what the repository published (a workflow artifact or release assets),
 validates each file and stores the valid ones as
@@ -57,20 +64,24 @@ everything else, so one broken repository does not hold back the others.
 
 from __future__ import annotations
 
+import http.client
 import io
 import json
 import os
 import re
 import shlex
+import ssl
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import tomllib
-import zipfile
-from dataclasses import dataclass, field
 import urllib.parse
 import urllib.request
+import zipfile
+from concurrent.futures import Future, ThreadPoolExecutor
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Mapping
@@ -126,6 +137,75 @@ def gh(*args: str) -> bytes:
         raise GhError(error.returncode, error.cmd, error.output, error.stderr) from None
 
 
+class GitHub:
+    """`gh api` as a callable with the same arguments and errors, over one HTTPS connection per thread."""
+
+    def __init__(self, token: str | None = None, base: str = "https://api.github.com"):
+        self.token = token or os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or gh_auth_token()
+        self.base = urllib.parse.urlsplit(base)
+        self.context = ssl.create_default_context()
+        self.local = threading.local()
+        proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
+        self.proxy = urllib.parse.urlsplit(proxy) if proxy and self.base.scheme == "https" else None
+
+    def connection(self, fresh: bool = False) -> http.client.HTTPConnection:
+        if fresh or getattr(self.local, "conn", None) is None:
+            host, port = self.base.hostname, self.base.port
+            if self.base.scheme == "http":  # tests only
+                conn = http.client.HTTPConnection(host, port, timeout=60)
+            elif self.proxy:  # CONNECT through the proxy, then TLS to GitHub inside the tunnel
+                conn = http.client.HTTPSConnection(self.proxy.hostname, self.proxy.port or 80, context=self.context, timeout=60)
+                conn.set_tunnel(host, port or 443)
+            else:
+                conn = http.client.HTTPSConnection(host, port, context=self.context, timeout=60)
+            self.local.conn = conn
+        return self.local.conn
+
+    def __call__(self, *args: str) -> bytes:
+        endpoint = args[-1]
+        headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "control-tower-collect"}
+        for i, arg in enumerate(args[:-1]):
+            if arg == "-H":
+                name, _, value = args[i + 1].partition(":")
+                headers[name.strip()] = value.strip()
+        if self.token:
+            headers["Authorization"] = f"token {self.token}"
+        status, location, body = self.request(self.base.path.rstrip("/") + "/" + endpoint, headers)
+        if status in (301, 302, 303, 307, 308) and location:
+            # A download redirects to storage, which must not see the token.
+            target = urllib.parse.urljoin(urllib.parse.urlunsplit(self.base), location)
+            with urllib.request.urlopen(urllib.request.Request(target, headers={"Accept": headers["Accept"]}), timeout=60) as r:
+                return r.read()
+        if 200 <= status < 300:
+            return body
+        try:
+            message = json.loads(body).get("message") or ""
+        except ValueError:
+            message = body.decode(errors="replace").strip()
+        raise GhError(1, ["gh", "api", endpoint], b"", f"gh: {message} (HTTP {status})".encode())
+
+    def request(self, path: str, headers: dict) -> tuple[int, str | None, bytes]:
+        for attempt in (1, 2):  # a kept-alive connection the server closed meanwhile is opened again, once
+            conn = self.connection(fresh=attempt == 2)
+            try:
+                conn.request("GET", path, headers=headers)
+                response = conn.getresponse()
+                return response.status, response.getheader("Location"), response.read()
+            except (http.client.RemoteDisconnected, ConnectionResetError, BrokenPipeError, http.client.CannotSendRequest):
+                conn.close()
+                if attempt == 2:
+                    raise
+        raise AssertionError("unreachable")
+
+
+def gh_auth_token() -> str | None:
+    try:
+        result = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True)
+    except FileNotFoundError:
+        return None
+    return result.stdout.strip() or None if result.returncode == 0 else None
+
+
 def fetch_artifact(source: dict, api: Callable[..., bytes] = gh) -> list[Candidate]:
     repo, name, branch = source["repo"], source["name"], source["branch"]
     listing = json.loads(api(f"repos/{repo}/actions/artifacts?name={name}&per_page=50"))
@@ -143,34 +223,71 @@ def fetch_artifact(source: dict, api: Callable[..., bytes] = gh) -> list[Candida
     return [Candidate(f"https://github.com/{repo}/actions/runs/{newest['workflow_run']['id']}", archive.read("metrics.json"))]
 
 
-def fetch_releases(source: dict, api: Callable[..., bytes] = gh) -> list[Candidate]:
+class Listings:
+    """Each repository's releases, listed once (or the error listing them raised), shared by both stages."""
+
+    def __init__(self, api: Callable[..., bytes]):
+        self.api, self.lock, self.found = api, threading.Lock(), {}
+
+    def get(self, repo: str) -> list[dict]:
+        with self.lock:
+            future = self.found.get(repo)
+            if future is None:
+                future = self.found[repo] = Future()
+                owner = True
+            else:
+                owner = False
+        if owner:
+            try:
+                future.set_result(all_releases(self.api, repo))
+            except Exception as error:  # noqa: BLE001 (handed to whoever asks, as a listing of their own would raise it)
+                future.set_exception(error)
+        return future.result()
+
+
+def fetch_releases(source: dict, api: Callable[..., bytes], listings: Listings, pool: ThreadPoolExecutor) -> list[Candidate]:
+    """The newest `releases` releases' metrics.json assets, from the shared listing, downloaded side by side."""
     repo = source["repo"]
-    releases = json.loads(api(f"repos/{repo}/releases?per_page={int(source.get('releases', 10))}"))
-    found = []
-    for release in releases:
-        for asset in release.get("assets", []):
-            if asset["name"] == "metrics.json":
-                content = api("-H", "Accept: application/octet-stream", f"repos/{repo}/releases/assets/{asset['id']}")
-                found.append(Candidate(asset["browser_download_url"], content))
-    return found
+    releases = listings.get(repo)[: int(source.get("releases", 10))]
+    assets = [a for r in releases for a in r.get("assets", []) if a["name"] == "metrics.json"]
+    futures = [pool.submit(api, "-H", "Accept: application/octet-stream", f"repos/{repo}/releases/assets/{a['id']}") for a in assets]
+    return [Candidate(a["browser_download_url"], f.result()) for a, f in zip(assets, futures)]
 
 
-FETCHERS = {"artifact": fetch_artifact, "release": fetch_releases}
+KINDS = ("artifact", "release")  # what a source in sources.toml can be
 
 
 # --- validation ---------------------------------------------------------------------------------------------------
 
 
-def check_schema(data: dict) -> str | None:
-    """None when the file passes the schema, else check-jsonschema's message."""
+def check_schemas(datas: list[dict]) -> list[str | None]:
+    """Per file: None when it passes the schema, else its errors. One check-jsonschema process for all of them."""
+    if not datas:
+        return []
     command = shlex.split(os.environ.get("CHECK", "uvx check-jsonschema@0.40.0"))
-    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
-        json.dump(data, f)
-    try:
-        result = subprocess.run([*command, "--schemafile", str(SCHEMA), f.name], capture_output=True, text=True)
-    finally:
-        os.unlink(f.name)
-    return None if result.returncode == 0 else (result.stdout + result.stderr).strip()
+    with tempfile.TemporaryDirectory() as tmp:
+        files = []
+        for i, data in enumerate(datas):
+            path = Path(tmp) / f"{i}.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            files.append(str(path))
+        result = subprocess.run([*command, "--schemafile", str(SCHEMA), *files], capture_output=True, text=True)
+    if result.returncode == 0:
+        return [None] * len(datas)
+    output = (result.stdout + result.stderr).strip()
+    found: list[list[str]] = [[] for _ in datas]
+    for line in output.splitlines():
+        for i, name in enumerate(files):
+            if line.strip().startswith(name + "::"):
+                found[i].append(line.strip().replace(name, f"<file {i}>"))
+    if not any(found):  # the check itself failed: then no file can count as valid
+        return [output or f"check-jsonschema exited {result.returncode}"] * len(datas)
+    return ["\n".join(lines) if lines else None for lines in found]
+
+
+def check_schema(data: dict) -> str | None:
+    """None when the file passes the schema, else its errors: check_schemas for one file."""
+    return check_schemas([data])[0]
 
 
 def problems(data: object, repo: str, schema: Callable[[dict], str | None] = check_schema) -> list[str]:
@@ -803,103 +920,165 @@ def advisories_status(
     return doc, unreadable
 
 
-def collect(
-    sources: list[dict],
-    history: Path,
-    fetchers: dict[str, Callable[[dict], list[Candidate]]] = FETCHERS,
-    schema: Callable[[dict], str | None] = check_schema,
-    api: Callable[..., bytes] = gh,
-    now: datetime | None = None,
-    osv: Callable[..., dict] = osv_api,
-    clock: Callable[[], float] = time.monotonic,
-) -> Report:
-    report = Report()
-    now = now or datetime.now(timezone.utc)
-    for source in sources:
-        repo = source["repo"]
-        started = clock()
-        try:
-            _fetch_and_store(source, history, fetchers, schema, report)
-        finally:
-            report.timings.setdefault(repo, {})["metrics"] = round(clock() - started, 2)
-    history.mkdir(parents=True, exist_ok=True)
-    write_latest(history)
-    vulns: dict[str, dict] = {}  # each advisory fetched from OSV in this run, shared by the sources
-    for source in sources:
-        repo = source["repo"]
-        started = clock()
-        try:
-            _statuses(source, history, api, now, osv, vulns, report)
-        finally:
-            report.timings.setdefault(repo, {})["status"] = round(clock() - started, 2)
-    return report
+IO_WORKERS = 16  # leaf calls only (downloads, advisories), so a task never waits on another in the same pool
 
 
-def _fetch_and_store(source: dict, history: Path, fetchers: dict[str, Callable[[dict], list[Candidate]]],
-                     schema: Callable[[dict], str | None], report: Report) -> None:
-    """Fetch one source's metrics.json files and store each new, valid one."""
-    repo = source["repo"]
-    try:
-        candidates = fetchers[source["kind"]](source)
-    except Exception as error:  # one unreadable source must not stop the others
-        report.errors.append(f"{repo}: could not fetch: {error}")
-        return
-    if not candidates:
-        report.empty.append(repo)
-        return
-    for candidate in candidates:
-        try:
-            data = json.loads(candidate.content)
-        except ValueError as error:
-            report.invalid.append(f"{candidate.origin}: not JSON: {error}")
-            continue
-        found = problems(data, repo, schema)
-        if found:
-            report.invalid.append(f"{candidate.origin}: " + "; ".join(found))
-            continue
-        path = target(history, data)
-        label = path.relative_to(history).as_posix()
-        if path.exists():
-            report.already.append(label)
-            continue
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-        report.stored.append(label)
+class PrefetchingOsv:
+    """OSV, fetching every advisory a querybatch names right away, side by side; advisories_status then asks for each in turn."""
+
+    def __init__(self, osv: Callable[..., dict], pool: ThreadPoolExecutor):
+        self.osv, self.pool, self.lock, self.pending = osv, pool, threading.Lock(), {}
+
+    def path(self, vuln_id: str) -> str:
+        return f"/v1/vulns/{urllib.parse.quote(vuln_id, safe='')}"
+
+    def __call__(self, path: str, body: dict | None = None) -> dict:
+        if body is not None:
+            answer = self.osv(path, body)
+            with self.lock:
+                for result in answer.get("results", []):
+                    for v in result.get("vulns") or []:
+                        if self.path(v["id"]) not in self.pending:
+                            self.pending[self.path(v["id"])] = self.pool.submit(self.osv, self.path(v["id"]))
+            return answer
+        with self.lock:
+            future = self.pending.get(path)
+        return future.result() if future else self.osv(path)
 
 
-def _statuses(source: dict, history: Path, api: Callable[..., bytes], now: datetime, osv: Callable[..., dict],
-              vulns: dict[str, dict], report: Report) -> None:
+def check_source(source: dict, history: Path, api, osv, vulns: dict, now: datetime, listings: Listings) -> Report:
     """Write one source's releases.json, deliveries.json and advisories.json."""
+    report = Report()
     repo = source["repo"]
     try:
-        releases = published_releases(api, repo)
-        shared: dict[str, Lookups] = {}  # one set of path and commit lookups per source, for both statuses
+        releases = [r for r in listings.get(repo) if not r.get("draft")]
+        shared: dict[str, Lookups] = {}
         status = release_status(source, history, api, now, releases, shared)
-    except Exception as error:  # the old releases.json stays, and the other sources go on
-        report.errors.append(f"{repo}: could not read releases: {error}")
-        return
+    except Exception as error:  # noqa: BLE001
+        report.errors.append(f"{repo}: could not read releases: {error}")  # the old releases.json stays
+        return report
     (history / repo).mkdir(parents=True, exist_ok=True)
     (history / repo / "releases.json").write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
     report.releases[repo] = status
     try:
         delivered = deliveries_status(source, history, releases, status["branch"], api, now, shared)
-    except Exception as error:  # the old deliveries.json stays, and the page shows how old it is
-        report.errors.append(f"{repo}: could not read its delivery history: {error}")
+    except Exception as error:  # noqa: BLE001
+        report.errors.append(f"{repo}: could not read its delivery history: {error}")  # the old file stays
     else:
         (history / repo / "deliveries.json").write_text(json.dumps(delivered, indent=2) + "\n", encoding="utf-8")
         report.deliveries[repo] = delivered
     try:
         doc, unreadable = advisories_status(source, history, status, releases, api, osv, vulns, now)
-    except Exception as error:  # the old advisories.json stays: the page shows how old it is
+    except Exception as error:  # noqa: BLE001
         report.errors.append(f"{repo}: could not check advisories: {error}")
-        return
+        return report
     report.errors += unreadable
     path = history / repo / "advisories.json"
     if doc is None:
         path.unlink(missing_ok=True)  # no release of it carries an SBOM (any more): the page shows metrics.json's count
-        return
-    path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
-    report.advisories[repo] = doc
+    else:
+        path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+        report.advisories[repo] = doc
+    return report
+
+
+def collect(
+    sources: list[dict],
+    history: Path,
+    fetchers: dict[str, Callable[[dict], list[Candidate]]] | None = None,
+    schema: Callable[[dict], str | None] | None = None,
+    api: Callable[..., bytes] | None = None,
+    now: datetime | None = None,
+    osv: Callable[..., dict] = osv_api,
+    clock: Callable[[], float] = time.monotonic,
+    *,
+    schemas: Callable[[list[dict]], list[str | None]] = check_schemas,
+) -> Report:
+    """One collection. `fetchers` (by kind) and `schema` (per file) replace the fetching and the schema check, for tests."""
+    report = Report()
+    now = now or datetime.now(timezone.utc)
+    api = api or GitHub()
+    if schema is not None:
+        schemas = lambda datas: [schema(d) for d in datas]  # noqa: E731
+    listings = Listings(api)
+    with ThreadPoolExecutor(IO_WORKERS) as pool, ThreadPoolExecutor(max(1, len(sources))) as per_source:
+        def fetch(source: dict) -> list[Candidate]:
+            started = clock()
+            try:
+                if fetchers is not None:
+                    return fetchers[source["kind"]](source)
+                if source["kind"] == "release":
+                    return fetch_releases(source, api, listings, pool)
+                return fetch_artifact(source, api)
+            finally:
+                fetching[id(source)] = clock() - started
+
+        fetching: dict[int, float] = {}  # the time each source's fetch took, beside the others
+        fetched = [per_source.submit(fetch, s) for s in sources]
+        parsed: list[tuple[str, Candidate, object]] = []  # (repo, candidate, its JSON or why it is none)
+        for source, future in zip(sources, fetched):
+            try:
+                candidates = future.result()
+            except Exception as error:  # noqa: BLE001 (one unreadable source must not stop the others)
+                report.errors.append(f"{source['repo']}: could not fetch: {error}")
+                continue
+            if not candidates:
+                report.empty.append(source["repo"])
+            for candidate in candidates:
+                try:
+                    parsed.append((source["repo"], candidate, json.loads(candidate.content)))
+                except ValueError as error:
+                    parsed.append((source["repo"], candidate, ValueError(f"not JSON: {error}")))
+        validating = clock()
+        objects = [data for _, _, data in parsed if isinstance(data, dict)]
+        verdicts = dict(zip(map(id, objects), schemas(objects)))
+        for repo, candidate, data in parsed:
+            if isinstance(data, ValueError):
+                report.invalid.append(f"{candidate.origin}: {data}")
+                continue
+            found = problems(data, repo, lambda d: verdicts[id(d)])
+            if found:
+                report.invalid.append(f"{candidate.origin}: " + "; ".join(found))
+                continue
+            path = target(history, data)
+            label = path.relative_to(history).as_posix()
+            if path.exists():
+                report.already.append(label)
+                continue
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+            report.stored.append(label)
+        # A source's metrics time: its own fetch, beside the others, and its share of the one schema check and storing.
+        shared = (clock() - validating) / max(1, len(sources))
+        for source in sources:
+            report.timings.setdefault(source["repo"], {})["metrics"] = round(fetching.get(id(source), 0.0) + shared, 2)
+        history.mkdir(parents=True, exist_ok=True)
+        write_latest(history)
+
+        # Sources of one repository run in their order, as one later one reads what an earlier one wrote.
+        groups: dict[str, list[int]] = {}
+        for i, source in enumerate(sources):
+            groups.setdefault(source["repo"], []).append(i)
+        # Each source keeps its own advisory cache, which advisories_status reads while it adds to it; PrefetchingOsv asks
+        # OSV for each advisory once per run, across sources.
+        prefetching = PrefetchingOsv(osv, pool)
+
+        def run_group(members: list[int]) -> list[tuple[int, Report, float]]:
+            done = []
+            for i in members:
+                started = clock()
+                part = check_source(sources[i], history, api, prefetching, {}, now, listings)
+                done.append((i, part, clock() - started))
+            return done
+        outcomes = sorted((pair for f in [per_source.submit(run_group, m) for m in groups.values()] for pair in f.result()),
+                          key=lambda pair: pair[0])
+    for i, part, took in outcomes:
+        report.timings.setdefault(sources[i]["repo"], {})["status"] = round(took, 2)
+        report.errors += part.errors
+        report.releases.update(part.releases)
+        report.deliveries.update(part.deliveries)
+        report.advisories.update(part.advisories)
+    return report
 
 
 def run_record(started: datetime, finished: datetime, timings: dict[str, dict[str, float]],
@@ -968,15 +1147,14 @@ def summary(report: Report) -> str:
 def main() -> int:
     sources = tomllib.loads((ROOT / "sources.toml").read_text(encoding="utf-8"))["source"]
     for source in sources:
-        if source.get("kind") not in FETCHERS:
+        if source.get("kind") not in KINDS:
             print(f"sources.toml: {source.get('repo')}: unknown kind {source.get('kind')!r}", file=sys.stderr)
             return 2
     history = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "history"
     (history / RUN_FILE).unlink(missing_ok=True)  # a run that crashes must not leave the last run's timing behind
     started = datetime.now(timezone.utc)
     report = collect(sources, history)
-    finished = datetime.now(timezone.utc)
-    record = run_record(started, finished, report.timings, os.environ)
+    record = run_record(started, datetime.now(timezone.utc), report.timings, os.environ)
     (history / RUN_FILE).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     text = summary(report)
     print(text)

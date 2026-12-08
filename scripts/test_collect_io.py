@@ -1,7 +1,5 @@
-"""Tests for scripts/collect_fast.py: it must write what collect.py writes. Standard library only.
-
-The differential scenarios (collector/parity/scenarios.py) compare it with collect.py over many more cases; these
-cover its own I/O: the batched schema check, the HTTP client and the run against a fake GitHub.
+"""Tests for scripts/collect.py's I/O: a run against a fake GitHub through the real fetching, the batched schema
+check and the HTTP client. Standard library only. test_collect.py covers the decisions.
 """
 
 import json
@@ -15,20 +13,9 @@ from pathlib import Path
 from unittest import mock
 
 import collect
-import collect_fast
 from test_collect import HIGH, NOW, FakeOsv, GhWithSboms, measurement, sbom, sha, vuln
 
 REPO = "jan-ru/cap-tools"
-
-
-class Gh(GhWithSboms):
-    """GhWithSboms that also answers collect.py's metrics listing (`per_page` without `page`)."""
-
-    def __call__(self, *args):
-        endpoint = args[-1]
-        if endpoint.startswith(f"repos/{REPO}/releases?") and "&page=" not in endpoint:
-            return json.dumps(self.releases[: int(endpoint.split("per_page=")[1])]).encode()
-        return super().__call__(*args)
 
 
 def release(tag, published_at, *assets):
@@ -38,7 +25,7 @@ def release(tag, published_at, *assets):
 
 def fake_gh():
     at = lambda tag, n, **over: json.dumps(measurement(ref=f"refs/tags/{tag}", commit=sha(900 + n), **over)).encode()  # noqa: E731
-    return Gh(repo=REPO, releases=[release("v2", "2026-11-18T00:00:00Z", (2, "metrics.json"), (7, "sbom.cdx.json")),
+    return GhWithSboms(repo=REPO, releases=[release("v2", "2026-11-18T00:00:00Z", (2, "metrics.json"), (7, "sbom.cdx.json")),
                                    release("v1", "2026-11-10T00:00:00Z", (1, "metrics.json"), (3, "metrics.json"))],
               sboms={1: at("v1", 1, packages=[{"name": "edu"}]), 2: at("v2", 2, packages=[{"name": "edu"}]),
                      3: json.dumps(measurement(repo="jan-ru/other")).encode(), 7: sbom("pkg:pypi/a@1.0")},
@@ -46,29 +33,24 @@ def fake_gh():
               unreleased={"v2": [sha(3)]}, files={sha(1): ["edu/x"], sha(2): ["docs/y"], sha(3): ["edu/z"]}, paths={"edu"})
 
 
-def files(root: Path) -> dict[str, bytes]:
-    return {p.relative_to(root).as_posix(): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
-
-
-class SameFilesAsCollect(unittest.TestCase):
-    def test_a_run_writes_the_same_files_summary_and_errors(self):
+class Run(unittest.TestCase):
+    def test_a_run_over_a_fake_github_stores_checks_and_times_each_source(self):
         sources = [{"repo": REPO, "kind": "release", "releases": 10}]
         db = {"pkg:pypi/a@1.0": [vuln("GHSA-1", aliases=["CVE-1"], vector=HIGH), vuln("CVE-1")]}
         with tempfile.TemporaryDirectory() as tmp:
-            slow, fast = Path(tmp) / "slow", Path(tmp) / "fast"
-            gh = fake_gh()
-            fetchers = {"release": lambda s: collect.fetch_releases(s, gh)}
-            expected = collect.collect(sources, slow, fetchers, lambda _d: None, api=gh, now=NOW, osv=FakeOsv(db))
-            got = collect_fast.collect(sources, fast, fake_gh(), FakeOsv(db), NOW, schemas=lambda ds: [None] * len(ds))
-            self.assertEqual(files(fast), files(slow))
-            self.assertEqual(collect.summary(got), collect.summary(expected))
-            self.assertIn("counted", json.loads((fast / REPO / "releases.json").read_text())["releases"][0])
-            self.assertEqual(len(got.invalid), 1)
-            self.assertEqual(list(got.timings), list(expected.timings))
-            self.assertEqual(sorted(got.timings[REPO]), ["metrics", "status"])
+            history = Path(tmp)
+            report = collect.collect(sources, history, api=fake_gh(), osv=FakeOsv(db), now=NOW, schemas=lambda ds: [None] * len(ds))
+            self.assertEqual(report.errors, [])
+            self.assertEqual(len(report.stored), 2)  # v1's and v2's own files
+            self.assertEqual(len(report.invalid), 1)  # v1's file of jan-ru/other
+            self.assertIn("counted", json.loads((history / REPO / "releases.json").read_text())["releases"][0])
+            advisories = json.loads((history / REPO / "advisories.json").read_text())
+            self.assertEqual(len(advisories["releases"][0]["advisories"]), 1)  # GHSA-1 and its alias CVE-1 are one
+            self.assertTrue((history / "latest.json").exists())
+            self.assertEqual(sorted(report.timings[REPO]), ["metrics", "status"])
 
     def test_a_source_that_cannot_be_listed_fails_both_stages_and_not_the_others(self):
-        class Broken(Gh):
+        class Broken(GhWithSboms):
             def __call__(self, *args):
                 if args[-1].startswith("repos/jan-ru/broken/"):
                     raise collect.GhError(1, ["gh", "api", args[-1]], b"", b"gh: Server Error (HTTP 500)")
@@ -76,7 +58,8 @@ class SameFilesAsCollect(unittest.TestCase):
 
         sources = [{"repo": "jan-ru/broken", "kind": "release"}, {"repo": REPO, "kind": "release"}]
         with tempfile.TemporaryDirectory() as tmp:
-            report = collect_fast.collect(sources, Path(tmp), Broken(repo=REPO, releases=[]), FakeOsv(), NOW, schemas=lambda ds: [None] * len(ds))
+            report = collect.collect(sources, Path(tmp), api=Broken(repo=REPO, releases=[]), osv=FakeOsv(), now=NOW,
+                                     schemas=lambda ds: [None] * len(ds))
         self.assertEqual([e.split(": ")[1] for e in report.errors], ["could not fetch", "could not read releases"])
         self.assertEqual(report.empty, [REPO])
 
@@ -95,7 +78,7 @@ sys.exit(1 if bad else 0)
             f.write(script)
         try:
             with mock.patch.dict(os.environ, {"CHECK": f"{sys.executable} {f.name}"}):
-                return collect_fast.check_schemas(datas)
+                return collect.check_schemas(datas)
         finally:
             os.unlink(f.name)
 
@@ -140,7 +123,7 @@ class Client(unittest.TestCase):
     def setUpClass(cls):
         cls.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
-        cls.gh = collect_fast.GitHub(token="t0ken", base=f"http://127.0.0.1:{cls.server.server_port}")
+        cls.gh = collect.GitHub(token="t0ken", base=f"http://127.0.0.1:{cls.server.server_port}")
 
     @classmethod
     def tearDownClass(cls):
