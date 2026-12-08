@@ -90,8 +90,8 @@ def normalize(citation: str) -> str:
 def tests(entry: Mapping) -> list[dict]:
     """Every test of a repository, cited or not, with the statements citing it.
 
-    The index may list only uncited tests to stay small (the open size question of #42), so the cited ones are also
-    taken from the statements: the result is the same either way.
+    Version 2 of the index lists only the uncited tests, by file (ADR-0019), and version 1 every test (ADR-0017); the
+    cited ones are taken from the statements, so the result is the same either way.
     """
     cited: dict[str, list[dict]] = {}
     for spec in entry.get("specs", []):
@@ -99,7 +99,8 @@ def tests(entry: Mapping) -> list[dict]:
             for test in statement["tests"]:
                 cited.setdefault(normalize(test), []).append(
                     {"spec": spec["path"], "line": statement["line"], "text": statement["text"]})
-    listed = {t["id"] for t in entry.get("tests", [])}
+    listed = {t["id"] for t in entry.get("tests", [])} | {
+        f"{file}::{names}" for file, rows in entry.get("uncited_tests", {}).items() for names in rows}
     ids = sorted(listed | cited.keys())
     return [{"id": i, "cited": i in cited, "cited_by": cited.get(i, [])} for i in ids]
 

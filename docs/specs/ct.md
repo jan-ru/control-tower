@@ -52,8 +52,9 @@ ct ... --json                                  # the same answer as JSON
   `scripts/test_ct.py::Show::test_a_feature_shows_its_modules_and_the_tests_its_spec_cites_a_parametrized_case_as_its_test`
 - A test shows whether it is cited and the statements that cite it.
   `scripts/test_ct.py::Show::test_a_test_shows_the_statements_that_cite_it`
-- The answers are the same whether the index lists every test or only the uncited ones.
-  `scripts/test_ct.py::Show::test_the_answers_are_the_same_when_the_index_lists_only_uncited_tests`
+- The answers are the same from an index that lists every test (version 1) or only the uncited ones by file
+  (version 2, ADR-0019).
+  `scripts/test_ct.py::Show::test_the_answers_are_the_same_from_an_index_listing_every_test_or_only_the_uncited_ones_by_file`
 - `repos` lists every repository with its metrics and any read error.
   `scripts/test_ct.py::Lists::test_repos_lists_every_repository_with_its_metrics_and_any_read_error`
 - `features` filters by repository and by whether a feature has a spec.

@@ -159,11 +159,11 @@ class Repo(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             return index.index_repo(Path(tmp), write(Path(tmp), REPO))
 
-    def test_features_specs_and_tests_are_joined_and_a_parametrized_citation_cites_its_test(self):
+    def test_only_uncited_tests_are_listed_by_file_and_a_parametrized_citation_cites_its_test(self):
         entry = self.entry()
         self.assertEqual(entry["check_errors"], [])
-        self.assertEqual(entry["tests"], [{"id": "pkgs/a/tests/test_parse.py::TestParse::test_reads", "cited": True},
-                                          {"id": "pkgs/a/tests/test_parse.py::TestParse::test_writes", "cited": False}])
+        self.assertEqual(entry["uncited_tests"], {"pkgs/a/tests/test_parse.py": ["TestParse::test_writes"]})
+        self.assertNotIn("tests", entry)
         statements = entry["specs"][0]["statements"]
         self.assertEqual([(s["line"], s["untested"], len(s["tests"])) for s in statements], [(5, False, 1), (7, True, 0)])
         self.assertEqual(entry["specs"][0]["features"], ["parser"])
@@ -212,7 +212,7 @@ class Build(unittest.TestCase):
     def test_each_repository_is_indexed_at_its_default_branch_head_with_totals(self):
         with tempfile.TemporaryDirectory() as tmp:
             data = index.build(["jan-ru/a", "jan-ru/b"], Path(tmp), self.api(set()), NOW)
-        self.assertEqual((data["version"], data["generated_at"]), (1, "2026-12-08T06:30:00Z"))
+        self.assertEqual((data["version"], data["generated_at"]), (2, "2026-12-08T06:30:00Z"))
         a = data["repos"]["jan-ru/a"]
         self.assertEqual((a["branch"], a["commit"], a["checked_at"]), ("main", SHA, "2026-12-08T06:30:00Z"))
         self.assertEqual(data["metrics"]["tests"], 4)

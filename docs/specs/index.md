@@ -2,7 +2,8 @@
 
 - **Date:** 2026-12-08
 - **Status:** first layer of #42; the CLI and the GUI that read it come later
-- **Decision record:** [ADR-0017](../adr/0017-cross-repo-index.md)
+- **Decision records:** [ADR-0017](../adr/0017-cross-repo-index.md), and
+  [ADR-0019](../adr/0019-index-lists-only-uncited-tests.md) (proposed: only uncited tests, by file)
 - **Code:** [`scripts/index.py`](../../scripts/index.py), tests in [`scripts/test_index.py`](../../scripts/test_index.py);
   run in [`collect.yml`](../../.github/workflows/collect.yml) after `dependencies.py`
 
@@ -15,7 +16,7 @@ without a spec, statements without a test, tests no spec cites.
 ## The file: `index.json` on `history`
 
 ```json
-{"version": 1, "generated_at": "…", "metrics": {…totals…},
+{"version": 2, "generated_at": "…", "metrics": {…totals…},
  "repos": {"jan-ru/finance-tools": {
    "checked_at": "…", "branch": "main", "commit": "<sha>",
    "registry": true, "check_errors": [],
@@ -26,7 +27,7 @@ without a spec, statements without a test, tests no spec cites.
                  "home": {"kind": "package", "path": "fintran"}}],
    "specs": [{"path": "fintran/spec/camt053.md", "features": ["camt053-reader"],
               "statements": [{"line": 12, "text": "…", "tests": ["fintran/tests/…::test_x"], "untested": false}]}],
-   "tests": [{"id": "fintran/tests/…::test_x", "cited": true}],
+   "uncited_tests": {"fintran/tests/readers/test_mt940.py": ["TestHeader::test_y", "test_z"]},
    "metrics": {"features": 49, "features_with_spec": 5, "features_without_spec": 44, "specs": 5, "statements": 98,
                "statements_citing_tests": 98, "statements_untested": 0, "tests": 14572, "tests_cited": 322,
                "tests_uncited": 14250}}}}
@@ -70,8 +71,9 @@ without a spec, statements without a test, tests no spec cites.
   `features.py` resolves a citation; `test.describe` is a group, and a `.todo` is not a test.
   `scripts/test_index.py::Tests::test_javascript_tests_are_titles_under_their_describes_and_todos_are_left_out`
 - Each spec's statements are listed with the test ids they cite, and marked `untested` when they say so; a test is
-  cited when a statement names it, a pytest `[case]` suffix naming the same test.
-  `scripts/test_index.py::Repo::test_features_specs_and_tests_are_joined_and_a_parametrized_citation_cites_its_test`
+  cited when a statement names it, a pytest `[case]` suffix naming the same test. Only the tests no statement cites
+  are listed, by file, each by its names after the path; a cited test is known from the statement that cites it.
+  `scripts/test_index.py::Repo::test_only_uncited_tests_are_listed_by_file_and_a_parametrized_citation_cites_its_test`
 - The metrics count features with and without a spec, specs, statements with and without a test, and tests cited and
   not cited.
   `scripts/test_index.py::Repo::test_the_metrics_count_features_statements_and_tests`
