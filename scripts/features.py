@@ -1,0 +1,376 @@
+"""Check the feature registry (docs/adr/0016-feature-registry.md): every tracked file belongs to a feature, and every
+statement in a feature's spec cites a test that exists.
+
+`features.toml` at the repository root lists the features. Each has an `id`, a `name`, the globs of the files it owns
+(`code`) and, optionally, the path of its `spec`. `ignore` lists the globs that are not code (documentation, for
+instance), so they need no owner. A spec's statements are the top-level bullets of its `## Behaviour` section; each
+ends in one or more test ids in backticks:
+
+    - A component without a versioned purl is counted as not checked.
+      `scripts/test_collect.py::Sbom::test_a_component_without_a_versioned_purl_is_not_checked_and_counted`
+
+A test id is the test file's path from the repository root, then each enclosing name, joined by `::`: pytest's node id
+for Python (unittest classes and methods resolve the same way), and the `describe` and `it`/`test` titles for Vitest
+and Jest. Each is resolved without running anything: Python by its AST, JavaScript and TypeScript by a scan of the
+title strings and the parentheses that enclose them.
+
+Fails (exit 1) on: a tracked file no feature owns and no `ignore` glob matches; a citation that does not resolve; a
+registry that is malformed, names a missing spec, or has a glob that matches nothing. Reports, without failing:
+features without a spec, and statements without a citation (a statement may say `untested`, as ADR-131 in
+finance-tools writes it, and still counts as one).
+
+Usage: python3 scripts/features.py [--json] [--root DIR]
+
+Standard library only, Python 3.14+ (3.13 works: `PurePosixPath.full_match`).
+"""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import json
+import re
+import subprocess
+import sys
+import tomllib
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass, field
+from pathlib import Path, PurePosixPath
+
+REGISTRY = "features.toml"
+BEHAVIOUR = "## Behaviour"
+_ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+_FEATURE_KEYS = {"id", "name", "code", "spec"}
+_TOP_KEYS = {"ignore", "feature"}
+#: A code span that is a test id: a file path with an extension, then at least one `::name`.
+_CITATION = re.compile(r"`([\w./-]+\.[A-Za-z]+)::([^`]+)`")
+_PYTHON = {".py"}
+_JAVASCRIPT = {".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts"}
+
+
+@dataclass(frozen=True)
+class Feature:
+    id: str
+    name: str
+    code: tuple[str, ...]
+    spec: str | None
+
+
+@dataclass(frozen=True)
+class Statement:
+    spec: str
+    line: int
+    text: str
+    citations: tuple[str, ...]
+
+
+@dataclass
+class Result:
+    errors: list[str] = field(default_factory=list)
+    features: list[dict] = field(default_factory=list)
+    without_spec: list[str] = field(default_factory=list)
+    uncited: list[dict] = field(default_factory=list)
+
+
+# --- the registry -----------------------------------------------------------------------------------------------------
+
+
+def load(text: str) -> tuple[list[Feature], tuple[str, ...], list[str]]:
+    """The features and the ignore globs of a `features.toml`, and what is wrong with it."""
+    try:
+        data = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as err:
+        return [], (), [f"{REGISTRY} does not parse: {err}"]
+    errors = [f"{REGISTRY}: unknown key {key!r}" for key in sorted(set(data) - _TOP_KEYS)]
+    ignore = data.get("ignore", [])
+    if not _strings(ignore):
+        errors.append(f"{REGISTRY}: ignore must be a list of globs")
+        ignore = []
+    features: list[Feature] = []
+    seen: set[str] = set()
+    for number, entry in enumerate(data.get("feature", []), start=1):
+        where = f"{REGISTRY}: feature {number}"
+        if not isinstance(entry, dict):
+            errors.append(f"{where} is not a table")
+            continue
+        errors += [f"{where}: unknown key {key!r}" for key in sorted(set(entry) - _FEATURE_KEYS)]
+        fid, name, code, spec = entry.get("id"), entry.get("name"), entry.get("code"), entry.get("spec")
+        if not isinstance(fid, str) or not _ID.fullmatch(fid):
+            errors.append(f"{where}: id must be lowercase words joined by hyphens")
+            continue
+        where = f"{REGISTRY}: {fid}"
+        if fid in seen:
+            errors.append(f"{where}: id used twice")
+        seen.add(fid)
+        if not isinstance(name, str) or not name.strip():
+            errors.append(f"{where}: name is missing")
+        if not _strings(code) or not code:
+            errors.append(f"{where}: code must be a non-empty list of globs")
+            code = []
+        if spec is not None and not isinstance(spec, str):
+            errors.append(f"{where}: spec must be a path")
+            spec = None
+        features.append(Feature(fid, name if isinstance(name, str) else "", tuple(code), spec))
+    return features, tuple(ignore), errors
+
+
+def _strings(value: object) -> bool:
+    return isinstance(value, list) and all(isinstance(item, str) for item in value)
+
+
+def matches(path: str, glob: str) -> bool:
+    """Whether a repository-relative *path* matches *glob*; `**` spans directories."""
+    return PurePosixPath(path).full_match(glob)
+
+
+def ownership(files: Iterable[str], features: Sequence[Feature], ignore: Sequence[str]) -> list[str]:
+    """The errors of ownership: files no feature owns, and globs that match no file."""
+    files = sorted(files)
+    errors = [
+        f"{path}: owned by no feature (add it to a feature's code in {REGISTRY}, or to ignore)"
+        for path in files
+        if not any(matches(path, g) for g in ignore) and not any(matches(path, g) for f in features for g in f.code)
+    ]
+    for feature in features:
+        errors += [
+            f"{REGISTRY}: {feature.id}: {glob!r} matches no tracked file"
+            for glob in feature.code
+            if not any(matches(path, glob) for path in files)
+        ]
+    errors += [f"{REGISTRY}: ignore {glob!r} matches no tracked file" for glob in ignore if not any(matches(p, glob) for p in files)]
+    return errors
+
+
+# --- specs ------------------------------------------------------------------------------------------------------------
+
+
+def statements(spec: str, text: str) -> list[Statement]:
+    """The top-level bullets of the `## Behaviour` section of *text*, with their citations.
+
+    The section runs to the next `## ` heading; its `###` subsections are part of it. A bullet's continuation lines are
+    indented; nested bullets belong to the bullet above them.
+    """
+    found: list[tuple[int, list[str]]] = []
+    inside = open_bullet = False
+    for number, line in enumerate(text.splitlines(), start=1):
+        if line.startswith("## "):
+            inside = line.rstrip() == BEHAVIOUR
+            open_bullet = False
+        elif inside and line.startswith("- "):
+            found.append((number, [line[2:].strip()]))
+            open_bullet = True
+        elif inside and open_bullet and line.startswith("  ") and line.strip():
+            found[-1][1].append(line.strip())
+        else:
+            open_bullet = False
+    result = []
+    for number, lines in found:
+        joined = " ".join(lines)
+        cites = tuple(f"{m.group(1)}::{m.group(2)}" for m in _CITATION.finditer(joined))
+        result.append(Statement(spec, number, joined, cites))
+    return result
+
+
+def resolve(root: Path, citation: str) -> str | None:
+    """Why *citation* does not name a test, or None when it does."""
+    file, _, rest = citation.partition("::")
+    names = rest.split("::")
+    path = root / file
+    if not path.is_file():
+        return f"{file} does not exist"
+    suffix = PurePosixPath(file).suffix
+    source = path.read_text(encoding="utf-8")
+    if suffix in _PYTHON:
+        return resolve_python(source, names)
+    if suffix in _JAVASCRIPT:
+        return resolve_javascript(source, names)
+    return f"no resolver for {suffix} files"
+
+
+def resolve_python(source: str, names: Sequence[str]) -> str | None:
+    """Why *names* (classes, then a `test_` function) is not a test in *source*, or None."""
+    try:
+        scope: list[ast.stmt] = ast.parse(source).body
+    except SyntaxError as err:
+        return f"does not parse ({err.msg})"
+    names = [n.split("[", 1)[0] for n in names]  # a pytest parametrize suffix names a case of the same test
+    found: ast.stmt | None = None
+    for name in names:
+        found = next((n for n in scope if _defines(n, name)), None)
+        if found is None:
+            return f"{name} not found"
+        scope = found.body  # type: ignore[attr-defined]
+    if not isinstance(found, ast.FunctionDef | ast.AsyncFunctionDef) or not names[-1].startswith("test"):
+        return f"{names[-1]} is not a test function"
+    return None
+
+
+def _defines(node: ast.stmt, name: str) -> bool:
+    return isinstance(node, ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef) and node.name == name
+
+
+# A call to describe/it/test (with modifiers such as `.skip`, `.each`, `.effect`) whose first argument is a string.
+_JS_CALL = re.compile(r"""(?<![\w.$])(describe|suite|it|test)((?:\.\w+)*)\s*\(\s*(["'`])((?:\\.|(?!\3)[^\\\n])*)\3""")
+_GROUPS = {"describe", "suite"}
+
+
+def resolve_javascript(source: str, names: Sequence[str]) -> str | None:
+    """Why *names* (`describe` titles, then an `it`/`test` title) is not a test in *source*, or None.
+
+    Nesting is checked: each title must be called inside the parentheses of the one before it. Titles are compared as
+    written, so a title built at run time (`it.each`'s `%s`, a template with `${}`) does not resolve.
+    """
+    calls = []
+    for match in _JS_CALL.finditer(source):
+        end = _closing_paren(source, source.index("(", match.end(2)))
+        calls.append((match.group(1), _unescape(match.group(4)), match.start(), end))
+    candidates = [(0, len(source))]
+    for depth, name in enumerate(names):
+        last = depth == len(names) - 1
+        kinds = {"it", "test"} if last else _GROUPS
+        candidates = [
+            (start, end)
+            for kind, title, start, end in calls
+            if kind in kinds and title == name and any(lo <= start < hi for lo, hi in candidates)
+        ]
+        if not candidates:
+            what = "test" if last else "describe block"
+            return f"no {what} titled {name!r}" + ("" if depth == 0 else f" inside {names[depth - 1]!r}")
+    return None
+
+
+def _unescape(title: str) -> str:
+    return re.sub(r"\\(.)", r"\1", title)
+
+
+def _closing_paren(source: str, start: int) -> int:
+    """The index after the parenthesis that closes the one at *start*, skipping strings and comments."""
+    depth, i, n = 0, start, len(source)
+    while i < n:
+        char = source[i]
+        if char in "\"'`":
+            i = _string_end(source, i)
+            continue
+        if source.startswith("//", i):
+            i = source.find("\n", i)
+            i = n if i < 0 else i
+            continue
+        if source.startswith("/*", i):
+            i = source.find("*/", i)
+            i = n if i < 0 else i + 2
+            continue
+        if char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth == 0:
+                return i + 1
+        i += 1
+    return n
+
+
+def _string_end(source: str, start: int) -> int:
+    quote, i = source[start], start + 1
+    while i < len(source):
+        if source[i] == "\\":
+            i += 2
+            continue
+        if source[i] == quote:
+            return i + 1
+        if quote == "`" and source.startswith("${", i):
+            i = _closing_brace(source, i + 1)
+            continue
+        i += 1
+    return len(source)
+
+
+def _closing_brace(source: str, start: int) -> int:
+    depth, i = 0, start
+    while i < len(source):
+        if source[i] in "\"'`":
+            i = _string_end(source, i)
+            continue
+        if source[i] == "{":
+            depth += 1
+        elif source[i] == "}":
+            depth -= 1
+            if depth == 0:
+                return i + 1
+        i += 1
+    return len(source)
+
+
+# --- the check --------------------------------------------------------------------------------------------------------
+
+
+def check(root: Path, files: Iterable[str]) -> Result:
+    """Check the registry at *root* against its tracked *files*."""
+    result = Result()
+    registry = root / REGISTRY
+    if not registry.is_file():
+        result.errors.append(f"{REGISTRY} does not exist")
+        return result
+    features, ignore, result.errors = load(registry.read_text(encoding="utf-8"))
+    if result.errors and not features:
+        return result  # nothing to check against; every file would read as an orphan
+    files = sorted(files)
+    result.errors += ownership(files, features, ignore)
+    for feature in features:
+        summary = {"id": feature.id, "name": feature.name, "spec": feature.spec,
+                   "files": [p for p in files if any(matches(p, g) for g in feature.code)],
+                   "statements": 0, "cited": 0}
+        result.features.append(summary)
+        if feature.spec is None:
+            result.without_spec.append(feature.id)
+            continue
+        if not (root / feature.spec).is_file():
+            result.errors.append(f"{REGISTRY}: {feature.id}: spec {feature.spec} does not exist")
+            continue
+        found = statements(feature.spec, (root / feature.spec).read_text(encoding="utf-8"))
+        if not found:
+            result.errors.append(f"{feature.spec}: no statements (top-level bullets under {BEHAVIOUR!r})")
+        for statement in found:
+            for citation in statement.citations:
+                if (why := resolve(root, citation)) is not None:
+                    result.errors.append(f"{statement.spec}:{statement.line}: {citation}: {why}")
+            if not statement.citations:
+                result.uncited.append({"spec": statement.spec, "line": statement.line, "text": statement.text})
+        summary["statements"] = len(found)
+        summary["cited"] = sum(1 for s in found if s.citations)
+    return result
+
+
+def tracked(root: Path) -> list[str]:
+    out = subprocess.run(["git", "ls-files", "-z"], cwd=root, check=True, capture_output=True, text=True).stdout
+    return [p for p in out.split("\0") if p]
+
+
+def render(result: Result) -> str:
+    lines = [f"error: {e}" for e in result.errors]
+    for f in result.features:
+        spec = f"{f['cited']}/{f['statements']} statements cited" if f["spec"] else "no spec"
+        count = len(f["files"])
+        lines.append(f"{f['id']}: {count} file{'' if count == 1 else 's'}, {spec}")
+    lines += [f"note: {s['spec']}:{s['line']}: statement cites no test" for s in result.uncited]
+    if result.without_spec:
+        lines.append(f"note: features without a spec: {', '.join(result.without_spec)}")
+    lines.append("FAIL" if result.errors else "OK")
+    return "\n".join(lines)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--json", action="store_true", help="print the result as JSON")
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent)
+    args = parser.parse_args(argv)
+    result = check(args.root, tracked(args.root))
+    if args.json:
+        print(json.dumps({"ok": not result.errors, "errors": result.errors, "features": result.features,
+                          "without_spec": result.without_spec, "uncited": result.uncited}, indent=2))
+    else:
+        print(render(result))
+    return 1 if result.errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

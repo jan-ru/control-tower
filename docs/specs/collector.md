@@ -126,17 +126,138 @@ Last run recorded (2026-12-08 08:03 UTC): 19.4 s in all; finance-tools' status s
 | GitHub or OSV fails for advisories | that `advisories.json` stays; exit 1 |
 | One SBOM is unreadable | an `error` entry for that release only; exit 1 |
 
-## Tests (no network)
+## Behaviour
 
-`python3 -m unittest discover -s scripts` in `validate.yml`; 110 tests in the two files.
+Each statement cites the tests that prove it (ADR-0016). They run with no network:
+`python3 -m unittest discover -s scripts` in `validate.yml`. Advisories are in [advisory checks](advisory-checks.md),
+SBOMs in [SBOM ingestion](sbom-ingestion.md).
 
-- `test_collect.py`: storing by repo, artifact and commit; no replacement; schema, repo and package-name rejections;
-  one failing source not stopping the others; `latest.json` by instant; timings per phase and `run.json`; the release
-  status, split point, paging, compares and package paths (`Releases`); deliveries; advisories; the fetchers; the real
-  schema against `examples/`.
-- `test_collect_io.py`: a whole run over a fake GitHub served on localhost through the real client; a source that
-  cannot be listed failing both stages and no other; one schema process naming which files fail; the client reusing
-  one connection with the token, reading a 404 as not found and following a download redirect without the token.
+### Fetch, validate and store
+
+- A valid file is stored under its repository, artifact and commit; one that names no artifact under `_repository`.
+  `scripts/test_collect.py::Collect::test_stores_a_valid_file_by_repo_artifact_and_commit`
+  `scripts/test_collect.py::Collect::test_a_named_artifact_gets_its_own_directory`
+- A commit already stored is never replaced.
+  `scripts/test_collect.py::Collect::test_a_commit_already_stored_is_not_replaced`
+- A file that is not JSON, fails the schema, names another repository or repeats a package name is reported, not
+  stored.
+  `scripts/test_collect.py::Collect::test_not_json_is_reported`
+  `scripts/test_collect.py::Collect::test_schema_failure_is_reported_not_stored`
+  `scripts/test_collect.py::Collect::test_a_file_naming_another_repo_is_rejected`
+  `scripts/test_collect.py::Collect::test_duplicate_package_names_are_rejected`
+- All files of a run go to one schema process, which says which files fail; a check that fails without naming a file
+  fails every file.
+  `scripts/test_collect_io.py::SchemaBatch::test_one_process_says_which_files_fail`
+  `scripts/test_collect_io.py::SchemaBatch::test_a_check_that_fails_without_naming_a_file_fails_every_file`
+- The real schema accepts `examples/valid/` and rejects a file from `examples/invalid/`.
+  `scripts/test_collect.py::RealSchema::test_valid_examples_pass_and_an_invalid_one_fails`
+- A source that fails does not stop the others; one that has published nothing yet is not a failure.
+  `scripts/test_collect.py::Collect::test_a_source_that_fails_does_not_stop_the_others`
+  `scripts/test_collect.py::Collect::test_nothing_published_is_not_a_failure`
+- `latest.json` holds one entry per repository and artifact, the newest by `measured_at` compared as instants.
+  `scripts/test_collect.py::Collect::test_latest_compares_instants_not_strings`
+  `scripts/test_collect.py::Collect::test_latest_has_one_entry_per_repo_and_artifact`
+- An `artifact` source takes `metrics.json` from the newest unexpired artifact from its branch; none yet is empty, a
+  zip without the file is an error. A `release` source takes only `metrics.json` assets.
+  `scripts/test_collect.py::Fetchers::test_artifact_takes_the_newest_unexpired_one_from_the_branch`
+  `scripts/test_collect.py::Fetchers::test_no_artifact_yet_is_empty`
+  `scripts/test_collect.py::Fetchers::test_artifact_without_metrics_json_is_an_error`
+  `scripts/test_collect.py::Fetchers::test_releases_take_only_metrics_json_assets`
+
+### Release status (`releases.json`, ADR-0007)
+
+- A release counts for the artifact of the stored file at its tag; for a moved tag the newest stored file decides, by
+  instant; a file that names no artifact counts for the repository.
+  `scripts/test_collect.py::Releases::test_a_release_counts_for_the_artifact_of_the_stored_file_at_its_tag`
+  `scripts/test_collect.py::Releases::test_for_a_moved_tag_the_newest_stored_file_decides_by_instant`
+  `scripts/test_collect.py::Releases::test_a_file_at_the_tag_that_names_no_artifact_counts_for_the_repository_by_its_commits`
+- The newest release per artifact is taken by instant, and drafts are skipped; before any stored file, the newest
+  release is the single repository entry.
+  `scripts/test_collect.py::Releases::test_the_newest_release_per_key_by_instant_and_drafts_are_skipped`
+  `scripts/test_collect.py::Releases::test_before_any_file_the_newest_release_is_the_single_repository_entry`
+- The split point is the oldest release with a stored file, compared as instants, a tie counting as after; releases
+  after it without a file are `missing_metrics`, newest first, and those before it are ignored.
+  `scripts/test_collect.py::Releases::test_the_split_point_is_compared_as_instants_and_a_tie_counts_as_after`
+  `scripts/test_collect.py::Releases::test_the_split_point_is_the_oldest_release_with_a_file_and_edu_before_or_after_finance`
+  `scripts/test_collect.py::Releases::test_a_release_without_a_file_after_the_first_one_is_listed_as_missing_metrics_newest_first`
+  `scripts/test_collect.py::Releases::test_a_release_without_a_file_before_the_first_one_with_a_file_is_ignored`
+  `scripts/test_collect.py::Releases::test_missing_releases_are_sorted_newest_first_by_instant_whatever_order_and_offsets_the_api_gives`
+- Releases are read across all pages; a missing release never costs a compare.
+  `scripts/test_collect.py::Releases::test_the_releases_are_paged_so_an_artifact_is_not_lost_past_the_first_page`
+  `scripts/test_collect.py::Releases::test_a_missing_release_never_costs_a_compare`
+- Commits since a release count only those touching the artifact's package paths, once each; a package that is no
+  path, or a compare that lists fewer commits than `ahead_by`, counts every commit and says so.
+  `scripts/test_collect.py::Releases::test_only_commits_touching_a_package_path_count_and_a_commit_counts_once`
+  `scripts/test_collect.py::Releases::test_a_package_that_is_no_path_falls_back_to_every_commit_and_says_which`
+  `scripts/test_collect.py::Releases::test_a_compare_that_lists_fewer_commits_than_ahead_by_counts_every_commit`
+  `scripts/test_collect.py::Releases::test_another_api_error_is_an_error_and_not_a_fallback`
+- A repository count is one compare call; every unreleased commit is read across compare pages; a compare that never
+  lists anything ends.
+  `scripts/test_collect.py::Releases::test_a_repository_count_is_one_compare_call_however_many_commits`
+  `scripts/test_collect.py::Releases::test_every_unreleased_commit_is_read_across_compare_pages`
+  `scripts/test_collect.py::Releases::test_a_compare_that_never_lists_anything_ends`
+- Tags, branches and package paths are quoted in URLs; a commit's files are fetched once per source.
+  `scripts/test_collect.py::Releases::test_a_tag_and_branch_are_quoted_in_the_compare_url`
+  `scripts/test_collect.py::Releases::test_a_package_path_and_the_branch_are_quoted_when_checked`
+  `scripts/test_collect.py::Releases::test_a_commits_files_are_fetched_once_per_source_for_two_artifacts_at_one_tag`
+- A source whose releases cannot be read keeps its old file, and the others are written.
+  `scripts/test_collect.py::Releases::test_a_source_whose_releases_cannot_be_read_keeps_its_old_file_and_the_others_are_written`
+- No release is an empty list with the branch and the time checked; `releases.json` is not a measurement.
+  `scripts/test_collect.py::Releases::test_no_release_is_an_empty_list_with_the_branch_and_the_time_checked`
+  `scripts/test_collect.py::Releases::test_releases_json_is_not_a_measurement`
+
+### Deliveries (`deliveries.json`, ADR-0010)
+
+- Lead time runs from each commit's committer date to the release; each artifact compares with its own previous
+  release and counts its packages' commits.
+  `scripts/test_collect.py::Deliveries::test_lead_time_runs_from_each_commits_committer_date_to_the_release`
+  `scripts/test_collect.py::Deliveries::test_each_artifact_compares_with_its_own_previous_release_and_counts_its_packages`
+  `scripts/test_collect.py::Deliveries::test_a_package_that_is_no_path_counts_every_commit`
+- Releases before the first with a stored file, and those without one, are not counted.
+  `scripts/test_collect.py::Deliveries::test_releases_before_the_first_with_a_file_and_without_one_are_not_counted`
+- A stored entry with the same previous release is reused and costs no compare; one whose previous release changed is
+  recomputed.
+  `scripts/test_collect.py::Deliveries::test_a_stored_entry_is_reused_and_costs_no_compare`
+  `scripts/test_collect.py::Deliveries::test_an_entry_is_recomputed_when_its_previous_release_changed`
+- A compare is read to its last page, and one that lists fewer commits than `ahead_by` counts every commit.
+  `scripts/test_collect.py::Deliveries::test_a_compare_over_several_pages_is_read_to_the_end`
+  `scripts/test_collect.py::Deliveries::test_a_compare_that_lists_fewer_commits_than_ahead_by_counts_every_commit`
+- A path lookup is shared with the release status.
+  `scripts/test_collect.py::Deliveries::test_a_path_lookup_is_shared_with_the_release_status`
+- When a compare fails, the old file stays and the run fails.
+  `scripts/test_collect.py::Deliveries::test_when_a_compare_fails_the_old_file_stays_and_the_run_fails`
+
+### The run
+
+- Each source is timed in both phases, even when it fails; its `metrics` time is its fetch and its share of the
+  schema check and storing.
+  `scripts/test_collect.py::RunTiming::test_each_source_is_timed_in_both_phases_even_when_it_fails`
+  `scripts/test_collect.py::RunTiming::test_a_sources_metrics_time_is_its_fetch_and_its_share_of_the_schema_check_and_storing`
+- `run.json` has the start, finish, duration, sources and, in Actions, the run's link; a local run has none.
+  `scripts/test_collect.py::RunTiming::test_the_run_record_has_start_finish_duration_sources_and_the_run_link`
+  `scripts/test_collect.py::RunTiming::test_a_local_run_has_no_link`
+- The summary lists each release status, and a source without a release as such.
+  `scripts/test_collect.py::Releases::test_the_summary_lists_each_release_status`
+  `scripts/test_collect.py::Releases::test_a_source_without_a_release_is_summarised_as_such`
+- A whole run over a fake GitHub on localhost, through the real client, stores, checks and times each source; a source
+  that cannot be listed fails both stages and no other.
+  `scripts/test_collect_io.py::Run::test_a_run_over_a_fake_github_stores_checks_and_times_each_source`
+  `scripts/test_collect_io.py::Run::test_a_source_that_cannot_be_listed_fails_both_stages_and_not_the_others`
+
+### I/O
+
+- The client reuses one connection and carries the token; a 404 reads as not found and names the endpoint; a download
+  follows the redirect without the token.
+  `scripts/test_collect_io.py::Client::test_answers_reuse_one_connection_and_carry_the_token`
+  `scripts/test_collect_io.py::Client::test_a_404_reads_as_not_found_and_names_the_endpoint`
+  `scripts/test_collect_io.py::Client::test_a_download_follows_the_redirect_without_the_token`
+- An error from `gh` carries its stderr into the report and still reads as not found; the endpoint is named in the
+  errors of the metrics fetch and the release step.
+  `scripts/test_collect.py::Releases::test_an_error_from_gh_carries_its_stderr_into_the_report`
+  `scripts/test_collect.py::Releases::test_gh_raises_an_error_that_shows_stderr_and_still_reads_as_not_found`
+  `scripts/test_collect.py::Releases::test_the_endpoint_is_named_in_the_errors_of_the_metrics_fetch_and_of_the_release_step`
+  `scripts/test_collect.py::Releases::test_the_release_step_error_names_its_own_endpoint`
+- An unknown `kind` in `sources.toml` stops the run before it starts (exit 2). `untested`
 
 ## Out of scope
 

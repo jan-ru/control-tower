@@ -72,18 +72,36 @@ the [advisory checks](advisory-checks.md), never by dropping it. my-svelte-app's
 the npm registry; its purl was dropped in my-svelte-app#248 and restored in #250, because without it no later advisory
 against xlsx would be seen. ADR-0014 now handles the two advisories that flagged it.
 
-## Tests (no network)
+## Behaviour
 
-`scripts/test_collect.py`:
-
-- `Sbom`: nested components counted and purls deduplicated; components without a versioned purl counted as
-  `not_checked`; an npm scope's `@` is no version; qualifiers and subpath not sent; what is not CycloneDX refused;
-- `Advisories` (with `GhWithSboms`): the SBOM is read from the latest release per artifact; a malformed SBOM is an
-  error for its release only; `missing_sbom` after the split point and nothing before it; no SBOM anywhere means no
-  file and an old one deleted; releases are listed once for both `releases.json` and `advisories.json`;
-  `vulnerabilities` that is not a list makes the SBOM unreadable.
-
+Each statement cites the tests that prove it (ADR-0016). They run with no network, over `GhWithSboms` and `FakeOsv`.
 The producing side is tested in each repository, not here.
+
+- The SBOM read is the `sbom.cdx.json` asset of the latest release per artifact, and its component counts are stored
+  per release in `advisories.json`.
+  `scripts/test_collect.py::Advisories::test_the_latest_release_is_looked_up_and_stored_as_adr_0008_shows`
+- The asset is downloaded by following GitHub's redirect without the token.
+  `scripts/test_collect_io.py::Client::test_a_download_follows_the_redirect_without_the_token`
+- Nested components are counted, and their purls deduplicated.
+  `scripts/test_collect.py::Sbom::test_nested_components_count_and_purls_are_deduplicated`
+- A component without a purl, or whose purl has no version, is counted as `not_checked`.
+  `scripts/test_collect.py::Sbom::test_a_component_without_a_versioned_purl_is_not_checked_and_counted`
+- An npm scope's `@` is not read as a version.
+  `scripts/test_collect.py::Sbom::test_an_npm_scope_is_no_version`
+- Qualifiers and subpath are cut before a purl is sent.
+  `scripts/test_collect.py::Sbom::test_qualifiers_and_subpath_are_not_sent`
+- A file that is not JSON or whose `bomFormat` is not `CycloneDX` is refused.
+  `scripts/test_collect.py::Sbom::test_what_is_not_a_cyclonedx_sbom_is_refused`
+- `vulnerabilities` that is not a list makes the SBOM unreadable.
+  `scripts/test_collect.py::Advisories::test_vulnerabilities_that_are_not_a_list_make_the_sbom_unreadable`
+- An unreadable SBOM is an `error` entry for its release only; the other releases are still checked.
+  `scripts/test_collect.py::Advisories::test_a_malformed_sbom_is_an_error_for_its_release_and_the_others_are_still_checked`
+- A release after the split point without an SBOM goes into `missing_sbom`; one before it is ignored.
+  `scripts/test_collect.py::Advisories::test_a_release_without_an_sbom_after_the_first_one_is_listed_and_before_it_ignored`
+- When no release carries an SBOM, no `advisories.json` is written and an old one is deleted.
+  `scripts/test_collect.py::Advisories::test_without_any_sbom_no_file_is_written_and_an_old_one_goes`
+- A repository's releases are listed once, for both `releases.json` and `advisories.json`.
+  `scripts/test_collect.py::Advisories::test_the_releases_are_listed_once_for_both_files`
 
 ## Out of scope
 
