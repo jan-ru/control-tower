@@ -13,6 +13,7 @@ import tempfile
 import unittest
 import urllib.parse
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -224,18 +225,24 @@ class RunTiming(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_each_source_is_timed_in_both_phases_even_when_it_fails(self):
-        ticks = iter(range(0, 1000, 2))  # every call of the clock is 2 seconds after the last
-
         def broken(_s):
             raise RuntimeError("HTTP 404")
 
         sources = [{"repo": "jan-ru/gone", "kind": "broken"}, {"repo": "jan-ru/cap-tools", "kind": "fake"}]
         fetchers = {"broken": broken, "fake": lambda _s: [candidate(measurement())]}
-        report = collect.collect(sources, self.history, fetchers, passes, api=FakeGh(), now=NOW, clock=lambda: float(next(ticks)))
+        report = collect.collect(sources, self.history, fetchers, passes, api=FakeGh(), now=NOW, clock=lambda: 0.0)
         self.assertEqual(report.timings, {
-            "jan-ru/gone": {"metrics": 2.0, "status": 2.0},
-            "jan-ru/cap-tools": {"metrics": 2.0, "status": 2.0},
+            "jan-ru/gone": {"metrics": 0.0, "status": 0.0},
+            "jan-ru/cap-tools": {"metrics": 0.0, "status": 0.0},
         })
+
+    def test_a_sources_metrics_time_is_its_fetch_and_its_share_of_the_schema_check_and_storing(self):
+        ticks = iter(range(0, 1000, 2))  # every call of the clock is 2 seconds after the last
+        sources = [{"repo": "jan-ru/cap-tools", "kind": "fake"}]
+        fetchers = {"fake": lambda _s: [candidate(measurement())]}
+        report = collect.collect(sources, self.history, fetchers, passes, api=FakeGh(), now=NOW, clock=lambda: float(next(ticks)))
+        # fetch 0 -> 2, the batch from 4 to 6, its status 8 -> 10
+        self.assertEqual(report.timings, {"jan-ru/cap-tools": {"metrics": 4.0, "status": 2.0}})
 
     def test_the_run_record_has_start_finish_duration_sources_and_the_run_link(self):
         started = datetime(2026, 11, 20, 11, 58, 8, tzinfo=timezone.utc)
@@ -386,15 +393,15 @@ class Releases(unittest.TestCase):
         self.assertTrue(collect.is_not_found(caught.exception))
 
     def test_the_endpoint_is_named_in_the_errors_of_the_metrics_fetch_and_of_the_release_step(self):
-        failure = subprocess.CalledProcessError(1, ["gh", "api", "repos/jan-ru/cap-tools/actions/artifacts?name=metrics&per_page=50"],
-                                                stderr=b"gh: Not Found (HTTP 404)")
+        def failing(*args):  # as the GitHub client fails: a GhError naming the endpoint
+            raise collect.GhError(1, ["gh", "api", args[-1]], b"", b"gh: Not Found (HTTP 404)")
+
         source = {"repo": "jan-ru/cap-tools", "kind": "artifact", "name": "metrics", "branch": "main"}
-        with mock.patch.object(subprocess, "run", side_effect=failure):
-            report = collect.collect([source], self.history, now=NOW)
-        fetch, status = report.errors  # the fake failure carries one endpoint, which the real gh() puts in both messages
+        report = collect.collect([source], self.history, api=failing, now=NOW)
+        fetch, status = report.errors
         self.assertEqual(fetch, "jan-ru/cap-tools: could not fetch: gh api repos/jan-ru/cap-tools/actions/artifacts?name=metrics&per_page=50 "
                                 "failed (1): gh: Not Found (HTTP 404)")
-        self.assertTrue(status.startswith("jan-ru/cap-tools: could not read releases: gh api repos/jan-ru/cap-tools/actions/artifacts"))
+        self.assertTrue(status.startswith("jan-ru/cap-tools: could not read releases: gh api repos/jan-ru/cap-tools/releases?"), status)
 
     def test_the_release_step_error_names_its_own_endpoint(self):
         class Failing(FakeGh):
@@ -1180,7 +1187,8 @@ class Fetchers(unittest.TestCase):
         def api(*args):
             return json.dumps(releases).encode() if "releases?" in args[-1] else b'{"asset": 7}'
 
-        found = collect.fetch_releases({"repo": "jan-ru/finance-tools", "releases": 5}, api)
+        with ThreadPoolExecutor(2) as pool:
+            found = collect.fetch_releases({"repo": "jan-ru/finance-tools", "releases": 5}, api, collect.Listings(api), pool)
         self.assertEqual([c.origin for c in found], ["https://x/2026.11.15/metrics.json"])
         self.assertEqual(found[0].content, b'{"asset": 7}')
 
