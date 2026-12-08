@@ -18,6 +18,10 @@ name: Collect metrics
 #
 # The delivery history (docs/adr/0010-delivery-performance.md) compares each artifact's consecutive release tags with
 # the same token. Newly needed: none.
+#
+# The dependency graph (docs/adr/0015-dependency-graph.md) reads the workflows and manifests at each default branch of
+# the sources, of the `repos` in dependencies.toml and of this repository. Newly needed: Contents: read and Metadata:
+# read on jan-ru/.github, jan-ru/businessglossary and jan-ru/control-tower.
 on:
   schedule:
     - cron: "30 6 * * *" # daily, 06:30 UTC
@@ -72,6 +76,8 @@ jobs:
             echo "::warning::Shadow run: collect_fast.py wrote different files; see the step summary"
             { echo "### Shadow run: collect_fast.py differs"; echo; echo '```diff'; head -c 60000 /tmp/shadow.diff; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           fi
+          # After the shadow comparison: dependencies.json is not the collector's, so the shadow never sees it.
+          python3 scripts/dependencies.py history || status=$?
           python3 scripts/report.py history
           cat history/REPORT.md >> "$GITHUB_STEP_SUMMARY"
           cd history
