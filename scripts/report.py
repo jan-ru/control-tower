@@ -471,6 +471,34 @@ def performance_section(deliveries: dict[str, tuple[datetime, list[dict]]], docs
             f"incident. Shown, never rated against DORA's bands.</sub>", ""]
 
 
+def duration(seconds: float) -> str:
+    """Seconds as a reader wants them: 0.4 s, 1 min 52 s, 1 h 2 min."""
+    if seconds < 60:
+        return f"{seconds:.1f} s"
+    whole = int(round(seconds))
+    if whole < 3600:
+        return f"{whole // 60} min {whole % 60} s"
+    return f"{whole // 3600} h {whole % 3600 // 60} min"
+
+
+def run_lines(history: Path) -> list[str]:
+    """When the last collection ran and how long it took, overall and per source (collect.py's run.json)."""
+    path = history / "run.json"
+    if not path.exists():
+        return []
+    run = json.loads(path.read_text(encoding="utf-8"))
+    line = f"Collected {instant(run['started']):%Y-%m-%d %H:%M:%S} UTC in {duration(run['seconds'])}"
+    if run.get("url"):
+        line += f" ([run]({run['url']}))"
+    rows = [f"| {s['repo'].split('/')[1]} | {duration(s.get('metrics', 0))} | {duration(s.get('status', 0))} | "
+            f"{duration(s.get('metrics', 0) + s.get('status', 0))} |" for s in run.get("sources", [])]
+    out = [line, ""]
+    if rows:
+        out += ["<details><summary>Collection time per source</summary>", "",
+                "| Source | Metrics | Releases and advisories | Total |", "|---|---|---|---|", *rows, "", "</details>", ""]
+    return out
+
+
 def section(d: dict, current: Current | None = None, now: datetime | None = None) -> list[str]:
     q, s, p = d.get("quality", {}), d.get("security", {}), d.get("performance", {})
     now = now or datetime.now(timezone.utc)
@@ -624,6 +652,7 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
     out = ["# System health", ""]
     out += [f"Generated {now:%Y-%m-%d %H:%M} UTC · {len([r for r in listed if r in reporting])} of {len(listed)} "
             f"sources reporting · format [v1]({SCHEMA_URL})", ""]
+    out += run_lines(history)
 
     releases = read_releases(history, listed)
     released = [e for checked in releases.values() for e in (checked[1] if checked else [])]
