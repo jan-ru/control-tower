@@ -1,0 +1,372 @@
+#!/usr/bin/env python3
+"""Index the repositories' structure, features, specs and tests (docs/adr/0017-cross-repo-index.md, issue #42).
+
+    python3 scripts/index.py [HISTORY]  # reads sources.toml and dependencies.toml, writes HISTORY/index.json
+
+The repositories read are the ones scripts/dependencies.py reads: the sources in sources.toml, the `repos` of
+dependencies.toml and the `collector`. Each is read at the head of its default branch, as one tarball through gh
+(GH_TOKEN), and indexed without running anything:
+
+- **workspaces**: uv (`[tool.uv.workspace]` in the root pyproject.toml), pnpm (`pnpm-workspace.yaml`) and npm/yarn
+  (`workspaces` in the root package.json), each with its member packages;
+- **packages**: the workspace members, plus the root when it is a package itself (or the only one);
+- **modules**: the source files, each with its package and the features that own it;
+- **features**: from `features.toml` (ADR-0016), checked by scripts/features.py, each with the smallest unit that
+  holds all its files (`home`);
+- **specs**: each feature's spec, its statements and the test ids each cites;
+- **tests**: every test id in the repository (pytest/unittest functions by AST, Vitest/Jest titles by scan), and
+  whether a spec cites it;
+- **metrics** per repository and in total: features with and without a spec, statements, statements citing tests,
+  tests, tests no spec cites.
+
+A repository that cannot be read keeps the entry of the last run that could, with that run's date and the error, and
+the run exits 1 after writing everything else, as dependencies.py does.
+
+Standard library only, Python 3.14+.
+"""
+
+from __future__ import annotations
+
+import ast
+import io
+import json
+import re
+import sys
+import tarfile
+import tempfile
+import tomllib
+import urllib.parse
+from collections.abc import Callable, Iterable, Sequence
+from datetime import datetime, timezone
+from pathlib import Path, PurePosixPath
+
+import features as fx
+from collect import gh
+
+ROOT = Path(__file__).resolve().parent.parent
+OUTPUT = "index.json"
+VERSION = 1
+
+#: Files that are source code, so modules. Tests are listed as tests, not modules.
+SOURCE = {".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts", ".svelte", ".vue", ".rs", ".go",
+          ".cds", ".sql", ".sh"}
+_PYTHON_TEST = re.compile(r"(?:test_[^/]*|[^/]*_test)\.py")
+_JS_TEST = re.compile(r"[^/]*\.(?:test|spec)\.(?:js|jsx|mjs|cjs|ts|tsx|mts|cts)")
+_UNTESTED = "`untested`"
+
+
+# --- reading a repository -------------------------------------------------------------------------------------------
+
+
+def unpack(archive: bytes, dest: Path) -> list[str]:
+    """Write the regular files of a GitHub tarball under *dest*; return their paths, symlinks included.
+
+    GitHub's tarball has one top directory; paths are returned relative to it, as `git ls-files` gives them. A member
+    that would land outside *dest* is skipped.
+    """
+    paths = []
+    with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+        for member in tar:
+            rest = member.name.partition("/")[2]
+            parts = PurePosixPath(rest).parts
+            if not rest or ".." in parts or rest.startswith("/") or not (member.isfile() or member.issym()):
+                continue
+            paths.append(rest)
+            if member.isfile() and (source := tar.extractfile(member)) is not None:
+                target = dest.joinpath(*parts)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(source.read())
+    return sorted(paths)
+
+
+def read_repo(api: Callable[..., bytes], repo: str, dest: Path) -> tuple[str, str, list[str]]:
+    """The default branch, its head commit and the files at that commit, unpacked under *dest*."""
+    branch = json.loads(api(f"repos/{repo}"))["default_branch"]
+    commit = api("-H", "Accept: application/vnd.github.sha",
+                 f"repos/{repo}/commits/{urllib.parse.quote(branch, safe='')}").decode().strip()
+    return branch, commit, unpack(api(f"repos/{repo}/tarball/{commit}"), dest)
+
+
+# --- workspaces and packages ----------------------------------------------------------------------------------------
+
+
+def _text(root: Path, path: str) -> str | None:
+    file = root / path
+    return file.read_text(encoding="utf-8", errors="replace") if file.is_file() else None
+
+
+def pnpm_globs(text: str) -> list[str]:
+    """The `packages` list of a pnpm-workspace.yaml, read without a YAML parser (block or flow style)."""
+    lines, globs, inside = text.splitlines(), [], False
+    for line in lines:
+        bare = line.split(" #", 1)[0].rstrip()
+        if re.match(r"packages\s*:", bare):
+            flow = bare.split(":", 1)[1].strip()
+            if flow.startswith("["):
+                return [g.strip().strip("'\"") for g in flow.strip("[]").split(",") if g.strip()]
+            inside = True
+        elif inside and bare and not bare[0].isspace() and not bare.startswith("-"):
+            break
+        elif inside and (item := re.match(r"\s*-\s*(.+)", bare)):
+            globs.append(item.group(1).strip().strip("'\""))
+    return globs
+
+
+def _members(files: Sequence[str], manifest: str, include: Iterable[str], exclude: Iterable[str]) -> list[str]:
+    """The directories holding *manifest* that a glob in *include* matches and none in *exclude* does."""
+    dirs = sorted({str(PurePosixPath(p).parent) for p in files if PurePosixPath(p).name == manifest})
+    include = [g.rstrip("/") for g in include]
+    exclude = [g.rstrip("/") for g in exclude]
+    return [d for d in dirs if d != "." and any(fx.matches(d, g) for g in include)
+            and not any(fx.matches(d, g) for g in exclude)]
+
+
+def workspaces(root: Path, files: Sequence[str]) -> list[dict]:
+    """The workspaces declared at the root: kind, manifest and member directories."""
+    found = []
+    if (text := _text(root, "pyproject.toml")) is not None:
+        uv = tomllib.loads(text).get("tool", {}).get("uv", {}).get("workspace")
+        if isinstance(uv, dict):
+            found.append({"kind": "uv", "manifest": "pyproject.toml",
+                          "members": _members(files, "pyproject.toml", uv.get("members", []), uv.get("exclude", []))})
+    if (text := _text(root, "pnpm-workspace.yaml")) is not None:
+        globs = pnpm_globs(text)
+        found.append({"kind": "pnpm", "manifest": "pnpm-workspace.yaml",
+                      "members": _members(files, "package.json", [g for g in globs if not g.startswith("!")],
+                                          [g[1:] for g in globs if g.startswith("!")])})
+    elif (text := _text(root, "package.json")) is not None:
+        spec = json.loads(text).get("workspaces")
+        globs = spec.get("packages", []) if isinstance(spec, dict) else spec
+        if isinstance(globs, list):
+            found.append({"kind": "npm", "manifest": "package.json",
+                          "members": _members(files, "package.json", globs, [])})
+    return found
+
+
+def package_name(root: Path, directory: str, manifest: str) -> str | None:
+    text = _text(root, str(PurePosixPath(directory) / manifest))
+    if text is None:
+        return None
+    try:
+        data = tomllib.loads(text).get("project", {}) if manifest == "pyproject.toml" else json.loads(text)
+    except (tomllib.TOMLDecodeError, ValueError):
+        return None
+    name = data.get("name") if isinstance(data, dict) else None
+    return name if isinstance(name, str) else None
+
+
+def packages(root: Path, found: Sequence[dict]) -> list[dict]:
+    """One entry per workspace member, plus the root when it names itself a package (or there is no workspace)."""
+    manifests = {"uv": "pyproject.toml", "pnpm": "package.json", "npm": "package.json"}
+    result = [{"path": d, "name": package_name(root, d, manifests[w["kind"]]), "manifest": manifests[w["kind"]],
+               "workspace": w["kind"]} for w in found for d in w["members"]]
+    for manifest in ("pyproject.toml", "package.json"):
+        name = package_name(root, ".", manifest)
+        if name is not None or (not found and (root / manifest).is_file()):
+            space = next((w["kind"] for w in found if manifests[w["kind"]] == manifest), None)
+            result.append({"path": ".", "name": name, "manifest": manifest, "workspace": space})
+    return sorted(result, key=lambda p: (p["path"], p["manifest"]))
+
+
+def package_of(path: str, dirs: Sequence[str]) -> str | None:
+    """The innermost package directory holding *path*, or None."""
+    holding = [d for d in dirs if d == "." or path.startswith(d + "/")]
+    return max(holding, key=lambda d: 0 if d == "." else d.count("/") + 1, default=None)
+
+
+# --- tests ----------------------------------------------------------------------------------------------------------
+
+
+def is_test_file(path: str) -> bool:
+    name = PurePosixPath(path).name
+    return bool(_PYTHON_TEST.fullmatch(name) or _JS_TEST.fullmatch(name))
+
+
+def python_tests(path: str, source: str) -> list[str]:
+    """The test ids in a Python file: `test` functions at module level and in classes, nested classes included."""
+    try:
+        body = ast.parse(source).body
+    except SyntaxError:
+        return []
+
+    def walk(nodes: list[ast.stmt], prefix: str) -> Iterable[str]:
+        for node in nodes:
+            if isinstance(node, ast.ClassDef):
+                yield from walk(node.body, f"{prefix}::{node.name}")
+            elif isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and node.name.startswith("test"):
+                yield f"{prefix}::{node.name}"
+
+    return list(walk(body, path))
+
+
+def javascript_tests(path: str, source: str) -> list[str]:
+    """The test ids in a Vitest or Jest file: each `it`/`test` title under the `describe` titles that enclose it.
+
+    Titles are taken as written, as features.resolve_javascript compares them. `test.describe` (Playwright) is a group.
+    """
+    calls = [(kind in fx.GROUPS or modifiers.startswith(".describe"), modifiers, title, start, end)
+             for kind, modifiers, title, start, end in fx.javascript_calls(source)]
+    ids = []
+    for group, modifiers, title, start, end in calls:
+        if group or ".todo" in modifiers:
+            continue
+        outer = [t for g, _, t, s, e in calls if g and s < start and end <= e]
+        ids.append("::".join([path, *outer, title]))
+    return list(dict.fromkeys(ids))
+
+
+def tests(root: Path, files: Iterable[str]) -> list[str]:
+    found: list[str] = []
+    for path in files:
+        if not is_test_file(path) or not (root / path).is_file():
+            continue
+        source = (root / path).read_text(encoding="utf-8", errors="replace")
+        found += python_tests(path, source) if path.endswith(".py") else javascript_tests(path, source)
+    return sorted(set(found))
+
+
+def normalize(citation: str) -> str:
+    """A citation as a test id: a pytest parametrize suffix (`[case]`) names a case of the same test."""
+    file, _, rest = citation.partition("::")
+    return "::".join([file, *(n.split("[", 1)[0] for n in rest.split("::"))])
+
+
+# --- one repository -------------------------------------------------------------------------------------------------
+
+
+def home(files: Sequence[str], package_dirs: Sequence[str], spaces: Sequence[dict]) -> dict:
+    """The smallest unit holding every file of a feature: a module, a package, a workspace or the repository."""
+    if len(files) == 1:
+        return {"kind": "module", "path": files[0]}
+    owners = {package_of(f, package_dirs) for f in files}
+    if len(owners) == 1 and None not in owners and owners != {"."}:
+        return {"kind": "package", "path": owners.pop()}
+    for space in spaces:
+        if owners and None not in owners and owners <= set(space["members"]):
+            return {"kind": "workspace", "path": space["manifest"]}
+    return {"kind": "repo", "path": "."}
+
+
+def spec_entries(root: Path, registry: Sequence[fx.Feature]) -> list[dict]:
+    """Each spec the registry names, with the features it describes and its statements."""
+    by_spec: dict[str, list[str]] = {}
+    for feature in registry:
+        if feature.spec is not None:
+            by_spec.setdefault(feature.spec, []).append(feature.id)
+    result = []
+    for spec, ids in sorted(by_spec.items()):
+        text = _text(root, spec)
+        found = [] if text is None else fx.statements(spec, text)
+        result.append({"path": spec, "features": ids, "statements": [
+            {"line": s.line, "text": s.text, "tests": list(s.citations), "untested": _UNTESTED in s.text}
+            for s in found]})
+    return result
+
+
+def metrics(entry: dict) -> dict:
+    statements = [s for spec in entry["specs"] for s in spec["statements"]]
+    return {
+        "features": len(entry["features"]),
+        "features_with_spec": sum(1 for f in entry["features"] if f["spec"]),
+        "features_without_spec": sum(1 for f in entry["features"] if not f["spec"]),
+        "specs": len(entry["specs"]),
+        "statements": len(statements),
+        "statements_citing_tests": sum(1 for s in statements if s["tests"]),
+        "statements_untested": sum(1 for s in statements if not s["tests"]),
+        "tests": len(entry["tests"]),
+        "tests_cited": sum(1 for t in entry["tests"] if t["cited"]),
+        "tests_uncited": sum(1 for t in entry["tests"] if not t["cited"]),
+    }
+
+
+def index_repo(root: Path, files: Sequence[str]) -> dict:
+    """The index entry of one repository unpacked at *root*, without branch, commit or date."""
+    spaces = workspaces(root, files)
+    pkgs = packages(root, spaces)
+    dirs = sorted({p["path"] for p in pkgs})
+    text = _text(root, fx.REGISTRY)
+    registry, _, _ = fx.load(text) if text is not None else ([], (), [])
+    checked = fx.check(root, files) if text is not None else fx.Result()
+    owned = {f["id"]: f["files"] for f in checked.features}
+    feature_entries = [{"id": f.id, "name": f.name, "spec": f.spec, "files": len(owned.get(f.id, [])),
+                        "home": home(owned.get(f.id, []), dirs, spaces)} for f in registry]
+    owners: dict[str, list[str]] = {}
+    for fid, paths in owned.items():
+        for path in paths:
+            owners.setdefault(path, []).append(fid)
+    specs = spec_entries(root, registry)
+    cited = {normalize(t) for spec in specs for s in spec["statements"] for t in s["tests"]}
+    entry = {
+        "registry": text is not None,
+        "check_errors": checked.errors,
+        "workspaces": spaces,
+        "packages": pkgs,
+        "modules": [{"path": p, "package": package_of(p, dirs), "features": owners.get(p, [])}
+                    for p in files if PurePosixPath(p).suffix in SOURCE and not is_test_file(p)],
+        "features": feature_entries,
+        "specs": specs,
+        "tests": [{"id": t, "cited": t in cited} for t in tests(root, files)],
+    }
+    entry["metrics"] = metrics(entry)
+    return entry
+
+
+# --- every repository -----------------------------------------------------------------------------------------------
+
+
+def scan(repos: Sequence[str], api: Callable[..., bytes], previous: dict, now: datetime) -> dict[str, dict]:
+    result = {}
+    for repo in repos:
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                branch, commit, files = read_repo(api, repo, Path(tmp))
+                entry = index_repo(Path(tmp), files)
+        except Exception as error:  # one unreadable repository must not hold back the others
+            old = previous.get(repo)
+            result[repo] = {**(old or {"checked_at": None}), "error": str(error)}
+            continue
+        result[repo] = {"checked_at": f"{now:%Y-%m-%dT%H:%M:%SZ}", "branch": branch, "commit": commit, **entry}
+    return result
+
+
+TOTALS = ("features", "features_with_spec", "features_without_spec", "specs", "statements", "statements_citing_tests",
+          "statements_untested", "tests", "tests_cited", "tests_uncited")
+
+
+def build(repos: Sequence[str], history: Path, api: Callable[..., bytes], now: datetime) -> dict:
+    path = history / OUTPUT
+    previous = json.loads(path.read_text(encoding="utf-8")).get("repos", {}) if path.exists() else {}
+    read = scan(repos, api, previous, now)
+    return {
+        "version": VERSION,
+        "generated_at": f"{now:%Y-%m-%dT%H:%M:%SZ}",
+        "metrics": {k: sum(r.get("metrics", {}).get(k, 0) for r in read.values()) for k in TOTALS},
+        "repos": read,
+    }
+
+
+def repositories(root: Path) -> list[str]:
+    """The repositories dependencies.py reads: the sources, dependencies.toml's `repos`, then the collector."""
+    sources = [s["repo"] for s in tomllib.loads((root / "sources.toml").read_text(encoding="utf-8"))["source"]]
+    config = tomllib.loads((root / "dependencies.toml").read_text(encoding="utf-8"))
+    return list(dict.fromkeys([*sources, *config.get("repos", []), config["collector"]]))
+
+
+def main() -> int:
+    history = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "history"
+    data = build(repositories(ROOT), history, gh, datetime.now(timezone.utc))
+    history.mkdir(parents=True, exist_ok=True)
+    (history / OUTPUT).write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+    m = data["metrics"]
+    print(f"Wrote {history / OUTPUT}: {m['features']} features ({m['features_without_spec']} without a spec), "
+          f"{m['statements_citing_tests']}/{m['statements']} statements citing tests, "
+          f"{m['tests_uncited']}/{m['tests']} tests no spec cites")
+    failed = {r: v["error"] for r, v in data["repos"].items() if "error" in v}
+    for repo, error in failed.items():
+        print(f"{repo}: not read, kept the entry of {data['repos'][repo].get('checked_at') or 'no earlier run'}: {error}",
+              file=sys.stderr)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

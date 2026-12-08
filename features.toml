@@ -56,3 +56,9 @@ id = "feature-registry"
 name = "Every file owned by a feature, every spec statement citing a test"
 spec = "docs/specs/feature-registry.md"
 code = ["features.toml", "scripts/features.py", "scripts/test_features.py"]
+
+[[feature]]
+id = "index"
+name = "One index of every repository's structure, features, specs and tests"   # #42
+spec = "docs/specs/index.md"
+code = ["scripts/index.py", "scripts/test_index.py", "scripts/features.py", ".github/workflows/collect.yml"]
