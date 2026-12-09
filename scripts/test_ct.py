@@ -411,7 +411,14 @@ class Changes(unittest.TestCase):
                       changes(DECIDED, ERRORED)[1])
         code, out, _ = changes(DECIDED, CHANGED, "--repo", "new", "--json")
         self.assertEqual((code, [r["repo"] for r in json.loads(out)["repos"]]), (0, ["jan-ru/new"]))
-        self.assertEqual(changes(DECIDED, CHANGED, "--repo", "nowhere")[0], 1)
+        code, out, err = changes(DECIDED, CHANGED, "--repo", "nowhere")
+        self.assertEqual((code, out), (1, ""))
+        self.assertEqual(err, "ct: no repository 'nowhere'; did you mean: jan-ru/demo, jan-ru/new, jan-ru/other, "
+                              "someone/demo\n")
+        code, out, _ = changes(DECIDED, CHANGED, "--repo", "nowhere", "--json")
+        self.assertEqual((code, json.loads(out)), (1, {"error": "no repository 'nowhere'",
+                                                       "candidates": ["jan-ru/demo", "jan-ru/new", "jan-ru/other",
+                                                                      "someone/demo"]}))
         code, out, err = run("changes", "/nonexistent/old.json")
         self.assertEqual((code, out), (2, ""))
         self.assertIn("ct: cannot read /nonexistent/old.json: ", err)

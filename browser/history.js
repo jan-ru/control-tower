@@ -24,7 +24,7 @@
     + "without a token). Try again later, or name one as #/changes?since=<full commit>.";
   const NO_EARLIER = "There is no earlier version of the index to compare with.";
 
-  /** The index as committed at `sha`; a commit's file never changes, so any cache may keep it. */
+  /** The index as committed at `sha`; a commit's file never changes, so app.js fetches it with the default cache. */
   const indexAt = (sha) => `https://raw.githubusercontent.com/${REPO}/${sha}/index.json`;
   const commitUrl = (sha) => `https://github.com/${REPO}/commit/${sha}`;
 
@@ -46,8 +46,8 @@
   /**
    * The version to compare the shown index with (ADR-0023 point 3). `commits` is GitHub's list, or null when the API
    * did not answer. `since` (a commit, or a date: the last version on or before it) when given; else the version last
-   * shown, `lastSeen` (its generated_at), when it is not this one; else up to SEARCH_LIMIT earlier versions, newest
-   * first, for app.js to try in turn. `fromHistory` is false for an index from `?index=` or a chosen file.
+   * shown, `lastSeen` (its generated_at), when it is older than this one; else up to SEARCH_LIMIT earlier versions,
+   * newest first, for app.js to try in turn. `fromHistory` is false for an index from `?index=` or a chosen file.
    */
   const chooseBase = (commits, { since = null, lastSeen = null, generatedAt = null, fromHistory = true } = {}) => {
     if (since && !DATE.test(since) && !SHA.test(since)) {
@@ -66,7 +66,7 @@
       return found ? { reason: "since", ...found }
         : { error: `No version of the index ${day ? "on or before" : "at commit"} ${since}.` };
     }
-    if (lastSeen && lastSeen !== generatedAt) {
+    if (lastSeen && generatedAt && lastSeen < generatedAt) {
       const seen = versionOf(commits, lastSeen);
       if (seen) return { reason: "last-seen", ...seen };
     }

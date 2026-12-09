@@ -321,7 +321,8 @@
   // --- changes between two indexes (ADR-0023) ----------------------------------------------------------------------
 
   const REASONS = { since: "the version asked for", "last-seen": "the version you last saw",
-    search: `the newest of the last ${ctHistory.SEARCH_LIMIT} earlier versions that differs, or the oldest of them` };
+    search: "the newest earlier version that differs",
+    "search-none": `the oldest of the last ${ctHistory.SEARCH_LIMIT} earlier versions; none of them differs` };
 
   const code7 = (sha) => `<code>${escape((sha ?? "none").slice(0, 7))}</code>`;
 

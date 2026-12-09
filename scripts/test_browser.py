@@ -188,13 +188,15 @@ class History(unittest.TestCase):
                            ["chooseBase", COMMITS, {"lastSeen": SHOWN, "generatedAt": SHOWN}],
                            ["chooseBase", COMMITS, {"generatedAt": SHOWN}],
                            ["chooseBase", COMMITS, {"generatedAt": "2026-12-07T06:30:00Z"}],
-                           ["chooseBase", COMMITS, {"generatedAt": "2026-12-06T06:30:00Z"}]])
+                           ["chooseBase", COMMITS, {"generatedAt": "2026-12-06T06:30:00Z"}],
+                           ["chooseBase", COMMITS, {"lastSeen": "2026-12-09T09:50:20Z", "generatedAt": SHOWN}]])
         self.assertEqual(got[0], {"reason": "last-seen", **version(SHA_A)})
         three = {"reason": "search", "candidates": [version(SHA_B), version(SHA_A), version(SHA_9)]}
         self.assertEqual(got[1], three)   # the version last shown is this one: look back instead
         self.assertEqual(got[2], three)
         self.assertEqual(got[3], {"reason": "search", "candidates": [version(SHA_8)]})
         self.assertEqual(got[4], {"error": "There is no earlier version of the index to compare with."})
+        self.assertEqual(got[5], three)   # a stale copy is shown: the version last seen is newer than it
 
     def test_an_index_is_the_oldest_version_committed_at_or_after_it_was_generated(self):
         full = [commit(f"{n:040x}", f"2026-11-01T{n // 60:02d}:{n % 60:02d}:00Z") for n in range(99, -1, -1)]
@@ -375,12 +377,14 @@ class Page(unittest.TestCase):
         self.assertIn("<h2>The index's metrics</h2><ul class=\"list\"><li>features: 4 → 5</li>", html)
 
     def test_an_empty_comparison_and_an_unread_repository_say_so_and_a_repository_narrows_it(self):
-        same, down, nowhere, one, unknown = node(INDEX, [
+        same, down, nowhere, one, unknown, none = node(INDEX, [
             ["changesPage", DECIDED, DECIDED, "#/changes", META], ["changesPage", DECIDED, ERRORED, "#/changes", META],
             ["changesPage", DECIDED, CHANGED, "#/changes/nowhere", META],
             ["changesPage", DECIDED, CHANGED, "#/changes/jan-ru%2Fnew", META],
             ["changesPage", DECIDED, CHANGED, "#/changes", {"base": {"sha": SHA_B, "reason": "search"},
-                                                            "current": None}]])
+                                                            "current": None}],
+            ["changesPage", DECIDED, CHANGED, "#/changes", {"base": {"sha": SHA_B, "reason": "search-none"},
+                                                            "current": SHA_C}]])
         self.assertIn(": 0 changes.</p><p class=\"none\">Nothing changed.</p>", same)
         self.assertIn("commit <code>0123456</code> → <code>none</code>", down)
         self.assertIn("not compared, not read in one of the two: features, statements, decisions", down)
@@ -391,17 +395,21 @@ class Page(unittest.TestCase):
         self.assertNotIn("fedcba9", one)
         self.assertNotIn("The index's metrics", one)
         self.assertIn("to the index shown, generated 2026-12-09T06:30:00Z", unknown)
-        self.assertIn("(the newest of the last 3 earlier versions that differs, or the oldest of them)", unknown)
+        self.assertIn("(the newest earlier version that differs)", unknown)
+        self.assertIn("(the oldest of the last 3 earlier versions; none of them differs)", none)
 
     def test_the_changes_route_waits_for_the_earlier_index_and_the_repositories_page_holds_the_visit_line(self):
-        changes, repos, twelve, one, note = node(CHANGED, [
+        changes, repos, twelve, one, note, hostile = node(CHANGED, [
             ["page", "#/changes"], ["page", "#/"], ["sinceVisit", 12, SHA_B], ["sinceVisit", 1, SHA_B],
-            ["changesNote", "<b>x</b>", "gap"]])
+            ["changesNote", "<b>x</b>", "gap"], ["sinceVisit", 2, '"><script>x</script>']])
         self.assertEqual(changes, '<h1>Changes</h1><p class="none">Loading the earlier version of the index …</p>')
         self.assertIn('<p id="since-visit" class="nav"></p>', repos)
         self.assertEqual(twelve, f'<a href="#/changes?since={SHA_B}">12 changes since your last visit</a>')
         self.assertIn(">1 change since your last visit<", one)
         self.assertEqual(note, '<h1>Changes</h1><p class="gap">&#60;b&#62;x&#60;/b&#62;</p>')
+        self.assertNotIn("<script", hostile)
+        self.assertNotIn('"><', hostile)
+        self.assertIn(">2 changes since your last visit<", hostile)
         html = (BROWSER / "index.html").read_text(encoding="utf-8")
         self.assertIn('<a href="#/changes">Changes</a>', html)
         self.assertLess(html.index('src="ct.js"'), html.index('src="history.js"'))

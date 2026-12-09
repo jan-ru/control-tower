@@ -21,6 +21,8 @@
   let fromHistory = false;
   /** @type {Promise<any[] | null> | null} */
   let commits = null;
+  /** This page load's "N changes since your last visit", `{count, sha}`, shown on every repositories render. */
+  let visit = null;
 
   const remembered = () => {
     try {
@@ -30,7 +32,10 @@
     }
   };
 
+  /** Remember a version, never one older than what is remembered (a stale copy of the index may be shown). */
   const remember = (generatedAt) => {
+    const seen = remembered();
+    if (seen && seen >= generatedAt) return;
     try {
       localStorage.setItem(SEEN, generatedAt);
     } catch {
@@ -38,8 +43,9 @@
     }
   };
 
-  const getJson = async (url) => {
-    const response = await fetch(url, { cache: "no-cache" });
+  /** The branch's index and GitHub's list change, so they are revalidated; a commit's file never does (`cache`). */
+  const getJson = async (url, cache = "no-cache") => {
+    const response = await fetch(url, { cache });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.json();
   };
@@ -55,53 +61,80 @@
 
   /** `#/changes`: choose the earlier version, download it, compare; only while the route is still shown. */
   const showChanges = async (route, hash) => {
-    const shown = () => location.hash === hash;
+    const newer = index;
+    const hist = fromHistory;
+    const seen = remembered();
+    const shown = () => location.hash === hash && index === newer;
     try {
       const list = await history();
-      const base = ctHistory.chooseBase(list, { since: route.params.get("since"), lastSeen: remembered(),
-        generatedAt: index.generated_at ?? null, fromHistory });
+      const base = ctHistory.chooseBase(list, { since: route.params.get("since"), lastSeen: seen,
+        generatedAt: newer.generated_at ?? null, fromHistory: hist });
       if (base.error) {
         if (shown()) main.innerHTML = ctRender.changesNote(base.error, "gap");
         return;
       }
       let older = null;
       let chosen = base;
+      let differs = false;
       for (const version of base.candidates ?? [base]) {
-        older = await getJson(ctHistory.indexAt(version.sha));
+        older = await getJson(ctHistory.indexAt(version.sha), "default");
         chosen = version;
-        const found = ct.changesView(older, index);
-        if (base.reason !== "search" || found.repos.length || Object.keys(found.metrics).length) break;
+        const found = ct.changesView(older, newer);
+        if (found.count || Object.keys(found.metrics).length) {
+          differs = true;
+          break;
+        }
       }
       if (!shown()) return;
-      const current = fromHistory && list ? ctHistory.versionOf(list, index.generated_at)?.sha ?? null : null;
-      main.innerHTML = ctRender.changesPage(older, index, route,
-        { base: { sha: chosen.sha, reason: base.reason }, current });
+      const current = hist && list ? ctHistory.versionOf(list, newer.generated_at)?.sha ?? null : null;
+      const reason = base.reason === "search" && !differs ? "search-none" : base.reason;
+      main.innerHTML = ctRender.changesPage(older, newer, route, { base: { sha: chosen.sha, reason }, current });
     } catch (error) {
       if (shown()) main.innerHTML = ctRender.changesNote(`Could not compare with the earlier index: ${error}`, "gap");
     }
   };
 
+  /** Fill the repositories page's line from this page load's `visit`; false when the page has no slot for it. */
+  const showVisit = () => {
+    const slot = document.querySelector("#since-visit");
+    if (!slot || !visit) return false;
+    slot.innerHTML = visit.count ? ctRender.sinceVisit(visit.count, visit.sha) : "";
+    return true;
+  };
+
   /**
    * The repositories page: after its first render, how much changed since the version this browser last showed; then
-   * remember this one. Remembered only once the line is shown, so a failed or unseen comparison is tried again.
+   * remember this one. Remembered only once the line is shown, so a failed or unseen comparison is tried again. The
+   * count is kept for the page load and refills the line each time the page is shown. When GitHub's list answers but
+   * no longer reaches back to the remembered version (it lists the last 100), this one is remembered and no line is
+   * shown, rather than comparing against a version that cannot be found for ever.
    */
   const noteVisit = async (hash) => {
-    const generatedAt = index.generated_at;
+    const newer = index;
+    const generatedAt = newer.generated_at;
     const seen = remembered();
-    if (!fromHistory || !generatedAt || seen === generatedAt) return;
+    const current = () => location.hash === hash && index === newer;
+    if (visit && fromHistory && showVisit()) {
+      remember(generatedAt);
+      return;
+    }
+    if (!fromHistory || !generatedAt || seen === generatedAt || (seen && seen > generatedAt)) return;
     if (!seen) {
       remember(generatedAt);
       return;
     }
     try {
       const list = await history();
-      const base = list && ctHistory.versionOf(list, seen);
-      if (!base) return; // GitHub did not answer, or its list does not reach back: keep the memory for next time
-      const count = ct.changesView(await getJson(ctHistory.indexAt(base.sha)), index).count;
-      const slot = document.querySelector("#since-visit");
-      if (location.hash !== hash || !slot) return;
-      slot.innerHTML = ctRender.sinceVisit(count, base.sha);
-      remember(generatedAt);
+      if (!list) return; // GitHub did not answer: keep the memory for next time
+      const base = ctHistory.versionOf(list, seen);
+      if (!base) {
+        if (current()) remember(generatedAt);
+        return;
+      }
+      const count = ct.changesView(await getJson(ctHistory.indexAt(base.sha), "default"), newer).count;
+      if (index !== newer) return;
+      visit = { count, sha: base.sha };
+      if (current() && showVisit()) remember(generatedAt);
     } catch (error) {
       console.warn(`changes since the last visit: ${error}`);
     }
@@ -126,6 +159,7 @@
   const use = (data, source) => {
     if (!data || typeof data !== "object" || !data.repos) throw new Error("not an index.json: no repos");
     index = data;
+    visit = null;
     fromHistory = source === ct.INDEX_URL;
     status.textContent = `index version ${data.version ?? 1}, generated ${data.generated_at ?? "?"}, from ${source}`;
     draw();

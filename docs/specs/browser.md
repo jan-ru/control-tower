@@ -44,8 +44,9 @@ The repositories page says how many changes there are since the version this bro
   `scripts/test_browser.py::Views::test_changes_answers_as_ct_does_for_every_pair_of_indexes`
 - The earlier version `#/changes` compares with is, in this order: `?since=` (a commit by its first digits, or a date,
   which takes the last version committed on or before that day); else the version this browser last showed, when it
-  is not the one shown; else the newest of up to three earlier versions that differs. A `?since=` that is neither a
-  commit nor a date, or names no version, says so.
+  is older than the one shown (a newer or equal one is ignored); else the newest of up to three earlier versions that
+  differs, or the oldest of them when none does. A `?since=` that is neither a commit nor a date, or names no version,
+  says so.
   `scripts/test_browser.py::History::test_since_takes_a_commit_or_the_last_version_on_or_before_a_date`
   `scripts/test_browser.py::History::test_without_since_the_version_last_shown_else_up_to_three_earlier_ones_newest_first`
 - A version of the index is the oldest commit on `history` dated at or after its `generated_at`, and none when GitHub's
@@ -81,8 +82,10 @@ The repositories page says how many changes there are since the version this bro
   `scripts/test_browser.py::Page::test_the_decisions_page_sorts_by_a_column_and_filters_by_the_first_word_of_a_status`
 - Every text from the index is escaped.
   `scripts/test_browser.py::Page::test_every_text_from_the_index_is_escaped`
-- The changes page names both versions by their commit, each linked to it on GitHub, and says why the earlier one was
-  chosen. What the shown index has links to its page: a feature added or that gained or lost its spec, a statement's
+- The changes page names the earlier version by its commit, linked to it on GitHub, and the shown one the same when
+  GitHub's list holds it (else "the index shown"); each with when it was generated. It says why the earlier one was
+  chosen: asked for, last seen, "the newest earlier version that differs", or "the oldest of the last 3 earlier
+  versions; none of them differs". What the shown index has links to its page: a feature added or that gained or lost its spec, a statement's
   spec, a decision record added or changing status, a repository added or changed. What only the earlier index had
   (a feature, statement or record removed, a repository removed) is plain text, with a link to its file on GitHub at
   the earlier index's commit; an added statement links to its file at the shown index's commit.
@@ -98,10 +101,16 @@ The repositories page says how many changes there are since the version this bro
   `scripts/test_browser.py::Page::test_every_text_on_the_changes_page_is_escaped`
 - GitHub's list of versions is asked for at most once per page load, only for `#/changes` or a repositories page whose
   last-shown version differs; the earlier index is downloaded at its commit, up to three of them when looking for one
-  that differs. A failure shows its reason on the changes page and changes nothing elsewhere. `untested`
-- The repositories page's line comes after its first render, and only while it is still shown. Only then, or on a
-  first visit, is the version shown remembered, by its `generated_at`, in this browser's local storage; nothing is
-  remembered for an index from `?index=` or a chosen file. `untested`
+  that differs (one that differs has a change, or an index metric that changed; a repository that only moved its
+  commit does not count). The earlier index is fetched with the default cache, the branch's index and GitHub's list
+  revalidated. A failure shows its reason on the changes page and changes nothing elsewhere. Opening another file
+  while the comparison loads drops it, and the new index starts its own. `untested`
+- The repositories page's line comes after its first render, and only while it is still shown; it says nothing when
+  no change was found, and stays for the page load, refilled each time the repositories page is shown. Only then, or
+  on a first visit, is the version shown remembered, by its `generated_at`, in this browser's local storage, and
+  never one older than what is remembered; nothing is remembered for an index from `?index=` or a chosen file. When
+  GitHub's list answers but no longer reaches back to the remembered version, the version shown is remembered and no
+  line appears. `untested`
 - The index is read from `?index=<url>`, else from the `history` branch, or from a file chosen in the page. `untested`
 
 ## Out of scope
