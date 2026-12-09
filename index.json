@@ -1,23 +1,23 @@
 {
  "version": 2,
- "generated_at": "2026-12-09T06:51:05Z",
+ "generated_at": "2026-12-09T09:25:34Z",
  "metrics": {
-  "features": 101,
-  "features_with_spec": 18,
-  "features_without_spec": 83,
-  "specs": 18,
-  "statements": 332,
-  "statements_citing_tests": 321,
-  "statements_untested": 11,
-  "tests": 18381,
-  "tests_cited": 708,
-  "tests_uncited": 17673
+  "features": 107,
+  "features_with_spec": 19,
+  "features_without_spec": 88,
+  "specs": 19,
+  "statements": 341,
+  "statements_citing_tests": 329,
+  "statements_untested": 12,
+  "tests": 18457,
+  "tests_cited": 716,
+  "tests_uncited": 17741
  },
  "repos": {
   "jan-ru/cap-tools": {
-   "checked_at": "2026-12-09T06:51:05Z",
+   "checked_at": "2026-12-09T09:25:34Z",
    "branch": "main",
-   "commit": "f633bee3477c059c761e6e81a487fc1af2bdab74",
+   "commit": "46ec7e8c1eb9a4fd996642e418577e6997422176",
    "registry": true,
    "check_errors": [],
    "workspaces": [
@@ -6614,9 +6614,9 @@
    }
   },
   "jan-ru/finance-tools": {
-   "checked_at": "2026-12-09T06:51:05Z",
+   "checked_at": "2026-12-09T09:25:34Z",
    "branch": "main",
-   "commit": "29e139788e5a324b9aad1cfd633352cb2bdd5f10",
+   "commit": "5dfecef0ccf3001f2644312abbef9fca151c9a44",
    "registry": true,
    "check_errors": [],
    "workspaces": [
@@ -34276,9 +34276,9 @@
    }
   },
   "jan-ru/my-svelte-app": {
-   "checked_at": "2026-12-09T06:51:05Z",
+   "checked_at": "2026-12-09T09:25:34Z",
    "branch": "main",
-   "commit": "143cab1964a048af4dee7392669aee906104dceb",
+   "commit": "4738ac94287366c6c9cdacbe54b3e067c1bcf6b3",
    "registry": true,
    "check_errors": [],
    "workspaces": [],
@@ -34369,6 +34369,20 @@
      ]
     },
     {
+     "path": "scripts/probe-summary.ts",
+     "package": ".",
+     "features": [
+      "probe"
+     ]
+    },
+    {
+     "path": "scripts/probe.ts",
+     "package": ".",
+     "features": [
+      "probe"
+     ]
+    },
+    {
      "path": "scripts/release-lighthouse.ts",
      "package": ".",
      "features": [
@@ -34427,6 +34441,13 @@
     },
     {
      "path": "src/lib/client/file.ts",
+     "package": ".",
+     "features": [
+      "client"
+     ]
+    },
+    {
+     "path": "src/lib/client/menu.ts",
      "package": ".",
      "features": [
       "client"
@@ -34570,6 +34591,20 @@
      "package": ".",
      "features": [
       "industry-classification"
+     ]
+    },
+    {
+     "path": "src/lib/components/ClientMenu.svelte",
+     "package": ".",
+     "features": [
+      "client"
+     ]
+    },
+    {
+     "path": "src/lib/components/ClientMenuPanel.svelte",
+     "package": ".",
+     "features": [
+      "client"
      ]
     },
     {
@@ -35032,6 +35067,34 @@
      "package": ".",
      "features": [
       "financials"
+     ]
+    },
+    {
+     "path": "src/lib/probe/check.ts",
+     "package": ".",
+     "features": [
+      "probe"
+     ]
+    },
+    {
+     "path": "src/lib/probe/config.ts",
+     "package": ".",
+     "features": [
+      "probe"
+     ]
+    },
+    {
+     "path": "src/lib/probe/result.ts",
+     "package": ".",
+     "features": [
+      "probe"
+     ]
+    },
+    {
+     "path": "src/lib/probe/summary.ts",
+     "package": ".",
+     "features": [
+      "probe"
      ]
     },
     {
@@ -35782,7 +35845,7 @@
      "id": "client",
      "name": "The Client page: a client's settings kept inside its KvK PDF (/financials/client)",
      "spec": null,
-     "files": 20,
+     "files": 24,
      "home": {
       "kind": "repo",
       "path": "."
@@ -35853,6 +35916,16 @@
      "name": "Supply-chain checks: SheetJS from its CDN, secrets, Dependabot",
      "spec": null,
      "files": 6,
+     "home": {
+      "kind": "repo",
+      "path": "."
+     }
+    },
+    {
+     "id": "probe",
+     "name": "The production probe: availability and response time (docs/observability.md)",
+     "spec": null,
+     "files": 12,
      "home": {
       "kind": "repo",
       "path": "."
@@ -36490,6 +36563,17 @@
      "serializeClientFile and parseClientFile::refuses a newer version with its own message",
      "serializeClientFile and parseClientFile::round-trips a client"
     ],
+    "src/lib/client/menu.test.ts": [
+     "clientMenu::falls back to Client without a name",
+     "clientMenu::greys out Industry until the client has one",
+     "clientMenu::is headed by the client's name, and says when it is not saved",
+     "clientMenu::is undefined with no client open",
+     "clientMenu::links Overview, Valuation and Industry with the client",
+     "clientMenu::marks nothing on another page",
+     "industriesHref::is null without an industry",
+     "industriesHref::keeps every industry value, in order",
+     "industriesHref::selects the client industry on Industries"
+    ],
     "src/lib/client/opened.test.ts": [
      "the opened PDF::is given back only for the client it was opened as",
      "the opened PDF::is gone once forgotten, and a new one replaces the old"
@@ -36529,6 +36613,9 @@
      "storage that throws on access::neither throws nor returns a client when reading the tab storage itself throws",
      "storage::never throws when storage refuses",
      "storage::stores, loads and forgets the client under one key",
+     "the client-changed event::is not sent when storage fails",
+     "the client-changed event::is sent after storing and after forgetting",
+     "the client-changed event::is skipped without a window, as on the server",
      "the stored client::is unsaved until its query is the saved one",
      "the stored client::links to the Client page with from, and to the Valuation page without it",
      "the stored client::names the client and its KvK number",
@@ -36632,6 +36719,7 @@
      "AppHeader::offers Log in with the way back when logged out",
      "AppHeader::offers Log out as a form when logged in",
      "AppHeader::puts the work pages first and About after them, on the right",
+     "AppHeader::shows Client only when the person may use the Client page",
      "AppHeader::shows Settings as a labelled gear only to an admin",
      "Callout::announces an error: negative is role alert by default",
      "Callout::has no role as an info notice, and takes the role it is given",
@@ -36678,6 +36766,9 @@
      "Icon::is hidden from screen readers when it is decoration",
      "IndustryPicker::disables the list when full and says when nothing is left",
      "IndustryPicker::shows picked industries as chips and the rest in the list",
+     "PanelGrid::SizeSelector::ClientMenu::renders nothing on the server: the client lives in the browser tab",
+     "PanelGrid::SizeSelector::ClientMenuPanel::says when the client is not saved",
+     "PanelGrid::SizeSelector::ClientMenuPanel::shows the client's name above its three pages, in a menu labelled Client",
      "PanelGrid::SizeSelector::lists countries, industries and sectors alphabetically",
      "SideMenu::shows a disabled item greyed out with its reason, not as a link",
      "Status::shows an arrow and the colour class for a move, and nothing extra when flat"
@@ -36812,6 +36903,8 @@
      "buildMetrics::drops coverage when unit tests failed, and marks the gate failed",
      "buildMetrics::leaves out everything that was not measured, never writing 0 or null",
      "buildMetrics::refuses to write a file that does not say what it measured",
+     "buildMetrics::the production probe::adds the probe summary as extra",
+     "buildMetrics::the production probe::leaves extra out when the probe was not measured",
      "errorsFromOutcome::is 0 for a passing gate step and unknown otherwise",
      "lighthouseScores::is undefined without a result for the page",
      "lighthouseScores::leaves out a category Lighthouse could not score",
@@ -36834,6 +36927,9 @@
      "aboutLink::is marked only on the About page",
      "explore navigation::opens on the first page",
      "explore navigation::recognises exactly the explore pages",
+     "mainLinks::adds Client after Valuation only when asked",
+     "mainLinks::keeps its own copy of the Client address equal to the client module",
+     "mainLinks::links Client to the bare Client page and marks it there",
      "mainLinks::lists the four work pages from broad to narrow",
      "mainLinks::marks exactly the page you are on",
      "mainLinks::marks nothing on a page outside the menu"
@@ -36888,6 +36984,8 @@
     "src/lib/overview/quality.test.ts": [
      "COVERAGE_FLOOR_LINES is the floor in vitest.config.ts",
      "isMetrics::accepts a metrics.json and refuses anything else",
+     "qualityView, the production probe::keeps accepting a metrics.json with extra",
+     "qualityView, the production probe::shows the production probe from metrics.json extra",
      "qualityView::labels the advisories row as all dependencies",
      "qualityView::says \"failed\" when metrics exist but a step left its count out, and \"not measured\" without metrics",
      "qualityView::says \"not measured\" for what is missing, and judges failures",
@@ -36941,6 +37039,36 @@
      "summarise::has no percent when the previous close is zero",
      "summarise::returns null for no points",
      "trendOf::points up for a gain, down for a loss and flat for none"
+    ],
+    "src/lib/probe/check.test.ts": [
+     "probePage::checks a page once when it is up",
+     "probePage::checks once with attempts 1",
+     "probePage::ends down after every attempt failed, with the last check",
+     "probePage::ends slow when the page stays slow",
+     "probePage::stops retrying once the page is back",
+     "runOutcome::is an incident when a page ended slow or down",
+     "runOutcome::is ok when every page ended up"
+    ],
+    "src/lib/probe/config.test.ts": [
+     "parseProbeConfig::accepts the repository's probe.config.json",
+     "parseProbeConfig::lists every problem at once",
+     "parseProbeConfig::returns valid settings unchanged"
+    ],
+    "src/lib/probe/result.test.ts": [
+     "parseProbeResult::reads back what probeResult wrote, through JSON",
+     "probeResult::records the run and its outcome",
+     "resultMarkdown::is a heading line and a table of the pages"
+    ],
+    "src/lib/probe/summary.test.ts": [
+     "percentile::is the nearest rank",
+     "probeText::is one line for the quality page",
+     "summarize::counts slow as up and down as not, and an incident per run",
+     "summarize::leaves the response times out when no page answered 200",
+     "summarize::measures nothing without runs in the window",
+     "summarize::skips and counts what it cannot read",
+     "summarize::sums runs that were all up",
+     "toExtra and fromExtra::names the metrics.json extra fields",
+     "toExtra and fromExtra::reads back what toExtra wrote, and nothing else"
     ],
     "src/lib/quote.test.ts": [
      "quoteLink::falls back to a Yahoo search, flagged as a search",
@@ -37835,22 +37963,22 @@
     ]
    },
    "metrics": {
-    "features": 16,
+    "features": 17,
     "features_with_spec": 3,
-    "features_without_spec": 13,
+    "features_without_spec": 14,
     "specs": 3,
     "statements": 56,
     "statements_citing_tests": 54,
     "statements_untested": 2,
-    "tests": 1311,
+    "tests": 1356,
     "tests_cited": 120,
-    "tests_uncited": 1191
+    "tests_uncited": 1236
    }
   },
   "jan-ru/businessglossary": {
-   "checked_at": "2026-12-09T06:51:05Z",
-   "branch": "master",
-   "commit": "91c95f37829bbec1109c9db847d3691f34c07f96",
+   "checked_at": "2026-12-09T09:25:34Z",
+   "branch": "main",
+   "commit": "e87b6e66046df7f5b3e082ce20cba604dee8c967",
    "registry": true,
    "check_errors": [],
    "workspaces": [],
@@ -38162,14 +38290,35 @@
    }
   },
   "jan-ru/control-tower": {
-   "checked_at": "2026-12-09T06:51:05Z",
+   "checked_at": "2026-12-09T09:25:34Z",
    "branch": "main",
-   "commit": "f6192ae66521a103303cbf39c6948fd3337c5b2a",
+   "commit": "448046a59db15980616c933d336d5bd4f07f92b9",
    "registry": true,
    "check_errors": [],
    "workspaces": [],
    "packages": [],
    "modules": [
+    {
+     "path": "browser/app.js",
+     "package": null,
+     "features": [
+      "browser"
+     ]
+    },
+    {
+     "path": "browser/ct.js",
+     "package": null,
+     "features": [
+      "browser"
+     ]
+    },
+    {
+     "path": "browser/render.js",
+     "package": null,
+     "features": [
+      "browser"
+     ]
+    },
     {
      "path": "github-config/alchemy.run.ts",
      "package": null,
@@ -38200,6 +38349,13 @@
     },
     {
      "path": "github-config/src/Repos.ts",
+     "package": null,
+     "features": [
+      "github-config"
+     ]
+    },
+    {
+     "path": "github-config/src/Rulesets.ts",
      "package": null,
      "features": [
       "github-config"
@@ -38246,7 +38402,8 @@
      "path": "scripts/ct.py",
      "package": null,
      "features": [
-      "ct"
+      "ct",
+      "browser"
      ]
     },
     {
@@ -38377,7 +38534,7 @@
      "id": "github-config",
      "name": "The repositories' settings and shared files as code",
      "spec": null,
-     "files": 20,
+     "files": 23,
      "home": {
       "kind": "repo",
       "path": "."
@@ -38408,6 +38565,16 @@
      "name": "ct: the index from the command line",
      "spec": "docs/specs/ct.md",
      "files": 2,
+     "home": {
+      "kind": "repo",
+      "path": "."
+     }
+    },
+    {
+     "id": "browser",
+     "name": "The index in a static page",
+     "spec": "docs/specs/browser.md",
+     "files": 6,
      "home": {
       "kind": "repo",
       "path": "."
@@ -38713,6 +38880,84 @@
         "scripts/test_report.py::Report::test_a_check_older_than_a_day_says_so"
        ],
        "untested": false
+      }
+     ]
+    },
+    {
+     "path": "docs/specs/browser.md",
+     "features": [
+      "browser"
+     ],
+     "statements": [
+      {
+       "line": 31,
+       "text": "`ct show` answers as `ct.py` does, as JSON, for every kind of reference, every flag, and either index version. `scripts/test_browser.py::Views::test_show_answers_as_ct_does_for_every_reference_and_flag_from_either_index_version`",
+       "tests": [
+        "scripts/test_browser.py::Views::test_show_answers_as_ct_does_for_every_reference_and_flag_from_either_index_version"
+       ],
+       "untested": false
+      },
+      {
+       "line": 33,
+       "text": "`repos`, `features`, `gaps` and `find` answer as `ct.py` does. `scripts/test_browser.py::Views::test_repos_features_gaps_and_find_answer_as_ct_does`",
+       "tests": [
+        "scripts/test_browser.py::Views::test_repos_features_gaps_and_find_answer_as_ct_does"
+       ],
+       "untested": false
+      },
+      {
+       "line": 35,
+       "text": "A statement reads without its citations and the commas between them, as in `ct`'s text. `scripts/test_browser.py::Views::test_a_statement_reads_without_its_citations_and_the_commas_between_them`",
+       "tests": [
+        "scripts/test_browser.py::Views::test_a_statement_reads_without_its_citations_and_the_commas_between_them"
+       ],
+       "untested": false
+      },
+      {
+       "line": 37,
+       "text": "The route is the location hash, and a reference survives it whole (its `/` and `#` included). `scripts/test_browser.py::Page::test_a_route_is_the_location_hash_and_a_reference_survives_it_whole`",
+       "tests": [
+        "scripts/test_browser.py::Page::test_a_route_is_the_location_hash_and_a_reference_survives_it_whole"
+       ],
+       "untested": false
+      },
+      {
+       "line": 39,
+       "text": "Each view is a page that links to what it names (repositories, features, specs, tests, modules) and marks red a feature without a spec, an untested statement, an uncited test and a read error. `scripts/test_browser.py::Page::test_each_view_is_a_page_linking_to_what_it_names_and_red_marks_what_is_missing`",
+       "tests": [
+        "scripts/test_browser.py::Page::test_each_view_is_a_page_linking_to_what_it_names_and_red_marks_what_is_missing"
+       ],
+       "untested": false
+      },
+      {
+       "line": 42,
+       "text": "Tests and modules are paged at 100, with links to show all and to switch between all tests and the uncited ones. `scripts/test_browser.py::Page::test_tests_and_lists_are_paged_with_links_to_all_and_to_only_the_uncited`",
+       "tests": [
+        "scripts/test_browser.py::Page::test_tests_and_lists_are_paged_with_links_to_all_and_to_only_the_uncited"
+       ],
+       "untested": false
+      },
+      {
+       "line": 44,
+       "text": "A reference that matches nothing shows the error with links to its near matches. `scripts/test_browser.py::Page::test_a_reference_that_matches_nothing_shows_the_error_and_links_its_near_matches`",
+       "tests": [
+        "scripts/test_browser.py::Page::test_a_reference_that_matches_nothing_shows_the_error_and_links_its_near_matches"
+       ],
+       "untested": false
+      },
+      {
+       "line": 46,
+       "text": "Every text from the index is escaped. `scripts/test_browser.py::Page::test_every_text_from_the_index_is_escaped`",
+       "tests": [
+        "scripts/test_browser.py::Page::test_every_text_from_the_index_is_escaped"
+       ],
+       "untested": false
+      },
+      {
+       "line": 48,
+       "text": "The index is read from `?index=<url>`, else from the `history` branch, or from a file chosen in the page. `untested`",
+       "tests": [],
+       "untested": true
       }
      ]
     },
@@ -39642,16 +39887,41 @@
    "uncited_tests": {
     "github-config/test/Cli.test.ts": [
      "check-live::finds nothing when GitHub matches the config",
+     "check-live::reports a main.json that differs from what generate writes",
+     "check-live::reports a repository that does not exist once, without reading its ruleset",
+     "check-live::reports a repository whose ruleset differs, and one without it",
      "check-live::reports a setting a deploy would change, and a drifted .github file",
-     "generate::writes jan-ru/.github's SECURITY.md from the one template"
+     "generate::writes jan-ru/.github's SECURITY.md and each kept ruleset file, from the one template"
+    ],
+    "github-config/test/GitHub.test.ts": [
+     "rulesetNames::is empty when no rule applies",
+     "rulesetNames::names each ruleset once, in the order of its first rule",
+     "rulesetNames::shows a ruleset the list does not name by its id",
+     "rulesetNames::skips a rule without a ruleset id"
     ],
     "github-config/test/Matrix.test.ts": [
      "fromConfig::has a row per repository and a cell per setting, none marked",
      "fromLive::counts a missing repository as one change",
+     "fromLive::marks a default branch protected by anything but the one ruleset",
      "fromLive::shows live values and marks only what the config would change",
      "liveMatrix::reads every managed repository from GitHub",
      "render::aligns the columns and lists each marked cell under the table",
      "render::shortens long values"
+    ],
+    "github-config/test/Rulesets.test.ts": [
+     "alchemyProps::leaves out the required checks for a repository without them",
+     "alchemyProps::says what declared says, in Alchemy's names",
+     "declared::has no required-checks rule for a repository without checks",
+     "declared::is the ruleset ADR-0020 decides, with the repository's checks pinned to GitHub Actions",
+     "differences::ignores the order of the required checks",
+     "differences::is empty for the declared ruleset as GitHub returns it",
+     "differences::names a rule parameter that differs, a missing rule and an undeclared one",
+     "differences::names each setting that differs, with the live and the wanted value",
+     "differences::reports a bypass list the token cannot see, rather than reading it as empty",
+     "differences::reports a missing ruleset",
+     "differences::reports a required check that is not declared",
+     "render::is the JSON GitHub imports, indented, with a final newline",
+     "the managed repositories::each declare their checks, and only finance-tools and cap-tools keep a main.json"
     ],
     "github-config/test/Security.test.ts": [
      "a private repository::follows the convention when it points to the maintainer",
@@ -39670,6 +39940,8 @@
      "differences::flags a managed repository that is archived on GitHub",
      "differences::is empty when the declared settings are live, and ignores an undeclared homepage",
      "differences::names each setting a deploy would change, with the live and the declared value",
+     "differences::reports a default branch protected by anything but the one ruleset",
+     "differences::reports a merge button the config turns off",
      "the repository list::names each repository once",
      "the repository list::never manages an archived repository"
     ],
@@ -39747,28 +40019,69 @@
     ]
    },
    "metrics": {
-    "features": 11,
-    "features_with_spec": 7,
+    "features": 12,
+    "features_with_spec": 8,
     "features_without_spec": 4,
-    "specs": 7,
-    "statements": 137,
-    "statements_citing_tests": 136,
-    "statements_untested": 1,
-    "tests": 296,
-    "tests_cited": 205,
-    "tests_uncited": 91
+    "specs": 8,
+    "statements": 146,
+    "statements_citing_tests": 144,
+    "statements_untested": 2,
+    "tests": 327,
+    "tests_cited": 213,
+    "tests_uncited": 114
    }
   },
   "jan-ru/.github": {
-   "checked_at": "2026-12-09T06:51:05Z",
+   "checked_at": "2026-12-09T09:25:34Z",
    "branch": "main",
-   "commit": "0585c729065b2f83cffb2b69e52d6567bc694bd2",
-   "registry": false,
+   "commit": "bed5ee2680ee18839455d81b86c1fbaa43b71e26",
+   "registry": true,
    "check_errors": [],
    "workspaces": [],
    "packages": [],
    "modules": [],
-   "features": [],
+   "features": [
+    {
+     "id": "release-workflow",
+     "name": "The shared release workflow: guard, notes, assets and the full release (ADR-0001)",
+     "spec": null,
+     "files": 3,
+     "home": {
+      "kind": "repo",
+      "path": "."
+     }
+    },
+    {
+     "id": "security-actions",
+     "name": "The shared security actions: gitleaks and the OpenSSF Scorecard (ADR-0002)",
+     "spec": null,
+     "files": 7,
+     "home": {
+      "kind": "repo",
+      "path": "."
+     }
+    },
+    {
+     "id": "community-health",
+     "name": "The account's profile and default community health files",
+     "spec": null,
+     "files": 5,
+     "home": {
+      "kind": "repo",
+      "path": "."
+     }
+    },
+    {
+     "id": "ci",
+     "name": "This repository's own checks and dependency updates",
+     "spec": null,
+     "files": 4,
+     "home": {
+      "kind": "repo",
+      "path": "."
+     }
+    }
+   ],
    "specs": [],
    "uncited_tests": {
     "tests/test_gitleaks_action.py": [
@@ -39826,9 +40139,9 @@
     ]
    },
    "metrics": {
-    "features": 0,
+    "features": 4,
     "features_with_spec": 0,
-    "features_without_spec": 0,
+    "features_without_spec": 4,
     "specs": 0,
     "statements": 0,
     "statements_citing_tests": 0,

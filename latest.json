@@ -15,10 +15,10 @@
   },
   {
     "repo": "jan-ru/control-tower",
-    "commit": "f6192ae66521a103303cbf39c6948fd3337c5b2a",
+    "commit": "448046a59db15980616c933d336d5bd4f07f92b9",
     "ref": "refs/heads/main",
-    "measured_at": "2026-12-09T06:44:44Z",
-    "file": "jan-ru/control-tower/_repository/f6192ae66521a103303cbf39c6948fd3337c5b2a.json"
+    "measured_at": "2026-12-09T08:55:01Z",
+    "file": "jan-ru/control-tower/_repository/448046a59db15980616c933d336d5bd4f07f92b9.json"
   },
   {
     "repo": "jan-ru/finance-tools",
@@ -38,9 +38,9 @@
   },
   {
     "repo": "jan-ru/my-svelte-app",
-    "commit": "b2bdc2a6be86a55d31003eafa99f161f4f9103ee",
-    "ref": "refs/tags/2026.12.08",
-    "measured_at": "2026-12-08T08:03:55Z",
-    "file": "jan-ru/my-svelte-app/_repository/b2bdc2a6be86a55d31003eafa99f161f4f9103ee.json"
+    "commit": "a19d505e04d9e32814df7a5c0f80f530e69e84f1",
+    "ref": "refs/tags/2026.12.09",
+    "measured_at": "2026-12-09T08:39:17Z",
+    "file": "jan-ru/my-svelte-app/_repository/a19d505e04d9e32814df7a5c0f80f530e69e84f1.json"
   }
 ]

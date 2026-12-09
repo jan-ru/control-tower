@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-09T06:50:37Z",
+  "generated_at": "2026-12-09T09:24:40Z",
   "repos": {
     "jan-ru/cap-tools": {
-      "checked_at": "2026-12-09T06:50:37Z",
+      "checked_at": "2026-12-09T09:24:40Z",
       "edges": [
         {
           "source": "jan-ru/cap-tools",
@@ -21,7 +21,7 @@
       ]
     },
     "jan-ru/finance-tools": {
-      "checked_at": "2026-12-09T06:50:37Z",
+      "checked_at": "2026-12-09T09:24:40Z",
       "edges": [
         {
           "source": "jan-ru/finance-tools",
@@ -54,7 +54,7 @@
       ]
     },
     "jan-ru/my-svelte-app": {
-      "checked_at": "2026-12-09T06:50:37Z",
+      "checked_at": "2026-12-09T09:24:40Z",
       "edges": [
         {
           "source": "jan-ru/my-svelte-app",
@@ -80,30 +80,30 @@
       ]
     },
     "jan-ru/businessglossary": {
-      "checked_at": "2026-12-09T06:50:37Z",
+      "checked_at": "2026-12-09T09:24:40Z",
       "edges": [
         {
           "source": "jan-ru/businessglossary",
           "target": "jan-ru/.github",
           "kind": "action",
           "detail": ".github/workflows/main.yml",
-          "url": "https://github.com/jan-ru/businessglossary/blob/master/.github/workflows/main.yml"
+          "url": "https://github.com/jan-ru/businessglossary/blob/main/.github/workflows/main.yml"
         },
         {
           "source": "jan-ru/businessglossary",
           "target": "jan-ru/.github",
           "kind": "action",
           "detail": ".github/workflows/release-assets.yml",
-          "url": "https://github.com/jan-ru/businessglossary/blob/master/.github/workflows/release-assets.yml"
+          "url": "https://github.com/jan-ru/businessglossary/blob/main/.github/workflows/release-assets.yml"
         }
       ]
     },
     "jan-ru/control-tower": {
-      "checked_at": "2026-12-09T06:50:37Z",
+      "checked_at": "2026-12-09T09:24:40Z",
       "edges": []
     },
     "jan-ru/.github": {
-      "checked_at": "2026-12-09T06:50:37Z",
+      "checked_at": "2026-12-09T09:24:40Z",
       "edges": []
     }
   },
