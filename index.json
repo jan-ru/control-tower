@@ -1,29 +1,30 @@
 {
  "version": 2,
- "generated_at": "2026-12-09T09:50:05Z",
+ "generated_at": "2026-12-09T18:51:10Z",
  "metrics": {
   "features": 107,
   "features_with_spec": 33,
-  "features_without_spec": 74,
+  "features_without_spec": 30,
+  "features_first_cut": 44,
   "specs": 33,
-  "statements": 695,
-  "statements_citing_tests": 634,
-  "statements_untested": 61,
-  "tests": 18476,
-  "tests_cited": 1500,
+  "statements": 717,
+  "statements_citing_tests": 654,
+  "statements_untested": 63,
+  "tests": 18499,
+  "tests_cited": 1523,
   "tests_uncited": 16976,
-  "adrs": 191,
-  "adrs_unnamed": 170,
+  "adrs": 193,
+  "adrs_unnamed": 171,
   "adrs_by_status": {
    "": 1,
-   "Accepted": 138,
-   "Proposed": 19,
+   "Accepted": 139,
+   "Proposed": 20,
    "Superseded": 33
   }
  },
  "repos": {
   "jan-ru/cap-tools": {
-   "checked_at": "2026-12-09T09:50:05Z",
+   "checked_at": "2026-12-09T18:51:10Z",
    "branch": "main",
    "commit": "46ec7e8c1eb9a4fd996642e418577e6997422176",
    "registry": true,
@@ -3758,6 +3759,7 @@
      "id": "workspace",
      "name": "Workspace, CI and repository tooling",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 25,
      "home": {
@@ -3769,6 +3771,7 @@
      "id": "cap-cds-fiori",
      "name": "CAP CDS and Fiori elements financial reporting UI",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 424,
      "home": {
@@ -3780,6 +3783,7 @@
      "id": "cap-aas",
      "name": "Asset Administration Shell service",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 217,
      "home": {
@@ -3791,6 +3795,7 @@
      "id": "aas-rest-api",
      "name": "AAS REST API",
      "spec": "docs/specs/cap_aas/aas-rest-api.md",
+     "first_cut": false,
      "adrs": [],
      "files": 47,
      "home": {
@@ -3802,6 +3807,7 @@
      "id": "leased-asset-accounting",
      "name": "Leased-asset accounting",
      "spec": "docs/specs/cap_aas/leased-asset-accounting.md",
+     "first_cut": false,
      "adrs": [],
      "files": 28,
      "home": {
@@ -3813,6 +3819,7 @@
      "id": "daily-depreciation",
      "name": "Daily depreciation",
      "spec": "docs/specs/cap_aas/daily-depreciation.md",
+     "first_cut": false,
      "adrs": [],
      "files": 10,
      "home": {
@@ -3824,6 +3831,7 @@
      "id": "cap9ui5-3apps",
      "name": "Three SAPUI5 applications bundle",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 227,
      "home": {
@@ -3835,6 +3843,7 @@
      "id": "duck-ui5",
      "name": "DuckDB and SAPUI5 report engine",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 114,
      "home": {
@@ -3846,6 +3855,7 @@
      "id": "cap-oclif-keycloak",
      "name": "Oclif CLI with Keycloak authentication",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 154,
      "home": {
@@ -3857,6 +3867,7 @@
      "id": "cap-data",
      "name": "Source data files and transformations",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 16,
      "home": {
@@ -3868,6 +3879,7 @@
      "id": "confluence-structure",
      "name": "Confluence space and page hierarchy tooling",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 36,
      "home": {
@@ -3879,6 +3891,7 @@
      "id": "analytics-dashboard",
      "name": "SAPUI5 analytics dashboards",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 12,
      "home": {
@@ -3890,6 +3903,7 @@
      "id": "analytics-dashboard-wc",
      "name": "Analytics dashboard with UI5 Web Components",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 28,
      "home": {
@@ -3901,6 +3915,7 @@
      "id": "analytics-core",
      "name": "Shared Excel, data, chart, tile and toast logic",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 15,
      "home": {
@@ -3912,6 +3927,7 @@
      "id": "archi-bpmn",
      "name": "ArchiMate and BPMN model sync",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 11,
      "home": {
@@ -3923,6 +3939,7 @@
      "id": "shared-logger",
      "name": "Shared logger",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 5,
      "home": {
@@ -3934,6 +3951,7 @@
      "id": "shared-middleware",
      "name": "Shared Express middleware",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 9,
      "home": {
@@ -3945,6 +3963,7 @@
      "id": "shared-duckdb",
      "name": "Shared DuckDB helpers",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 8,
      "home": {
@@ -3956,6 +3975,7 @@
      "id": "shared-tsconfig",
      "name": "Shared TypeScript configuration",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 1,
      "home": {
@@ -6681,6 +6701,7 @@
     "features": 19,
     "features_with_spec": 3,
     "features_without_spec": 16,
+    "features_first_cut": 0,
     "specs": 3,
     "statements": 41,
     "statements_citing_tests": 33,
@@ -6697,9 +6718,9 @@
    }
   },
   "jan-ru/finance-tools": {
-   "checked_at": "2026-12-09T09:50:05Z",
+   "checked_at": "2026-12-09T18:51:10Z",
    "branch": "main",
-   "commit": "5dfecef0ccf3001f2644312abbef9fca151c9a44",
+   "commit": "2c1bf3ddd1b251b5cbbe72992ed6efed47be7ea5",
    "registry": true,
    "check_errors": [],
    "workspaces": [
@@ -16470,6 +16491,7 @@
      "id": "camt053-reader",
      "name": "CAMT.053 bank statements into IR",
      "spec": "fintran/spec/camt053.md",
+     "first_cut": false,
      "adrs": [],
      "files": 6,
      "home": {
@@ -16481,6 +16503,7 @@
      "id": "rabobank-reader",
      "name": "Rabobank CSV into IR",
      "spec": "fintran/spec/rabobank.md",
+     "first_cut": false,
      "adrs": [],
      "files": 3,
      "home": {
@@ -16492,6 +16515,7 @@
      "id": "mt940-writer",
      "name": "IR into an MT940 statement",
      "spec": "fintran/spec/mt940.md",
+     "first_cut": false,
      "adrs": [],
      "files": 4,
      "home": {
@@ -16503,6 +16527,7 @@
      "id": "pipeline-executor",
      "name": "Read, validate, transform, validate, write",
      "spec": "shared/pipeline/spec.md",
+     "first_cut": false,
      "adrs": [],
      "files": 2,
      "home": {
@@ -16514,6 +16539,7 @@
      "id": "brightspace-quiz",
      "name": "Brightspace quizzes: read, plan, change, import",
      "spec": "apps/connectors/brightspace/spec/quiz.md",
+     "first_cut": false,
      "adrs": [],
      "files": 17,
      "home": {
@@ -16525,6 +16551,7 @@
      "id": "fintran",
      "name": "fintran: readers, IR and writers for financial data",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 495,
      "home": {
@@ -16536,6 +16563,7 @@
      "id": "caseware",
      "name": "caseware: engagements and annual reports",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 327,
      "home": {
@@ -16547,6 +16575,7 @@
      "id": "b2t",
      "name": "B2T: the engine, UIs and configuration",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 292,
      "home": {
@@ -16558,6 +16587,7 @@
      "id": "excel2budget",
      "name": "excel2budget: backend and frontend",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 225,
      "home": {
@@ -16569,6 +16599,7 @@
      "id": "fpa-xaf",
      "name": "fpa_xaf: XAF auditfiles for FP&A",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 116,
      "home": {
@@ -16580,6 +16611,7 @@
      "id": "cockpit",
      "name": "cockpit: observe-only engagement status",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 51,
      "home": {
@@ -16591,6 +16623,7 @@
      "id": "a-bos",
      "name": "a-bos: the control evidence store",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 60,
      "home": {
@@ -16602,6 +16635,7 @@
      "id": "ft-overview",
      "name": "overview: the workspace overview",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 77,
      "home": {
@@ -16613,6 +16647,7 @@
      "id": "fpa-arquero",
      "name": "FPA_Arquero: the TypeScript FP&A app",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 206,
      "home": {
@@ -16624,6 +16659,7 @@
      "id": "dbt-cds",
      "name": "DBT_CDS: dbt models",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 64,
      "home": {
@@ -16635,6 +16671,7 @@
      "id": "clients",
      "name": "Client-specific packages and support",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 35,
      "home": {
@@ -16646,6 +16683,7 @@
      "id": "courses",
      "name": "Course material and student tooling",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 65,
      "home": {
@@ -16657,6 +16695,7 @@
      "id": "hva-connectors",
      "name": "hva-connectors",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 41,
      "home": {
@@ -16668,6 +16707,7 @@
      "id": "voortgang",
      "name": "voortgang: student progress",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 31,
      "home": {
@@ -16679,6 +16719,7 @@
      "id": "overlay",
      "name": "overlay",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 48,
      "home": {
@@ -16690,6 +16731,7 @@
      "id": "brightspace",
      "name": "brightspace-extractor",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 390,
      "home": {
@@ -16701,6 +16743,7 @@
      "id": "edumundo",
      "name": "edumundo connector",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 5,
      "home": {
@@ -16712,6 +16755,7 @@
      "id": "excel-connector",
      "name": "excel connector",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 5,
      "home": {
@@ -16723,6 +16767,7 @@
      "id": "yfinance-connector",
      "name": "yfinance connector",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 9,
      "home": {
@@ -16734,6 +16779,7 @@
      "id": "education-connector-docs",
      "name": "Education connectors' shared docs",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 3,
      "home": {
@@ -16745,6 +16791,7 @@
      "id": "investment-connectors",
      "name": "Investment and market-data connectors",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 296,
      "home": {
@@ -16756,6 +16803,7 @@
      "id": "shared-js",
      "name": "shared-js: errors for the JS workspace",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 7,
      "home": {
@@ -16767,6 +16815,7 @@
      "id": "js-smoke",
      "name": "ci/js-smoke: browser smoke tests of the JS apps",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 12,
      "home": {
@@ -16778,6 +16827,7 @@
      "id": "shared-app-config",
      "name": "shared/app_config",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 32,
      "home": {
@@ -16789,6 +16839,7 @@
      "id": "shared-connectors-core",
      "name": "shared/connectors_core",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 20,
      "home": {
@@ -16800,6 +16851,7 @@
      "id": "shared-disclosure",
      "name": "shared/disclosure",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 45,
      "home": {
@@ -16811,6 +16863,7 @@
      "id": "shared-duckdb-utils",
      "name": "shared/duckdb_utils",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 11,
      "home": {
@@ -16822,6 +16875,7 @@
      "id": "shared-errors",
      "name": "shared/errors",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 14,
      "home": {
@@ -16833,6 +16887,7 @@
      "id": "shared-execution-core",
      "name": "shared/execution_core",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 11,
      "home": {
@@ -16844,6 +16899,7 @@
      "id": "shared-financial-types",
      "name": "shared/financial_types",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 25,
      "home": {
@@ -16855,6 +16911,7 @@
      "id": "shared-gleif",
      "name": "shared/gleif",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 13,
      "home": {
@@ -16866,6 +16923,7 @@
      "id": "shared-pipeline",
      "name": "shared/pipeline",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 8,
      "home": {
@@ -16877,6 +16935,7 @@
      "id": "shared-result",
      "name": "shared/result",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 8,
      "home": {
@@ -16888,6 +16947,7 @@
      "id": "shared-rgs",
      "name": "shared/rgs",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 14,
      "home": {
@@ -16899,6 +16959,7 @@
      "id": "shared-sbr",
      "name": "shared/sbr",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 39,
      "home": {
@@ -16910,6 +16971,7 @@
      "id": "shared-test-fixtures",
      "name": "shared/test_fixtures",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 10,
      "home": {
@@ -16921,6 +16983,7 @@
      "id": "shared-work-order",
      "name": "shared/work_order",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 24,
      "home": {
@@ -16932,6 +16995,7 @@
      "id": "shared-xaf",
      "name": "shared/xaf",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 13,
      "home": {
@@ -16943,6 +17007,7 @@
      "id": "shared-yahoo-finance",
      "name": "shared/yahoo_finance",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 12,
      "home": {
@@ -16954,6 +17019,7 @@
      "id": "repo-checks",
      "name": "The quality gates, repo checks and scripts",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 231,
      "home": {
@@ -16965,6 +17031,7 @@
      "id": "ci",
      "name": "CI workflows, rulesets and repository settings",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 15,
      "home": {
@@ -16976,6 +17043,7 @@
      "id": "agent-config",
      "name": "Agent hooks, skills and commands; Kiro steering",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 45,
      "home": {
@@ -16987,6 +17055,7 @@
      "id": "workspace",
      "name": "The uv and pnpm workspaces, Docker and deployment",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 11,
      "home": {
@@ -16998,6 +17067,7 @@
      "id": "process-docs",
      "name": "Process models: ALM and the ledger",
      "spec": null,
+     "first_cut": true,
      "adrs": [],
      "files": 12,
      "home": {
@@ -35687,7 +35757,8 @@
    "metrics": {
     "features": 49,
     "features_with_spec": 5,
-    "features_without_spec": 44,
+    "features_without_spec": 0,
+    "features_first_cut": 44,
     "specs": 5,
     "statements": 98,
     "statements_citing_tests": 98,
@@ -35706,7 +35777,7 @@
    }
   },
   "jan-ru/my-svelte-app": {
-   "checked_at": "2026-12-09T09:50:05Z",
+   "checked_at": "2026-12-09T18:51:10Z",
    "branch": "main",
    "commit": "fb051ba0b15a5e7a8cefa4bbeafd125e0ff0fd7e",
    "registry": true,
@@ -37205,6 +37276,7 @@
      "id": "industry-comparison",
      "name": "Compare Damodaran industry figures (the home page)",
      "spec": "docs/superpowers/specs/2026-12-09-industry-comparison-design.md",
+     "first_cut": false,
      "adrs": [],
      "files": 28,
      "home": {
@@ -37216,6 +37288,7 @@
      "id": "size",
      "name": "Countries and industries by size (/countries, /industries)",
      "spec": "docs/superpowers/specs/2026-12-09-size-design.md",
+     "first_cut": false,
      "adrs": [],
      "files": 34,
      "home": {
@@ -37227,6 +37300,7 @@
      "id": "industry-classification",
      "name": "Industry classification: codes to Damodaran industries and back (/classification)",
      "spec": "docs/superpowers/specs/2026-12-08-industry-classification-design.md",
+     "first_cut": false,
      "adrs": [],
      "files": 13,
      "home": {
@@ -37238,6 +37312,7 @@
      "id": "companies",
      "name": "The company list (/companies)",
      "spec": "docs/superpowers/specs/2026-12-09-companies-design.md",
+     "first_cut": false,
      "adrs": [],
      "files": 11,
      "home": {
@@ -37249,6 +37324,7 @@
      "id": "financials",
      "name": "One company's financials, prices, profile, news and peers (/financials)",
      "spec": "docs/superpowers/specs/2026-12-09-financials-design.md",
+     "first_cut": false,
      "adrs": [],
      "files": 43,
      "home": {
@@ -37260,6 +37336,7 @@
      "id": "data-sources",
      "name": "FMP, Yahoo, Eulerpool and NYU fetchers, behind the Effect and source boundaries",
      "spec": "docs/superpowers/specs/2026-12-09-data-sources-design.md",
+     "first_cut": false,
      "adrs": [],
      "files": 44,
      "home": {
@@ -37271,6 +37348,7 @@
      "id": "valuation",
      "name": "Valuation by multiples (/financials/valuation)",
      "spec": "docs/superpowers/specs/2026-12-08-valuation-multiples-design.md",
+     "first_cut": false,
      "adrs": [],
      "files": 47,
      "home": {
@@ -37282,6 +37360,7 @@
      "id": "client",
      "name": "The Client page: a client's settings kept inside its KvK PDF (/financials/client)",
      "spec": "docs/superpowers/specs/2026-12-09-client-design.md",
+     "first_cut": false,
      "adrs": [],
      "files": 24,
      "home": {
@@ -37293,6 +37372,7 @@
      "id": "login",
      "name": "Sign in with Google and the session (ADR-014)",
      "spec": "docs/superpowers/specs/2026-12-09-login-design.md",
+     "first_cut": false,
      "adrs": [],
      "files": 19,
      "home": {
@@ -37304,6 +37384,7 @@
      "id": "page-access",
      "name": "Page access per person, and the Settings page (ADR-015)",
      "spec": "docs/superpowers/specs/2026-12-08-page-access-design.md",
+     "first_cut": false,
      "adrs": [],
      "files": 10,
      "home": {
@@ -37315,6 +37396,7 @@
      "id": "logging",
      "name": "Structured events (docs/logging.md)",
      "spec": "docs/superpowers/specs/2026-12-09-logging-design.md",
+     "first_cut": false,
      "adrs": [],
      "files": 2,
      "home": {
@@ -37326,6 +37408,7 @@
      "id": "site-shell",
      "name": "The layout, navigation, about page, error page and shared components",
      "spec": "docs/superpowers/specs/2026-12-09-site-shell-design.md",
+     "first_cut": false,
      "adrs": [],
      "files": 34,
      "home": {
@@ -37337,6 +37420,7 @@
      "id": "design-tokens",
      "name": "The Horizon theme's tokens and grid, from the Figma exports",
      "spec": "docs/superpowers/specs/2026-12-09-design-tokens-design.md",
+     "first_cut": false,
      "adrs": [],
      "files": 19,
      "home": {
@@ -37348,6 +37432,7 @@
      "id": "release-overview",
      "name": "Releases: the overview PDF, release notes, metrics and Lighthouse",
      "spec": "docs/superpowers/specs/2026-12-09-release-overview-design.md",
+     "first_cut": false,
      "adrs": [],
      "files": 26,
      "home": {
@@ -37359,6 +37444,7 @@
      "id": "supply-chain",
      "name": "Supply-chain checks: SheetJS from its CDN, secrets, Dependabot",
      "spec": "docs/superpowers/specs/2026-12-09-supply-chain-design.md",
+     "first_cut": false,
      "adrs": [],
      "files": 6,
      "home": {
@@ -37370,6 +37456,7 @@
      "id": "probe",
      "name": "The production probe: availability and response time (docs/observability.md)",
      "spec": "docs/superpowers/specs/2026-12-09-production-probe-design.md",
+     "first_cut": false,
      "adrs": [],
      "files": 12,
      "home": {
@@ -37381,6 +37468,7 @@
      "id": "tooling",
      "name": "Build, test, lint and CI configuration, and the browser smoke test",
      "spec": "docs/superpowers/specs/2026-12-09-tooling-design.md",
+     "first_cut": false,
      "adrs": [],
      "files": 24,
      "home": {
@@ -41990,6 +42078,7 @@
     "features": 17,
     "features_with_spec": 17,
     "features_without_spec": 0,
+    "features_first_cut": 0,
     "specs": 17,
     "statements": 396,
     "statements_citing_tests": 345,
@@ -42006,7 +42095,7 @@
    }
   },
   "jan-ru/businessglossary": {
-   "checked_at": "2026-12-09T09:50:05Z",
+   "checked_at": "2026-12-09T18:51:10Z",
    "branch": "main",
    "commit": "e87b6e66046df7f5b3e082ce20cba604dee8c967",
    "registry": true,
@@ -42146,6 +42235,7 @@
      "id": "glossary",
      "name": "The glossary: terms, model, validation and lookup",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 11,
      "home": {
@@ -42157,6 +42247,7 @@
      "id": "exports",
      "name": "JSON, JSON-LD and Markdown exports and the command line",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 4,
      "home": {
@@ -42168,6 +42259,7 @@
      "id": "release-pdf",
      "name": "Release PDF",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 11,
      "home": {
@@ -42179,6 +42271,7 @@
      "id": "release-metrics",
      "name": "Release metrics",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 3,
      "home": {
@@ -42190,6 +42283,7 @@
      "id": "finance-tools-import",
      "name": "Import of finance-tools' term tables",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 1,
      "home": {
@@ -42201,6 +42295,7 @@
      "id": "workspace",
      "name": "Project configuration, CI and release workflows",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 8,
      "home": {
@@ -42317,6 +42412,7 @@
     "features": 6,
     "features_with_spec": 0,
     "features_without_spec": 6,
+    "features_first_cut": 0,
     "specs": 0,
     "statements": 0,
     "statements_citing_tests": 0,
@@ -42330,9 +42426,9 @@
    }
   },
   "jan-ru/control-tower": {
-   "checked_at": "2026-12-09T09:50:05Z",
+   "checked_at": "2026-12-09T18:51:10Z",
    "branch": "main",
-   "commit": "9f0257ee563571d16902e4a04679a692d0dd1df6",
+   "commit": "9e521c743ff94788a94abcf03dc4d718d6b7f717",
    "registry": true,
    "check_errors": [],
    "workspaces": [],
@@ -42347,6 +42443,13 @@
     },
     {
      "path": "browser/ct.js",
+     "package": null,
+     "features": [
+      "browser"
+     ]
+    },
+    {
+     "path": "browser/history.js",
      "package": null,
      "features": [
       "browser"
@@ -42504,6 +42607,7 @@
      "id": "metrics-format",
      "name": "The metrics format, version 1, and its examples",
      "spec": null,
+     "first_cut": false,
      "adrs": [
       "docs/adr/0003-metrics-format-v1.md",
       "docs/adr/0004-artifact-and-packages.md",
@@ -42521,6 +42625,7 @@
      "id": "collector",
      "name": "The daily collection into the history branch",
      "spec": "docs/specs/collector.md",
+     "first_cut": false,
      "adrs": [
       "docs/adr/0002-pull-metrics-do-not-push.md",
       "docs/adr/0007-release-status.md",
@@ -42536,6 +42641,7 @@
      "id": "advisory-checks",
      "name": "Each latest release's advisories, looked up in OSV",
      "spec": "docs/specs/advisory-checks.md",
+     "first_cut": false,
      "adrs": [
       "docs/adr/0008-current-advisories.md",
       "docs/adr/0013-recorded-not-affected-analyses.md",
@@ -42551,6 +42657,7 @@
      "id": "sbom-ingestion",
      "name": "How each release's SBOM reaches control-tower",
      "spec": "docs/specs/sbom-ingestion.md",
+     "first_cut": false,
      "adrs": [
       "docs/adr/0008-current-advisories.md",
       "docs/adr/0013-recorded-not-affected-analyses.md"
@@ -42565,6 +42672,7 @@
      "id": "dependency-graph",
      "name": "How the repositories depend on each other",
      "spec": "docs/specs/dependency-graph.md",
+     "first_cut": false,
      "adrs": [
       "docs/adr/0015-dependency-graph.md"
      ],
@@ -42578,6 +42686,7 @@
      "id": "report",
      "name": "REPORT.md, rendered from what is stored",
      "spec": null,
+     "first_cut": false,
      "adrs": [
       "docs/adr/0006-markdown-report.md",
       "docs/adr/0007-release-status.md",
@@ -42594,6 +42703,7 @@
      "id": "self-metrics",
      "name": "control-tower's own metrics.json",
      "spec": null,
+     "first_cut": false,
      "adrs": [
       "docs/adr/0003-metrics-format-v1.md"
      ],
@@ -42607,6 +42717,7 @@
      "id": "github-config",
      "name": "The repositories' settings and shared files as code",
      "spec": null,
+     "first_cut": false,
      "adrs": [
       "docs/adr/0012-github-config-as-code.md",
       "docs/adr/0020-one-ruleset-on-every-default-branch.md"
@@ -42621,9 +42732,11 @@
      "id": "feature-registry",
      "name": "Every file owned by a feature, every spec statement citing a test",
      "spec": "docs/specs/feature-registry.md",
+     "first_cut": false,
      "adrs": [
       "docs/adr/0016-feature-registry.md",
-      "docs/adr/0022-decisions-in-the-index.md"
+      "docs/adr/0022-decisions-in-the-index.md",
+      "docs/adr/0024-first-cut-features.md"
      ],
      "files": 3,
      "home": {
@@ -42635,10 +42748,12 @@
      "id": "index",
      "name": "One index of every repository's structure, features, specs, tests and decision records",
      "spec": "docs/specs/index.md",
+     "first_cut": false,
      "adrs": [
       "docs/adr/0017-cross-repo-index.md",
       "docs/adr/0019-index-lists-only-uncited-tests.md",
-      "docs/adr/0022-decisions-in-the-index.md"
+      "docs/adr/0022-decisions-in-the-index.md",
+      "docs/adr/0024-first-cut-features.md"
      ],
      "files": 4,
      "home": {
@@ -42650,9 +42765,11 @@
      "id": "ct",
      "name": "ct: the index from the command line",
      "spec": "docs/specs/ct.md",
+     "first_cut": false,
      "adrs": [
       "docs/adr/0018-ct-cli.md",
-      "docs/adr/0022-decisions-in-the-index.md"
+      "docs/adr/0022-decisions-in-the-index.md",
+      "docs/adr/0024-first-cut-features.md"
      ],
      "files": 2,
      "home": {
@@ -42664,11 +42781,13 @@
      "id": "browser",
      "name": "The index in a static page",
      "spec": "docs/specs/browser.md",
+     "first_cut": false,
      "adrs": [
       "docs/adr/0021-static-browser.md",
-      "docs/adr/0022-decisions-in-the-index.md"
+      "docs/adr/0022-decisions-in-the-index.md",
+      "docs/adr/0024-first-cut-features.md"
      ],
-     "files": 6,
+     "files": 7,
      "home": {
       "kind": "repo",
       "path": "."
@@ -42984,7 +43103,7 @@
      ],
      "statements": [
       {
-       "line": 33,
+       "line": 36,
        "text": "`ct show` answers as `ct.py` does, as JSON, for every kind of reference (a decision record included), every flag, and either index version, with decision records or without. `scripts/test_browser.py::Views::test_show_answers_as_ct_does_for_every_reference_and_flag_from_either_index_version`",
        "tests": [
         "scripts/test_browser.py::Views::test_show_answers_as_ct_does_for_every_reference_and_flag_from_either_index_version"
@@ -42992,7 +43111,7 @@
        "untested": false
       },
       {
-       "line": 36,
+       "line": 39,
        "text": "`repos`, `features`, `gaps` and `find` answer as `ct.py` does. `scripts/test_browser.py::Views::test_repos_features_gaps_and_find_answer_as_ct_does`",
        "tests": [
         "scripts/test_browser.py::Views::test_repos_features_gaps_and_find_answer_as_ct_does"
@@ -43000,7 +43119,7 @@
        "untested": false
       },
       {
-       "line": 38,
+       "line": 41,
        "text": "`adrs` answers as `ct.py` does, from an index with decision records or without, for every filter. `scripts/test_browser.py::Views::test_adrs_answers_as_ct_does_from_an_index_with_decision_records_or_without`",
        "tests": [
         "scripts/test_browser.py::Views::test_adrs_answers_as_ct_does_from_an_index_with_decision_records_or_without"
@@ -43008,7 +43127,40 @@
        "untested": false
       },
       {
-       "line": 40,
+       "line": 43,
+       "text": "`changes` answers as `ct.py` does for every pair of indexes: alike, one with decision records and one without, a repository added, removed or unreadable on one side, a metric with its keys in another order, and for `--repo`. `scripts/test_browser.py::Views::test_changes_answers_as_ct_does_for_every_pair_of_indexes`",
+       "tests": [
+        "scripts/test_browser.py::Views::test_changes_answers_as_ct_does_for_every_pair_of_indexes"
+       ],
+       "untested": false
+      },
+      {
+       "line": 46,
+       "text": "The earlier version `#/changes` compares with is, in this order: `?since=` (a commit by its first digits, or a date, which takes the last version committed on or before that day); else the version this browser last showed, when it is older than the one shown (a newer or equal one is ignored); else the newest of up to three earlier versions that differs, or the oldest of them when none does. A `?since=` that is neither a commit nor a date, or names no version, says so. `scripts/test_browser.py::History::test_since_takes_a_commit_or_the_last_version_on_or_before_a_date` `scripts/test_browser.py::History::test_without_since_the_version_last_shown_else_up_to_three_earlier_ones_newest_first`",
+       "tests": [
+        "scripts/test_browser.py::History::test_since_takes_a_commit_or_the_last_version_on_or_before_a_date",
+        "scripts/test_browser.py::History::test_without_since_the_version_last_shown_else_up_to_three_earlier_ones_newest_first"
+       ],
+       "untested": false
+      },
+      {
+       "line": 53,
+       "text": "A version of the index is the oldest commit on `history` dated at or after its `generated_at`, and none when GitHub's list does not reach back to it. `scripts/test_browser.py::History::test_an_index_is_the_oldest_version_committed_at_or_after_it_was_generated`",
+       "tests": [
+        "scripts/test_browser.py::History::test_an_index_is_the_oldest_version_committed_at_or_after_it_was_generated"
+       ],
+       "untested": false
+      },
+      {
+       "line": 56,
+       "text": "Without GitHub's list (its API answers 60 requests an hour without a token), only a full commit in `?since=` names the earlier version, and the page says so; an index from `?index=` or a chosen file has no earlier version but one named by `?since=`. The list comes from `api.github.com`, the earlier index from `raw.githubusercontent.com` at its commit. `scripts/test_browser.py::History::test_without_github_s_list_or_the_history_branch_only_since_can_name_the_earlier_version`",
+       "tests": [
+        "scripts/test_browser.py::History::test_without_github_s_list_or_the_history_branch_only_since_can_name_the_earlier_version"
+       ],
+       "untested": false
+      },
+      {
+       "line": 61,
        "text": "A statement reads without its citations and the commas between them, as in `ct`'s text. `scripts/test_browser.py::Views::test_a_statement_reads_without_its_citations_and_the_commas_between_them`",
        "tests": [
         "scripts/test_browser.py::Views::test_a_statement_reads_without_its_citations_and_the_commas_between_them"
@@ -43016,7 +43168,7 @@
        "untested": false
       },
       {
-       "line": 42,
+       "line": 63,
        "text": "The route is the location hash, and a reference survives it whole (its `/` and `#` included). `scripts/test_browser.py::Page::test_a_route_is_the_location_hash_and_a_reference_survives_it_whole`",
        "tests": [
         "scripts/test_browser.py::Page::test_a_route_is_the_location_hash_and_a_reference_survives_it_whole"
@@ -43024,7 +43176,7 @@
        "untested": false
       },
       {
-       "line": 44,
+       "line": 65,
        "text": "Each view is a page that links to what it names (repositories, features, specs, tests, modules) and marks red a feature without a spec, an untested statement, an uncited test and a read error. `scripts/test_browser.py::Page::test_each_view_is_a_page_linking_to_what_it_names_and_red_marks_what_is_missing`",
        "tests": [
         "scripts/test_browser.py::Page::test_each_view_is_a_page_linking_to_what_it_names_and_red_marks_what_is_missing"
@@ -43032,7 +43184,15 @@
        "untested": false
       },
       {
-       "line": 47,
+       "line": 68,
+       "text": "A first cut is not marked red: it reads \"first cut\" in muted text where a feature without a spec reads \"no spec\", and the Gaps page leaves it out, as `ct gaps` does. `scripts/test_browser.py::Page::test_a_first_cut_is_not_marked_red_and_not_listed_as_a_gap`",
+       "tests": [
+        "scripts/test_browser.py::Page::test_a_first_cut_is_not_marked_red_and_not_listed_as_a_gap"
+       ],
+       "untested": false
+      },
+      {
+       "line": 71,
        "text": "Tests and modules are paged at 100, with links to show all and to switch between all tests and the uncited ones. `scripts/test_browser.py::Page::test_tests_and_lists_are_paged_with_links_to_all_and_to_only_the_uncited`",
        "tests": [
         "scripts/test_browser.py::Page::test_tests_and_lists_are_paged_with_links_to_all_and_to_only_the_uncited"
@@ -43040,7 +43200,7 @@
        "untested": false
       },
       {
-       "line": 49,
+       "line": 73,
        "text": "A reference that matches nothing shows the error with links to its near matches. `scripts/test_browser.py::Page::test_a_reference_that_matches_nothing_shows_the_error_and_links_its_near_matches`",
        "tests": [
         "scripts/test_browser.py::Page::test_a_reference_that_matches_nothing_shows_the_error_and_links_its_near_matches"
@@ -43048,7 +43208,7 @@
        "untested": false
       },
       {
-       "line": 51,
+       "line": 75,
        "text": "A decision record links to its file on GitHub at the indexed commit, to the records it supersedes and is superseded by, and to the features that name it; a feature lists its records or says they were not read, and a record it names that the index does not list shows as plain text marked \"(not in the index)\", not as a link; the repositories page counts each repository's records and links to them; the decisions page counts its records after its heading, and keeps an active `?status=` on its \"all\" and \"named by no feature\" links. `scripts/test_browser.py::Page::test_a_decision_links_to_its_file_at_the_indexed_commit_its_supersessions_and_the_features_naming_it`",
        "tests": [
         "scripts/test_browser.py::Page::test_a_decision_links_to_its_file_at_the_indexed_commit_its_supersessions_and_the_features_naming_it"
@@ -43056,7 +43216,15 @@
        "untested": false
       },
       {
-       "line": 57,
+       "line": 81,
+       "text": "The decisions page sorts by any of its four columns, each header a link that sorts by it and, when it is the sorted column, turns the order around; an empty value sorts last either way and ties keep the index's order. Its status links, one per first word of a status with its count, filter by that word and keep the sort; the active one is not a link. A record's GitHub link sits beside its path, so no column is without a header, and a date does not wrap at its hyphens. `scripts/test_browser.py::Page::test_the_decisions_page_sorts_by_a_column_and_filters_by_the_first_word_of_a_status`",
+       "tests": [
+        "scripts/test_browser.py::Page::test_the_decisions_page_sorts_by_a_column_and_filters_by_the_first_word_of_a_status"
+       ],
+       "untested": false
+      },
+      {
+       "line": 87,
        "text": "Every text from the index is escaped. `scripts/test_browser.py::Page::test_every_text_from_the_index_is_escaped`",
        "tests": [
         "scripts/test_browser.py::Page::test_every_text_from_the_index_is_escaped"
@@ -43064,7 +43232,51 @@
        "untested": false
       },
       {
-       "line": 59,
+       "line": 89,
+       "text": "The changes page names the earlier version by its commit, linked to it on GitHub, and the shown one the same when GitHub's list holds it (else \"the index shown\"); each with when it was generated. It says why the earlier one was chosen: asked for, last seen, \"the newest earlier version that differs\", or \"the oldest of the last 3 earlier versions; none of them differs\". What the shown index has links to its page: a feature added or that gained or lost its spec, a statement's spec, a decision record added or changing status, a repository added or changed. What only the earlier index had (a feature, statement or record removed, a repository removed) is plain text, with a link to its file on GitHub at the earlier index's commit; an added statement links to its file at the shown index's commit. `scripts/test_browser.py::Page::test_the_changes_page_names_both_versions_and_links_what_each_change_names`",
+       "tests": [
+        "scripts/test_browser.py::Page::test_the_changes_page_names_both_versions_and_links_what_each_change_names"
+       ],
+       "untested": false
+      },
+      {
+       "line": 97,
+       "text": "A comparison without changes says \"Nothing changed\", a repository read in only one of the two says what was not compared, and `#/changes/<repo>` keeps one repository, a name in neither showing the near matches. `scripts/test_browser.py::Page::test_an_empty_comparison_and_an_unread_repository_say_so_and_a_repository_narrows_it`",
+       "tests": [
+        "scripts/test_browser.py::Page::test_an_empty_comparison_and_an_unread_repository_say_so_and_a_repository_narrows_it"
+       ],
+       "untested": false
+      },
+      {
+       "line": 100,
+       "text": "`#/changes` shows that it is loading the earlier index until it is in, never another page; the repositories page holds the place of its \"N changes since your last visit\" line, a link to `#/changes?since=<that version>`; the header links to `#/changes`. `scripts/test_browser.py::Page::test_the_changes_route_waits_for_the_earlier_index_and_the_repositories_page_holds_the_visit_line`",
+       "tests": [
+        "scripts/test_browser.py::Page::test_the_changes_route_waits_for_the_earlier_index_and_the_repositories_page_holds_the_visit_line"
+       ],
+       "untested": false
+      },
+      {
+       "line": 104,
+       "text": "Every text on the changes page is escaped, from either index and from GitHub's list. `scripts/test_browser.py::Page::test_every_text_on_the_changes_page_is_escaped`",
+       "tests": [
+        "scripts/test_browser.py::Page::test_every_text_on_the_changes_page_is_escaped"
+       ],
+       "untested": false
+      },
+      {
+       "line": 106,
+       "text": "GitHub's list of versions is asked for at most once per page load, only for `#/changes` or a repositories page whose last-shown version differs; the earlier index is downloaded at its commit, up to three of them when looking for one that differs (one that differs has a change, or an index metric that changed; a repository that only moved its commit does not count). The earlier index is fetched with the default cache, the branch's index and GitHub's list revalidated. A failure shows its reason on the changes page and changes nothing elsewhere. Opening another file while the comparison loads drops it, and the new index starts its own. `untested`",
+       "tests": [],
+       "untested": true
+      },
+      {
+       "line": 112,
+       "text": "The repositories page's line comes after its first render, and only while it is still shown; it says nothing when no change was found, and stays for the page load, refilled each time the repositories page is shown. Only then, or on a first visit, is the version shown remembered, by its `generated_at`, in this browser's local storage, and never one older than what is remembered; nothing is remembered for an index from `?index=` or a chosen file. When GitHub's list answers but no longer reaches back to the remembered version, the version shown is remembered and no line appears. `untested`",
+       "tests": [],
+       "untested": true
+      },
+      {
+       "line": 118,
        "text": "The index is read from `?index=<url>`, else from the `history` branch, or from a file chosen in the page. `untested`",
        "tests": [],
        "untested": true
@@ -43363,7 +43575,7 @@
      ],
      "statements": [
       {
-       "line": 36,
+       "line": 39,
        "text": "A repository is named in full or by its short name when only one repository has it. `scripts/test_ct.py::Resolve::test_a_repository_is_named_in_full_or_by_its_short_name_when_that_is_unique`",
        "tests": [
         "scripts/test_ct.py::Resolve::test_a_repository_is_named_in_full_or_by_its_short_name_when_that_is_unique"
@@ -43371,7 +43583,7 @@
        "untested": false
       },
       {
-       "line": 38,
+       "line": 41,
        "text": "A path after the repository names a package (by its path or its name), a module, a spec or a directory. `scripts/test_ct.py::Resolve::test_a_path_names_a_package_by_path_or_name_a_module_a_spec_or_a_directory`",
        "tests": [
         "scripts/test_ct.py::Resolve::test_a_path_names_a_package_by_path_or_name_a_module_a_spec_or_a_directory"
@@ -43379,7 +43591,7 @@
        "untested": false
       },
       {
-       "line": 40,
+       "line": 43,
        "text": "`<repo>#<id>` names a feature. `scripts/test_ct.py::Resolve::test_a_hash_names_a_feature`",
        "tests": [
         "scripts/test_ct.py::Resolve::test_a_hash_names_a_feature"
@@ -43387,7 +43599,7 @@
        "untested": false
       },
       {
-       "line": 42,
+       "line": 45,
        "text": "A test id names one test; a test file, class or `describe` names the tests under it. `scripts/test_ct.py::Resolve::test_a_test_id_names_one_test_and_a_file_or_class_the_tests_under_it`",
        "tests": [
         "scripts/test_ct.py::Resolve::test_a_test_id_names_one_test_and_a_file_or_class_the_tests_under_it"
@@ -43395,7 +43607,7 @@
        "untested": false
       },
       {
-       "line": 44,
+       "line": 47,
        "text": "A reference that matches nothing exits 1, with near matches, as text on stderr or as JSON with `--json`. `scripts/test_ct.py::Resolve::test_a_reference_that_matches_nothing_raises_with_near_matches` `scripts/test_ct.py::Cli::test_a_reference_that_matches_nothing_exits_1_with_the_error_as_text_or_json`",
        "tests": [
         "scripts/test_ct.py::Resolve::test_a_reference_that_matches_nothing_raises_with_near_matches",
@@ -43404,7 +43616,7 @@
        "untested": false
       },
       {
-       "line": 47,
+       "line": 50,
        "text": "A repository, package or directory lists the features at home in it, and apart from them the features homed higher up that own some of its modules, with its counts of modules and tests. `scripts/test_ct.py::Show::test_a_unit_lists_the_features_at_home_in_it_and_those_homed_higher_that_own_its_files`",
        "tests": [
         "scripts/test_ct.py::Show::test_a_unit_lists_the_features_at_home_in_it_and_those_homed_higher_that_own_its_files"
@@ -43412,7 +43624,7 @@
        "untested": false
       },
       {
-       "line": 50,
+       "line": 53,
        "text": "`--specs` adds the specs of those features, statement by statement; on a module, the specs of its features. `scripts/test_ct.py::Show::test_specs_adds_the_specs_of_the_features_at_home_there`",
        "tests": [
         "scripts/test_ct.py::Show::test_specs_adds_the_specs_of_the_features_at_home_there"
@@ -43420,7 +43632,7 @@
        "untested": false
       },
       {
-       "line": 52,
+       "line": 55,
        "text": "`--tests` and `--modules` add lists as `{\"total\", \"items\"}`, cut to `--limit` (100; 0 for all), and `--uncited` keeps the tests no spec cites. `scripts/test_ct.py::Show::test_tests_and_modules_are_paged_with_their_total_and_uncited_keeps_the_tests_no_spec_cites`",
        "tests": [
         "scripts/test_ct.py::Show::test_tests_and_modules_are_paged_with_their_total_and_uncited_keeps_the_tests_no_spec_cites"
@@ -43428,7 +43640,7 @@
        "untested": false
       },
       {
-       "line": 55,
+       "line": 58,
        "text": "A feature shows its home, its modules and the tests its spec cites, a parametrized case counting as its test. `scripts/test_ct.py::Show::test_a_feature_shows_its_modules_and_the_tests_its_spec_cites_a_parametrized_case_as_its_test`",
        "tests": [
         "scripts/test_ct.py::Show::test_a_feature_shows_its_modules_and_the_tests_its_spec_cites_a_parametrized_case_as_its_test"
@@ -43436,7 +43648,7 @@
        "untested": false
       },
       {
-       "line": 57,
+       "line": 60,
        "text": "A test shows whether it is cited and the statements that cite it. `scripts/test_ct.py::Show::test_a_test_shows_the_statements_that_cite_it`",
        "tests": [
         "scripts/test_ct.py::Show::test_a_test_shows_the_statements_that_cite_it"
@@ -43444,7 +43656,7 @@
        "untested": false
       },
       {
-       "line": 59,
+       "line": 62,
        "text": "The answers are the same from an index that lists every test (version 1) or only the uncited ones by file (version 2, ADR-0019). `scripts/test_ct.py::Show::test_the_answers_are_the_same_from_an_index_listing_every_test_or_only_the_uncited_ones_by_file`",
        "tests": [
         "scripts/test_ct.py::Show::test_the_answers_are_the_same_from_an_index_listing_every_test_or_only_the_uncited_ones_by_file"
@@ -43452,7 +43664,7 @@
        "untested": false
       },
       {
-       "line": 62,
+       "line": 65,
        "text": "`repos` lists every repository with its metrics and any read error. `scripts/test_ct.py::Lists::test_repos_lists_every_repository_with_its_metrics_and_any_read_error`",
        "tests": [
         "scripts/test_ct.py::Lists::test_repos_lists_every_repository_with_its_metrics_and_any_read_error"
@@ -43460,7 +43672,7 @@
        "untested": false
       },
       {
-       "line": 64,
+       "line": 67,
        "text": "`features` filters by repository and by whether a feature has a spec. `scripts/test_ct.py::Lists::test_features_filters_by_repository_and_by_whether_a_spec_exists`",
        "tests": [
         "scripts/test_ct.py::Lists::test_features_filters_by_repository_and_by_whether_a_spec_exists"
@@ -43468,7 +43680,7 @@
        "untested": false
       },
       {
-       "line": 66,
+       "line": 69,
        "text": "`gaps` lists the features without a spec, the statements without a test, and the uncited tests per repository. `scripts/test_ct.py::Lists::test_gaps_lists_features_without_a_spec_and_statements_without_a_test`",
        "tests": [
         "scripts/test_ct.py::Lists::test_gaps_lists_features_without_a_spec_and_statements_without_a_test"
@@ -43476,7 +43688,15 @@
        "untested": false
       },
       {
-       "line": 68,
+       "line": 71,
+       "text": "A first cut is not a gap: `gaps` leaves it out, and where a feature is listed it reads `[first cut]`, not `[NO SPEC]`. `scripts/test_ct.py::Lists::test_a_first_cut_is_not_a_gap_and_is_labelled_where_a_feature_is_listed`",
+       "tests": [
+        "scripts/test_ct.py::Lists::test_a_first_cut_is_not_a_gap_and_is_labelled_where_a_feature_is_listed"
+       ],
+       "untested": false
+      },
+      {
+       "line": 74,
        "text": "`find` matches feature ids and names, statements, module paths and test ids, case ignored. `scripts/test_ct.py::Lists::test_find_matches_feature_names_statements_modules_and_tests_ignoring_case`",
        "tests": [
         "scripts/test_ct.py::Lists::test_find_matches_feature_names_statements_modules_and_tests_ignoring_case"
@@ -43484,7 +43704,7 @@
        "untested": false
       },
       {
-       "line": 70,
+       "line": 76,
        "text": "`adrs` lists each repository's decision records with their status and the features naming each, and apart from them the repositories whose records the index has not read; `--status` keeps the records whose status starts with the text, case ignored, and `--unnamed` those no feature names. `scripts/test_ct.py::Decisions::test_adrs_lists_the_records_of_each_repository_with_their_status_and_the_features_naming_them` `scripts/test_ct.py::Decisions::test_adrs_keeps_the_records_whose_status_starts_with_a_text_or_that_no_feature_names`",
        "tests": [
         "scripts/test_ct.py::Decisions::test_adrs_lists_the_records_of_each_repository_with_their_status_and_the_features_naming_them",
@@ -43493,7 +43713,7 @@
        "untested": false
       },
       {
-       "line": 75,
+       "line": 81,
        "text": "A record's path names it: its title, status, date, the records it supersedes and is superseded by, and the features that name it. `scripts/test_ct.py::Decisions::test_a_record_path_names_the_record_with_its_supersessions_and_the_features_naming_it`",
        "tests": [
         "scripts/test_ct.py::Decisions::test_a_record_path_names_the_record_with_its_supersessions_and_the_features_naming_it"
@@ -43501,7 +43721,7 @@
        "untested": false
       },
       {
-       "line": 78,
+       "line": 84,
        "text": "A feature shows the records it names beside its spec, a record the index does not list by its path alone; a feature the index has not read for records shows `null` (\"not read\"), not an empty list (\"none\"). `scripts/test_ct.py::Decisions::test_a_feature_shows_its_records_none_as_an_empty_list_and_unread_as_null`",
        "tests": [
         "scripts/test_ct.py::Decisions::test_a_feature_shows_its_records_none_as_an_empty_list_and_unread_as_null"
@@ -43509,7 +43729,7 @@
        "untested": false
       },
       {
-       "line": 81,
+       "line": 87,
        "text": "As text, a record reads as its path, `[status]` and title, a record no feature names is marked so, `repos` counts each repository's records and those no feature names, and a feature says when its records were not read. `scripts/test_ct.py::Decisions::test_adrs_a_record_and_a_feature_print_their_decisions_as_text_or_json`",
        "tests": [
         "scripts/test_ct.py::Decisions::test_adrs_a_record_and_a_feature_print_their_decisions_as_text_or_json"
@@ -43517,7 +43737,64 @@
        "untested": false
       },
       {
-       "line": 84,
+       "line": 90,
+       "text": "`changes <old index>` compares a saved index (a path or URL) with the one `ct` reads, by identity: a repository by its name, a feature by its id, a statement by its spec and its text without its citations, a decision record by its path. `generated_at`, `checked_at` and a statement's line are not changes, and two indexes alike list no repository. What one of the two has not read (an older index without decision records, a repository that could not be read) is not compared, so it never shows as removed or added; a metric only one of them has is not compared either. `scripts/test_ct.py::Changes::test_nothing_changed_and_what_one_index_did_not_read_is_no_change` `scripts/test_ct.py::Changes::test_a_repository_unread_on_one_side_reports_its_commit_and_compares_nothing_inside`",
+       "tests": [
+        "scripts/test_ct.py::Changes::test_nothing_changed_and_what_one_index_did_not_read_is_no_change",
+        "scripts/test_ct.py::Changes::test_a_repository_unread_on_one_side_reports_its_commit_and_compares_nothing_inside"
+       ],
+       "untested": false
+      },
+      {
+       "line": 97,
+       "text": "Per repository, `changes` lists the features added or removed and those that gained or lost their spec. `scripts/test_ct.py::Changes::test_features_are_added_removed_and_gain_or_lose_their_spec`",
+       "tests": [
+        "scripts/test_ct.py::Changes::test_features_are_added_removed_and_gain_or_lose_their_spec"
+       ],
+       "untested": false
+      },
+      {
+       "line": 99,
+       "text": "It lists the statements added or removed and those whose cited tests went from none to some or back; citing one more test is no change, and a reworded statement is one removed and one added. `scripts/test_ct.py::Changes::test_a_statement_is_its_spec_and_its_text_without_citations_and_reports_gaining_or_losing_tests`",
+       "tests": [
+        "scripts/test_ct.py::Changes::test_a_statement_is_its_spec_and_its_text_without_citations_and_reports_gaining_or_losing_tests"
+       ],
+       "untested": false
+      },
+      {
+       "line": 102,
+       "text": "It lists the decision records added or removed and those whose status changed. `scripts/test_ct.py::Changes::test_decision_records_are_added_removed_and_change_status`",
+       "tests": [
+        "scripts/test_ct.py::Changes::test_decision_records_are_added_removed_and_change_status"
+       ],
+       "untested": false
+      },
+      {
+       "line": 104,
+       "text": "A repository added or removed is reported as that, its contents not compared; a changed one with its commit moved and each metric both indexes have that changed, old and new; then the index's own metrics. The count is one per repository added or removed and per item and metric changed; a moved commit alone does not count. `scripts/test_ct.py::Changes::test_repositories_are_added_removed_or_changed_with_their_commit_and_metrics_old_and_new`",
+       "tests": [
+        "scripts/test_ct.py::Changes::test_repositories_are_added_removed_or_changed_with_their_commit_and_metrics_old_and_new"
+       ],
+       "untested": false
+      },
+      {
+       "line": 108,
+       "text": "`--repo` keeps one repository, named in either index; a name in neither exits 1 with near matches. `scripts/test_ct.py::Changes::test_repo_narrows_to_one_repository_named_in_either_index`",
+       "tests": [
+        "scripts/test_ct.py::Changes::test_repo_narrows_to_one_repository_named_in_either_index"
+       ],
+       "untested": false
+      },
+      {
+       "line": 110,
+       "text": "`changes` prints text, one line per change (`+` added, `-` removed, `~` changed), or the view with `--json`; an earlier index that cannot be read or is not an index exits 2 with the reason. `scripts/test_ct.py::Changes::test_changes_prints_text_or_json_and_an_earlier_index_that_cannot_be_read_exits_2`",
+       "tests": [
+        "scripts/test_ct.py::Changes::test_changes_prints_text_or_json_and_an_earlier_index_that_cannot_be_read_exits_2"
+       ],
+       "untested": false
+      },
+      {
+       "line": 113,
        "text": "Every command prints text, or with `--json` the same view as JSON; text drops a statement's citations. `scripts/test_ct.py::Cli::test_json_prints_the_view_and_text_drops_the_citations_from_statements`",
        "tests": [
         "scripts/test_ct.py::Cli::test_json_prints_the_view_and_text_drops_the_citations_from_statements"
@@ -43525,7 +43802,7 @@
        "untested": false
       },
       {
-       "line": 86,
+       "line": 115,
        "text": "The index is read from `--index` or `CT_INDEX` (a path or URL), else from the `history` branch through a cache in `$XDG_CACHE_HOME/ct` younger than an hour; `--refresh` fetches it anyway. `scripts/test_ct.py::Load::test_the_index_comes_from_a_path_a_url_or_github_through_a_cache_younger_than_an_hour` `scripts/test_ct.py::Load::test_settings_read_ct_index_and_the_xdg_cache`",
        "tests": [
         "scripts/test_ct.py::Load::test_the_index_comes_from_a_path_a_url_or_github_through_a_cache_younger_than_an_hour",
@@ -43672,7 +43949,7 @@
      ],
      "statements": [
       {
-       "line": 46,
+       "line": 47,
        "text": "A registry that owns every tracked file, and whose specs cite tests that exist, passes. `scripts/test_features.py::Ownership::test_a_registry_that_owns_every_file_and_cites_real_tests_passes` `scripts/test_features.py::Main::test_the_real_registry_passes`",
        "tests": [
         "scripts/test_features.py::Ownership::test_a_registry_that_owns_every_file_and_cites_real_tests_passes",
@@ -43681,7 +43958,7 @@
        "untested": false
       },
       {
-       "line": 49,
+       "line": 50,
        "text": "A tracked file that no feature owns and no `ignore` glob matches fails the check. `scripts/test_features.py::Ownership::test_a_file_no_feature_owns_fails` `scripts/test_features.py::Ownership::test_an_ignored_file_needs_no_owner`",
        "tests": [
         "scripts/test_features.py::Ownership::test_a_file_no_feature_owns_fails",
@@ -43690,7 +43967,7 @@
        "untested": false
       },
       {
-       "line": 52,
+       "line": 53,
        "text": "`**` spans directories, and `*` stays within one. `scripts/test_features.py::Ownership::test_double_star_spans_directories`",
        "tests": [
         "scripts/test_features.py::Ownership::test_double_star_spans_directories"
@@ -43698,7 +43975,7 @@
        "untested": false
       },
       {
-       "line": 54,
+       "line": 55,
        "text": "A glob that matches no tracked file fails, so a registry cannot go stale silently. `scripts/test_features.py::Ownership::test_a_glob_that_matches_nothing_fails`",
        "tests": [
         "scripts/test_features.py::Ownership::test_a_glob_that_matches_nothing_fails"
@@ -43706,7 +43983,7 @@
        "untested": false
       },
       {
-       "line": 56,
+       "line": 57,
        "text": "A file may belong to two features. `scripts/test_features.py::Ownership::test_a_file_may_belong_to_two_features`",
        "tests": [
         "scripts/test_features.py::Ownership::test_a_file_may_belong_to_two_features"
@@ -43714,7 +43991,7 @@
        "untested": false
       },
       {
-       "line": 58,
+       "line": 59,
        "text": "A malformed registry fails, naming each problem: unknown keys, a bad or repeated id, a missing name, empty code; one that does not parse fails alone, without reporting every file as an orphan. `scripts/test_features.py::Registry::test_a_malformed_registry_names_each_problem` `scripts/test_features.py::Registry::test_a_registry_that_does_not_parse_fails`",
        "tests": [
         "scripts/test_features.py::Registry::test_a_malformed_registry_names_each_problem",
@@ -43723,7 +44000,7 @@
        "untested": false
       },
       {
-       "line": 62,
+       "line": 63,
        "text": "A spec path that does not exist fails; a feature without a spec is reported, not failed. `scripts/test_features.py::Registry::test_a_missing_spec_fails` `scripts/test_features.py::Registry::test_a_feature_without_a_spec_is_reported_not_failed`",
        "tests": [
         "scripts/test_features.py::Registry::test_a_missing_spec_fails",
@@ -43732,7 +44009,16 @@
        "untested": false
       },
       {
-       "line": 65,
+       "line": 66,
+       "text": "A feature marked `first_cut = true` owns a whole package or tree and is specced only as parts are split out: it is noted apart from the features without a spec. A first cut with a spec fails, as does a `first_cut` that is not a boolean. `scripts/test_features.py::Registry::test_a_first_cut_is_reported_apart_from_the_features_without_a_spec` `scripts/test_features.py::Registry::test_a_first_cut_with_a_spec_or_a_first_cut_that_is_not_a_boolean_fails`",
+       "tests": [
+        "scripts/test_features.py::Registry::test_a_first_cut_is_reported_apart_from_the_features_without_a_spec",
+        "scripts/test_features.py::Registry::test_a_first_cut_with_a_spec_or_a_first_cut_that_is_not_a_boolean_fails"
+       ],
+       "untested": false
+      },
+      {
+       "line": 71,
        "text": "A feature may name the decision records that shaped it in `adrs`, paths from the repository root; a path that is not a file fails, as does an `adrs` that is not a list of paths. A record no feature names is not a gap. `scripts/test_features.py::Decisions::test_a_feature_names_its_decision_records_by_path` `scripts/test_features.py::Decisions::test_a_decision_record_that_is_not_a_file_fails` `scripts/test_features.py::Decisions::test_adrs_that_is_not_a_list_of_paths_fails`",
        "tests": [
         "scripts/test_features.py::Decisions::test_a_feature_names_its_decision_records_by_path",
@@ -43742,7 +44028,7 @@
        "untested": false
       },
       {
-       "line": 70,
+       "line": 76,
        "text": "control-tower's own features name the decision records that shaped them; ADR-0001, about the whole repository, is named by none. `scripts/test_features.py::Main::test_control_tower_s_features_name_the_decisions_that_shaped_them`",
        "tests": [
         "scripts/test_features.py::Main::test_control_tower_s_features_name_the_decisions_that_shaped_them"
@@ -43750,7 +44036,7 @@
        "untested": false
       },
       {
-       "line": 73,
+       "line": 79,
        "text": "Only top-level bullets under `## Behaviour` are statements; a nested bullet belongs to the one above it. A spec without that section is all statements. `scripts/test_features.py::Statements::test_only_top_level_bullets_under_behaviour_are_statements` `scripts/test_features.py::Statements::test_a_spec_without_a_behaviour_section_is_all_statements`",
        "tests": [
         "scripts/test_features.py::Statements::test_only_top_level_bullets_under_behaviour_are_statements",
@@ -43759,7 +44045,7 @@
        "untested": false
       },
       {
-       "line": 77,
+       "line": 83,
        "text": "A citation is a backticked path with an extension followed by `::`, the path any characters but spaces (so SvelteKit's `(group)` and `[param]` work); other code spans are not citations. `scripts/test_features.py::Statements::test_citations_are_backticked_test_ids_and_other_code_spans_are_not` `scripts/test_features.py::Statements::test_a_path_with_route_groups_and_parameters_is_a_citation`",
        "tests": [
         "scripts/test_features.py::Statements::test_citations_are_backticked_test_ids_and_other_code_spans_are_not",
@@ -43768,7 +44054,7 @@
        "untested": false
       },
       {
-       "line": 81,
+       "line": 87,
        "text": "A statement without a citation is reported with its line, not failed; a spec with no statements fails. `scripts/test_features.py::Statements::test_a_statement_without_a_citation_is_reported_not_failed` `scripts/test_features.py::Statements::test_a_spec_with_no_statements_fails`",
        "tests": [
         "scripts/test_features.py::Statements::test_a_statement_without_a_citation_is_reported_not_failed",
@@ -43777,7 +44063,7 @@
        "untested": false
       },
       {
-       "line": 84,
+       "line": 90,
        "text": "A citation that does not resolve fails, naming the spec, its line and why. `scripts/test_features.py::Statements::test_a_citation_that_does_not_resolve_fails_with_its_line`",
        "tests": [
         "scripts/test_features.py::Statements::test_a_citation_that_does_not_resolve_fails_with_its_line"
@@ -43785,7 +44071,7 @@
        "untested": false
       },
       {
-       "line": 86,
+       "line": 92,
        "text": "A Python test id resolves, by the file's AST, to a `test` function in a class or at module level; anything else, a file that does not parse or exist, or an extension without a resolver, does not. `scripts/test_features.py::Python::test_a_method_in_a_class_and_a_module_function_resolve` `scripts/test_features.py::Python::test_what_is_not_a_test_function_does_not_resolve` `scripts/test_features.py::Python::test_a_file_that_does_not_parse_or_exist_does_not_resolve`",
        "tests": [
         "scripts/test_features.py::Python::test_a_method_in_a_class_and_a_module_function_resolve",
@@ -43795,7 +44081,7 @@
        "untested": false
       },
       {
-       "line": 91,
+       "line": 97,
        "text": "A JavaScript or TypeScript test id resolves when each title is a `describe` called inside the one before it and the last is an `it` or `test`, with modifiers (`.skip`, `.effect`) and any quote; parentheses in strings and comments are skipped. `scripts/test_features.py::JavaScript::test_a_test_inside_its_describe_resolves_with_modifiers_and_any_quote` `scripts/test_features.py::JavaScript::test_a_test_under_the_wrong_describe_does_not_resolve` `scripts/test_features.py::JavaScript::test_a_describe_is_not_a_test_and_a_test_is_not_a_describe` `scripts/test_features.py::JavaScript::test_a_top_level_test_resolves_by_its_title_alone`",
        "tests": [
         "scripts/test_features.py::JavaScript::test_a_test_inside_its_describe_resolves_with_modifiers_and_any_quote",
@@ -43806,7 +44092,7 @@
        "untested": false
       },
       {
-       "line": 98,
+       "line": 104,
        "text": "The text output lists errors, a line per feature with its file count and cited statements, then notes, and ends in `OK` or `FAIL`; `--json` prints the same as JSON. `scripts/test_features.py::Main::test_errors_render_as_text_and_end_in_fail` `scripts/test_features.py::Main::test_the_real_registry_passes`",
        "tests": [
         "scripts/test_features.py::Main::test_errors_render_as_text_and_end_in_fail",
@@ -43933,6 +44219,14 @@
       },
       {
        "line": 87,
+       "text": "A feature carries `first_cut`; a first cut is counted as `features_first_cut`, not among the features without a spec. `scripts/test_index.py::Repo::test_a_first_cut_is_marked_and_counted_apart_from_the_features_without_a_spec`",
+       "tests": [
+        "scripts/test_index.py::Repo::test_a_first_cut_is_marked_and_counted_apart_from_the_features_without_a_spec"
+       ],
+       "untested": false
+      },
+      {
+       "line": 90,
        "text": "A repository without `features.toml` is indexed with no features, and all its tests uncited. `scripts/test_index.py::Repo::test_a_repository_without_a_registry_is_indexed_without_features`",
        "tests": [
         "scripts/test_index.py::Repo::test_a_repository_without_a_registry_is_indexed_without_features"
@@ -43940,7 +44234,7 @@
        "untested": false
       },
       {
-       "line": 89,
+       "line": 92,
        "text": "A decision record is a Markdown file under a `docs/adr` directory at any depth, other than a `README.md`; the records are listed by path, the only identity, since numbers repeat within a repository. `scripts/test_index.py::Decisions::test_every_markdown_file_under_a_docs_adr_directory_but_a_readme_is_a_record`",
        "tests": [
         "scripts/test_index.py::Decisions::test_every_markdown_file_under_a_docs_adr_directory_but_a_readme_is_a_record"
@@ -43948,7 +44242,7 @@
        "untested": false
       },
       {
-       "line": 92,
+       "line": 95,
        "text": "A record's title is its first `# ` heading as written; its status and date come from its front matter, else from a `**Status:**` / `**Date:**` line (bulleted or not) above the first `## ` heading. `scripts/test_index.py::Decisions::test_status_and_date_come_from_the_front_matter_else_from_a_line_above_the_first_section`",
        "tests": [
         "scripts/test_index.py::Decisions::test_status_and_date_come_from_the_front_matter_else_from_a_line_above_the_first_section"
@@ -43956,7 +44250,7 @@
        "untested": false
       },
       {
-       "line": 95,
+       "line": 98,
        "text": "The records it supersedes and is superseded by are the links on a `**Supersedes:**` / `**Superseded by:**` line (a `**Superseded:** <date> by [ADR](path)` line counts as `**Superseded by:**`), resolved from the record's own directory, an anchor dropped, and kept only when they name a record of the same repository. `scripts/test_index.py::Decisions::test_supersession_links_resolve_from_the_record_s_directory_to_records_of_the_repository` `scripts/test_index.py::Decisions::test_a_superseded_line_with_a_date_counts_like_superseded_by`",
        "tests": [
         "scripts/test_index.py::Decisions::test_supersession_links_resolve_from_the_record_s_directory_to_records_of_the_repository",
@@ -43965,7 +44259,7 @@
        "untested": false
       },
       {
-       "line": 100,
+       "line": 103,
        "text": "The relation is closed both ways: when one record states it, the other lists it too, so a record that only the newer one names as superseded still shows its successor. `scripts/test_index.py::Decisions::test_supersession_is_closed_both_ways_when_only_one_record_states_it`",
        "tests": [
         "scripts/test_index.py::Decisions::test_supersession_is_closed_both_ways_when_only_one_record_states_it"
@@ -43973,7 +44267,7 @@
        "untested": false
       },
       {
-       "line": 103,
+       "line": 106,
        "text": "A record whose fields cannot be read is listed with them empty, not dropped and not failed. `scripts/test_index.py::Decisions::test_a_record_that_cannot_be_read_is_listed_with_empty_fields`",
        "tests": [
         "scripts/test_index.py::Decisions::test_a_record_that_cannot_be_read_is_listed_with_empty_fields"
@@ -43981,7 +44275,7 @@
        "untested": false
       },
       {
-       "line": 105,
+       "line": 108,
        "text": "Each feature lists the records its `features.toml` entry names; the totals count every repository's records by the first word of their status (`Superseded by ADR-N` as `Superseded`), and the index's `version` stays 2: a kept entry from before has no records and adds none. `scripts/test_index.py::Decisions::test_a_feature_carries_the_records_it_names_and_the_metrics_count_them_by_status_and_unnamed` `scripts/test_index.py::Build::test_the_totals_count_the_records_of_every_repository_by_status`",
        "tests": [
         "scripts/test_index.py::Decisions::test_a_feature_carries_the_records_it_names_and_the_metrics_count_them_by_status_and_unnamed",
@@ -44410,30 +44704,47 @@
      "date": "2026-12-09",
      "supersedes": [],
      "superseded_by": []
+    },
+    {
+     "path": "docs/adr/0023-changes-between-two-indexes.md",
+     "title": "ADR-0023: `ct` and the browser show what changed between two versions of the index, by meaning",
+     "status": "Accepted",
+     "date": "2026-12-09",
+     "supersedes": [],
+     "superseded_by": []
+    },
+    {
+     "path": "docs/adr/0024-first-cut-features.md",
+     "title": "ADR-0024: A feature may be marked a first cut, which has no spec by design and is not a gap",
+     "status": "Proposed",
+     "date": "2026-12-09",
+     "supersedes": [],
+     "superseded_by": []
     }
    ],
    "metrics": {
     "features": 12,
     "features_with_spec": 8,
     "features_without_spec": 4,
+    "features_first_cut": 0,
     "specs": 8,
-    "statements": 160,
-    "statements_citing_tests": 158,
-    "statements_untested": 2,
-    "tests": 346,
-    "tests_cited": 232,
+    "statements": 182,
+    "statements_citing_tests": 178,
+    "statements_untested": 4,
+    "tests": 369,
+    "tests_cited": 255,
     "tests_uncited": 114,
-    "adrs": 22,
+    "adrs": 24,
     "adrs_by_status": {
-     "Accepted": 17,
-     "Proposed": 4,
+     "Accepted": 18,
+     "Proposed": 5,
      "Superseded": 1
     },
-    "adrs_unnamed": 1
+    "adrs_unnamed": 2
    }
   },
   "jan-ru/.github": {
-   "checked_at": "2026-12-09T09:50:05Z",
+   "checked_at": "2026-12-09T18:51:10Z",
    "branch": "main",
    "commit": "bed5ee2680ee18839455d81b86c1fbaa43b71e26",
    "registry": true,
@@ -44446,6 +44757,7 @@
      "id": "release-workflow",
      "name": "The shared release workflow: guard, notes, assets and the full release (ADR-0001)",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 3,
      "home": {
@@ -44457,6 +44769,7 @@
      "id": "security-actions",
      "name": "The shared security actions: gitleaks and the OpenSSF Scorecard (ADR-0002)",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 7,
      "home": {
@@ -44468,6 +44781,7 @@
      "id": "community-health",
      "name": "The account's profile and default community health files",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 5,
      "home": {
@@ -44479,6 +44793,7 @@
      "id": "ci",
      "name": "This repository's own checks and dependency updates",
      "spec": null,
+     "first_cut": false,
      "adrs": [],
      "files": 4,
      "home": {
@@ -44565,6 +44880,7 @@
     "features": 4,
     "features_with_spec": 0,
     "features_without_spec": 4,
+    "features_first_cut": 0,
     "specs": 0,
     "statements": 0,
     "statements_citing_tests": 0,
