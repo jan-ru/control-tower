@@ -62,8 +62,9 @@ issue. A class never moves down.
    build starts.
 3. **Decision.** If the work chooses between real alternatives in a way that is hard to reverse, or that crosses
    features or repositories (adopting a dependency or a service, changing a boundary), write an ADR with status
-   `Proposed`. It is merged together with the build and becomes `Accepted` when the owner merges it. Only when the
-   decision must be settled before the work can be planned is it merged on its own first.
+   `Proposed`. It is merged together with the build: the pull request's last commit before the merge sets its status
+   to `Accepted`, in the ADR's front matter and in the ADR index, and the owner's merge is the approval. Only when the
+   decision must be settled before the work can be planned is it merged on its own first, the same way.
 4. **Plan.** Write the plan in `docs/designs/<issue>-<slug>-plan.md` on the branch.
 5. **Build** the plan task by task, test first.
 6. **Document.** Write or rewrite the feature's as-built spec, citing its tests, and register the files in
