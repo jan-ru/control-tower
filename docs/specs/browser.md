@@ -57,7 +57,8 @@ The search box goes to a reference when one matches what was typed, and finds th
 - The decisions page sorts by any of its four columns, each header a link that sorts by it and, when it is the
   sorted column, turns the order around; an empty value sorts last either way and ties keep the index's order. Its
   status links, one per first word of a status with its count, filter by that word and keep the sort; the active
-  one is not a link. A record's GitHub link sits beside its path, so no column is without a header.
+  one is not a link. A record's GitHub link sits beside its path, so no column is without a header, and a date
+  does not wrap at its hyphens.
   `scripts/test_browser.py::Page::test_the_decisions_page_sorts_by_a_column_and_filters_by_the_first_word_of_a_status`
 - Every text from the index is escaped.
   `scripts/test_browser.py::Page::test_every_text_from_the_index_is_escaped`

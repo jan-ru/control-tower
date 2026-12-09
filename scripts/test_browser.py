@@ -218,6 +218,7 @@ class Page(unittest.TestCase):
         self.assertIn(attr("#/adrs?sort=date") + ">Date ▼", by_date_desc)
         self.assertIn(attr("#/adrs?sort=status") + ">Status<", by_date)
         self.assertNotIn("<th></th>", plain)                                  # no column without a header
+        self.assertIn('<td class="nowrap">2026-12-02</td>', plain)          # a date does not wrap at its hyphens
         self.assertIn(attr("#/adrs?status=accepted") + ">Accepted (1)<", plain)
         self.assertIn(attr("#/adrs?status=superseded") + ">Superseded (1)<", plain)
         self.assertNotIn(">Accepted (1)</a>", accepted)                       # the active status is not a link

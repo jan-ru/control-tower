@@ -279,7 +279,7 @@
         `<table><tr>${head("record", "Record")}${head("status", "Status")}${head("date", "Date")}` +
         `${head("features", "Features")}</tr>${rows.map((a) =>
           `<tr><td>${show(`${a.repo}/${a.path}`, `${short(a.repo)}/${a.path}`)} ${github(index, a.repo, a.path)}` +
-          `<br>${escape(a.title)}</td><td>${escape(a.status || "no status")}</td><td>${escape(a.date)}</td>` +
+          `<br>${escape(a.title)}</td><td>${escape(a.status || "no status")}</td><td class="nowrap">${escape(a.date)}</td>` +
           `<td>${features(a)}</td></tr>`).join("")}</table>`) +
       (view.repos_not_read.length ? `<p class="none">not read: ${view.repos_not_read.map((r) => show(r, short(r)))
         .join(", ")}</p>` : "");
