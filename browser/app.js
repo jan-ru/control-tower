@@ -21,7 +21,7 @@
   let fromHistory = false;
   /** @type {Promise<any[] | null> | null} */
   let commits = null;
-  /** This page load's "N changes since your last visit", `{count, sha}`, shown on every repositories render. */
+  /** This page load's "N changes since your last visit", `{count, metrics, sha}`, shown on each repositories render. */
   let visit = null;
 
   const remembered = () => {
@@ -88,7 +88,8 @@
       if (!shown()) return;
       const current = hist && list ? ctHistory.versionOf(list, newer.generated_at)?.sha ?? null : null;
       const reason = base.reason === "search" && !differs ? "search-none" : base.reason;
-      main.innerHTML = ctRender.changesPage(older, newer, route, { base: { sha: chosen.sha, reason }, current });
+      const tried = base.candidates?.length;
+      main.innerHTML = ctRender.changesPage(older, newer, route, { base: { sha: chosen.sha, reason, tried }, current });
     } catch (error) {
       if (shown()) main.innerHTML = ctRender.changesNote(`Could not compare with the earlier index: ${error}`, "gap");
     }
@@ -98,7 +99,7 @@
   const showVisit = () => {
     const slot = document.querySelector("#since-visit");
     if (!slot || !visit) return false;
-    slot.innerHTML = visit.count ? ctRender.sinceVisit(visit.count, visit.sha) : "";
+    slot.innerHTML = ctRender.sinceVisit(visit.count, visit.sha, visit.metrics);
     return true;
   };
 
@@ -131,9 +132,9 @@
         if (current()) remember(generatedAt);
         return;
       }
-      const count = ct.changesView(await getJson(ctHistory.indexAt(base.sha), "default"), newer).count;
+      const view = ct.changesView(await getJson(ctHistory.indexAt(base.sha), "default"), newer);
       if (index !== newer) return;
-      visit = { count, sha: base.sha };
+      visit = { count: view.count, metrics: Object.keys(view.metrics).length, sha: base.sha };
       if (current() && showVisit()) remember(generatedAt);
     } catch (error) {
       console.warn(`changes since the last visit: ${error}`);

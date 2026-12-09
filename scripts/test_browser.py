@@ -41,7 +41,7 @@ const answer = ([what, ...args]) => {
         commit: ctHistory.commitUrl(args[0]) };
       case "changesPage": return ctRender.changesPage(args[0], args[1], ctRender.parseRoute(args[2]), args[3]);
       case "changesNote": return ctRender.changesNote(args[0], args[1]);
-      case "sinceVisit": return ctRender.sinceVisit(args[0], args[1]);
+      case "sinceVisit": return ctRender.sinceVisit(...args);
       case "page": return ctRender.page(index, ctRender.parseRoute(args[0]));
       case "statement": return ct.statementText(args[0]);
       case "href": return ctRender.href(...args);
@@ -423,6 +423,9 @@ class Page(unittest.TestCase):
                                                             "current": None}],
             ["changesPage", DECIDED, CHANGED, "#/changes", {"base": {"sha": SHA_B, "reason": "search-none"},
                                                             "current": SHA_C}]])
+        only, two = (node(INDEX, [["changesPage", DECIDED, CHANGED, "#/changes",
+                                   {"base": {"sha": SHA_B, "reason": "search-none", "tried": tried},
+                                    "current": SHA_C}]])[0] for tried in (1, 2))
         self.assertIn(": 0 changes.</p><p class=\"none\">Nothing changed.</p>", same)
         self.assertIn("commit <code>0123456</code> → <code>none</code>", down)
         self.assertIn("not compared, not read in one of the two: features, statements, decisions", down)
@@ -435,11 +438,18 @@ class Page(unittest.TestCase):
         self.assertIn("to the index shown, generated 2026-12-09T06:30:00Z", unknown)
         self.assertIn("(the newest earlier version that differs)", unknown)
         self.assertIn("(the oldest of the last 3 earlier versions; none of them differs)", none)
+        self.assertIn("(the only earlier version, which does not differ)", only)   # fewer tried: say how many
+        self.assertIn("(the oldest of the last 2 earlier versions; none of them differs)", two)
 
     def test_the_changes_route_waits_for_the_earlier_index_and_the_repositories_page_holds_the_visit_line(self):
-        changes, repos, twelve, one, note, hostile = node(CHANGED, [
+        changes, repos, twelve, one, note, hostile, metrics, nothing, both = node(CHANGED, [
             ["page", "#/changes"], ["page", "#/"], ["sinceVisit", 12, SHA_B], ["sinceVisit", 1, SHA_B],
-            ["changesNote", "<b>x</b>", "gap"], ["sinceVisit", 2, '"><script>x</script>']])
+            ["changesNote", "<b>x</b>", "gap"], ["sinceVisit", 2, '"><script>x</script>'],
+            ["sinceVisit", 0, SHA_B, 2], ["sinceVisit", 0, SHA_B, 0], ["sinceVisit", 3, SHA_B, 2]])
+        self.assertEqual(metrics, f'<a href="#/changes?since={SHA_B}">the index&#39;s metrics changed since your '
+                         "last visit</a>")                                        # only the index's metrics moved
+        self.assertEqual(nothing, "")
+        self.assertIn(">3 changes since your last visit<", both)
         self.assertEqual(changes, '<h1>Changes</h1><p class="none">Loading the earlier version of the index …</p>')
         self.assertIn('<p id="since-visit" class="nav"></p>', repos)
         self.assertEqual(twelve, f'<a href="#/changes?since={SHA_B}">12 changes since your last visit</a>')

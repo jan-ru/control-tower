@@ -326,6 +326,13 @@
     search: "the newest earlier version that differs",
     "search-none": `the oldest of the last ${ctHistory.SEARCH_LIMIT} earlier versions; none of them differs` };
 
+  /** Why the earlier version was chosen; a search that tried fewer versions than its limit says how many it tried. */
+  const reasonText = ({ reason, tried = ctHistory.SEARCH_LIMIT }) => {
+    if (reason !== "search-none") return REASONS[reason] ?? reason;
+    return tried === 1 ? "the only earlier version, which does not differ"
+      : `the oldest of the last ${tried} earlier versions; none of them differs`;
+  };
+
   const code7 = (sha) => `<code>${escape((sha ?? "none").slice(0, 7))}</code>`;
 
   /** A version of the index: its commit, linked on GitHub, and when it was generated; the shown one may have none. */
@@ -433,7 +440,7 @@
       `<span class="line">${escape(r.status)}</span></h2>${changeCounts(r)}` +
       `${list(changeItems(older, newer, r))}</section>`);
     const metrics = metricItems(view.metrics);
-    const reason = REASONS[meta.base.reason] ?? meta.base.reason;
+    const reason = reasonText(meta.base);
     return `<h1>Changes${route.arg ? ` in ${escape(route.arg)}` : ""}</h1>` +
       `<p>From ${versionLabel(meta.base.sha, view.old.generated_at)} (${escape(reason)}) to ` +
       `${versionLabel(meta.current, view.new.generated_at)}: ${view.count} change${view.count === 1 ? "" : "s"}.</p>` +
@@ -444,9 +451,16 @@
   /** The changes page while the earlier index loads, or when it cannot be found or read. */
   const changesNote = (text, cls = "none") => `<h1>Changes</h1><p class="${escape(cls)}">${escape(text)}</p>`;
 
-  /** The repositories page's line: how much changed since the version this browser last showed (ADR-0023 point 4). */
-  const sinceVisit = (count, sha) =>
-    link("changes", "", `${count} change${count === 1 ? "" : "s"} since your last visit`, { since: sha });
+  /**
+   * The repositories page's line: how much changed since the version this browser last showed (ADR-0023 point 4).
+   * `metrics` counts the index's own metrics that changed, which `count` leaves out: when only they moved, the line
+   * says so, as the changes page does; when nothing moved, there is no line.
+   */
+  const sinceVisit = (count, sha, metrics = 0) => {
+    if (!count && !metrics) return "";
+    const text = count ? `${count} change${count === 1 ? "" : "s"}` : "the index's metrics changed";
+    return link("changes", "", `${text} since your last visit`, { since: sha });
+  };
 
   /** The HTML of a route over an index. */
   const page = (index, route) => {
