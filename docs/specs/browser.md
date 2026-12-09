@@ -3,13 +3,13 @@
 - **Date:** 2026-12-09
 - **Status:** third layer of #42
 - **Decision records:** [ADR-0021](../adr/0021-static-browser.md), [ADR-0022](../adr/0022-decisions-in-the-index.md)
-  (decision records)
-- **Code:** [`browser/`](../../browser/index.html) (`ct.js`, `render.js`, `app.js`), tests in
+  (decision records), [ADR-0023](../adr/0023-changes-between-two-indexes.md) (changes between two indexes)
+- **Code:** [`browser/`](../../browser/index.html) (`ct.js`, `history.js`, `render.js`, `app.js`), tests in
   [`scripts/test_browser.py`](../../scripts/test_browser.py)
 
 ## Goal
 
-Click through what [`ct`](ct.md) answers: repositories, packages, directories, modules, features, specs, tests and decision records,
+Click through what [`ct`](ct.md) answers: repositories, packages, directories, modules, features, specs, tests, decision records and what changed since an earlier index,
 the gaps and search, with red on what is missing, from `index.json` alone ([index](index.md)).
 
 ## Usage
@@ -25,8 +25,10 @@ Open `browser/index.html` from a checkout, or serve the directory (`python3 -m h
 | `#/gaps/<repo>` | features without a spec, statements without a test, uncited tests per repository | `ct gaps` |
 | `#/adrs/<repo>` | decision records with their status, date and the features naming each; `?unnamed=1`, `?status=<text>`; `?sort=record\|status\|date\|features`, `&desc=1` (the page's order, not a `ct` flag) | `ct adrs` |
 | `#/find/<text>` | features, statements, modules and tests holding the text | `ct find` |
+| `#/changes/<repo>` | what changed from an earlier version of the index to the one shown: features, statements, decision records, metrics; `?since=<commit or date>`, else the version last shown, else the newest earlier one that differs | `ct changes <old> --repo <repo>` |
 
 The search box goes to a reference when one matches what was typed, and finds the text otherwise.
+The repositories page says how many changes there are since the version this browser last showed it, and links them.
 
 ## Behaviour
 
@@ -37,6 +39,24 @@ The search box goes to a reference when one matches what was typed, and finds th
   `scripts/test_browser.py::Views::test_repos_features_gaps_and_find_answer_as_ct_does`
 - `adrs` answers as `ct.py` does, from an index with decision records or without, for every filter.
   `scripts/test_browser.py::Views::test_adrs_answers_as_ct_does_from_an_index_with_decision_records_or_without`
+- `changes` answers as `ct.py` does for every pair of indexes: alike, one with decision records and one without, a
+  repository added, removed or unreadable on one side, a metric with its keys in another order, and for `--repo`.
+  `scripts/test_browser.py::Views::test_changes_answers_as_ct_does_for_every_pair_of_indexes`
+- The earlier version `#/changes` compares with is, in this order: `?since=` (a commit by its first digits, or a date,
+  which takes the last version committed on or before that day); else the version this browser last showed, when it
+  is older than the one shown (a newer or equal one is ignored); else the newest of up to three earlier versions that
+  differs, or the oldest of them when none does. A `?since=` that is neither a commit nor a date, or names no version,
+  says so.
+  `scripts/test_browser.py::History::test_since_takes_a_commit_or_the_last_version_on_or_before_a_date`
+  `scripts/test_browser.py::History::test_without_since_the_version_last_shown_else_up_to_three_earlier_ones_newest_first`
+- A version of the index is the oldest commit on `history` dated at or after its `generated_at`, and none when GitHub's
+  list does not reach back to it.
+  `scripts/test_browser.py::History::test_an_index_is_the_oldest_version_committed_at_or_after_it_was_generated`
+- Without GitHub's list (its API answers 60 requests an hour without a token), only a full commit in `?since=` names
+  the earlier version, and the page says so; an index from `?index=` or a chosen file has no earlier version but one
+  named by `?since=`. The list comes from `api.github.com`, the earlier index from `raw.githubusercontent.com` at its
+  commit.
+  `scripts/test_browser.py::History::test_without_github_s_list_or_the_history_branch_only_since_can_name_the_earlier_version`
 - A statement reads without its citations and the commas between them, as in `ct`'s text.
   `scripts/test_browser.py::Views::test_a_statement_reads_without_its_citations_and_the_commas_between_them`
 - The route is the location hash, and a reference survives it whole (its `/` and `#` included).
@@ -62,6 +82,35 @@ The search box goes to a reference when one matches what was typed, and finds th
   `scripts/test_browser.py::Page::test_the_decisions_page_sorts_by_a_column_and_filters_by_the_first_word_of_a_status`
 - Every text from the index is escaped.
   `scripts/test_browser.py::Page::test_every_text_from_the_index_is_escaped`
+- The changes page names the earlier version by its commit, linked to it on GitHub, and the shown one the same when
+  GitHub's list holds it (else "the index shown"); each with when it was generated. It says why the earlier one was
+  chosen: asked for, last seen, "the newest earlier version that differs", or "the oldest of the last 3 earlier
+  versions; none of them differs". What the shown index has links to its page: a feature added or that gained or lost its spec, a statement's
+  spec, a decision record added or changing status, a repository added or changed. What only the earlier index had
+  (a feature, statement or record removed, a repository removed) is plain text, with a link to its file on GitHub at
+  the earlier index's commit; an added statement links to its file at the shown index's commit.
+  `scripts/test_browser.py::Page::test_the_changes_page_names_both_versions_and_links_what_each_change_names`
+- A comparison without changes says "Nothing changed", a repository read in only one of the two says what was not
+  compared, and `#/changes/<repo>` keeps one repository, a name in neither showing the near matches.
+  `scripts/test_browser.py::Page::test_an_empty_comparison_and_an_unread_repository_say_so_and_a_repository_narrows_it`
+- `#/changes` shows that it is loading the earlier index until it is in, never another page; the repositories page
+  holds the place of its "N changes since your last visit" line, a link to `#/changes?since=<that version>`; the
+  header links to `#/changes`.
+  `scripts/test_browser.py::Page::test_the_changes_route_waits_for_the_earlier_index_and_the_repositories_page_holds_the_visit_line`
+- Every text on the changes page is escaped, from either index and from GitHub's list.
+  `scripts/test_browser.py::Page::test_every_text_on_the_changes_page_is_escaped`
+- GitHub's list of versions is asked for at most once per page load, only for `#/changes` or a repositories page whose
+  last-shown version differs; the earlier index is downloaded at its commit, up to three of them when looking for one
+  that differs (one that differs has a change, or an index metric that changed; a repository that only moved its
+  commit does not count). The earlier index is fetched with the default cache, the branch's index and GitHub's list
+  revalidated. A failure shows its reason on the changes page and changes nothing elsewhere. Opening another file
+  while the comparison loads drops it, and the new index starts its own. `untested`
+- The repositories page's line comes after its first render, and only while it is still shown; it says nothing when
+  no change was found, and stays for the page load, refilled each time the repositories page is shown. Only then, or
+  on a first visit, is the version shown remembered, by its `generated_at`, in this browser's local storage, and
+  never one older than what is remembered; nothing is remembered for an index from `?index=` or a chosen file. When
+  GitHub's list answers but no longer reaches back to the remembered version, the version shown is remembered and no
+  line appears. `untested`
 - The index is read from `?index=<url>`, else from the `history` branch, or from a file chosen in the page. `untested`
 
 ## Out of scope

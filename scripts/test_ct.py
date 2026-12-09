@@ -86,6 +86,45 @@ _DEMO["features"][0]["adrs"] = [A_SECOND, A_GONE]
 _DEMO["features"][1]["adrs"] = []
 _DEMO["metrics"] |= {"adrs": 3, "adrs_by_status": {"": 1, "Accepted": 1, "Superseded": 1}, "adrs_unnamed": 2}
 
+A_NEW = "docs/adr/0004-parse-thrice.md"
+
+#: DECIDED a run later (ADR-0023), with one of each change `ct changes` reports and some it must not: the statement
+#: at line 5 moves to line 6 and cites one more test, a metric only one side has, checked_at, and jan-ru/other
+#: unreadable on both runs.
+CHANGED = json.loads(json.dumps(DECIDED))
+CHANGED["generated_at"] = "2026-12-09T06:30:00Z"
+CHANGED["metrics"] = {"features": 5}
+_NEXT = CHANGED["repos"]["jan-ru/demo"]
+_NEXT |= {"checked_at": "2026-12-09T06:30:00Z", "commit": "fedcba9876543210"}
+_NEXT["features"][1]["spec"] = "docs/writer.md"   # writer gains a spec
+_NEXT["features"][3]["spec"] = None               # web loses its spec
+del _NEXT["features"][2]                          # everything is removed
+_NEXT["features"].append(feature("reader", "docs/reader.md", "module", "pkgs/a/src/read.py"))
+_NEXT["specs"][0]["statements"] = [
+    {"line": 6, "text": f"A line is read. `{T_PARSE}` `{T_CASE}`", "tests": [T_PARSE, T_CASE], "untested": False},
+    {"line": 7, "text": "An empty file is refused. `untested`", "tests": [], "untested": True},
+    {"line": 9, "text": f"Comments are kept. `{T_FREE}`", "tests": [T_FREE], "untested": False},
+    {"line": 11, "text": "Blank lines are skipped. `untested`", "tests": [], "untested": True}]
+_NEXT["specs"][1]["statements"] = [
+    {"line": 3, "text": f"The app renders twice. `{T_JS}`", "tests": [T_JS], "untested": False}]
+_NEXT["adrs"] = [_NEXT["adrs"][1], decision(A_WHOLE, "ADR-0003: One repository", "Accepted", ""),
+                 decision(A_NEW, "ADR-0004: Parse thrice", "Proposed", "2026-12-09")]
+_NEXT["metrics"] |= {"statements": 5, "adrs_by_status": {"Accepted": 2, "Proposed": 1}, "modules": 4}
+del _NEXT["metrics"]["tests_uncited"]
+del CHANGED["repos"]["someone/demo"]
+CHANGED["repos"]["jan-ru/new"] = {"checked_at": "2026-12-09T06:30:00Z", "branch": "main", "commit": "a" * 16,
+                                  "registry": True, "features": [feature("lone", None, "repo", ".")], "specs": [],
+                                  "adrs": [], "metrics": {"features": 1}}
+
+#: DECIDED with jan-ru/demo unreadable on this run: none of its keys read, so nothing in it is compared.
+ERRORED = json.loads(json.dumps(DECIDED))
+ERRORED["repos"]["jan-ru/demo"] = {"checked_at": None, "error": "HTTP 502"}
+
+#: DECIDED with one metric's keys in another order: the same value, so no change.
+REORDERED = json.loads(json.dumps(DECIDED))
+_STATUSES = REORDERED["repos"]["jan-ru/demo"]["metrics"]["adrs_by_status"]
+REORDERED["repos"]["jan-ru/demo"]["metrics"]["adrs_by_status"] = dict(reversed(_STATUSES.items()))
+
 
 def show(ref: str, index: dict = INDEX, **flags) -> dict:
     return ct.show_view(index, ct.resolve(index, ref), **flags)
@@ -99,6 +138,19 @@ def run(*argv: str, index: dict = INDEX) -> tuple[int, str, str]:
         with redirect_stdout(out), redirect_stderr(err):
             code = ct.main([*argv, "--index", str(path)], environ={})
     return code, out.getvalue(), err.getvalue()
+
+
+def changes(old: dict, new: dict, *argv: str) -> tuple[int, str, str]:
+    """`ct changes <old>` with *old* saved to a file and *new* as the index ct reads."""
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "old.json"
+        path.write_text(json.dumps(old), encoding="utf-8")
+        return run("changes", str(path), *argv, index=new)
+
+
+def changed(view: dict, repo: str) -> dict:
+    """One repository's row of a changes view."""
+    return next(r for r in view["repos"] if r["repo"] == repo)
 
 
 class Resolve(unittest.TestCase):
@@ -258,6 +310,122 @@ class Decisions(unittest.TestCase):
         self.assertIn("decisions: not read", run("show", "jan-ru/demo#web", index=DECIDED)[1])
         self.assertIn("3 decisions (2 named by no feature)", run("repos", index=DECIDED)[1])
         self.assertEqual(json.loads(run("adrs", "--unnamed", "--json", index=DECIDED)[1])["kind"], "adrs")
+
+
+class Changes(unittest.TestCase):
+    def test_nothing_changed_and_what_one_index_did_not_read_is_no_change(self):
+        pairs = {"DECIDED > DECIDED": (DECIDED, DECIDED), "INDEX > DECIDED": (INDEX, DECIDED),
+                 "SMALL > DECIDED": (SMALL, DECIDED), "DECIDED > INDEX": (DECIDED, INDEX),
+                 "DECIDED > REORDERED": (DECIDED, REORDERED)}
+        for name, (old, new) in pairs.items():
+            with self.subTest(pair=name):
+                view = ct.changes_view(old, new)
+                self.assertEqual((view["repos"], view["metrics"], view["count"]), ([], {}, 0))
+        self.assertEqual(ct.changes_view(DECIDED, DECIDED)["kind"], "changes")
+
+    def test_features_are_added_removed_and_gain_or_lose_their_spec(self):
+        self.assertEqual(changed(ct.changes_view(DECIDED, CHANGED), "jan-ru/demo")["features"], {
+            "added": [{"id": "reader", "name": "The reader", "spec": "docs/reader.md"}],
+            "removed": [{"id": "everything", "name": "The everything", "spec": None}],
+            "spec_gained": [{"id": "writer", "name": "The writer", "spec": "docs/writer.md"}],
+            "spec_lost": [{"id": "web", "name": "The web", "spec": "docs/web.md"}]})
+
+    def test_a_statement_is_its_spec_and_its_text_without_citations_and_reports_gaining_or_losing_tests(self):
+        self.assertEqual(changed(ct.changes_view(DECIDED, CHANGED), "jan-ru/demo")["statements"], {
+            "added": [{"spec": "docs/parser.md", "line": 11, "text": "Blank lines are skipped. `untested`",
+                       "tests": []},
+                      {"spec": "docs/web.md", "line": 3, "text": f"The app renders twice. `{T_JS}`", "tests": [T_JS]}],
+            "removed": [{"spec": "docs/web.md", "line": 3, "text": f"The app renders. `{T_JS}`", "tests": [T_JS]}],
+            "now_tested": [{"spec": "docs/parser.md", "line": 9, "text": f"Comments are kept. `{T_FREE}`",
+                            "tests": [T_FREE]}],
+            "now_untested": [{"spec": "docs/parser.md", "line": 7, "text": "An empty file is refused. `untested`",
+                              "tests": []}]})
+        self.assertEqual(list(ct.statements_by_identity(CHANGED["repos"]["jan-ru/demo"]))[0],
+                         ("docs/parser.md", "A line is read."))
+        self.assertIsNone(ct.statements_by_identity(ERRORED["repos"]["jan-ru/demo"]))
+
+    def test_decision_records_are_added_removed_and_change_status(self):
+        self.assertEqual(changed(ct.changes_view(DECIDED, CHANGED), "jan-ru/demo")["adrs"], {
+            "added": [{"path": A_NEW, "title": "ADR-0004: Parse thrice", "status": "Proposed"}],
+            "removed": [{"path": A_FIRST, "title": "ADR-0001: Parse first", "status": "Superseded by ADR-0002"}],
+            "status": [{"path": A_WHOLE, "title": "ADR-0003: One repository", "old": "", "new": "Accepted"}]})
+
+    def test_repositories_are_added_removed_or_changed_with_their_commit_and_metrics_old_and_new(self):
+        view = ct.changes_view(DECIDED, CHANGED)
+        self.assertEqual([(r["repo"], r["status"], r["commit"]) for r in view["repos"]], [
+            ("jan-ru/demo", "changed", ["0123456789abcdef", "fedcba9876543210"]),
+            ("jan-ru/new", "added", [None, "aaaaaaaaaaaaaaaa"]),
+            ("someone/demo", "removed", None)])
+        self.assertEqual(changed(view, "jan-ru/demo")["metrics"], {
+            "statements": [4, 5],
+            "adrs_by_status": [{"": 1, "Accepted": 1, "Superseded": 1}, {"Accepted": 2, "Proposed": 1}]})
+        self.assertEqual(changed(view, "jan-ru/new"), {
+            "repo": "jan-ru/new", "status": "added", "commit": [None, "aaaaaaaaaaaaaaaa"], "features": None,
+            "statements": None, "adrs": None, "metrics": {}})
+        self.assertEqual((view["old"], view["new"]), ({"generated_at": "2026-12-08T06:30:00Z"},
+                                                      {"generated_at": "2026-12-09T06:30:00Z"}))
+        self.assertEqual((view["metrics"], view["count"]), ({"features": [4, 5]}, 16))
+        self.assertEqual([ct.change_count(r) for r in view["repos"]], [14, 1, 1])
+
+    def test_a_repository_unread_on_one_side_reports_its_commit_and_compares_nothing_inside(self):
+        down = ct.changes_view(DECIDED, ERRORED)
+        self.assertEqual(down["repos"], [{"repo": "jan-ru/demo", "status": "changed",
+                                          "commit": ["0123456789abcdef", None], "features": None,
+                                          "statements": None, "adrs": None, "metrics": {}}])
+        self.assertEqual(down["count"], 0)
+        up = ct.changes_view(ERRORED, DECIDED)
+        self.assertEqual([(r["commit"], r["features"], r["adrs"]) for r in up["repos"]],
+                         [([None, "0123456789abcdef"], None, None)])
+
+    def test_repo_narrows_to_one_repository_named_in_either_index(self):
+        gone = ct.changes_view(DECIDED, CHANGED, "someone/demo")
+        self.assertEqual(([r["repo"] for r in gone["repos"]], gone["metrics"], gone["count"]),
+                         (["someone/demo"], {}, 1))
+        self.assertEqual([r["status"] for r in ct.changes_view(DECIDED, CHANGED, "new")["repos"]], ["added"])
+        with self.assertRaises(ct.NotFound) as missing:
+            ct.changes_view(DECIDED, CHANGED, "nowhere")
+        self.assertEqual(missing.exception.candidates, ["jan-ru/demo", "jan-ru/new", "jan-ru/other", "someone/demo"])
+
+    def test_changes_prints_text_or_json_and_an_earlier_index_that_cannot_be_read_exits_2(self):
+        code, out, _ = changes(DECIDED, CHANGED)
+        self.assertEqual(code, 0)
+        self.assertTrue(out.startswith("changes from 2026-12-08T06:30:00Z to 2026-12-09T06:30:00Z: 16 changes\n"))
+        for line in ("jan-ru/demo changed  0123456 -> fedcba9",
+                     "  + feature reader  The reader  [docs/reader.md]", "  - feature everything  The everything",
+                     "  + spec docs/writer.md of writer", "  - spec docs/web.md of web",
+                     "  + statement docs/parser.md:11  Blank lines are skipped.",
+                     "  - statement docs/web.md:3  The app renders.",
+                     "  ~ now tested docs/parser.md:9  Comments are kept.",
+                     "  ~ now untested docs/parser.md:7  An empty file is refused.",
+                     f"  + decision {A_NEW}  [Proposed]  ADR-0004: Parse thrice",
+                     f"  - decision {A_FIRST}  [Superseded by ADR-0002]  ADR-0001: Parse first",
+                     f"  ~ decision {A_WHOLE}  NO STATUS -> Accepted", "  ~ statements: 4 -> 5",
+                     '  ~ adrs_by_status: {"": 1, "Accepted": 1, "Superseded": 1} -> {"Accepted": 2, "Proposed": 1}',
+                     "jan-ru/new added  none -> aaaaaaa", "someone/demo removed", "index metric features: 4 -> 5"):
+            with self.subTest(line=line):
+                self.assertIn(line + "\n", out)
+        self.assertEqual(changes(DECIDED, DECIDED)[1],
+                         "changes from 2026-12-08T06:30:00Z to 2026-12-08T06:30:00Z: 0 changes\n")
+        self.assertIn("jan-ru/demo changed  0123456 -> none\n"
+                      "  not compared (not read in one of the two): features, statements, decisions\n",
+                      changes(DECIDED, ERRORED)[1])
+        code, out, _ = changes(DECIDED, CHANGED, "--repo", "new", "--json")
+        self.assertEqual((code, [r["repo"] for r in json.loads(out)["repos"]]), (0, ["jan-ru/new"]))
+        code, out, err = changes(DECIDED, CHANGED, "--repo", "nowhere")
+        self.assertEqual((code, out), (1, ""))
+        self.assertEqual(err, "ct: no repository 'nowhere'; did you mean: jan-ru/demo, jan-ru/new, jan-ru/other, "
+                              "someone/demo\n")
+        code, out, _ = changes(DECIDED, CHANGED, "--repo", "nowhere", "--json")
+        self.assertEqual((code, json.loads(out)), (1, {"error": "no repository 'nowhere'",
+                                                       "candidates": ["jan-ru/demo", "jan-ru/new", "jan-ru/other",
+                                                                      "someone/demo"]}))
+        code, out, err = run("changes", "/nonexistent/old.json")
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("ct: cannot read /nonexistent/old.json: ", err)
+        code, out, _ = changes({"version": 2}, CHANGED, "--json")
+        self.assertEqual(code, 2)
+        self.assertTrue(json.loads(out)["error"].endswith(": not an index: no repos"))
+        self.assertEqual(json.loads(out)["candidates"], [])
 
 
 class Cli(unittest.TestCase):
