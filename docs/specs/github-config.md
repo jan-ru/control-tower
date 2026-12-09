@@ -1,0 +1,176 @@
+# github-config: the repositories' settings and shared files as code
+
+- **Date:** 2026-12-09
+- **Status:** implemented, and applied by hand from the maintainer's machine (ADR-0012); its local Alchemy state
+  lists all nine repositories, each with its ruleset `main`. CI only type-checks and tests it, offline. [ADR-0012](../adr/0012-github-config-as-code.md)'s front matter still says Proposed
+- **Decision records:** [ADR-0012](../adr/0012-github-config-as-code.md) (settings with Alchemy, shared files
+  generated, `check-live`), [ADR-0020](../adr/0020-one-ruleset-on-every-default-branch.md) (one ruleset on every
+  default branch)
+- **Code:** [`github-config/`](../../github-config/README.md): `src/Repos.ts` (the config), `alchemy.run.ts` (the
+  stack), `src/Rulesets.ts`, `src/Settings.ts`, `src/Security.ts`, `src/Matrix.ts`, `src/GitHub.ts`, `src/Cli.ts`;
+  tests in `github-config/test/` (Vitest); CI in [`github-config.yml`](../../.github/workflows/github-config.yml)
+- **Related:** [self-metrics](self-metrics.md) (its tests and `pnpm audit` are the `github-config` package of
+  control-tower's own `metrics.json`)
+
+## Goal
+
+Write down once, and check against GitHub, what nine repositories share: their settings, the ruleset on their
+default branch, and how a vulnerability is reported.
+
+## Decisions
+
+- **One config, `Repos.ts`.** Every managed repository with its visibility, description, homepage, default branch,
+  delete-merged-branches, required checks and whether it keeps `.github/rulesets/main.json`. `exact` and
+  `analytics-dashboard` are listed as archived, so they are never managed.
+- **Alchemy applies it** (`alchemy` and `@alchemy.run/github` 2.0.0-beta.88, `effect` 4.2.0, all pinned exactly). Per
+  repository, one `GitHub.Repository` (squash merge only, a setting not declared is not sent, `retain` on removal) and
+  one `GitHub.Ruleset` named `main`. `--adopt` takes over what already exists.
+- **One ruleset everywhere** (ADR-0020): `~DEFAULT_BRANCH`, active, no bypass; no deletion, no force push; a pull
+  request with no approval required, squash only; the repository's required checks, strict, pinned to the GitHub
+  Actions app (15368). Without checks, no required-checks rule.
+- **Shared files generated:** jan-ru/.github's `SECURITY.md` and finance-tools' and cap-tools' `main.json`, written
+  under `out/<repo>/` and copied by pull requests there.
+- **The security convention:** a public repository takes reports through **Report a vulnerability** with private
+  reporting on; a private one names @jan-ru or an issue and does not offer the button; no policy gives an email
+  address.
+- **Nothing applies itself.** `check-live`, `plan` and `deploy` run on the maintainer's machine with their token;
+  Alchemy's state stays in `.alchemy/`, ignored by git.
+
+## Commands
+
+| Command | Reads GitHub | Does |
+|---|---|---|
+| `pnpm check` | no | type-check with Effect's diagnostics (`effect-tsgo tsc`), then Vitest; what CI runs |
+| `pnpm generate [--out DIR]` | no | writes the generated files under `DIR/<repo>/` (default `out`) |
+| `pnpm check-live` | yes, read-only | each setting a deploy would change, ruleset differences, policy findings and generated files that drifted; exit 3 if any, 1 on an error |
+| `pnpm matrix [--config]` | yes, unless `--config` | repositories × settings, a `*` on each value a deploy would change |
+| `pnpm plan`, `pnpm deploy` | yes | `alchemy plan --adopt`, `alchemy deploy --adopt` (asks first) |
+
+The reader takes `GITHUB_TOKEN` as a redacted value. A 404 is "no such repository" or "no such file"; a 404 or 422
+on private reporting is "cannot say" (a private repository).
+
+## Behaviour
+
+Each statement cites the Vitest tests that prove it (ADR-0016), run by `pnpm check` in `github-config.yml`, offline,
+GitHub replaced by a fake layer.
+
+### The config
+
+- Each repository is named once, and no archived repository is managed.
+  `github-config/test/Settings.test.ts::the repository list::names each repository once`
+  `github-config/test/Settings.test.ts::the repository list::never manages an archived repository`
+- Every repository declares its required checks, and only finance-tools and cap-tools keep a `main.json`.
+  `github-config/test/Rulesets.test.ts::the managed repositories::each declare their checks, and only finance-tools and cap-tools keep a main.json`
+
+### The ruleset (ADR-0020)
+
+- The declared ruleset is `main` on the default branch, active, without bypass, forbidding deletion and force pushes,
+  requiring a squash-merged pull request without approval and the repository's checks, strict and pinned to GitHub
+  Actions.
+  `github-config/test/Rulesets.test.ts::declared::is the ruleset ADR-0020 decides, with the repository's checks pinned to GitHub Actions`
+- A repository without checks gets no required-checks rule, in GitHub's shape and in Alchemy's.
+  `github-config/test/Rulesets.test.ts::declared::has no required-checks rule for a repository without checks`
+  `github-config/test/Rulesets.test.ts::alchemyProps::leaves out the required checks for a repository without them`
+- Alchemy's props say what the GitHub shape says, the extra-approval flag set to false explicitly.
+  `github-config/test/Rulesets.test.ts::alchemyProps::says what declared says, in Alchemy's names`
+- The live ruleset as GitHub returns it matches the declared one: fields and parameters ADR-0020 does not decide, and
+  the order of the checks, are ignored.
+  `github-config/test/Rulesets.test.ts::differences::is empty for the declared ruleset as GitHub returns it`
+  `github-config/test/Rulesets.test.ts::differences::ignores the order of the required checks`
+- A missing ruleset, each differing setting as `live → wanted`, a bypass list the token cannot see, a missing or
+  undeclared rule, a differing parameter and an undeclared required check are each reported.
+  `github-config/test/Rulesets.test.ts::differences::reports a missing ruleset`
+  `github-config/test/Rulesets.test.ts::differences::names each setting that differs, with the live and the wanted value`
+  `github-config/test/Rulesets.test.ts::differences::reports a bypass list the token cannot see, rather than reading it as empty`
+  `github-config/test/Rulesets.test.ts::differences::names a rule parameter that differs, a missing rule and an undeclared one`
+  `github-config/test/Rulesets.test.ts::differences::reports a required check that is not declared`
+- `main.json` is the ruleset as GitHub imports it, two-space indented with a final newline.
+  `github-config/test/Rulesets.test.ts::render::is the JSON GitHub imports, indented, with a final newline`
+- The rulesets on a default branch are named once each, in the order of their first rule; one the listing does not
+  name shows as `#<id>`, and a rule without a ruleset id is skipped.
+  `github-config/test/GitHub.test.ts::rulesetNames::names each ruleset once, in the order of its first rule`
+  `github-config/test/GitHub.test.ts::rulesetNames::is empty when no rule applies`
+  `github-config/test/GitHub.test.ts::rulesetNames::shows a ruleset the list does not name by its id`
+  `github-config/test/GitHub.test.ts::rulesetNames::skips a rule without a ruleset id`
+
+### Settings and the matrix
+
+- Declared settings against live ones name each one a deploy would change, as `name: live → declared`: an
+  undeclared homepage or description is not managed, an archived repository is flagged, as are a merge button the
+  config turns off and any ruleset on the default branch other than `main`.
+  `github-config/test/Settings.test.ts::differences::is empty when the declared settings are live, and ignores an undeclared homepage`
+  `github-config/test/Settings.test.ts::differences::names each setting a deploy would change, with the live and the declared value`
+  `github-config/test/Settings.test.ts::differences::flags a managed repository that is archived on GitHub`
+  `github-config/test/Settings.test.ts::differences::reports a merge button the config turns off`
+  `github-config/test/Settings.test.ts::differences::reports a default branch protected by anything but the one ruleset`
+  `github-config/test/Matrix.test.ts::fromLive::shows live values and marks only what the config would change`
+- The matrix from the config marks nothing; from GitHub it shows live values and marks what the config would change,
+  a missing repository counting as one change.
+  `github-config/test/Matrix.test.ts::fromConfig::has a row per repository and a cell per setting, none marked`
+  `github-config/test/Matrix.test.ts::fromLive::shows live values and marks only what the config would change`
+  `github-config/test/Matrix.test.ts::fromLive::marks a default branch protected by anything but the one ruleset`
+  `github-config/test/Matrix.test.ts::fromLive::counts a missing repository as one change`
+  `github-config/test/Matrix.test.ts::liveMatrix::reads every managed repository from GitHub`
+- The matrix renders as aligned columns with a note per marked cell, booleans as yes/no and long values shortened.
+  `github-config/test/Matrix.test.ts::render::aligns the columns and lists each marked cell under the table`
+  `github-config/test/Matrix.test.ts::render::shortens long values`
+
+### The security convention
+
+- jan-ru/.github's `SECURITY.md` sends reporters to the button, names @jan-ru and gives no email address.
+  `github-config/test/Security.test.ts::accountDefault::sends reporters to the button and gives no email address`
+- A public repository follows the convention with the button offered (in bold, across a line break too) and private
+  reporting on; it is flagged when reporting is off, when its policy does not name the button, and for an email
+  address.
+  `github-config/test/Security.test.ts::a public repository::follows the convention with the account default and reporting on`
+  `github-config/test/Security.test.ts::a public repository::accepts the button behind the Security tab, across a line break`
+  `github-config/test/Security.test.ts::a public repository::is flagged when private reporting is off`
+  `github-config/test/Security.test.ts::a public repository::is flagged when its own policy does not name the button`
+  `github-config/test/Security.test.ts::a public repository::is flagged for an email address`
+- A private repository follows it by naming @jan-ru or an issue, and may say the button is not available; it is
+  flagged when it offers the button, names no way to report, or has no policy of its own.
+  `github-config/test/Security.test.ts::a private repository::follows the convention when it points to the maintainer`
+  `github-config/test/Security.test.ts::a private repository::may say the button is not available, and report a vulnerability by issue`
+  `github-config/test/Security.test.ts::a private repository::is flagged when it offers the button`
+  `github-config/test/Security.test.ts::a private repository::is flagged when it names no way to report`
+  `github-config/test/Security.test.ts::a private repository::is flagged when it has no policy of its own`
+
+### check-live and generate
+
+- `check-live` finds nothing when GitHub matches the config; it reports a setting a deploy would change, a ruleset
+  that differs or is missing, and a generated file that drifted; a repository that does not exist is reported once,
+  without reading its ruleset.
+  `github-config/test/Cli.test.ts::check-live::finds nothing when GitHub matches the config`
+  `github-config/test/Cli.test.ts::check-live::reports a setting a deploy would change, and a drifted .github file`
+  `github-config/test/Cli.test.ts::check-live::reports a repository whose ruleset differs, and one without it`
+  `github-config/test/Cli.test.ts::check-live::reports a main.json that differs from what generate writes`
+  `github-config/test/Cli.test.ts::check-live::reports a repository that does not exist once, without reading its ruleset`
+- `generate` writes jan-ru/.github's `SECURITY.md` and finance-tools' and cap-tools' `main.json`, from the same
+  functions `check-live` compares with.
+  `github-config/test/Cli.test.ts::generate::writes jan-ru/.github's SECURITY.md and each kept ruleset file, from the one template`
+- `check-live` exits 3 when it finds something; a GitHub error or a missing `GITHUB_TOKEN` is one line on stderr and
+  exit 1. `untested`
+- The live reader reads a 404 as absent and a 404 or 422 on private reporting as "cannot say". `untested`
+- The stack declares one repository and one ruleset per managed entry, with squash-only merge buttons, and never an
+  archived repository. `untested`
+
+## Known gaps (as found on 2026-12-09)
+
+- **Other rulesets are not deleted.** ADR-0020 (decision 4) says any other ruleset on a default branch is deleted;
+  the stack only declares `main`, and `@alchemy.run/github`'s `Ruleset` deletes only the ruleset it manages. Yet
+  `check-live` reports another ruleset as "deploy would change default branch rulesets", and `matrix` marks it as
+  something a deploy would change: a deploy does not.
+- **control-tower's ruleset requires `validate` only.** `github-config.yml` calls `github-config` the job a ruleset
+  would require, and `metrics.yml` says the required checks are in `validate.yml` and `github-config.yml`.
+- **Stale names in comments:** `Cli.ts` and `GitHub.ts` still call `check-live` `audit`; the README calls the
+  matrix's ruleset column "shown and not managed", which ADR-0020 (decision 5) made managed.
+- ADR-0012 is still marked Proposed, though its code is in CI and has been applied.
+- No test covers `alchemy.run.ts`, the live GitHub reader or the CLI's exit codes and file writing.
+
+## Out of scope
+
+- Settings Alchemy has no resource for, such as private vulnerability reporting: `check-live` reports it, nothing
+  sets it.
+- Each repository's own `SECURITY.md` beyond the reporting rule; only jan-ru/.github's is generated.
+- Applying anything from CI, or keeping Alchemy's state anywhere but the deploying machine.
+- Moving the repositories to an organization for rulesets that span them (ADR-0020).
