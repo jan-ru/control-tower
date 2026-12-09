@@ -67,6 +67,9 @@ The path is from the repository root.
   `scripts/test_features.py::Decisions::test_a_feature_names_its_decision_records_by_path`
   `scripts/test_features.py::Decisions::test_a_decision_record_that_is_not_a_file_fails`
   `scripts/test_features.py::Decisions::test_adrs_that_is_not_a_list_of_paths_fails`
+- control-tower's own features name the decision records that shaped them; ADR-0001, about the whole repository, is
+  named by none.
+  `scripts/test_features.py::Main::test_control_tower_s_features_name_the_decisions_that_shaped_them`
 - Only top-level bullets under `## Behaviour` are statements; a nested bullet belongs to the one above it. A spec
   without that section is all statements.
   `scripts/test_features.py::Statements::test_only_top_level_bullets_under_behaviour_are_statements`

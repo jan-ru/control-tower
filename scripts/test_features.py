@@ -307,6 +307,15 @@ class Main(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertIn("feature-registry", [f["id"] for f in report["features"]])
 
+    def test_control_tower_s_features_name_the_decisions_that_shaped_them(self):
+        root = Path(__file__).resolve().parent.parent
+        registry, _, errors = features.load((root / features.REGISTRY).read_text(encoding="utf-8"))
+        adrs = {f.id: f.adrs for f in registry}
+        self.assertEqual(errors, [])
+        self.assertIn("docs/adr/0022-decisions-in-the-index.md", adrs["index"])
+        self.assertIn("docs/adr/0016-feature-registry.md", adrs["feature-registry"])
+        self.assertIn("docs/adr/0021-static-browser.md", adrs["browser"])
+
     def test_errors_render_as_text_and_end_in_fail(self):
         with good_repo(**{"src/orphan.py": ""}) as repo:
             text = features.render(repo.check())

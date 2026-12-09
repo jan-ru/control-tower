@@ -1,19 +1,25 @@
 # control-tower's features (docs/adr/0016-feature-registry.md). Every tracked file is owned by at least one feature or
 # matched by `ignore`; scripts/features.py checks it in validate.yml. A file may belong to several features: collect.py
-# serves the collector, the advisory checks and SBOM ingestion.
+# serves the collector, the advisory checks and SBOM ingestion. `adrs` names the decision records that shaped each
+# feature (docs/adr/0022-decisions-in-the-index.md); a record about the whole repository (ADR-0001) is named by none.
 
 # Not code: documentation, whose links are not checked here.
 ignore = ["README.md", "SECURITY.md", "docs/**", ".gitignore"]
 
 [[feature]]
 id = "metrics-format"
-name = "The metrics format, version 1, and its examples"   # ADR-0003, ADR-0004, ADR-0005
+name = "The metrics format, version 1, and its examples"
+adrs = ["docs/adr/0003-metrics-format-v1.md", "docs/adr/0004-artifact-and-packages.md",
+        "docs/adr/0005-openssf-scorecard.md", "docs/adr/0009-scorecard-cli-in-the-release-run.md",
+        "docs/adr/0011-secret-scanning.md"]
 code = ["schema/**", "examples/**", "scripts/validate.sh", ".github/workflows/validate.yml"]
 
 [[feature]]
 id = "collector"
 name = "The daily collection into the history branch"
 spec = "docs/specs/collector.md"
+adrs = ["docs/adr/0002-pull-metrics-do-not-push.md", "docs/adr/0007-release-status.md",
+        "docs/adr/0010-delivery-performance.md"]
 code = ["scripts/collect.py", "scripts/test_collect.py", "scripts/test_collect_io.py", "sources.toml",
         ".github/workflows/collect.yml"]
 
@@ -21,56 +27,69 @@ code = ["scripts/collect.py", "scripts/test_collect.py", "scripts/test_collect_i
 id = "advisory-checks"
 name = "Each latest release's advisories, looked up in OSV"
 spec = "docs/specs/advisory-checks.md"
+adrs = ["docs/adr/0008-current-advisories.md", "docs/adr/0013-recorded-not-affected-analyses.md",
+        "docs/adr/0014-github-stated-range.md"]
 code = ["scripts/collect.py", "scripts/test_collect.py", "scripts/report.py", "scripts/test_report.py"]
 
 [[feature]]
 id = "sbom-ingestion"
 name = "How each release's SBOM reaches control-tower"
 spec = "docs/specs/sbom-ingestion.md"
+adrs = ["docs/adr/0008-current-advisories.md", "docs/adr/0013-recorded-not-affected-analyses.md"]
 code = ["scripts/collect.py", "scripts/test_collect.py"]
 
 [[feature]]
 id = "dependency-graph"
 name = "How the repositories depend on each other"
 spec = "docs/specs/dependency-graph.md"
+adrs = ["docs/adr/0015-dependency-graph.md"]
 code = ["scripts/dependencies.py", "scripts/test_dependencies.py", "dependencies.toml", "scripts/report.py"]
 
 [[feature]]
 id = "report"
-name = "REPORT.md, rendered from what is stored"   # ADR-0006, ADR-0007, ADR-0010
+name = "REPORT.md, rendered from what is stored"
+adrs = ["docs/adr/0006-markdown-report.md", "docs/adr/0007-release-status.md", "docs/adr/0010-delivery-performance.md",
+        "docs/adr/0011-secret-scanning.md"]
 code = ["scripts/report.py", "scripts/test_report.py"]
 
 [[feature]]
 id = "self-metrics"
 name = "control-tower's own metrics.json"
+adrs = ["docs/adr/0003-metrics-format-v1.md"]
 code = ["scripts/self_metrics.py", "scripts/test_self_metrics.py", "scripts/unittest_json.py",
         ".github/workflows/metrics.yml"]
 
 [[feature]]
 id = "github-config"
-name = "The repositories' settings and shared files as code"   # ADR-0012
+name = "The repositories' settings and shared files as code"
+adrs = ["docs/adr/0012-github-config-as-code.md", "docs/adr/0020-one-ruleset-on-every-default-branch.md"]
 code = ["github-config/**", ".github/workflows/github-config.yml"]
 
 [[feature]]
 id = "feature-registry"
 name = "Every file owned by a feature, every spec statement citing a test"
 spec = "docs/specs/feature-registry.md"
+adrs = ["docs/adr/0016-feature-registry.md", "docs/adr/0022-decisions-in-the-index.md"]
 code = ["features.toml", "scripts/features.py", "scripts/test_features.py"]
 
 [[feature]]
 id = "index"
-name = "One index of every repository's structure, features, specs and tests"   # #42
+name = "One index of every repository's structure, features, specs, tests and decision records"   # #42
 spec = "docs/specs/index.md"
+adrs = ["docs/adr/0017-cross-repo-index.md", "docs/adr/0019-index-lists-only-uncited-tests.md",
+        "docs/adr/0022-decisions-in-the-index.md"]
 code = ["scripts/index.py", "scripts/test_index.py", "scripts/features.py", ".github/workflows/collect.yml"]
 
 [[feature]]
 id = "ct"
 name = "ct: the index from the command line"   # #42
 spec = "docs/specs/ct.md"
+adrs = ["docs/adr/0018-ct-cli.md", "docs/adr/0022-decisions-in-the-index.md"]
 code = ["scripts/ct.py", "scripts/test_ct.py"]
 
 [[feature]]
 id = "browser"
 name = "The index in a static page"   # #42
 spec = "docs/specs/browser.md"
+adrs = ["docs/adr/0021-static-browser.md", "docs/adr/0022-decisions-in-the-index.md"]
 code = ["browser/**", "scripts/test_browser.py", "scripts/ct.py"]
