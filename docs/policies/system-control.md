@@ -1,10 +1,13 @@
 # System Control Policy
 
-- **Status:** Draft, version 0.1, 2026-12-09
+- **Status:** Draft, version 0.3, 2026-12-09
 - **Owner:** the maintainer of the repositories in scope (the owner)
 - **Approved:** not yet
-- **Related:** [Information Protection Policy](information-protection.md), [Delegation schedule](delegations.md),
-  [ADR-0001](../adr/0001-observe-centrally-gate-locally.md) (observe centrally, gate in each repository)
+- **Related:**
+  - [Information Protection Policy](information-protection.md)
+  - [Delegation schedule](delegations.md)
+  - [Infrastructure not yet in code](infrastructure-not-in-code.md)
+  - [ADR-0001](../adr/0001-observe-centrally-gate-locally.md) (observe centrally, gate in each repository)
 
 ## 1. Purpose
 
@@ -18,24 +21,35 @@ The system is a closed, controllable problem space. The owner can see its state 
   reviewed change to that file.
 - **The infrastructure** is managed as code with Alchemy. That includes every setting outside the repositories that
   changes what the system does: hosting projects, environment variables (Vercel's included), domains, repository
-  settings and rulesets.
+  settings and rulesets. Alchemy's state is kept in a remote store, not on one machine.
 - Within the scope, the system's state is known, complete and bounded: nothing that belongs to it exists outside its
   repositories and their infrastructure code, and nothing is reported about what is outside the scope.
+- The owner's machines are outside the scope.
 
 ## 3. Objectives
 
-- **Complete.** Every tracked file of a repository in scope belongs to a feature in that repository's
-  `features.toml`. Every infrastructure resource is declared in infrastructure code.
+- **Complete.**
+  - Every tracked file of a repository in scope belongs to a feature in that repository's `features.toml`.
+  - Every infrastructure resource is declared in infrastructure code, or is on the list of
+    [infrastructure not yet in code](infrastructure-not-in-code.md). That list only shrinks.
 - **Described.** Every feature has an as-built specification (`docs/specs/<feature>.md`): what the code does now.
 - **Evidenced.** Every statement in a specification cites the tests that prove it, or is marked `untested`. The number
   of `untested` statements only goes down.
-- **Observable.** Each repository publishes its state in the shared metrics format. Every week control-tower collects
-  it and shows, per repository: completeness, evidence, quality, security, delivery, production availability (for a
-  repository that deploys an application), the number of open issues, and the date of the last change. The weekly
-  views are kept for one year.
-- **Traceable.** Every change to the system, to code and to infrastructure, reaches it through a pull request that
-  the owner approved, linked to an issue. Every significant decision is recorded, with its reasons, in a decision
-  record (ADR).
+- **Observable.**
+  - Each repository publishes its state in the shared metrics format.
+  - Every week control-tower collects it and commits the result to its `history/` folder, which keeps one year.
+  - The weekly view shows, per repository:
+    - completeness, evidence, quality and security;
+    - delivery;
+    - production availability, for a repository that deploys an application;
+    - the number of open issues;
+    - the date of the last change.
+- **Traceable.**
+  - Every change to the system, to code and to infrastructure, reaches it through a pull request that the owner
+    approved.
+  - A change that alters the system's behaviour is linked to an issue. A small change needs no issue: one that alters
+    no behaviour, such as a dependency update, a documentation fix or a release.
+  - Every significant decision is recorded, with its reasons, in a decision record (ADR).
 
 ## 4. Principles
 
@@ -73,23 +87,34 @@ The system is a closed, controllable problem space. The owner can see its state 
 - **control-tower** is the point of observation. It holds this policy, the shared standards and the delegation
   schedule, and produces the weekly view.
 
-## 6. Non-conformance
+## 6. Exceptions
+
+Two kinds of change reach the system without a pull request that the owner approved:
+
+1. **The weekly collection.** control-tower's collector commits the weekly view to its `history/` folder. It changes
+   nothing else.
+2. **Incident containment.** It is allowed while the owner is reachable but not at work, only as the
+   [Delegation schedule](delegations.md) names it (D-2). It contains an incident, changes nothing else, and is
+   reported to the owner at once. When the owner cannot be reached, everything stops (§5).
+
+## 7. Non-conformance
 
 - Conformance is checked automatically wherever a check can decide it: in each repository's CI and in control-tower.
 - A known non-conformance that the owner accepts is recorded where the check that finds it can read it, with its
   reason. Examples:
   - an `untested` statement;
   - a ratchet baseline;
+  - an entry on the list of infrastructure not yet in code;
   - a recorded "not affected" analysis of an advisory;
   - a listed known test failure.
 - The weekly view counts accepted non-conformances. One that is not recorded is a fault.
 
-## 7. Visibility
+## 8. Visibility
 
-The repositories may be public. The weekly view and its history are private: they are not published from a public
-repository.
+The repositories, the weekly view and its history may be public. None of them holds Confidential or Secret
+information ([Information Protection Policy](information-protection.md)).
 
-## 8. Review and change
+## 9. Review and change
 
 - The owner reviews this policy at least once a year, and whenever the scope changes.
 - A change to this policy is a pull request in control-tower that the owner approves. It raises the version at the top

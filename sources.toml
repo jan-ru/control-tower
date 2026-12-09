@@ -57,3 +57,13 @@ repo = "jan-ru/control-tower"
 kind = "artifact"
 name = "metrics"
 branch = "main"
+
+[[source]]
+# Public. The shared release workflow and the shared gitleaks and Scorecard actions that every repository above pins
+# (its ADR-0001 and ADR-0002), in the system's scope since the System Control Policy (docs/policies/system-control.md).
+# It neither releases nor publishes metrics.json yet, so the report shows it as "nothing published" until a `metrics`
+# artifact from main exists.
+repo = "jan-ru/.github"
+kind = "artifact"
+name = "metrics"
+branch = "main"
