@@ -9,10 +9,11 @@ import re
 import shutil
 import subprocess
 import unittest
+import urllib.parse
 from pathlib import Path
 
 import ct
-from test_ct import INDEX, SMALL, T_CASE, T_FREE, T_PARSE
+from test_ct import A_FIRST, A_GONE, A_SECOND, A_WHOLE, DECIDED, INDEX, SMALL, T_CASE, T_FREE, T_PARSE
 
 BROWSER = Path(__file__).resolve().parent.parent / "browser"
 
@@ -31,6 +32,7 @@ const answer = ([what, ...args]) => {
       case "features": return ct.featuresView(index, args[0], args[1]);
       case "gaps": return ct.gapsView(index, args[0]);
       case "find": return ct.findView(index, args[0], args[1], args[2]);
+      case "adrs": return ct.adrsView(index, args[0], args[1]);
       case "page": return ctRender.page(index, ctRender.parseRoute(args[0]));
       case "statement": return ct.statementText(args[0]);
       case "href": return ctRender.href(...args);
@@ -55,8 +57,10 @@ REFS = ["jan-ru/demo", "jan-ru/other", "other", "jan-ru/demo/", "jan-ru/demo/pkg
         f"jan-ru/demo/{T_PARSE}", f"jan-ru/demo/{T_CASE}", f"jan-ru/demo/{T_FREE}",
         "jan-ru/demo/pkgs/a/tests/test_parse.py", "jan-ru/demo/pkgs/a/tests/test_parse.py::TestParse",
         "jan-ru/demo/web/src/app.test.ts::app",
+        f"jan-ru/demo/{A_FIRST}", f"jan-ru/demo/{A_SECOND}", f"jan-ru/demo/{A_WHOLE}",
         # references that match nothing, each with its near matches
-        "demo", "nowhere", "jan-ru/demo#pars", "jan-ru/demo/pkgs/c", "jan-ru/demo/pkgs/a/tests/test_parse.py::TestNone"]
+        "demo", "nowhere", "jan-ru/demo#pars", "jan-ru/demo/pkgs/c", "jan-ru/demo/pkgs/a/tests/test_parse.py::TestNone",
+        f"jan-ru/demo/{A_GONE}"]
 
 
 def node(index: dict, calls: list) -> list:
@@ -66,6 +70,11 @@ def node(index: dict, calls: list) -> list:
     if done.returncode:
         raise AssertionError(f"node failed: {done.stderr}")
     return json.loads(done.stdout)
+
+
+def at(ref: str) -> str:
+    """The hash of `#/show/<ref>`, the reference encoded whole as render.js's href encodes it."""
+    return "#/show/" + urllib.parse.quote(ref, safe="")
 
 
 def python(call) -> dict:
@@ -86,10 +95,18 @@ class Views(unittest.TestCase):
                 self.assertEqual(got, json.loads(json.dumps(python(expected))))
 
     def test_show_answers_as_ct_does_for_every_reference_and_flag_from_either_index_version(self):
-        for index in (INDEX, SMALL):
+        for index in (INDEX, SMALL, DECIDED):
             calls = [(["show", ref, {JS_FLAG[k]: v for k, v in flags.items()}],
                       lambda ref=ref, flags=flags, index=index: ct.show_view(index, ct.resolve(index, ref), **flags))
                      for ref in REFS for flags in FLAGS]
+            self.assert_same(index, calls)
+
+    def test_adrs_answers_as_ct_does_from_an_index_with_decision_records_or_without(self):
+        for index in (INDEX, DECIDED):
+            calls = [(["adrs", repo, {"status": status, "unnamed": unnamed}],
+                      lambda r=repo, s=status, u=unnamed, i=index: ct.adrs_view(i, r, status=s, unnamed=u))
+                     for repo in (None, "jan-ru/demo", "demo") for status in (None, "superseded")
+                     for unnamed in (False, True)]
             self.assert_same(index, calls)
 
     def test_repos_features_gaps_and_find_answer_as_ct_does(self):
@@ -153,15 +170,45 @@ class Page(unittest.TestCase):
         self.assertIn('href="#/show/jan-ru%2Fdemo%23parser"', feature)
         self.assertIn('href="#/show/someone%2Fdemo"', repo)
 
+    def test_a_decision_links_to_its_file_at_the_indexed_commit_its_supersessions_and_the_features_naming_it(self):
+        first, second, parser, web, adrs, unnamed, repos, filtered = node(DECIDED, [
+            ["page", at(f"jan-ru/demo/{A_FIRST}")], ["page", at(f"jan-ru/demo/{A_SECOND}")],
+            ["page", at("jan-ru/demo#parser")], ["page", at("jan-ru/demo#web")], ["page", "#/adrs"],
+            ["page", "#/adrs?unnamed=1"], ["page", "#/"], ["page", "#/adrs?status=superseded"]])
+        self.assertIn(f'href="https://github.com/jan-ru/demo/blob/0123456789abcdef/{A_FIRST}"', first)
+        self.assertIn("Superseded by ADR-0002", first)
+        self.assertIn(f'href="{at("jan-ru/demo/" + A_SECOND)}"', first)   # the record that replaced it
+        self.assertIn(f'href="{at("jan-ru/demo/" + A_FIRST)}"', second)   # the record it supersedes
+        self.assertIn(f'href="{at("jan-ru/demo#parser")}"', second)       # the feature that names it
+        self.assertIn("ADR-0002: Parse twice", parser)                    # a feature's records
+        self.assertIn(f"{A_GONE} <span", parser)                          # plain text, marked, not a link to an error page
+        self.assertIn("(not in the index)", parser)
+        self.assertNotIn(at(f"jan-ru/demo/{A_GONE}"), parser)
+        self.assertIn("decisions not read", web)
+        self.assertIn("no feature", adrs)
+        self.assertIn('href="#/show/jan-ru%2Fother"', adrs)                # a repository whose records were not read
+        self.assertIn(f'href="https://github.com/jan-ru/demo/blob/0123456789abcdef/{A_WHOLE}"', adrs)
+        self.assertNotIn(A_SECOND, unnamed)
+        self.assertIn("<h1>Decisions (3)</h1>", adrs)                      # the count follows the heading
+        self.assertNotIn("feature (", adrs)
+        self.assertIn("<h1>Decisions (1)</h1>", filtered)
+        self.assertIn('href="#/adrs?status=superseded"', filtered)         # an active status stays on "all"
+        self.assertIn('href="#/adrs?unnamed=1&#38;status=superseded"', filtered)
+        self.assertIn('href="#/adrs/jan-ru%2Fdemo"', repos)
+
     def test_every_text_from_the_index_is_escaped(self):
-        hostile = json.loads(json.dumps(INDEX))
+        hostile = json.loads(json.dumps(DECIDED))
         entry = hostile["repos"]["jan-ru/demo"]
         entry["features"][0]["name"] = '<img src=x onerror="alert(1)">'
         entry["specs"][0]["statements"][2]["text"] = "<script>alert(2)</script> `untested`"
+        entry["adrs"][1]["title"] = '<img src=x onerror="alert(3)">'
+        entry["adrs"][1]["status"] = "<script>alert(4)</script>"
         html = "".join(node(hostile, [["page", "#/show/jan-ru%2Fdemo%2Fpkgs%2Fa"], ["page", "#/features"],
-                                      ["page", "#/find/alert"], ["page", "#/gaps"]]))
+                                      ["page", "#/find/alert"], ["page", "#/gaps"], ["page", "#/adrs"],
+                                      ["page", at(f"jan-ru/demo/{A_SECOND}")], ["page", at("jan-ru/demo#parser")]]))
         self.assertNotRegex(html, re.compile(r"<(img|script)", re.IGNORECASE))
         self.assertIn("&#60;script&#62;alert(2)&#60;/script&#62;", html)
+        self.assertIn("&#60;script&#62;alert(4)&#60;/script&#62;", html)
 
 
 if __name__ == "__main__":

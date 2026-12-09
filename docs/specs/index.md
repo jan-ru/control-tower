@@ -3,7 +3,8 @@
 - **Date:** 2026-12-08
 - **Status:** first layer of #42; the CLI and the GUI that read it come later
 - **Decision records:** [ADR-0017](../adr/0017-cross-repo-index.md), superseded by
-  [ADR-0019](../adr/0019-index-lists-only-uncited-tests.md) (only uncited tests, by file)
+  [ADR-0019](../adr/0019-index-lists-only-uncited-tests.md) (only uncited tests, by file);
+  [ADR-0022](../adr/0022-decisions-in-the-index.md) (decision records)
 - **Code:** [`scripts/index.py`](../../scripts/index.py), tests in [`scripts/test_index.py`](../../scripts/test_index.py);
   run in [`collect.yml`](../../.github/workflows/collect.yml) after `dependencies.py`
 
@@ -23,14 +24,19 @@ without a spec, statements without a test, tests no spec cites.
    "workspaces": [{"kind": "uv", "manifest": "pyproject.toml", "members": ["fintran", …]}],
    "packages": [{"path": "fintran", "name": "fintran", "manifest": "pyproject.toml", "workspace": "uv"}],
    "modules": [{"path": "fintran/src/fintran/readers/camt053.py", "package": "fintran", "features": ["camt053-reader", "fintran"]}],
-   "features": [{"id": "camt053-reader", "name": "…", "spec": "fintran/spec/camt053.md", "files": 4,
+   "features": [{"id": "camt053-reader", "name": "…", "spec": "fintran/spec/camt053.md",
+                 "adrs": ["docs/adr/fintran/0108-fintran-declared-public-surface.md"], "files": 4,
                  "home": {"kind": "package", "path": "fintran"}}],
    "specs": [{"path": "fintran/spec/camt053.md", "features": ["camt053-reader"],
               "statements": [{"line": 12, "text": "…", "tests": ["fintran/tests/…::test_x"], "untested": false}]}],
    "uncited_tests": {"fintran/tests/readers/test_mt940.py": ["TestHeader::test_y", "test_z"]},
+   "adrs": [{"path": "docs/adr/workspace/0007-openbb-connector-backing.md", "title": "ADR-007: …",
+             "status": "Superseded by ADR-069, ADR-070", "date": "2026-06-21", "supersedes": [],
+             "superseded_by": ["docs/adr/workspace/0069-openbb5-core-economy-ecb-only.md", "…"]}],
    "metrics": {"features": 49, "features_with_spec": 5, "features_without_spec": 44, "specs": 5, "statements": 98,
                "statements_citing_tests": 98, "statements_untested": 0, "tests": 14572, "tests_cited": 322,
-               "tests_uncited": 14250}}}}
+               "tests_uncited": 14250, "adrs": 145, "adrs_by_status": {"Accepted": 120, "Superseded": 20, "…": 5},
+               "adrs_unnamed": 140}}}}
 ```
 
 ## Behaviour
@@ -74,14 +80,37 @@ without a spec, statements without a test, tests no spec cites.
   cited when a statement names it, a pytest `[case]` suffix naming the same test. Only the tests no statement cites
   are listed, by file, each by its names after the path; a cited test is known from the statement that cites it.
   `scripts/test_index.py::Repo::test_only_uncited_tests_are_listed_by_file_and_a_parametrized_citation_cites_its_test`
-- The metrics count features with and without a spec, specs, statements with and without a test, and tests cited and
-  not cited.
+- The metrics count features with and without a spec, specs, statements with and without a test, tests cited and
+  not cited, and decision records: all of them, by status, and those no feature names (not a gap).
   `scripts/test_index.py::Repo::test_the_metrics_count_features_statements_and_tests`
+  `scripts/test_index.py::Decisions::test_a_feature_carries_the_records_it_names_and_the_metrics_count_them_by_status_and_unnamed`
 - A repository without `features.toml` is indexed with no features, and all its tests uncited.
   `scripts/test_index.py::Repo::test_a_repository_without_a_registry_is_indexed_without_features`
+- A decision record is a Markdown file under a `docs/adr` directory at any depth, other than a `README.md`; the
+  records are listed by path, the only identity, since numbers repeat within a repository.
+  `scripts/test_index.py::Decisions::test_every_markdown_file_under_a_docs_adr_directory_but_a_readme_is_a_record`
+- A record's title is its first `# ` heading as written; its status and date come from its front matter, else from a
+  `**Status:**` / `**Date:**` line (bulleted or not) above the first `## ` heading.
+  `scripts/test_index.py::Decisions::test_status_and_date_come_from_the_front_matter_else_from_a_line_above_the_first_section`
+- The records it supersedes and is superseded by are the links on a `**Supersedes:**` / `**Superseded by:**` line
+  (a `**Superseded:** <date> by [ADR](path)` line counts as `**Superseded by:**`), resolved from the record's own
+  directory, an anchor dropped, and kept only when they name a record of the same repository.
+  `scripts/test_index.py::Decisions::test_supersession_links_resolve_from_the_record_s_directory_to_records_of_the_repository`
+  `scripts/test_index.py::Decisions::test_a_superseded_line_with_a_date_counts_like_superseded_by`
+- The relation is closed both ways: when one record states it, the other lists it too, so a record that only the
+  newer one names as superseded still shows its successor.
+  `scripts/test_index.py::Decisions::test_supersession_is_closed_both_ways_when_only_one_record_states_it`
+- A record whose fields cannot be read is listed with them empty, not dropped and not failed.
+  `scripts/test_index.py::Decisions::test_a_record_that_cannot_be_read_is_listed_with_empty_fields`
+- Each feature lists the records its `features.toml` entry names; the totals count every repository's records by
+  the first word of their status (`Superseded by ADR-N` as `Superseded`), and the index's `version` stays 2: a kept
+  entry from before has no records and adds none.
+  `scripts/test_index.py::Decisions::test_a_feature_carries_the_records_it_names_and_the_metrics_count_them_by_status_and_unnamed`
+  `scripts/test_index.py::Build::test_the_totals_count_the_records_of_every_repository_by_status`
 
 ## Out of scope
 
+- A decision record's text: the browser links to the file at the indexed commit (ADR-0022).
 - The CLI (`ct … --json`) and the GUI (#42's next layers), and a section in `REPORT.md`.
 - Spec contents beyond their statements: the browser fetches a spec from GitHub when it is opened.
 - Workspaces declared below the root (a package with its own lockfile), Cargo and Go workspaces.

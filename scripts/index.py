@@ -16,8 +16,11 @@ dependencies.toml and the `collector`. Each is read at the head of its default b
 - **specs**: each feature's spec, its statements and the test ids each cites;
 - **tests**: every test id in the repository (pytest/unittest functions by AST, Vitest/Jest titles by scan), and
   whether a spec cites it;
+- **decision records** (docs/adr/0022-decisions-in-the-index.md): every Markdown file under a `docs/adr` directory but
+  a README, with its title, status, date and the records it supersedes and is superseded by; each feature lists the
+  records its `features.toml` entry names (`adrs`);
 - **metrics** per repository and in total: features with and without a spec, statements, statements citing tests,
-  tests, tests no spec cites.
+  tests, tests no spec cites, decision records (by status) and records no feature names.
 
 A repository that cannot be read keeps the entry of the last run that could, with that run's date and the error, and
 the run exits 1 after writing everything else, as dependencies.py does.
@@ -30,13 +33,15 @@ from __future__ import annotations
 import ast
 import io
 import json
+import posixpath
 import re
 import sys
 import tarfile
 import tempfile
 import tomllib
 import urllib.parse
-from collections.abc import Callable, Iterable, Sequence
+from collections import Counter
+from collections.abc import Callable, Container, Iterable, Sequence
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
@@ -53,6 +58,11 @@ SOURCE = {".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts", "
 _PYTHON_TEST = re.compile(r"(?:test_[^/]*|[^/]*_test)\.py")
 _JS_TEST = re.compile(r"[^/]*\.(?:test|spec)\.(?:js|jsx|mjs|cjs|ts|tsx|mts|cts)")
 _UNTESTED = "`untested`"
+_FRONT_MATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
+#: A `**Status:**`-style line, bulleted or not (a-bos writes `-   **Status:** Accepted`). The colon is inside the bold,
+#: so finance-tools' `**Status note (…):**` is not one. my-svelte-app writes `**Superseded:** <date> by [ADR](path)`.
+_RECORD_FIELD = re.compile(r"\s*(?:[-*]\s+)?\*\*(Status|Date|Supersedes|Superseded by|Superseded):\*\*(.*)")
+_LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 
 
 # --- reading a repository -------------------------------------------------------------------------------------------
@@ -244,6 +254,91 @@ def uncited_tests(found: Iterable[str], cited: set[str]) -> dict[str, list[str]]
     return result
 
 
+# --- decision records -----------------------------------------------------------------------------------------------
+
+
+def is_record(path: str) -> bool:
+    """A decision record: a Markdown file under a `docs/adr` directory at any depth, not a README (ADR-0022)."""
+    name = PurePosixPath(path).name
+    return name.endswith(".md") and name != "README.md" and "/docs/adr/" in f"/{path}"
+
+
+def front_matter(text: str) -> dict[str, str]:
+    """The `key: value` lines of a leading `---` block, read without a YAML parser; quotes around a value dropped."""
+    found = _FRONT_MATTER.match(text)
+    fields: dict[str, str] = {}
+    for line in found.group(1).splitlines() if found else []:
+        key, sep, value = line.partition(":")
+        if sep and key.strip() and not line[0].isspace():
+            fields[key.strip()] = value.strip().strip("'\"")
+    return fields
+
+
+def _record_links(path: str, value: str, known: Container[str]) -> list[str]:
+    """The records a `**Supersedes:**` line links to, resolved from *path*'s directory; any other link is dropped."""
+    found: list[str] = []
+    for target in _LINK.findall(value):
+        target = target.split("#", 1)[0]
+        if not target or ":" in target or target.startswith("/"):
+            continue  # an anchor alone, a URL (`https:`, `mailto:`) or an absolute path
+        resolved = posixpath.normpath(posixpath.join(posixpath.dirname(path), target))
+        if resolved in known and resolved not in found:
+            found.append(resolved)
+    return found
+
+
+def record(path: str, text: str | None, known: Container[str]) -> dict:
+    """One decision record (ADR-0022): its title, status and date, and the records it supersedes and is superseded by.
+
+    The title is the first `# ` heading, as written. Status and date come from the front matter, else from a
+    `**Status:**` / `**Date:**` line above the first `## ` heading; the supersessions are the links on a
+    `**Supersedes:**` / `**Superseded by:**` line there that name a record in *known*. A field that cannot be read is
+    empty, never an error: the index reports, the repository's own check gates.
+    """
+    entry: dict = {"path": path, "title": "", "status": "", "date": "", "supersedes": [], "superseded_by": []}
+    if text is None:
+        return entry
+    text = text.replace("\r\n", "\n")
+    front = front_matter(text)
+    lines = text.splitlines()
+    entry["title"] = next((line[2:].strip() for line in lines if line.startswith("# ")), "")
+    stated: dict[str, str] = {}
+    for line in lines:
+        if line.startswith("## "):
+            break
+        if (field := _RECORD_FIELD.fullmatch(line)) is None:
+            continue
+        name, value = field.group(1), field.group(2).strip()
+        if name in ("Status", "Date"):
+            stated.setdefault(name.lower(), value)
+        else:
+            key = "supersedes" if name == "Supersedes" else "superseded_by"  # `Superseded:` is `Superseded by:`
+            entry[key] += [p for p in _record_links(path, value, known) if p not in entry[key]]
+    entry["status"] = front.get("status") or stated.get("status", "")
+    entry["date"] = front.get("date") or stated.get("date", "")
+    return entry
+
+
+def records(root: Path, files: Sequence[str]) -> list[dict]:
+    """Every decision record of a repository unpacked at *root*, by path (ADR-0022)."""
+    paths = sorted(p for p in files if is_record(p))
+    known = set(paths)
+    found = [record(p, _text(root, p), known) for p in paths]
+    by_path = {r["path"]: r for r in found}
+    for r in found:  # the relation is one fact: either record stating it is enough
+        for other in r["supersedes"]:
+            by_path[other]["superseded_by"] = sorted({*by_path[other]["superseded_by"], r["path"]})
+        for other in r["superseded_by"]:
+            by_path[other]["supersedes"] = sorted({*by_path[other]["supersedes"], r["path"]})
+    return found
+
+
+def status_kind(status: str) -> str:
+    """The word a status is counted under: `Superseded by ADR-0019` counts as `Superseded`, no status as ``."""
+    words = status.split()
+    return words[0].rstrip(",.;:") if words else ""
+
+
 # --- one repository -------------------------------------------------------------------------------------------------
 
 
@@ -280,6 +375,7 @@ def metrics(entry: dict, found: Sequence[str]) -> dict:
     """The counts of one repository; *found* is every test id in it, cited or not."""
     cited = {normalize(t) for spec in entry["specs"] for s in spec["statements"] for t in s["tests"]}
     statements = [s for spec in entry["specs"] for s in spec["statements"]]
+    named = {path for f in entry["features"] for path in f["adrs"]}
     return {
         "features": len(entry["features"]),
         "features_with_spec": sum(1 for f in entry["features"] if f["spec"]),
@@ -291,6 +387,9 @@ def metrics(entry: dict, found: Sequence[str]) -> dict:
         "tests": len(found),
         "tests_cited": sum(1 for t in found if t in cited),
         "tests_uncited": sum(1 for t in found if t not in cited),
+        "adrs": len(entry["adrs"]),
+        "adrs_by_status": dict(sorted(Counter(status_kind(r["status"]) for r in entry["adrs"]).items())),
+        "adrs_unnamed": sum(1 for r in entry["adrs"] if r["path"] not in named),
     }
 
 
@@ -303,7 +402,8 @@ def index_repo(root: Path, files: Sequence[str]) -> dict:
     registry, _, _ = fx.load(text) if text is not None else ([], (), [])
     checked = fx.check(root, files) if text is not None else fx.Result()
     owned = {f["id"]: f["files"] for f in checked.features}
-    feature_entries = [{"id": f.id, "name": f.name, "spec": f.spec, "files": len(owned.get(f.id, [])),
+    feature_entries = [{"id": f.id, "name": f.name, "spec": f.spec, "adrs": list(f.adrs),
+                        "files": len(owned.get(f.id, [])),
                         "home": home(owned.get(f.id, []), dirs, spaces)} for f in registry]
     owners: dict[str, list[str]] = {}
     for fid, paths in owned.items():
@@ -322,6 +422,7 @@ def index_repo(root: Path, files: Sequence[str]) -> dict:
         "features": feature_entries,
         "specs": specs,
         "uncited_tests": uncited_tests(found, cited),
+        "adrs": records(root, files),
     }
     entry["metrics"] = metrics(entry, found)
     return entry
@@ -346,17 +447,22 @@ def scan(repos: Sequence[str], api: Callable[..., bytes], previous: dict, now: d
 
 
 TOTALS = ("features", "features_with_spec", "features_without_spec", "specs", "statements", "statements_citing_tests",
-          "statements_untested", "tests", "tests_cited", "tests_uncited")
+          "statements_untested", "tests", "tests_cited", "tests_uncited", "adrs", "adrs_unnamed")
 
 
 def build(repos: Sequence[str], history: Path, api: Callable[..., bytes], now: datetime) -> dict:
     path = history / OUTPUT
     previous = json.loads(path.read_text(encoding="utf-8")).get("repos", {}) if path.exists() else {}
     read = scan(repos, api, previous, now)
+    totals: dict = {k: sum(r.get("metrics", {}).get(k, 0) for r in read.values()) for k in TOTALS}
+    by_status: Counter[str] = Counter()
+    for entry in read.values():  # a kept entry from before ADR-0022 has no records: it adds nothing
+        by_status.update(entry.get("metrics", {}).get("adrs_by_status", {}))
+    totals["adrs_by_status"] = dict(sorted(by_status.items()))
     return {
         "version": VERSION,
         "generated_at": f"{now:%Y-%m-%dT%H:%M:%SZ}",
-        "metrics": {k: sum(r.get("metrics", {}).get(k, 0) for r in read.values()) for k in TOTALS},
+        "metrics": totals,
         "repos": read,
     }
 
@@ -376,7 +482,8 @@ def main() -> int:
     m = data["metrics"]
     print(f"Wrote {history / OUTPUT}: {m['features']} features ({m['features_without_spec']} without a spec), "
           f"{m['statements_citing_tests']}/{m['statements']} statements citing tests, "
-          f"{m['tests_uncited']}/{m['tests']} tests no spec cites")
+          f"{m['tests_uncited']}/{m['tests']} tests no spec cites, "
+          f"{m['adrs']} decision records ({m['adrs_unnamed']} named by no feature)")
     failed = {r: v["error"] for r, v in data["repos"].items() if "error" in v}
     for repo, error in failed.items():
         print(f"{repo}: not read, kept the entry of {data['repos'][repo].get('checked_at') or 'no earlier run'}: {error}",

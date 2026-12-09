@@ -29,6 +29,10 @@ name = "Beta"
 code = ["web/**"]
 """
 
+ALPHA_ADR = "docs/adr/0001-alpha.md"
+#: REGISTRY with alpha naming one decision record (ADR-0022).
+NAMED = REGISTRY.replace('spec = "docs/alpha.md"\n', f'spec = "docs/alpha.md"\nadrs = ["{ALPHA_ADR}"]\n')
+
 PY_TEST = """
 import unittest
 
@@ -189,6 +193,25 @@ class Registry(unittest.TestCase):
         self.assertEqual(result.without_spec, ["beta"])
 
 
+class Decisions(unittest.TestCase):
+    def test_a_feature_names_its_decision_records_by_path(self):
+        with good_repo(**{"features.toml": NAMED, ALPHA_ADR: "# ADR-0001: Alpha\n"}) as repo:
+            result = repo.check()
+        self.assertEqual(result.errors, [])
+        self.assertEqual([f["adrs"] for f in result.features], [[ALPHA_ADR], []])
+        registry, _, _ = features.load(NAMED)
+        self.assertEqual([f.adrs for f in registry], [(ALPHA_ADR,), ()])
+
+    def test_a_decision_record_that_is_not_a_file_fails(self):
+        with good_repo(**{"features.toml": NAMED}) as repo:
+            errors = repo.check().errors
+        self.assertEqual(errors, [f"features.toml: alpha: adr {ALPHA_ADR} is not a file"])
+
+    def test_adrs_that_is_not_a_list_of_paths_fails(self):
+        _, _, errors = features.load(NAMED.replace(f'adrs = ["{ALPHA_ADR}"]', f'adrs = "{ALPHA_ADR}"'))
+        self.assertEqual(errors, ["features.toml: alpha: adrs must be a list of paths"])
+
+
 class Statements(unittest.TestCase):
     def test_only_top_level_bullets_under_behaviour_are_statements(self):
         found = features.statements("docs/alpha.md", SPEC)
@@ -283,6 +306,15 @@ class Main(unittest.TestCase):
         self.assertEqual(report["errors"], [])
         self.assertEqual(status, 0)
         self.assertIn("feature-registry", [f["id"] for f in report["features"]])
+
+    def test_control_tower_s_features_name_the_decisions_that_shaped_them(self):
+        root = Path(__file__).resolve().parent.parent
+        registry, _, errors = features.load((root / features.REGISTRY).read_text(encoding="utf-8"))
+        adrs = {f.id: f.adrs for f in registry}
+        self.assertEqual(errors, [])
+        self.assertIn("docs/adr/0022-decisions-in-the-index.md", adrs["index"])
+        self.assertIn("docs/adr/0016-feature-registry.md", adrs["feature-registry"])
+        self.assertIn("docs/adr/0021-static-browser.md", adrs["browser"])
 
     def test_errors_render_as_text_and_end_in_fail(self):
         with good_repo(**{"src/orphan.py": ""}) as repo:

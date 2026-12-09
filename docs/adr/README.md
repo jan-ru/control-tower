@@ -27,3 +27,4 @@ lists every ADR with the same status as its file.
 | ADR-0019 | The index lists only the tests no spec cites, grouped by file | Accepted | [0019-index-lists-only-uncited-tests.md](0019-index-lists-only-uncited-tests.md) |
 | ADR-0020 | One ruleset, declared in github-config, protects every repository's default branch | Accepted | [0020-one-ruleset-on-every-default-branch.md](0020-one-ruleset-on-every-default-branch.md) |
 | ADR-0021 | Browse the index in a static page that ports `ct`'s views to JavaScript and reads `index.json` as it is | Proposed | [0021-static-browser.md](0021-static-browser.md) |
+| ADR-0022 | The index lists each repository's decision records, and a feature names the ones that shaped it | Accepted | [0022-decisions-in-the-index.md](0022-decisions-in-the-index.md) |

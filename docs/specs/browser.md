@@ -2,13 +2,14 @@
 
 - **Date:** 2026-12-09
 - **Status:** third layer of #42
-- **Decision record:** [ADR-0021](../adr/0021-static-browser.md)
+- **Decision records:** [ADR-0021](../adr/0021-static-browser.md), [ADR-0022](../adr/0022-decisions-in-the-index.md)
+  (decision records)
 - **Code:** [`browser/`](../../browser/index.html) (`ct.js`, `render.js`, `app.js`), tests in
   [`scripts/test_browser.py`](../../scripts/test_browser.py)
 
 ## Goal
 
-Click through what [`ct`](ct.md) answers: repositories, packages, directories, modules, features, specs and tests,
+Click through what [`ct`](ct.md) answers: repositories, packages, directories, modules, features, specs, tests and decision records,
 the gaps and search, with red on what is missing, from `index.json` alone ([index](index.md)).
 
 ## Usage
@@ -19,19 +20,23 @@ Open `browser/index.html` from a checkout, or serve the directory (`python3 -m h
 | Hash | Shows | As |
 |---|---|---|
 | `#/` | every repository, its metrics and any read error | `ct repos` |
-| `#/show/<ref>` | a repository, package, directory, module, feature, spec or test, with its specs, tests and modules; `?uncited=1`, `?limit=0` | `ct show <ref> --specs --tests --modules` |
+| `#/show/<ref>` | a repository, package, directory, module, feature, spec, decision record or test, with its specs, tests, modules and a feature's decisions; `?uncited=1`, `?limit=0` | `ct show <ref> --specs --tests --modules` |
 | `#/features/<repo>` | features, `?spec=with` or `?spec=without` | `ct features` |
 | `#/gaps/<repo>` | features without a spec, statements without a test, uncited tests per repository | `ct gaps` |
+| `#/adrs/<repo>` | decision records with their status, date and the features naming each; `?unnamed=1`, `?status=<text>` | `ct adrs` |
 | `#/find/<text>` | features, statements, modules and tests holding the text | `ct find` |
 
 The search box goes to a reference when one matches what was typed, and finds the text otherwise.
 
 ## Behaviour
 
-- `ct show` answers as `ct.py` does, as JSON, for every kind of reference, every flag, and either index version.
+- `ct show` answers as `ct.py` does, as JSON, for every kind of reference (a decision record included), every flag,
+  and either index version, with decision records or without.
   `scripts/test_browser.py::Views::test_show_answers_as_ct_does_for_every_reference_and_flag_from_either_index_version`
 - `repos`, `features`, `gaps` and `find` answer as `ct.py` does.
   `scripts/test_browser.py::Views::test_repos_features_gaps_and_find_answer_as_ct_does`
+- `adrs` answers as `ct.py` does, from an index with decision records or without, for every filter.
+  `scripts/test_browser.py::Views::test_adrs_answers_as_ct_does_from_an_index_with_decision_records_or_without`
 - A statement reads without its citations and the commas between them, as in `ct`'s text.
   `scripts/test_browser.py::Views::test_a_statement_reads_without_its_citations_and_the_commas_between_them`
 - The route is the location hash, and a reference survives it whole (its `/` and `#` included).
@@ -43,12 +48,19 @@ The search box goes to a reference when one matches what was typed, and finds th
   `scripts/test_browser.py::Page::test_tests_and_lists_are_paged_with_links_to_all_and_to_only_the_uncited`
 - A reference that matches nothing shows the error with links to its near matches.
   `scripts/test_browser.py::Page::test_a_reference_that_matches_nothing_shows_the_error_and_links_its_near_matches`
+- A decision record links to its file on GitHub at the indexed commit, to the records it supersedes and is
+  superseded by, and to the features that name it; a feature lists its records or says they were not read, and a
+  record it names that the index does not list shows as plain text marked "(not in the index)", not as a link; the
+  repositories page counts each repository's records and links to them; the decisions page counts its records after
+  its heading, and keeps an active `?status=` on its "all" and "named by no feature" links.
+  `scripts/test_browser.py::Page::test_a_decision_links_to_its_file_at_the_indexed_commit_its_supersessions_and_the_features_naming_it`
 - Every text from the index is escaped.
   `scripts/test_browser.py::Page::test_every_text_from_the_index_is_escaped`
 - The index is read from `?index=<url>`, else from the `history` branch, or from a file chosen in the page. `untested`
 
 ## Out of scope
 
-- Spec contents beyond the statements: each spec links to its file on GitHub at the indexed commit.
+- Spec contents beyond the statements, and a decision record's text: each links to its file on GitHub at the indexed
+  commit.
 - The dependency graph (`dependencies.json`) and package-level edges, which #42 also names; a later view.
 - Hosting: GitHub Pages needs a workflow and the repository setting (ADR-0021).

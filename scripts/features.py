@@ -2,7 +2,8 @@
 statement in a feature's spec cites a test that exists.
 
 `features.toml` at the repository root lists the features. Each has an `id`, a `name`, the globs of the files it owns
-(`code`) and, optionally, the path of its `spec`. `ignore` lists the globs that are not code (documentation, for
+(`code`) and, optionally, the path of its `spec` and the paths of the decision records that shaped it (`adrs`,
+docs/adr/0022-decisions-in-the-index.md). `ignore` lists the globs that are not code (documentation, for
 instance), so they need no owner. A spec's statements are the top-level bullets of its `## Behaviour` section; each
 ends in one or more test ids in backticks:
 
@@ -15,9 +16,9 @@ and Jest. Each is resolved without running anything: Python by its AST, JavaScri
 title strings and the parentheses that enclose them.
 
 Fails (exit 1) on: a tracked file no feature owns and no `ignore` glob matches; a citation that does not resolve; a
-registry that is malformed, names a missing spec, or has a glob that matches nothing. Reports, without failing:
-features without a spec, and statements without a citation (a statement may say `untested`, as ADR-131 in
-finance-tools writes it, and still counts as one).
+registry that is malformed, names a missing spec or decision record, or has a glob that matches nothing. Reports,
+without failing: features without a spec, and statements without a citation (a statement may say `untested`, as
+ADR-131 in finance-tools writes it, and still counts as one).
 
 Usage: python3 scripts/features.py [--json] [--root DIR]
 
@@ -40,7 +41,7 @@ from pathlib import Path, PurePosixPath
 REGISTRY = "features.toml"
 BEHAVIOUR = "## Behaviour"
 _ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-_FEATURE_KEYS = {"id", "name", "code", "spec"}
+_FEATURE_KEYS = {"id", "name", "code", "spec", "adrs"}
 _TOP_KEYS = {"ignore", "feature"}
 #: A code span that is a test id: a file path with an extension (any characters but spaces, so SvelteKit's
 #: `(group)`, `[param]` and `+page` paths work), then at least one `::name`.
@@ -55,6 +56,7 @@ class Feature:
     name: str
     code: tuple[str, ...]
     spec: str | None
+    adrs: tuple[str, ...] = ()  # the decision records that shaped it, paths from the root (ADR-0022)
 
 
 @dataclass(frozen=True)
@@ -111,7 +113,11 @@ def load(text: str) -> tuple[list[Feature], tuple[str, ...], list[str]]:
         if spec is not None and not isinstance(spec, str):
             errors.append(f"{where}: spec must be a path")
             spec = None
-        features.append(Feature(fid, name if isinstance(name, str) else "", tuple(code), spec))
+        adrs = entry.get("adrs", [])
+        if not _strings(adrs):
+            errors.append(f"{where}: adrs must be a list of paths")
+            adrs = []
+        features.append(Feature(fid, name if isinstance(name, str) else "", tuple(code), spec, tuple(adrs)))
     return features, tuple(ignore), errors
 
 
@@ -327,10 +333,12 @@ def check(root: Path, files: Iterable[str]) -> Result:
     files = sorted(files)
     result.errors += ownership(files, features, ignore)
     for feature in features:
-        summary = {"id": feature.id, "name": feature.name, "spec": feature.spec,
+        summary = {"id": feature.id, "name": feature.name, "spec": feature.spec, "adrs": list(feature.adrs),
                    "files": [p for p in files if any(matches(p, g) for g in feature.code)],
                    "statements": 0, "cited": 0}
         result.features.append(summary)
+        result.errors += [f"{REGISTRY}: {feature.id}: adr {path} is not a file"
+                          for path in feature.adrs if not (root / path).is_file()]
         if feature.spec is None:
             result.without_spec.append(feature.id)
             continue

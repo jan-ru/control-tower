@@ -71,6 +71,31 @@ code = ["features.toml", "pkgs/**"]
     ),
 }
 
+FIRST = "docs/adr/workspace/0001-first.md"
+SECOND = "docs/adr/fintran/0002-second.md"
+ABOS = "a-bos/docs/adr/ADR-0001-EDAB.md"
+BROKEN = "docs/adr/0009-broken.md"
+
+#: REPO with decision records in the layouts the repositories use (ADR-0022): finance-tools' front matter and
+#: `**Supersedes:**` bullets across element directories, a-bos's `**Status:**` lines, and files that are not records.
+DECIDED = REPO | {
+    "features.toml": REPO["features.toml"]
+    .replace('ignore = ["docs/**", "pyproject.toml"]', 'ignore = ["docs/**", "pyproject.toml", "a-bos/**", "overview/**"]')
+    .replace('spec = "docs/parser.md"\n', f'spec = "docs/parser.md"\nadrs = ["{SECOND}"]\n'),
+    "docs/adr/README.md": "# Decision records\n",
+    "docs/adr/index.qmd": "# Not Markdown\n",
+    "docs/adrs/0001-not.md": "# ADR-0001: Not under docs/adr\n",
+    "overview/tests/fixtures/adr/0001-fixture.md": "# ADR-0001: A test fixture\n",
+    FIRST: ("---\nstatus: Superseded by ADR-002\ndate: 2026-12-01\n---\n# ADR-001: Parse first\n\n"
+            "- **Superseded by:** [ADR-002](../fintran/0002-second.md#why), [a page](https://example.test/x.md), "
+            "[gone](../0404-missing.md)\n"),
+    SECOND: ("---\nstatus: 'Accepted'\ndate: 2026-12-02\n---\n# ADR-002: Parse twice\n\n"
+             "- **Date:** 2026-11-30 (drafted)\n- **Supersedes:** [ADR-001](../workspace/0001-first.md); the rest stands\n"),
+    ABOS: ("# ADR-0001: Adopt EDAB\n\n-   **Status note (2026-07-14):** read below.\n-   **Status:** Accepted\n"
+           "-   **Date:** 2026-07-13\n\n## Context\n\n- Supersedes the custodian assumptions, in prose.\n"),
+    BROKEN: "No heading, no status.\n\n## Later\n\n- **Status:** Accepted\n",
+}
+
 
 class Unpack(unittest.TestCase):
     def test_paths_are_relative_to_the_top_directory_and_symlinks_are_listed_not_written(self):
@@ -185,7 +210,8 @@ class Repo(unittest.TestCase):
     def test_the_metrics_count_features_statements_and_tests(self):
         self.assertEqual(self.entry()["metrics"], {
             "features": 2, "features_with_spec": 1, "features_without_spec": 1, "specs": 1, "statements": 2,
-            "statements_citing_tests": 1, "statements_untested": 1, "tests": 2, "tests_cited": 1, "tests_uncited": 1})
+            "statements_citing_tests": 1, "statements_untested": 1, "tests": 2, "tests_cited": 1, "tests_uncited": 1,
+            "adrs": 0, "adrs_by_status": {}, "adrs_unnamed": 0})
 
     def test_a_repository_without_a_registry_is_indexed_without_features(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -194,15 +220,79 @@ class Repo(unittest.TestCase):
         self.assertEqual((entry["features"], entry["metrics"]["tests_uncited"]), ([], 1))
 
 
+class Decisions(unittest.TestCase):
+    def entry(self) -> dict:
+        with tempfile.TemporaryDirectory() as tmp:
+            return index.index_repo(Path(tmp), write(Path(tmp), DECIDED))
+
+    def by_path(self) -> dict[str, dict]:
+        return {r["path"]: r for r in self.entry()["adrs"]}
+
+    def test_every_markdown_file_under_a_docs_adr_directory_but_a_readme_is_a_record(self):
+        entry = self.entry()
+        self.assertEqual(entry["check_errors"], [])
+        self.assertEqual([r["path"] for r in entry["adrs"]], [ABOS, BROKEN, SECOND, FIRST])
+        for path in ("docs/adr/README.md", "docs/adr/index.qmd", "docs/adrs/0001-not.md",
+                     "overview/tests/fixtures/adr/0001-fixture.md"):
+            self.assertFalse(index.is_record(path), path)
+
+    def test_status_and_date_come_from_the_front_matter_else_from_a_line_above_the_first_section(self):
+        found = {p: (r["title"], r["status"], r["date"]) for p, r in self.by_path().items()}
+        self.assertEqual(found, {
+            FIRST: ("ADR-001: Parse first", "Superseded by ADR-002", "2026-12-01"),
+            SECOND: ("ADR-002: Parse twice", "Accepted", "2026-12-02"),   # the front matter wins, unquoted
+            ABOS: ("ADR-0001: Adopt EDAB", "Accepted", "2026-07-13"),     # a-bos: `-   **Status:**` lines
+            BROKEN: ("", "", ""),                                         # below the first `## ` is not read
+        })
+
+    def test_supersession_links_resolve_from_the_record_s_directory_to_records_of_the_repository(self):
+        found = {p: (r["supersedes"], r["superseded_by"]) for p, r in self.by_path().items()}
+        self.assertEqual(found[SECOND], ([FIRST], []))
+        self.assertEqual(found[FIRST], ([], [SECOND]))   # the anchor dropped; a URL and a missing file left out
+        self.assertEqual(found[ABOS], ([], []))          # prose, not a link
+
+    def relations(self, files: dict[str, str]) -> dict[str, tuple[list[str], list[str]]]:
+        with tempfile.TemporaryDirectory() as tmp:
+            found = write(Path(tmp), files)
+            return {r["path"]: (r["supersedes"], r["superseded_by"]) for r in index.records(Path(tmp), found)}
+
+    def test_supersession_is_closed_both_ways_when_only_one_record_states_it(self):
+        old, new = "docs/adr/0010-old.md", "docs/adr/0011-new.md"
+        found = self.relations({old: "# ADR-0010\n\n- **Status:** Accepted\n",
+                                new: "# ADR-0011\n\n- **Supersedes:** [ADR-0010](0010-old.md)\n"})
+        self.assertEqual(found, {old: ([], [new]), new: ([old], [])})
+        found = self.relations({old: "# ADR-0010\n\n- **Superseded by:** [ADR-0011](0011-new.md)\n",
+                                new: "# ADR-0011\n"})
+        self.assertEqual(found, {old: ([], [new]), new: ([old], [])})
+
+    def test_a_superseded_line_with_a_date_counts_like_superseded_by(self):
+        old, new = "docs/adr/0010-old.md", "docs/adr/0011-new.md"
+        found = self.relations({
+            old: "# ADR-0010\n\n- **Superseded:** 2026-11-19 by [ADR-011](0011-new.md)\n", new: "# ADR-0011\n"})
+        self.assertEqual(found, {old: ([], [new]), new: ([old], [])})
+
+    def test_a_record_that_cannot_be_read_is_listed_with_empty_fields(self):
+        empty = {"title": "", "status": "", "date": "", "supersedes": [], "superseded_by": []}
+        self.assertEqual(index.record("docs/adr/0001-x.md", None, set()), {"path": "docs/adr/0001-x.md", **empty})
+        self.assertEqual(self.by_path()[BROKEN], {"path": BROKEN, **empty})
+
+    def test_a_feature_carries_the_records_it_names_and_the_metrics_count_them_by_status_and_unnamed(self):
+        entry = self.entry()
+        self.assertEqual({f["id"]: f["adrs"] for f in entry["features"]}, {"parser": [SECOND], "everything": []})
+        m = entry["metrics"]
+        self.assertEqual((m["adrs"], m["adrs_by_status"], m["adrs_unnamed"]),
+                         (4, {"": 1, "Accepted": 2, "Superseded": 1}, 3))
+
+
 class Build(unittest.TestCase):
-    def api(self, broken: set[str]):
+    def api(self, broken: set[str], files: dict[str, str] = REPO):
         def call(*args: str) -> bytes:
             endpoint = args[-1]
             repo = "/".join(endpoint.split("/")[1:3])
             if repo in broken:
                 raise RuntimeError(f"cannot read {repo}")
             if endpoint.endswith(f"/tarball/{SHA}"):
-                return tarball(REPO)
+                return tarball(files)
             if endpoint.endswith("/commits/main"):
                 self.assertEqual(args[:2], ("-H", "Accept: application/vnd.github.sha"))
                 return SHA.encode()
@@ -226,6 +316,16 @@ class Build(unittest.TestCase):
                                                      "error": "cannot read jan-ru/b"})
         self.assertEqual(data["repos"]["jan-ru/c"], {"checked_at": None, "error": "cannot read jan-ru/c"})
         self.assertEqual(data["metrics"]["tests"], 2 + 7)
+
+    def test_the_totals_count_the_records_of_every_repository_by_status(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old = {"repos": {"jan-ru/b": {"checked_at": "2026-12-07T06:30:00Z", "metrics": {"tests": 7}}}}
+            (Path(tmp) / index.OUTPUT).write_text(json.dumps(old))
+            data = index.build(["jan-ru/a", "jan-ru/b", "jan-ru/c"], Path(tmp), self.api({"jan-ru/b"}, DECIDED), NOW)
+        m = data["metrics"]
+        self.assertEqual(data["version"], 2)
+        self.assertEqual((m["adrs"], m["adrs_unnamed"]), (8, 6))   # jan-ru/b's kept entry predates records: 0
+        self.assertEqual(m["adrs_by_status"], {"": 2, "Accepted": 4, "Superseded": 2})
 
     def test_the_repositories_are_those_the_dependency_graph_reads(self):
         repos = index.repositories(index.ROOT)
