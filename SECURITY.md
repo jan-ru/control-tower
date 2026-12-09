@@ -1,15 +1,13 @@
 # Security policy
 
 `control-tower` (formerly `system-health`) collects quality, security and performance metrics that the maintainer's other
-repositories publish, and shows them in one report. It is a private, one-person project; only the
+repositories publish, and shows them in one report. It is a public, one-person project; only the
 latest commit on `main` is supported.
 
 ## Reporting a vulnerability
 
-This repository is private, so GitHub's **Report a vulnerability** button is not available here.
-If you have access and find a security problem, tell the maintainer
-([@jan-ru](https://github.com/jan-ru)) directly, or open an issue in this repository (only people
-with access can see it). Do not mention it anywhere public.
+Report it **privately**, through the repository's **Security → Report a vulnerability** (a GitHub
+private security advisory). Do not open a public issue or pull request for a security problem.
 
 Include what you found, where (file, commit or workflow), and how to reproduce it if you can.
 Replies are best effort; expect an acknowledgement within about a week.
