@@ -40,7 +40,7 @@ noise.
 
    What moves on every run without meaning anything (`generated_at`, `checked_at`, a statement's line) is not a
    change. An edited statement is one removed and one added: a statement has no identity but its text.
-2. **`ct changes <old index>`** compares a saved index file with the current one, in text or `--format json`, and
+2. **`ct changes <old index>`** compares a saved index file with the current one, in text or with `--json`, and
    `--repo` narrows it to one repository.
 3. **The browser's `#/changes` compares the index it shows with an earlier one**, fetched from the `history` branch
    at a commit and read as it is (ADR-0021 point 3); nothing is precomputed. The earlier one is, in this order:
