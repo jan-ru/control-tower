@@ -1,0 +1,96 @@
+# System Control Policy
+
+- **Status:** Draft, version 0.1, 2026-12-09
+- **Owner:** the maintainer of the repositories in scope (the owner)
+- **Approved:** not yet
+- **Related:** [Information Protection Policy](information-protection.md), [Delegation schedule](delegations.md),
+  [ADR-0001](../adr/0001-observe-centrally-gate-locally.md) (observe centrally, gate in each repository)
+
+## 1. Purpose
+
+The system is a closed, controllable problem space. The owner can see its state every week, from one place
+(control-tower), and trust what that view shows.
+
+## 2. Scope
+
+- **The system** is the set of repositories listed in control-tower's `sources.toml`, together with the
+  infrastructure they run on and the applications they deploy. A repository joins or leaves the system only by a
+  reviewed change to that file.
+- **The infrastructure** is managed as code with Alchemy. That includes every setting outside the repositories that
+  changes what the system does: hosting projects, environment variables (Vercel's included), domains, repository
+  settings and rulesets.
+- Within the scope, the system's state is known, complete and bounded: nothing that belongs to it exists outside its
+  repositories and their infrastructure code, and nothing is reported about what is outside the scope.
+
+## 3. Objectives
+
+- **Complete.** Every tracked file of a repository in scope belongs to a feature in that repository's
+  `features.toml`. Every infrastructure resource is declared in infrastructure code.
+- **Described.** Every feature has an as-built specification (`docs/specs/<feature>.md`): what the code does now.
+- **Evidenced.** Every statement in a specification cites the tests that prove it, or is marked `untested`. The number
+  of `untested` statements only goes down.
+- **Observable.** Each repository publishes its state in the shared metrics format. Every week control-tower collects
+  it and shows, per repository: completeness, evidence, quality, security, delivery, production availability (for a
+  repository that deploys an application), the number of open issues, and the date of the last change. The weekly
+  views are kept for one year.
+- **Traceable.** Every change to the system, to code and to infrastructure, reaches it through a pull request that
+  the owner approved, linked to an issue. Every significant decision is recorded, with its reasons, in a decision
+  record (ADR).
+
+## 4. Principles
+
+1. **One source of truth per kind of knowledge.**
+   - *Why*: decision records. One decision each, never rewritten; a changed decision is a new record that supersedes
+     the old one.
+   - *What*: the as-built specifications, rewritten in place by the change that alters the behaviour.
+   - *How*: the code, including the infrastructure code.
+   - *What is planned*: issues. An epic is a parent issue with sub-issues.
+   - *Working documents* (designs and plans) are temporary and are removed once their work has shipped.
+2. **Measured, not asserted.** A statement about the system's state counts only if a check produced it. A value that
+   was not measured is left out, never reported as zero.
+3. **Observe centrally, gate locally.** control-tower sets the standards that every repository shares and observes
+   them. Each repository enforces them in its own checks. A repository may add a stricter rule, never a weaker one.
+4. **New work conforms; existing work conforms when it is touched.** A new rule takes effect with a ratchet at the
+   current baseline, not by a sweep of existing work.
+5. **Least exposure.** The system's state is reported without personal data, secrets or client data
+   ([Information Protection Policy](information-protection.md)).
+
+## 5. Roles and responsibilities
+
+- **The owner** sets this policy. The owner approves:
+  - every change to the system;
+  - every new feature, epic and decision record;
+  - every delegation;
+  - every accepted non-conformance.
+- **When the owner is absent, everything stops.** Nothing is merged, released or deployed, and no infrastructure is
+  changed. The applications keep running as they are.
+- **Agents** (AI assistants acting for the owner):
+  - act only on the owner's instruction, within this policy and the instructions of the repository they work in;
+  - never approve their own work;
+  - never act outside the scope the owner gave them.
+- **A delegated approval is explicit.** It is listed in the [Delegation schedule](delegations.md), names what it
+  covers and what it does not, and covers nothing else. An approval not in the schedule has not been given.
+- **control-tower** is the point of observation. It holds this policy, the shared standards and the delegation
+  schedule, and produces the weekly view.
+
+## 6. Non-conformance
+
+- Conformance is checked automatically wherever a check can decide it: in each repository's CI and in control-tower.
+- A known non-conformance that the owner accepts is recorded where the check that finds it can read it, with its
+  reason. Examples:
+  - an `untested` statement;
+  - a ratchet baseline;
+  - a recorded "not affected" analysis of an advisory;
+  - a listed known test failure.
+- The weekly view counts accepted non-conformances. One that is not recorded is a fault.
+
+## 7. Visibility
+
+The repositories may be public. The weekly view and its history are private: they are not published from a public
+repository.
+
+## 8. Review and change
+
+- The owner reviews this policy at least once a year, and whenever the scope changes.
+- A change to this policy is a pull request in control-tower that the owner approves. It raises the version at the top
+  of the policy and records why, in a decision record.
