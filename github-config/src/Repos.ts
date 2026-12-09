@@ -56,7 +56,7 @@ export const managed: ReadonlyArray<Settings> = [
     description:
       "Research plan on setting up a business glossary at the start of an enterprise software implementation project.",
     homepage: "https://jan-ru.github.io/businessglossary/",
-    defaultBranch: "master",
+    defaultBranch: "main",
     deleteBranchOnMerge: true
   },
   {
