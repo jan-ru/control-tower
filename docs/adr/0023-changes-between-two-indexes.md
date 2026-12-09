@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-09
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
@@ -7,6 +7,7 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 
 - **Proposed:** 2026-12-09, after the decisions page (ADR-0022) went live and the question became what had changed
   since the last look.
+- **Accepted:** 2026-12-09, by the maintainer.
 - **Component:** `ct` ([`scripts/ct.py`](../../scripts/ct.py)), [`browser/`](../../browser/index.html); specs:
   [ct](../specs/ct.md), [browser](../specs/browser.md)
 - **Related:** [ADR-0019](0019-index-lists-only-uncited-tests.md) (the index), [ADR-0018](0018-ct-cli.md) and
