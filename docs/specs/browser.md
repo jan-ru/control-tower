@@ -9,7 +9,7 @@
 
 ## Goal
 
-Click through what [`ct`](ct.md) answers: repositories, packages, directories, modules, features, specs, tests and decision records,
+Click through what [`ct`](ct.md) answers: repositories, packages, directories, modules, features, specs, tests, decision records and what changed since an earlier index,
 the gaps and search, with red on what is missing, from `index.json` alone ([index](index.md)).
 
 ## Usage
@@ -25,8 +25,10 @@ Open `browser/index.html` from a checkout, or serve the directory (`python3 -m h
 | `#/gaps/<repo>` | features without a spec, statements without a test, uncited tests per repository | `ct gaps` |
 | `#/adrs/<repo>` | decision records with their status, date and the features naming each; `?unnamed=1`, `?status=<text>`; `?sort=record\|status\|date\|features`, `&desc=1` (the page's order, not a `ct` flag) | `ct adrs` |
 | `#/find/<text>` | features, statements, modules and tests holding the text | `ct find` |
+| `#/changes/<repo>` | what changed from an earlier version of the index to the one shown: features, statements, decision records, metrics; `?since=<commit or date>`, else the version last shown, else the newest earlier one that differs | `ct changes <old> --repo <repo>` |
 
 The search box goes to a reference when one matches what was typed, and finds the text otherwise.
+The repositories page says how many changes there are since the version this browser last showed it, and links them.
 
 ## Behaviour
 
@@ -79,6 +81,27 @@ The search box goes to a reference when one matches what was typed, and finds th
   `scripts/test_browser.py::Page::test_the_decisions_page_sorts_by_a_column_and_filters_by_the_first_word_of_a_status`
 - Every text from the index is escaped.
   `scripts/test_browser.py::Page::test_every_text_from_the_index_is_escaped`
+- The changes page names both versions by their commit, each linked to it on GitHub, and says why the earlier one was
+  chosen. What the shown index has links to its page: a feature added or that gained or lost its spec, a statement's
+  spec, a decision record added or changing status, a repository added or changed. What only the earlier index had
+  (a feature, statement or record removed, a repository removed) is plain text, with a link to its file on GitHub at
+  the earlier index's commit; an added statement links to its file at the shown index's commit.
+  `scripts/test_browser.py::Page::test_the_changes_page_names_both_versions_and_links_what_each_change_names`
+- A comparison without changes says "Nothing changed", a repository read in only one of the two says what was not
+  compared, and `#/changes/<repo>` keeps one repository, a name in neither showing the near matches.
+  `scripts/test_browser.py::Page::test_an_empty_comparison_and_an_unread_repository_say_so_and_a_repository_narrows_it`
+- `#/changes` shows that it is loading the earlier index until it is in, never another page; the repositories page
+  holds the place of its "N changes since your last visit" line, a link to `#/changes?since=<that version>`; the
+  header links to `#/changes`.
+  `scripts/test_browser.py::Page::test_the_changes_route_waits_for_the_earlier_index_and_the_repositories_page_holds_the_visit_line`
+- Every text on the changes page is escaped, from either index and from GitHub's list.
+  `scripts/test_browser.py::Page::test_every_text_on_the_changes_page_is_escaped`
+- GitHub's list of versions is asked for at most once per page load, only for `#/changes` or a repositories page whose
+  last-shown version differs; the earlier index is downloaded at its commit, up to three of them when looking for one
+  that differs. A failure shows its reason on the changes page and changes nothing elsewhere. `untested`
+- The repositories page's line comes after its first render, and only while it is still shown. Only then, or on a
+  first visit, is the version shown remembered, by its `generated_at`, in this browser's local storage; nothing is
+  remembered for an index from `?index=` or a chosen file. `untested`
 - The index is read from `?index=<url>`, else from the `history` branch, or from a file chosen in the page. `untested`
 
 ## Out of scope

@@ -1,13 +1,14 @@
 // @ts-check
 /**
- * The views of ct.js as HTML, and the routes that ask for them (docs/adr/0021-static-browser.md, issue #42).
+ * The views of ct.js as HTML, and the routes that ask for them (docs/adr/0021-static-browser.md, issue #42), and the
+ * changes between two indexes (docs/adr/0023-changes-between-two-indexes.md).
  *
  * Pure: a route string in, an HTML string out, so Node can test it without a DOM. Every text from the index is
  * escaped: spec statements, names and paths are written in other repositories. A classic script; sets
  * `globalThis.ctRender`.
  */
 (() => {
-  const ct = globalThis.ct;
+  const { ct, ctHistory } = globalThis;
 
   const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const short = (repo) => repo.slice(repo.indexOf("/") + 1);
@@ -15,8 +16,8 @@
   // --- routes ------------------------------------------------------------------------------------------------------
 
   /**
-   * A location hash as a route: `#/show/<ref>`, `#/features/<repo>`, `#/gaps/<repo>`, `#/adrs/<repo>`, `#/find/<text>`, or the
-   * repositories (`#/` or nothing). Query parameters after `?` are the CLI's flags.
+   * A location hash as a route: `#/show/<ref>`, `#/features/<repo>`, `#/gaps/<repo>`, `#/adrs/<repo>`, `#/find/<text>`,
+   * `#/changes/<repo>`, or the repositories (`#/` or nothing). Query parameters after `?` are the CLI's flags.
    */
   const parseRoute = (hash) => {
     const [path, query = ""] = hash.replace(/^#\/?/, "").split("?", 2);
@@ -138,6 +139,7 @@
 
   const reposPage = (view) =>
     `<h1>Repositories</h1><p>Index generated ${escape(view.generated_at)}: ${metricsLine(view.metrics)}</p>` +
+    `<p id="since-visit" class="nav"></p>` +   // app.js fills it once the earlier index is in (ADR-0023 point 4)
     `<table><tr><th>Repository</th><th>Commit</th><th>Read</th><th>Features</th><th>Statements tested</th>` +
     `<th>Tests cited</th><th>Decisions</th><th></th></tr>${view.repos.map((r) => {
       const m = r.metrics ?? {};
@@ -316,8 +318,96 @@
     return `${repo}${sep === "#" ? "#" : "/"}${candidate}`;
   };
 
+  // --- changes between two indexes (ADR-0023) ----------------------------------------------------------------------
+
+  const REASONS = { since: "the version asked for", "last-seen": "the version you last saw",
+    search: `the newest of the last ${ctHistory.SEARCH_LIMIT} earlier versions that differs, or the oldest of them` };
+
+  const code7 = (sha) => `<code>${escape((sha ?? "none").slice(0, 7))}</code>`;
+
+  /** A version of the index: its commit, linked on GitHub, and when it was generated; the shown one may have none. */
+  const versionLabel = (sha, generatedAt) => (sha ? `version ${code7(sha)} <a class="gh" ` +
+    `href="${escape(ctHistory.commitUrl(sha))}" target="_blank" rel="noopener">GitHub</a>` : "the index shown") +
+    `, generated ${escape(generatedAt)}`;
+
+  const metricItems = (metrics) => Object.entries(metrics).map(([k, [o, n]]) =>
+    `${escape(k)}: ${escape(JSON.stringify(o))} → ${escape(JSON.stringify(n))}`);
+
+  /**
+   * A repository's changes as list items. What the shown index has links to its page; what only the earlier one had
+   * is plain text with a link to its file on GitHub at the earlier index's commit.
+   */
+  const changeItems = (older, newer, r) => {
+    const { repo, features: f, statements: s, adrs: a } = r;
+    const said = (x) => escape(ct.statementText(x));
+    const at = (x) => show(`${repo}/${x.spec}`, `${x.spec}:${x.line}`);
+    const feature = (x) => show(`${repo}#${x.id}`, x.id);
+    const record = (x) => show(`${repo}/${x.path}`, x.title || x.path);
+    const items = r.commit ? [`commit ${code7(r.commit[0])} → ${code7(r.commit[1])}`] : [];
+    if (f) {
+      items.push(...f.added.map((x) => `added feature ${feature(x)} ${escape(x.name)}`),
+        ...f.removed.map((x) => `removed feature ${escape(x.id)} ${escape(x.name)}`),
+        ...f.spec_gained.map((x) => `${feature(x)} gained its spec ${show(`${repo}/${x.spec}`, x.spec)}`),
+        ...f.spec_lost.map((x) => `${feature(x)} <span class="gap">lost its spec</span> ${escape(x.spec)} ` +
+          github(older, repo, x.spec)));
+    }
+    if (s) {
+      items.push(...s.added.map((x) => `added statement ${at(x)} ${said(x)} ${github(newer, repo, x.spec, x.line)}`),
+        ...s.removed.map((x) => `removed statement ${escape(`${x.spec}:${x.line}`)} ${said(x)} ` +
+          github(older, repo, x.spec, x.line)),
+        ...s.now_tested.map((x) => `now tested ${at(x)} ${said(x)}`),
+        ...s.now_untested.map((x) => `<span class="gap">now untested</span> ${at(x)} ${said(x)}`));
+    }
+    if (a) {
+      items.push(...a.added.map((x) => `added decision ${record(x)} <span class="line">` +
+          `${escape(x.status || "no status")}</span>`),
+        ...a.removed.map((x) => `removed decision ${escape(x.title || x.path)} ${github(older, repo, x.path)}`),
+        ...a.status.map((x) => `decision ${record(x)}: ${escape(x.old || "no status")} → ` +
+          `${escape(x.new || "no status")}`));
+    }
+    items.push(...metricItems(r.metrics));
+    const unread = [["features", f], ["statements", s], ["decisions", a]].filter(([, part]) => !part).map(([n]) => n);
+    if (r.status === "changed" && unread.length) {
+      items.push(`<span class="none">not compared, not read in one of the two: ${unread.join(", ")}</span>`);
+    }
+    return items;
+  };
+
+  const list = (items) => `<ul class="list">${items.map((i) => `<li>${i}</li>`).join("")}</ul>`;
+
+  /**
+   * What changed from an earlier index to the one shown (ADR-0023): both versions named and linked, then each
+   * repository with a change, then the index's own metrics. `meta` is `{base: {sha, reason}, current}` from app.js.
+   */
+  const changesPage = (older, newer, route, meta) => {
+    let view;
+    try {
+      view = ct.changesView(older, newer, route.arg || null);
+    } catch (error) {
+      if (error instanceof ct.NotFound) return notFoundPage(newer, error, route);
+      throw error;
+    }
+    const sections = view.repos.map((r) => `<section><h2>${r.status === "removed" ? escape(r.repo) : show(r.repo)} ` +
+      `<span class="line">${escape(r.status)}</span></h2>${list(changeItems(older, newer, r))}</section>`);
+    const metrics = metricItems(view.metrics);
+    const reason = REASONS[meta.base.reason] ?? meta.base.reason;
+    return `<h1>Changes${route.arg ? ` in ${escape(route.arg)}` : ""}</h1>` +
+      `<p>From ${versionLabel(meta.base.sha, view.old.generated_at)} (${escape(reason)}) to ` +
+      `${versionLabel(meta.current, view.new.generated_at)}: ${view.count} change${view.count === 1 ? "" : "s"}.</p>` +
+      (sections.length || metrics.length ? "" : '<p class="none">Nothing changed.</p>') + sections.join("") +
+      (metrics.length ? `<section><h2>The index's metrics</h2>${list(metrics)}</section>` : "");
+  };
+
+  /** The changes page while the earlier index loads, or when it cannot be found or read. */
+  const changesNote = (text, cls = "none") => `<h1>Changes</h1><p class="${escape(cls)}">${escape(text)}</p>`;
+
+  /** The repositories page's line: how much changed since the version this browser last showed (ADR-0023 point 4). */
+  const sinceVisit = (count, sha) =>
+    link("changes", "", `${count} change${count === 1 ? "" : "s"} since your last visit`, { since: sha });
+
   /** The HTML of a route over an index. */
   const page = (index, route) => {
+    if (route.command === "changes") return changesNote("Loading the earlier version of the index …");
     let view;
     try {
       view = viewFor(index, route);
@@ -339,5 +429,5 @@
     }
   };
 
-  globalThis.ctRender = { escape, parseRoute, href, viewFor, page };
+  globalThis.ctRender = { escape, parseRoute, href, viewFor, page, changesPage, changesNote, sinceVisit };
 })();

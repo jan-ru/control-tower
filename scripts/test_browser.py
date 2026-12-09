@@ -13,8 +13,8 @@ import urllib.parse
 from pathlib import Path
 
 import ct
-from test_ct import (A_FIRST, A_GONE, A_SECOND, A_WHOLE, CHANGED, DECIDED, ERRORED, INDEX, REORDERED, SMALL, T_CASE,
-                     T_FREE, T_PARSE)
+from test_ct import (A_FIRST, A_GONE, A_NEW, A_SECOND, A_WHOLE, CHANGED, DECIDED, ERRORED, INDEX, REORDERED, SMALL,
+                     T_CASE, T_FREE, T_PARSE)
 
 BROWSER = Path(__file__).resolve().parent.parent / "browser"
 
@@ -39,6 +39,9 @@ const answer = ([what, ...args]) => {
       case "versionOf": return ctHistory.versionOf(args[0], args[1]);
       case "urls": return { commits: ctHistory.COMMITS_URL, index: ctHistory.indexAt(args[0]),
         commit: ctHistory.commitUrl(args[0]) };
+      case "changesPage": return ctRender.changesPage(args[0], args[1], ctRender.parseRoute(args[2]), args[3]);
+      case "changesNote": return ctRender.changesNote(args[0], args[1]);
+      case "sinceVisit": return ctRender.sinceVisit(args[0], args[1]);
       case "page": return ctRender.page(index, ctRender.parseRoute(args[0]));
       case "statement": return ct.statementText(args[0]);
       case "href": return ctRender.href(...args);
@@ -108,6 +111,10 @@ SHOWN = "2026-12-09T09:50:05Z"
 def version(sha: str) -> dict:
     """A version as history.js gives it: its commit and the date of that commit."""
     return {"sha": sha, "date": next(c["commit"]["committer"]["date"] for c in COMMITS if c["sha"] == sha)}
+
+
+#: How app.js describes the versions it compares: the earlier one chosen for a reason, and the one shown.
+META = {"base": {"sha": SHA_B, "reason": "last-seen"}, "current": SHA_C}
 
 
 @unittest.skipUnless(shutil.which("node"), "the browser's tests run its JavaScript in Node")
@@ -330,6 +337,92 @@ class Page(unittest.TestCase):
         self.assertNotRegex(html, re.compile(r"<(img|script)", re.IGNORECASE))
         self.assertIn("&#60;script&#62;alert(2)&#60;/script&#62;", html)
         self.assertIn("&#60;script&#62;alert(4)&#60;/script&#62;", html)
+
+
+    def test_the_changes_page_names_both_versions_and_links_what_each_change_names(self):
+        html = node(INDEX, [["changesPage", DECIDED, CHANGED, "#/changes", META]])[0]
+        self.assertIn(f'version <code>bbbbbbb</code> <a class="gh" href="https://github.com/jan-ru/control-tower/'
+                      f'commit/{SHA_B}"', html)
+        self.assertIn("generated 2026-12-08T06:30:00Z (the version you last saw)", html)
+        self.assertIn("<code>ccccccc</code>", html)
+        self.assertIn(": 16 changes.</p>", html)
+        self.assertIn('<h2><a href="#/show/jan-ru%2Fdemo">jan-ru/demo</a> <span class="line">changed</span></h2>', html)
+        self.assertIn("commit <code>0123456</code> → <code>fedcba9</code>", html)
+        self.assertIn(f'added feature <a href="{at("jan-ru/demo#reader")}">reader</a> The reader', html)
+        self.assertIn("removed feature everything The everything", html)
+        self.assertNotIn(at("jan-ru/demo#everything"), html)                     # not in the shown index
+        self.assertIn(f'gained its spec <a href="{at("jan-ru/demo/docs/writer.md")}">', html)
+        self.assertIn('lost its spec</span> docs/web.md <a class="gh" '
+                      'href="https://github.com/jan-ru/demo/blob/0123456789abcdef/docs/web.md"', html)
+        self.assertIn('Blank lines are skipped. <a class="gh" '
+                      'href="https://github.com/jan-ru/demo/blob/fedcba9876543210/docs/parser.md#L11"', html)
+        self.assertIn('removed statement docs/web.md:3 The app renders. <a class="gh" '
+                      'href="https://github.com/jan-ru/demo/blob/0123456789abcdef/docs/web.md#L3"', html)
+        self.assertIn(f'now tested <a href="{at("jan-ru/demo/docs/parser.md")}">docs/parser.md:9</a> '
+                      "Comments are kept.", html)
+        self.assertIn('<span class="gap">now untested</span>', html)
+        self.assertNotIn("`untested`", html)
+        self.assertIn(f'added decision <a href="{at("jan-ru/demo/" + A_NEW)}">ADR-0004: Parse thrice</a>', html)
+        self.assertIn(f'decision <a href="{at("jan-ru/demo/" + A_WHOLE)}">ADR-0003: One repository</a>: '
+                      "no status → Accepted", html)
+        self.assertIn('removed decision ADR-0001: Parse first <a class="gh" '
+                      f'href="https://github.com/jan-ru/demo/blob/0123456789abcdef/{A_FIRST}"', html)
+        self.assertNotIn(at(f"jan-ru/demo/{A_FIRST}"), html)
+        self.assertIn("<li>statements: 4 → 5</li>", html)
+        self.assertIn('<h2><a href="#/show/jan-ru%2Fnew">jan-ru/new</a> <span class="line">added</span></h2>', html)
+        self.assertIn('<h2>someone/demo <span class="line">removed</span></h2>', html)
+        self.assertNotIn('href="#/show/someone%2Fdemo"', html)
+        self.assertIn("<h2>The index's metrics</h2><ul class=\"list\"><li>features: 4 → 5</li>", html)
+
+    def test_an_empty_comparison_and_an_unread_repository_say_so_and_a_repository_narrows_it(self):
+        same, down, nowhere, one, unknown = node(INDEX, [
+            ["changesPage", DECIDED, DECIDED, "#/changes", META], ["changesPage", DECIDED, ERRORED, "#/changes", META],
+            ["changesPage", DECIDED, CHANGED, "#/changes/nowhere", META],
+            ["changesPage", DECIDED, CHANGED, "#/changes/jan-ru%2Fnew", META],
+            ["changesPage", DECIDED, CHANGED, "#/changes", {"base": {"sha": SHA_B, "reason": "search"},
+                                                            "current": None}]])
+        self.assertIn(": 0 changes.</p><p class=\"none\">Nothing changed.</p>", same)
+        self.assertIn("commit <code>0123456</code> → <code>none</code>", down)
+        self.assertIn("not compared, not read in one of the two: features, statements, decisions", down)
+        self.assertIn("<h1>Nothing found</h1>", nowhere)
+        self.assertIn("no repository &#39;nowhere&#39;", nowhere)
+        self.assertIn("<h1>Changes in jan-ru/new</h1>", one)
+        self.assertIn(": 1 change.</p>", one)
+        self.assertNotIn("fedcba9", one)
+        self.assertNotIn("The index's metrics", one)
+        self.assertIn("to the index shown, generated 2026-12-09T06:30:00Z", unknown)
+        self.assertIn("(the newest of the last 3 earlier versions that differs, or the oldest of them)", unknown)
+
+    def test_the_changes_route_waits_for_the_earlier_index_and_the_repositories_page_holds_the_visit_line(self):
+        changes, repos, twelve, one, note = node(CHANGED, [
+            ["page", "#/changes"], ["page", "#/"], ["sinceVisit", 12, SHA_B], ["sinceVisit", 1, SHA_B],
+            ["changesNote", "<b>x</b>", "gap"]])
+        self.assertEqual(changes, '<h1>Changes</h1><p class="none">Loading the earlier version of the index …</p>')
+        self.assertIn('<p id="since-visit" class="nav"></p>', repos)
+        self.assertEqual(twelve, f'<a href="#/changes?since={SHA_B}">12 changes since your last visit</a>')
+        self.assertIn(">1 change since your last visit<", one)
+        self.assertEqual(note, '<h1>Changes</h1><p class="gap">&#60;b&#62;x&#60;/b&#62;</p>')
+        html = (BROWSER / "index.html").read_text(encoding="utf-8")
+        self.assertIn('<a href="#/changes">Changes</a>', html)
+        self.assertLess(html.index('src="ct.js"'), html.index('src="history.js"'))
+        self.assertLess(html.index('src="history.js"'), html.index('src="render.js"'))
+
+    def test_every_text_on_the_changes_page_is_escaped(self):
+        old, new = json.loads(json.dumps(DECIDED)), json.loads(json.dumps(CHANGED))
+        before, after = old["repos"]["jan-ru/demo"], new["repos"]["jan-ru/demo"]
+        before["features"][2]["name"] = '<img src=x onerror="alert(1)">'          # everything: removed
+        before["adrs"][0]["title"] = "<script>alert(2)</script>"                  # the first record: removed
+        after["features"][3]["name"] = "<script>alert(3)</script>"                # reader: added
+        after["specs"][0]["statements"][3]["text"] = "<img src=x> `untested`"     # added
+        after["adrs"][2] |= {"title": "<script>alert(4)</script>", "status": "<img src=x>"}
+        before["metrics"]["<script>m</script>"], after["metrics"]["<script>m</script>"] = 1, "<img src=x>"
+        new["metrics"]["features"] = "<script>alert(5)</script>"
+        new["repos"]["<img src=x>/r"] = {"checked_at": None, "commit": "<script>"}
+        meta = {"base": {"sha": "<script>", "reason": "<img src=x>"}, "current": "<img src=x>"}
+        html = node(INDEX, [["changesPage", old, new, "#/changes", meta]])[0]
+        self.assertNotRegex(html, re.compile(r"<(img|script)", re.IGNORECASE))
+        self.assertIn("&#60;script&#62;alert(2)&#60;/script&#62;", html)
+        self.assertIn("&#60;script&#62;alert(5)", html)
 
 
 if __name__ == "__main__":
