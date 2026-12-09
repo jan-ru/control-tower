@@ -15,7 +15,10 @@ const liveOf = (name: string): LiveSettings => {
     defaultBranch: r.defaultBranch,
     deleteBranchOnMerge: r.deleteBranchOnMerge,
     archived: false,
-    defaultBranchRulesets: []
+    allowSquashMerge: true,
+    allowMergeCommit: false,
+    allowRebaseMerge: false,
+    defaultBranchRulesets: ["main"]
   }
 }
 
@@ -32,7 +35,8 @@ const conforming: Reader = {
         ? "Tell @jan-ru directly."
         : undefined
     ),
-  privateReporting: () => Effect.succeed(true)
+  privateReporting: () => Effect.succeed(true),
+  ruleset: () => Effect.succeed(undefined)
 }
 
 const run = (reader: Reader) => findings.pipe(Effect.provide(Layer.succeed(GitHub, reader)))

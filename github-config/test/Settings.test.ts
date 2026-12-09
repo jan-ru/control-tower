@@ -20,7 +20,10 @@ const live: LiveSettings = {
   defaultBranch: "main",
   deleteBranchOnMerge: true,
   archived: false,
-  defaultBranchRulesets: []
+  allowSquashMerge: true,
+  allowMergeCommit: false,
+  allowRebaseMerge: false,
+  defaultBranchRulesets: ["main"]
 }
 
 describe("differences", () => {
@@ -39,8 +42,14 @@ describe("differences", () => {
     expect(differences(declared, { ...live, archived: true })).toEqual(["archived: true → false"])
   })
 
-  it("never reports the default branch's rulesets, which are shown and not managed", () => {
-    expect(differences(declared, { ...live, defaultBranchRulesets: ["Protect_main"] })).toEqual([])
+  it("reports a default branch protected by anything but the one ruleset", () => {
+    expect(differences(declared, { ...live, defaultBranchRulesets: ["Basic_Rules", "main"] })).toEqual([
+      "default branch rulesets: \"Basic_Rules, main\" → \"main\""
+    ])
+  })
+
+  it("reports a merge button the config turns off", () => {
+    expect(differences(declared, { ...live, allowMergeCommit: true })).toEqual(["merge commit: true → false"])
   })
 })
 

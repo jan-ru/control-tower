@@ -22,6 +22,10 @@ export interface LiveSettings {
   readonly defaultBranch: string
   readonly deleteBranchOnMerge: boolean
   readonly archived: boolean
+  /** The merge buttons GitHub offers on a pull request. */
+  readonly allowSquashMerge: boolean
+  readonly allowMergeCommit: boolean
+  readonly allowRebaseMerge: boolean
   /** The names of the rulesets with a rule on the default branch, in GitHub's order; empty when none. */
   readonly defaultBranchRulesets: ReadonlyArray<string>
 }
@@ -33,6 +37,8 @@ export interface Reader {
   readonly file: (repo: string, path: string) => Effect.Effect<string | undefined, GitHubError>
   /** Whether private vulnerability reporting is on; `undefined` where GitHub does not say. */
   readonly privateReporting: (repo: string) => Effect.Effect<boolean | undefined, GitHubError>
+  /** The ruleset named `name` on `repo`, as GitHub returns it, or `undefined` if there is none. */
+  readonly ruleset: (repo: string, name: string) => Effect.Effect<unknown | undefined, GitHubError>
 }
 
 export class GitHub extends Context.Service<GitHub, Reader>()("github-config/GitHub") {
@@ -125,6 +131,9 @@ const live = (owner: string, token: Redacted.Redacted<string>): Reader => {
           defaultBranch,
           deleteBranchOnMerge: body["delete_branch_on_merge"] === true,
           archived: body["archived"] === true,
+          allowSquashMerge: body["allow_squash_merge"] === true,
+          allowMergeCommit: body["allow_merge_commit"] === true,
+          allowRebaseMerge: body["allow_rebase_merge"] === true,
           defaultBranchRulesets: yield* rulesetsOn(repo, defaultBranch)
         }
       }),
@@ -143,6 +152,14 @@ const live = (owner: string, token: Redacted.Redacted<string>): Reader => {
         if (!response.ok) return yield* refused(`${repo}'s private reporting flag`, response)
         const body = JSON.parse(yield* text(response)) as { readonly enabled?: unknown }
         return typeof body.enabled === "boolean" ? body.enabled : undefined
+      }),
+    ruleset: (repo, name) =>
+      Effect.gen(function*() {
+        const listed = (yield* json(`${repo}'s rulesets`, `${repo}/rulesets?includes_parents=false&per_page=100`)) as
+          ReadonlyArray<Ruleset>
+        const match = listed.find((r) => r.name === name)
+        if (match === undefined || typeof match.id !== "number") return undefined
+        return yield* json(`${repo}'s ruleset ${name}`, `${repo}/rulesets/${match.id}`)
       })
   }
 }

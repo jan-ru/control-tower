@@ -15,7 +15,10 @@ const live: LiveSettings = {
   defaultBranch: "main",
   deleteBranchOnMerge: true,
   archived: false,
-  defaultBranchRulesets: []
+  allowSquashMerge: true,
+  allowMergeCommit: false,
+  allowRebaseMerge: false,
+  defaultBranchRulesets: ["main"]
 }
 
 describe("fromConfig", () => {
@@ -37,16 +40,12 @@ describe("fromLive", () => {
     expect(Matrix.changes(m)).toBe(1)
   })
 
-  it("shows the default branch's rulesets by name, unmarked: they are not managed", () => {
+  it("marks a default branch protected by anything but the one ruleset", () => {
     const m = Matrix.fromLive([[demo, { ...live, defaultBranchRulesets: ["Basic_Rules", "Protect_main"] }]])
     const i = m.columns.findIndex((c) => c.name === "default branch rulesets")
     expect(m.columns[i]!.header).toBe("ruleset")
-    expect(m.rows[0]!.cells[i]).toEqual({
-      shown: "Basic_Rules, Protect_main",
-      declared: "Basic_Rules, Protect_main",
-      differs: false
-    })
-    expect(Matrix.changes(m)).toBe(0)
+    expect(m.rows[0]!.cells[i]).toEqual({ shown: "Basic_Rules, Protect_main", declared: "main", differs: true })
+    expect(Matrix.changes(m)).toBe(1)
   })
 
   it("counts a missing repository as one change", () => {
@@ -63,10 +62,10 @@ describe("render", () => {
       "jan-ru"
     )
     expect(text).toBe([
-      "repository  visibility  branch  delete merged  description  homepage  archived  ruleset",
-      "----------  ----------  ------  -------------  -----------  --------  --------  -------",
-      "demo        public      main    no *           Live only    -         no        -",
-      "gone *      public      main    yes            -            -         no        -",
+      "repository  visibility  branch  delete merged  squash  merge  rebase  description  homepage  archived  ruleset",
+      "----------  ----------  ------  -------------  ------  -----  ------  -----------  --------  --------  -------",
+      "demo        public      main    no *           yes     no     no      Live only    -         no        main",
+      "gone *      public      main    yes            yes     no     no      -            -         no        main",
       "",
       "Live from GitHub. * differs from Repos.ts; a deploy would change:",
       "  jan-ru/demo: delete branch on merge: false → true",
@@ -97,7 +96,8 @@ describe("liveMatrix", () => {
           })
         },
         file: () => Effect.succeed(undefined),
-        privateReporting: () => Effect.succeed(undefined)
+        privateReporting: () => Effect.succeed(undefined),
+        ruleset: () => Effect.succeed(undefined)
       }
       const m = yield* liveMatrix.pipe(Effect.provide(Layer.succeed(GitHub, reader)))
       expect(m.rows.length).toBe(managed.length)
