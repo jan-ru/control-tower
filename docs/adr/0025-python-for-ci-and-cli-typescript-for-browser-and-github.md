@@ -3,8 +3,9 @@ status: Accepted
 date: 2026-12-09
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
-# ADR-0025: Python for what runs in CI or on the command line; TypeScript only for the browser and github-config
+# ADR-0025: Python for CI and the command line; JavaScript only in the browser, TypeScript only in github-config
 
+- **Proposed:** 2026-12-09, with the Effect collector trial in #68.
 - **Accepted:** 2026-12-09, by the maintainer, after the Effect collector trial in #68.
 - **Component:** the whole repository: [`scripts/`](../../scripts), [`browser/`](../../browser),
   [`github-config/`](../../github-config/README.md)
@@ -43,9 +44,12 @@ same files byte for byte: 11 of 11 parity scenarios, a recorded real run and a l
 | Cost of a same change | tie | tie |
 | Blind readability review | 36 of 60 | **43 of 60** |
 
-The six measured criteria weighed equally, and the code that copies Python's output (`PyJson.ts`, `Py.ts`) was not
+The six measured criteria (size, tests, runtime dependencies, highest complexity, type safety and the cost of a
+same change) weighed equally, and the code that copies Python's output (`PyJson.ts`, `Py.ts`) was not
 counted against Effect. Python won three (size, tests, dependencies), Effect two (complexity, type safety), and one
-was a tie. Speed was equal: the run waits on the network. So the Effect collector was better written in places but
+was a tie. Speed was equal: the run waits on the network. Two rows are shown but not counted, and Effect led on
+both: CPU time, because the run waits on the network and wall-clock speed is the measure; and the blind
+readability review, a judgement rather than a measurement. So the Effect collector was better written in places but
 bought no capability, and it would have added a toolchain, a lockfile and 15 runtime packages to the part of the
 repository that has none.
 
@@ -60,7 +64,7 @@ repository that has none.
    cannot run Python.
 4. **The Effect collector is removed.** Its code stays reachable at `a5bdb17` and in #68.
 5. **Moving a part across the line needs a new ADR** that supersedes this one, with a measured reason in the shape of
-   #38 and #68: the same outputs, and a comparison on speed, security and the six criteria above.
+   #38 and #68: the same outputs, and a comparison on speed, security and the six measured criteria above.
 
 ## Considered options
 
