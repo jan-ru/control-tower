@@ -1,0 +1,251 @@
+// @ts-check
+/**
+ * The views of ct.js as HTML, and the routes that ask for them (docs/adr/0021-static-browser.md, issue #42).
+ *
+ * Pure: a route string in, an HTML string out, so Node can test it without a DOM. Every text from the index is
+ * escaped: spec statements, names and paths are written in other repositories. A classic script; sets
+ * `globalThis.ctRender`.
+ */
+(() => {
+  const ct = globalThis.ct;
+
+  const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const short = (repo) => repo.slice(repo.indexOf("/") + 1);
+
+  // --- routes ------------------------------------------------------------------------------------------------------
+
+  /**
+   * A location hash as a route: `#/show/<ref>`, `#/features/<repo>`, `#/gaps/<repo>`, `#/find/<text>`, or the
+   * repositories (`#/` or nothing). Query parameters after `?` are the CLI's flags.
+   */
+  const parseRoute = (hash) => {
+    const [path, query = ""] = hash.replace(/^#\/?/, "").split("?", 2);
+    const slash = path.indexOf("/");
+    const command = slash < 0 ? path : path.slice(0, slash);
+    const arg = slash < 0 ? "" : decodeURIComponent(path.slice(slash + 1));
+    return { command: command || "repos", arg, params: new URLSearchParams(query) };
+  };
+
+  /** The hash of a route; `arg` is encoded whole, so a reference's `#` and `/` survive. */
+  const href = (command, arg = "", params = {}) => {
+    const query = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null)
+      .map(([k, v]) => [k, String(v)])).toString();
+    return `#/${command}${arg ? "/" + encodeURIComponent(arg) : ""}${query ? "?" + query : ""}`;
+  };
+
+  const link = (command, arg, label, params = {}) => `<a href="${escape(href(command, arg, params))}">${escape(label)}</a>`;
+  const show = (ref, label = ref, params = {}) => link("show", ref, label, params);
+
+  /** The view a route asks for; throws ct.NotFound. */
+  const viewFor = (index, route) => {
+    const { command, arg, params } = route;
+    const limit = params.has("limit") ? Number(params.get("limit")) : ct.DEFAULT_LIMIT;
+    switch (command) {
+      case "show":
+        return ct.showView(index, ct.resolve(index, arg), { specs: true, withTests: true, modules: true,
+          uncited: params.get("uncited") === "1", limit });
+      case "features":
+        return ct.featuresView(index, arg || null, { withoutSpec: params.get("spec") === "without",
+          withSpec: params.get("spec") === "with" });
+      case "gaps":
+        return ct.gapsView(index, arg || null);
+      case "find":
+        return ct.findView(index, arg, params.get("repo") || null, { limit });
+      default:
+        return ct.reposView(index);
+    }
+  };
+
+  // --- pieces ------------------------------------------------------------------------------------------------------
+
+  const github = (index, repo, path, line) => {
+    const entry = index.repos[repo] ?? {};
+    const at = entry.commit ?? entry.branch ?? "HEAD";
+    const url = `https://github.com/${repo}/blob/${at}/${path.split("::")[0]}${line ? `#L${line}` : ""}`;
+    return `<a class="gh" href="${escape(url)}" target="_blank" rel="noopener">GitHub</a>`;
+  };
+
+  const metricsLine = (m) => !m || !Object.keys(m).length ? "no metrics" :
+    `${m.features ?? 0} features (<span class="${m.features_without_spec ? "gap" : ""}">${m.features_without_spec ?? 0}` +
+    ` without spec</span>), ${m.statements_citing_tests ?? 0}/${m.statements ?? 0} statements tested, ` +
+    `${m.tests_cited ?? 0}/${m.tests ?? 0} tests cited`;
+
+  const specCell = (repo, spec) => spec ? show(`${repo}/${spec}`, spec) : `<span class="gap">no spec</span>`;
+
+  const featureTable = (rows, repoOf) => !rows.length ? "<p class=\"none\">(none)</p>" :
+    `<table><tr><th>Feature</th><th>Name</th><th>Home</th><th>Spec</th></tr>${rows.map((f) => {
+      const repo = repoOf(f);
+      return `<tr class="${f.spec ? "" : "missing"}"><td>${show(`${repo}#${f.id}`, `${short(repo)}#${f.id}`)}</td>` +
+        `<td>${escape(f.name)}</td><td>${escape(f.home.kind)} ${escape(f.home.path)}</td>` +
+        `<td>${specCell(repo, f.spec)}</td></tr>`;
+    }).join("")}</table>`;
+
+  const statementItem = (index, repo, spec, st) => {
+    const tests = st.tests.length ? `<ul class="cites">${st.tests.map((t) =>
+      `<li>${show(`${repo}/${ct.normalize(t)}`, t)}</li>`).join("")}</ul>` : `<span class="gap">untested</span>`;
+    return `<li class="${st.tests.length ? "" : "missing"}"><span class="line">:${escape(st.line)}</span> ` +
+      `${escape(ct.statementText(st))} ${github(index, repo, spec, st.line)}${tests}</li>`;
+  };
+
+  const specBlock = (index, repo, spec) =>
+    `<section class="spec"><h3>${show(`${repo}/${spec.path}`, spec.path)} ${github(index, repo, spec.path)}</h3>` +
+    `<p>features: ${spec.features.map((f) => show(`${repo}#${f}`, f)).join(", ")}</p>` +
+    `<ol class="statements">${spec.statements.map((st) => statementItem(index, repo, spec.path, st)).join("")}</ol>` +
+    `</section>`;
+
+  const testItem = (repo, t, prefix = "") =>
+    `<li class="${t.cited ? "" : "missing"}"><span class="mark">${t.cited ? "cited" : "uncited"}</span> ` +
+    `${show(`${repo}/${t.id}`, prefix + t.id)}</li>`;
+
+  /** A paged list, with links to show all of it and, for tests, to switch between all and uncited. */
+  const paged = (title, list, item, route, { toggle = false } = {}) => {
+    if (!list) return "";
+    const more = list.total - list.items.length;
+    const params = Object.fromEntries(route.params);
+    const all = more ? ` · ${link(route.command, route.arg, `show all ${list.total}`, { ...params, limit: 0 })}` : "";
+    const uncited = route.params.get("uncited") === "1";
+    const flip = toggle ? ` · ${link(route.command, route.arg, uncited ? "all tests" : "only uncited",
+      { ...params, uncited: uncited ? undefined : 1 })}` : "";
+    return `<section><h2>${escape(title)} (${list.total})</h2><p class="nav">${list.items.length} shown${all}${flip}</p>` +
+      `<ul class="list">${list.items.map(item).join("")}</ul></section>`;
+  };
+
+  const breadcrumbs = (repo, path) => {
+    const parts = path ? path.split("/") : [];
+    const crumbs = [show(repo, short(repo))];
+    parts.forEach((part, i) => crumbs.push(i === parts.length - 1 ? escape(part)
+      : show(`${repo}/${parts.slice(0, i + 1).join("/")}`, part)));
+    return crumbs.join(" / ");
+  };
+
+  // --- pages -------------------------------------------------------------------------------------------------------
+
+  const reposPage = (view) =>
+    `<h1>Repositories</h1><p>Index generated ${escape(view.generated_at)}: ${metricsLine(view.metrics)}</p>` +
+    `<table><tr><th>Repository</th><th>Commit</th><th>Read</th><th>Features</th><th>Statements tested</th>` +
+    `<th>Tests cited</th><th></th></tr>${view.repos.map((r) => {
+      const m = r.metrics ?? {};
+      const state = r.error ? `<td colspan="3" class="gap">error: ${escape(r.error)}</td>` :
+        `<td>${m.features ?? 0} <span class="${m.features_without_spec ? "gap" : ""}">(${m.features_without_spec ?? 0}` +
+        ` without spec)</span></td><td class="${m.statements_untested ? "gap" : ""}">` +
+        `${m.statements_citing_tests ?? 0}/${m.statements ?? 0}</td><td>${m.tests_cited ?? 0}/${m.tests ?? 0}</td>`;
+      return `<tr><td>${show(r.repo, short(r.repo))}${r.registry === false ? ' <span class="gap">no features.toml</span>' : ""}</td>` +
+        `<td><code>${escape((r.commit ?? "").slice(0, 7))}</code></td><td>${escape(r.checked_at ?? "never")}</td>` +
+        `${state}<td>${link("features", r.repo, "features")} · ${link("gaps", r.repo, "gaps")}</td></tr>`;
+    }).join("")}</table>`;
+
+  const unitPage = (index, view, route) => {
+    const { kind, repo } = view;
+    const title = kind === "feature" ? `${breadcrumbs(repo, "")}#${escape(view.id)}` : breadcrumbs(repo, view.path);
+    const facts = [];
+    if (kind === "repo") {
+      facts.push(`${escape(view.branch)} @ <code>${escape((view.commit ?? "").slice(0, 7))}</code>, read ` +
+        `${escape(view.checked_at)}`, metricsLine(view.metrics));
+      if (view.error) facts.push(`<span class="gap">error: ${escape(view.error)}</span>`);
+      facts.push(...(view.workspaces ?? []).map((w) =>
+        `workspace ${escape(w.kind)} (${escape(w.manifest)}): ${w.members.length} members`));
+      facts.push(...(view.check_errors ?? []).map((e) => `<span class="gap">check error: ${escape(e)}</span>`));
+    }
+    if (kind === "package") facts.push(`package ${escape(view.name)}, ${escape(view.manifest)}, workspace ${escape(view.workspace)}`);
+    if (kind === "module") facts.push(`package ${view.package ? show(`${repo}/${view.package}`, view.package) : "(none)"} ` +
+      github(index, repo, view.path));
+    if (kind === "feature") facts.push(`${escape(view.name)}`, `spec ${specCell(repo, view.spec)}`,
+      `home ${escape(view.home.kind)} ${view.home.kind === "repo" ? show(repo, ".") : show(`${repo}/${view.home.path}`, view.home.path)}`,
+      `${escape(view.files)} files`);
+    if (view.counts) facts.push(Object.entries(view.counts).map(([k, v]) => `${v} ${k.replace("_", " ")}`).join(", "));
+    const packages = kind === "repo" && view.packages.length ? `<section><h2>Packages (${view.packages.length})</h2>` +
+      `<ul class="list">${view.packages.map((p) => `<li>${show(`${repo}/${p.path}`, p.path)} (${escape(p.name)})</li>`)
+        .join("")}</ul></section>` : "";
+    const features = kind === "feature" ? "" : `<section><h2>Features</h2>${featureTable(view.features, () => repo)}</section>` +
+      (view.also_owned_by?.length ? `<section><h2>Also owned by (features homed higher up)</h2>` +
+        `${featureTable(view.also_owned_by, () => repo)}</section>` : "");
+    const specs = view.specs?.length ? `<section><h2>Specs</h2>${view.specs.map((s) => specBlock(index, repo, s)).join("")}` +
+      `</section>` : "";
+    return `<h1>${escape(kind)} ${title}</h1><ul class="facts">${facts.map((f) => `<li>${f}</li>`).join("")}</ul>` +
+      packages + features + specs +
+      paged("Tests", view.tests, (t) => testItem(repo, t), route, { toggle: true }) +
+      paged("Modules", view.modules, (m) => `<li>${show(`${repo}/${m.path}`, m.path)}</li>`, route);
+  };
+
+  const testPage = (index, view) =>
+    `<h1>test ${breadcrumbs(view.repo, view.id.split("::")[0])}</h1><p><code>${escape(view.id)}</code> ` +
+    `${github(index, view.repo, view.id)}</p><p class="${view.cited ? "" : "gap"}">${view.cited ? "cited by:" :
+      "no spec cites this test"}</p><ul class="list">${view.cited_by.map((c) =>
+      `<li>${show(`${view.repo}/${c.spec}`, `${c.spec}:${c.line}`)} ${escape(ct.statementText({ ...c, tests: [view.id] }))}` +
+      `</li>`).join("")}</ul>`;
+
+  const specPage = (index, view) => `<h1>spec ${breadcrumbs(view.repo, view.path)}</h1>` +
+    specBlock(index, view.repo, view);
+
+  const testsPage = (view, route) => `<h1>tests under ${breadcrumbs(view.repo, view.path.split("::")[0])}</h1>` +
+    `<p><code>${escape(view.path)}</code></p>` + paged("Tests", view.tests, (t) => testItem(view.repo, t), route, { toggle: true });
+
+  const featuresPage = (view, route) => {
+    const repo = route.arg;
+    const filter = (spec, label) => link("features", repo, label, spec ? { spec } : {});
+    return `<h1>Features${repo ? ` in ${show(repo, short(repo))}` : ""}</h1>` +
+      `<p class="nav">${filter(null, "all")} · ${filter("with", "with a spec")} · ${filter("without", "without a spec")}` +
+      ` (${view.features.length})</p>${featureTable(view.features, (f) => f.repo)}`;
+  };
+
+  const untestedItem = (index, s) => `<li>${show(`${s.repo}/${s.spec}`, `${short(s.repo)}/${s.spec}:${s.line}`)} ` +
+    `${escape(ct.statementText(s))} ${github(index, s.repo, s.spec, s.line)}</li>`;
+
+  const gapsPage = (index, view, route) => {
+    const repo = route.arg;
+    const uncited = Object.entries(view.tests_uncited);
+    return `<h1>Gaps${repo ? ` in ${show(repo, short(repo))}` : ""}</h1>` +
+      `<section><h2>Features without a spec (${view.features_without_spec.length})</h2>` +
+      `${featureTable(view.features_without_spec, (f) => f.repo)}</section>` +
+      `<section><h2>Statements without a test (${view.statements_untested.length})</h2><ul class="list">` +
+      `${view.statements_untested.map((s) => untestedItem(index, s)).join("")}</ul></section>` +
+      `<section><h2>Tests no spec cites</h2><table><tr><th>Repository</th><th>Uncited</th></tr>${uncited.map(([r, n]) =>
+        `<tr><td>${show(r, short(r), { uncited: 1 })}</td><td>${escape(n)}</td></tr>`).join("")}</table></section>` +
+      (view.repos_without_registry.length ? `<section><h2>No features.toml</h2><ul class="list">` +
+        `${view.repos_without_registry.map((r) => `<li>${show(r, short(r))}</li>`).join("")}</ul></section>` : "") +
+      (Object.keys(view.check_errors).length ? `<section><h2>Check errors</h2>${Object.entries(view.check_errors)
+        .map(([r, errors]) => `<h3>${show(r, short(r))}</h3><ul class="list">${errors.map((e) =>
+          `<li class="gap">${escape(e)}</li>`).join("")}</ul>`).join("")}</section>` : "");
+  };
+
+  const findPage = (index, view, route) => `<h1>Find “${escape(view.text)}”</h1>` +
+    paged("Features", view.features, (f) => `<li>${show(`${f.repo}#${f.id}`, `${short(f.repo)}#${f.id}`)} ` +
+      `${escape(f.name)} ${f.spec ? "" : '<span class="gap">no spec</span>'}</li>`, route) +
+    paged("Statements", view.statements, (s) => untestedItem(index, s), route) +
+    paged("Modules", view.modules, (m) => `<li>${show(`${m.repo}/${m.path}`, `${short(m.repo)}/${m.path}`)}</li>`, route) +
+    paged("Tests", view.tests, (t) => testItem(t.repo, t, `${short(t.repo)}/`), route);
+
+  const notFoundPage = (index, error, route) => `<h1>Nothing found</h1><p class="gap">${escape(error.message)}</p>` +
+    (error.candidates.length ? `<p>Did you mean:</p><ul class="list">${error.candidates.map((c) =>
+      `<li>${route.command === "show" ? show(nearRef(index, route.arg, c), c) : escape(c)}</li>`).join("")}</ul>` : "");
+
+  /** A near match as a reference: a repository by its name, anything else after its repository. */
+  const nearRef = (index, ref, candidate) => {
+    if (candidate in index.repos) return candidate;
+    const [repo, sep] = ct.split(index, ref);
+    return `${repo}${sep === "#" ? "#" : "/"}${candidate}`;
+  };
+
+  /** The HTML of a route over an index. */
+  const page = (index, route) => {
+    let view;
+    try {
+      view = viewFor(index, route);
+    } catch (error) {
+      if (error instanceof ct.NotFound) return notFoundPage(index, error, route);
+      throw error;
+    }
+    switch (view.kind) {
+      case "repos": return reposPage(view);
+      case "features": return featuresPage(view, route);
+      case "gaps": return gapsPage(index, view, route);
+      case "find": return findPage(index, view, route);
+      case "test": return testPage(index, view);
+      case "tests": return testsPage(view, route);
+      case "spec": return specPage(index, view);
+      default: return unitPage(index, view, route);
+    }
+  };
+
+  globalThis.ctRender = { escape, parseRoute, href, viewFor, page };
+})();

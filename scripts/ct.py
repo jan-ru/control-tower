@@ -350,7 +350,7 @@ def statement_text(statement: Mapping) -> str:
     words = statement["text"]
     for cited in [*statement["tests"], "untested"]:
         words = words.replace(f"`{cited}`", "")
-    return words.strip().rstrip(",").strip()
+    return words.rstrip().rstrip(", ").strip()  # the commas between citations go with them
 
 
 def _spec_lines(specs: Iterable[Mapping]) -> list[str]:
