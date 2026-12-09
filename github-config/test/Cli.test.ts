@@ -2,7 +2,7 @@
 import { describe, expect, it } from "@effect/vitest"
 import { Effect, Layer } from "effect"
 import { findings, generatedFiles } from "../src/Cli.ts"
-import { GitHub, type LiveSettings, type Reader } from "../src/GitHub.ts"
+import { GitHub, GitHubError, type LiveSettings, type Reader } from "../src/GitHub.ts"
 import { managed } from "../src/Repos.ts"
 import * as Rulesets from "../src/Rulesets.ts"
 import { accountDefault } from "../src/Security.ts"
@@ -67,6 +67,20 @@ describe("check-live", () => {
         { repository: ".github", problem: "SECURITY.md differs from what generate writes" }
       ])
     }))
+
+  it.effect("reports a repository that does not exist once, without reading its ruleset", () =>
+    Effect.gen(function*() {
+      const found = yield* run({
+        ...conforming,
+        settings: (repo) => repo === "syncdb" ? Effect.succeed(undefined) : conforming.settings(repo),
+        ruleset: (repo) =>
+          repo === "syncdb"
+            ? Effect.fail(new GitHubError({ message: "GitHub refused syncdb's rulesets", status: 404 }))
+            : conforming.ruleset(repo, Rulesets.RULESET)
+      })
+      expect(found).toEqual([{ repository: "syncdb", problem: "does not exist; a deploy would create it" }])
+    }))
+
   it.effect("reports a repository whose ruleset differs, and one without it", () =>
     Effect.gen(function*() {
       const found = yield* run({

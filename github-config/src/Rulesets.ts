@@ -123,7 +123,9 @@ export const differences = (want: RulesetJson, live: unknown): ReadonlyArray<str
   compare("enforcement", ruleset["enforcement"], want.enforcement)
   const refName = record(record(ruleset["conditions"])["ref_name"])
   compare("branches", { include: refName["include"] ?? [], exclude: refName["exclude"] ?? [] }, want.conditions.ref_name)
-  compare("bypass actors", ruleset["bypass_actors"] ?? [], want.bypass_actors)
+  // GitHub leaves the list out for a token that cannot write the ruleset; absent is not empty.
+  if (Array.isArray(ruleset["bypass_actors"])) compare("bypass actors", ruleset["bypass_actors"], want.bypass_actors)
+  else found.push("bypass actors: not visible to this token")
 
   const liveRules = new Map(
     (Array.isArray(ruleset["rules"]) ? ruleset["rules"] : []).map((rule) => [

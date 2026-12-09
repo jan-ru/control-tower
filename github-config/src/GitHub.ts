@@ -37,7 +37,10 @@ export interface Reader {
   readonly file: (repo: string, path: string) => Effect.Effect<string | undefined, GitHubError>
   /** Whether private vulnerability reporting is on; `undefined` where GitHub does not say. */
   readonly privateReporting: (repo: string) => Effect.Effect<boolean | undefined, GitHubError>
-  /** The ruleset named `name` on `repo`, as GitHub returns it, or `undefined` if there is none. */
+  /**
+   * The ruleset named `name` on `repo`, as GitHub returns it, or `undefined` if the repository does
+   * not exist or has no ruleset of that name.
+   */
   readonly ruleset: (repo: string, name: string) => Effect.Effect<unknown | undefined, GitHubError>
 }
 
@@ -155,8 +158,10 @@ const live = (owner: string, token: Redacted.Redacted<string>): Reader => {
       }),
     ruleset: (repo, name) =>
       Effect.gen(function*() {
-        const listed = (yield* json(`${repo}'s rulesets`, `${repo}/rulesets?includes_parents=false&per_page=100`)) as
-          ReadonlyArray<Ruleset>
+        const listing = yield* get(`${repo}/rulesets?includes_parents=false&per_page=100`, "application/vnd.github+json")
+        if (listing.status === 404) return undefined
+        if (!listing.ok) return yield* refused(`${repo}'s rulesets`, listing)
+        const listed = JSON.parse(yield* text(listing)) as ReadonlyArray<Ruleset>
         const match = listed.find((r) => r.name === name)
         if (match === undefined || typeof match.id !== "number") return undefined
         return yield* json(`${repo}'s ruleset ${name}`, `${repo}/rulesets/${match.id}`)

@@ -84,18 +84,21 @@ const settingsDrift = Effect.gen(function*() {
   return found.flat()
 })
 
-/** Each managed repository whose ruleset `main` differs from the one ADR-0020 declares. */
+/**
+ * Each managed repository whose ruleset `main` differs from the one ADR-0020 declares. A repository
+ * that does not exist is skipped: `settingsDrift` already reports it, and it has no ruleset to read.
+ */
 const rulesetDrift = Effect.gen(function*() {
   const github = yield* GitHub
   const found = yield* Effect.forEach(managed, (repo) =>
-    github.ruleset(repo.name, Rulesets.RULESET).pipe(
-      Effect.map((live) =>
-        Rulesets.differences(Rulesets.declared(repo), live).map((d) => ({
-          repository: repo.name,
-          problem: `ruleset ${Rulesets.RULESET}: ${d}`
-        }))
-      )
-    ), { concurrency: 4 })
+    Effect.gen(function*() {
+      if ((yield* github.settings(repo.name)) === undefined) return []
+      const live = yield* github.ruleset(repo.name, Rulesets.RULESET)
+      return Rulesets.differences(Rulesets.declared(repo), live).map((d) => ({
+        repository: repo.name,
+        problem: `ruleset ${Rulesets.RULESET}: ${d}`
+      }))
+    }), { concurrency: 4 })
   return found.flat()
 })
 

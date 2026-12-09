@@ -137,6 +137,13 @@ describe("differences", () => {
     ])
   })
 
+  it("reports a bypass list the token cannot see, rather than reading it as empty", () => {
+    const { bypass_actors: _hidden, ...live } = asGitHubReturns(withChecks) as Record<string, unknown>
+    expect(Rulesets.differences(Rulesets.declared(withChecks), live)).toEqual([
+      "bypass actors: not visible to this token"
+    ])
+  })
+
   it("names a rule parameter that differs, a missing rule and an undeclared one", () => {
     const want = Rulesets.declared(withChecks)
     const live = {

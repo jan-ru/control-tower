@@ -12,7 +12,7 @@ package; the Python next to it does not use it.
 | Path | What it holds |
 |---|---|
 | [`src/Repos.ts`](src/Repos.ts) | **The config.** Every managed repository and its settings. The archived ones are listed so they are never managed. |
-| [`alchemy.run.ts`](alchemy.run.ts) | The Alchemy stack: one `GitHub.Repository` per entry in `Repos.ts`. |
+| [`alchemy.run.ts`](alchemy.run.ts) | The Alchemy stack: one `GitHub.Repository` and the one ruleset (`GitHub.Ruleset`) per entry in `Repos.ts`. |
 | [`src/Security.ts`](src/Security.ts) | The security policy convention: jan-ru/.github's `SECURITY.md`, and the rule each repository's policy must follow for its visibility. Pure. |
 | [`src/Rulesets.ts`](src/Rulesets.ts) | The one ruleset on every default branch ([ADR-0020](../docs/adr/0020-one-ruleset-on-every-default-branch.md)): as GitHub's JSON and as Alchemy props, and compared with the live one. Pure. |
 | [`src/Settings.ts`](src/Settings.ts) | The compared settings, and declared against live: what a deploy would change. Pure. |
