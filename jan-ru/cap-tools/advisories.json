@@ -1,0 +1,81 @@
+{
+  "repo": "jan-ru/cap-tools",
+  "checked_at": "2026-12-09T06:43:42Z",
+  "source": "osv",
+  "releases": [
+    {
+      "tag": "2026.12.08",
+      "components": 491,
+      "not_checked": 0,
+      "counts": {
+        "critical": 0,
+        "high": 1,
+        "medium": 1,
+        "low": 0,
+        "unscored": 2,
+        "not_affected": 1
+      },
+      "ignored_analyses": 0,
+      "advisories": [
+        {
+          "id": "GHSA-2756-j7rr-9464",
+          "aliases": [
+            "CVE-2026-59972"
+          ],
+          "purl": "pkg:npm/unzipper@0.10.14",
+          "severity": "high",
+          "score": 8.1,
+          "published": "2026-12-07T22:12:24Z"
+        },
+        {
+          "id": "GHSA-w5hq-g745-h8pq",
+          "aliases": [
+            "CVE-2026-41907",
+            "CVE-2026-41988"
+          ],
+          "purl": "pkg:npm/uuid@8.3.2",
+          "severity": "high",
+          "score": 7.5,
+          "published": "2026-04-22T20:53:24Z",
+          "analysis": {
+            "state": "not_affected",
+            "justification": "code_not_reachable",
+            "detail": "uuid 8.3.2 comes in only through exceljs 4.4.0, which calls only v4() with no buffer (lib/xlsx/xform/sheet/cf-ext/cf-rule-ext-xform.js); the bounds bug is in v3/v5/v6 with a buf argument, and no first-party code imports uuid (jan-ru/cap-tools#250)"
+          }
+        },
+        {
+          "id": "GHSA-c859-jr93-m5j4",
+          "aliases": [
+            "CVE-2026-140006"
+          ],
+          "purl": "pkg:npm/minimatch@10.2.6",
+          "severity": "medium",
+          "score": 5.4,
+          "published": "2026-12-01T18:06:47Z"
+        },
+        {
+          "id": "GHSA-c6wh-w8c3-cv3g",
+          "aliases": [
+            "CVE-2026-144291"
+          ],
+          "purl": "pkg:npm/glob@7.2.3",
+          "severity": "unscored",
+          "score": null,
+          "published": "2026-12-04T21:47:55Z",
+          "unscored": "cvss_v4_only"
+        },
+        {
+          "id": "GHSA-g3hv-75wg-m249",
+          "aliases": [
+            "CVE-2026-118764"
+          ],
+          "purl": "pkg:npm/minimatch@10.2.6",
+          "severity": "unscored",
+          "score": null,
+          "published": "2026-10-30T23:09:55Z",
+          "unscored": "cvss_v4_only"
+        }
+      ]
+    }
+  ]
+}

@@ -1,11 +1,11 @@
 {
   "repo": "jan-ru/my-svelte-app",
-  "checked_at": "2026-12-08T08:03:07Z",
+  "checked_at": "2026-12-09T06:43:42Z",
   "source": "osv",
   "releases": [
     {
-      "tag": "2026.12.07",
-      "components": 488,
+      "tag": "2026.12.08",
+      "components": 493,
       "not_checked": 0,
       "counts": {
         "critical": 0,
