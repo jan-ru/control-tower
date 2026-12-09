@@ -23,7 +23,7 @@ Open `browser/index.html` from a checkout, or serve the directory (`python3 -m h
 | `#/show/<ref>` | a repository, package, directory, module, feature, spec, decision record or test, with its specs, tests, modules and a feature's decisions; `?uncited=1`, `?limit=0` | `ct show <ref> --specs --tests --modules` |
 | `#/features/<repo>` | features, `?spec=with` or `?spec=without` | `ct features` |
 | `#/gaps/<repo>` | features without a spec, statements without a test, uncited tests per repository | `ct gaps` |
-| `#/adrs/<repo>` | decision records with their status, date and the features naming each; `?unnamed=1`, `?status=<text>` | `ct adrs` |
+| `#/adrs/<repo>` | decision records with their status, date and the features naming each; `?unnamed=1`, `?status=<text>`; `?sort=record\|status\|date\|features`, `&desc=1` (the page's order, not a `ct` flag) | `ct adrs` |
 | `#/find/<text>` | features, statements, modules and tests holding the text | `ct find` |
 
 The search box goes to a reference when one matches what was typed, and finds the text otherwise.
@@ -54,6 +54,11 @@ The search box goes to a reference when one matches what was typed, and finds th
   repositories page counts each repository's records and links to them; the decisions page counts its records after
   its heading, and keeps an active `?status=` on its "all" and "named by no feature" links.
   `scripts/test_browser.py::Page::test_a_decision_links_to_its_file_at_the_indexed_commit_its_supersessions_and_the_features_naming_it`
+- The decisions page sorts by any of its four columns, each header a link that sorts by it and, when it is the
+  sorted column, turns the order around; an empty value sorts last either way and ties keep the index's order. Its
+  status links, one per first word of a status with its count, filter by that word and keep the sort; the active
+  one is not a link. A record's GitHub link sits beside its path, so no column is without a header.
+  `scripts/test_browser.py::Page::test_the_decisions_page_sorts_by_a_column_and_filters_by_the_first_word_of_a_status`
 - Every text from the index is escaped.
   `scripts/test_browser.py::Page::test_every_text_from_the_index_is_escaped`
 - The index is read from `?index=<url>`, else from the `history` branch, or from a file chosen in the page. `untested`
