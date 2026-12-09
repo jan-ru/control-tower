@@ -9,7 +9,8 @@ const declared: Settings = {
   visibility: "public",
   defaultBranch: "main",
   deleteBranchOnMerge: true,
-  description: "A demo"
+  description: "A demo",
+  requiredChecks: []
 }
 
 const live: LiveSettings = {

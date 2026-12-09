@@ -6,7 +6,7 @@ import { GitHub, type LiveSettings, type Reader } from "../src/GitHub.ts"
 import * as Matrix from "../src/Matrix.ts"
 import { managed, type Settings } from "../src/Repos.ts"
 
-const demo: Settings = { name: "demo", visibility: "public", defaultBranch: "main", deleteBranchOnMerge: true }
+const demo: Settings = { name: "demo", visibility: "public", defaultBranch: "main", deleteBranchOnMerge: true, requiredChecks: [] }
 
 const live: LiveSettings = {
   visibility: "public",
