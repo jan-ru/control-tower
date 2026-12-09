@@ -1,0 +1,218 @@
+# The report: REPORT.md, rendered from what is stored
+
+- **Date:** 2026-12-09
+- **Status:** implemented. `scripts/report.py`, run daily by `collect.yml` after the collector and `dependencies.py`
+- **Decision records:** [ADR-0006](../adr/0006-markdown-report.md) (the report),
+  [ADR-0007](../adr/0007-release-status.md) (Releases, overdue and missing metrics),
+  [ADR-0010](../adr/0010-delivery-performance.md) (Performance), [ADR-0011](../adr/0011-secret-scanning.md)
+  (secrets flag)
+- **Code:** [`scripts/report.py`](../../scripts/report.py); tests in [`scripts/test_report.py`](../../scripts/test_report.py)
+- **Related:** [collector](collector.md) (writes what this reads), [metrics format](metrics-format.md),
+  [advisory checks](advisory-checks.md) (the advisory cells and flags), [dependency graph](dependency-graph.md) (the
+  Dependencies section)
+
+## Goal
+
+One Markdown page on the `history` branch that says what needs attention across every repository, and shows each
+one's latest figures, releases, delivery and trends, from nothing but what the collector stored.
+
+## Decisions
+
+- **Reads, never fetches** (ADR-0006). Inputs: `latest.json` and the stored measurements, `releases.json`,
+  `deliveries.json`, `advisories.json`, `dependencies.json`, `run.json`, and `sources.toml` for the sources and the
+  settings. It cannot show what the collector did not validate.
+- **Not measured is written out** as _not measured_; `0` stays `0` (ADR-0003).
+- **Rewritten every run**, so day-dependent flags (stale, overdue, frozen) stay true.
+- **Shown, never ranked:** Scorecard's overall scores (ADR-0005) and the delivery figures (ADR-0010) are not compared
+  as scores; nothing in Performance or Dependencies is flagged.
+- **Standard library only, Python 3.14+.**
+
+## Usage
+
+`python3 scripts/report.py [HISTORY]` reads `HISTORY` (default `history/`) and `sources.toml` from the repository
+root, and writes `HISTORY/REPORT.md`. Settings from `sources.toml`:
+
+| Setting | Default | Used for |
+|---|---|---|
+| `release_overdue_days` | 28 | ⏰ a latest release older than this many whole days |
+| `advisory_grace_days` | 14 | 🟠 a high advisory published longer ago ([advisory checks](advisory-checks.md)) |
+| `dora_window_days` | 90 | the Performance window |
+| `fix_release_days` | 2 | a next release this soon is a fix release |
+
+## The page, in order
+
+1. `# System health`; generated time, "N of M sources reporting" (a repository counts once, whatever its
+   artifacts), a link to the schema; from `run.json`, when the collection ran and how long, per source in a collapsed
+   table.
+2. **Needs attention**, one line per flag, or "Nothing.":
+
+   | Flag | When |
+   |---|---|
+   | 🔴 / 🟠 / ❌ / ⚪ | current advisories, unreadable SBOMs, missing SBOMs, unused VEX analyses ([advisory checks](advisory-checks.md)) |
+   | 🔴 secrets | once per repository, its newest measurement with `secrets_found` above 0 (ADR-0011) |
+   | 🔴 advisories | critical or high in `security.vulnerabilities`, with its scanner, where no current count replaces it |
+   | ❌ | a failed gate; failed tests |
+   | ⏳ | the newest measurement more than 7 whole days old |
+   | ⏰ | a latest release more than `release_overdue_days` old, with its commits since |
+   | ⚪ | a release in `missing_metrics`; a source in `sources.toml` that has published nothing |
+
+3. **Overview**: one row per repository and artifact (date linked to its CI run, short commit, gates, coverage,
+   tests, advisories, Scorecard, Lighthouse performance), and a row per silent source.
+4. **Dependencies**, only when `dependencies.json` exists ([dependency graph](dependency-graph.md)).
+5. **Releases** (ADR-0007): per entry the tag, date, age and commits since with their basis (`in its packages` or
+   `whole repository`, plus the package names with no path); one row per source with `missing_metrics`; `_no
+   release_` and `_not collected yet_` rows; "checked N days ago" on a status over a day old.
+6. **Performance** (ADR-0010): per artifact, releases in the window, median lead time (hours under 48, else days)
+   with its commit count, fix releases as "f of s settled" with a percentage, the window ("last N days", or "since"
+   the first counted release), Lighthouse.
+7. **Scorecard** (ADR-0005): checks as rows and repositories as columns, "—" for a check not decided, the overall
+   score in italics, `Code-Review`, `Contributors` and `CII-Best-Practices` marked not actionable, and a note when a
+   repository's last two results came from different Scorecard versions.
+8. **One section per repository and artifact**: ref, commit and time; a table of coverage, tests, type and lint
+   errors, advisories, secrets found, Scorecard and Lighthouse; the gates, collapsed, when there are more than one;
+   the packages, with an advisories column only when a package has some; `extra` in small print.
+9. **Trends**: a Mermaid `xychart-beta` line of coverage per repository and artifact, over its newest 30 stored
+   measurements that have coverage.
+
+## Behaviour
+
+Each statement cites the tests that prove it (ADR-0016): `python3 -m unittest discover -s scripts` in `validate.yml`.
+The advisory cells and flags are in [advisory checks](advisory-checks.md), the Dependencies section in
+[dependency graph](dependency-graph.md).
+
+### The page
+
+- The header says when the collection ran, how long it took and links the run; the time per source is listed by
+  phase; a local run has no link, and without `run.json` there is no such line.
+  `scripts/test_report.py::Report::test_the_header_says_when_the_collection_ran_and_how_long_it_took`
+  `scripts/test_report.py::Report::test_the_time_per_source_is_listed_by_phase`
+  `scripts/test_report.py::Report::test_a_local_run_has_no_link`
+  `scripts/test_report.py::Report::test_without_a_run_record_there_is_no_collection_line`
+- Durations read in seconds under a minute, then minutes and seconds, then hours and minutes.
+  `scripts/test_report.py::Report::test_durations_read_in_seconds_minutes_and_hours`
+- An empty history renders, with 0 sources reporting.
+  `scripts/test_report.py::Report::test_an_empty_history_renders`
+- A field left out reads _not measured_, and 0 stays 0.
+  `scripts/test_report.py::Report::test_an_omitted_field_is_not_measured_and_zero_is_zero`
+- Each artifact of a repository gets its own Overview row and section, and the repository counts once as reporting.
+  `scripts/test_report.py::Report::test_artifacts_are_shown_separately`
+- A package listed by name only is not measured; the packages table has an advisories column only when a package has
+  advisories.
+  `scripts/test_report.py::Report::test_a_package_with_only_its_name_is_not_measured`
+  `scripts/test_report.py::Report::test_package_advisories_get_a_column_when_any_package_has_them`
+- Text from a file cannot break a table: `|` is escaped in `extra` and in gate names, and several gates are listed
+  one per line.
+  `scripts/test_report.py::Report::test_text_from_a_file_cannot_break_a_table`
+- Every valid example renders under its own section.
+  `scripts/test_report.py::Report::test_the_real_examples_render`
+- The Releases section comes after the Overview and before the repository sections.
+  `scripts/test_report.py::Report::test_the_releases_section_comes_after_the_overview_and_before_the_sections`
+- The Overview's date links to the measurement's CI run when it names one. `untested`
+
+### Needs attention
+
+- A source in `sources.toml` that has published nothing is flagged and gets an Overview row saying so.
+  `scripts/test_report.py::Report::test_sources_that_published_nothing_are_flagged_and_listed`
+- Critical or high advisories at measurement are flagged with their scanner; none is not flagged.
+  `scripts/test_report.py::Report::test_critical_or_high_advisories_are_flagged_with_their_scanner`
+  `scripts/test_report.py::Report::test_no_advisories_is_not_flagged`
+- A failed gate and failed tests are flagged.
+  `scripts/test_report.py::Report::test_failed_gates_and_tests_are_flagged`
+- A newest measurement more than 7 days old is flagged.
+  `scripts/test_report.py::Report::test_a_measurement_older_than_a_week_is_flagged`
+- Secrets found are flagged once per repository with the tag, from its newest measurement that counted them; 0 or
+  not counted is not flagged.
+  `scripts/test_report.py::Report::test_secrets_found_are_flagged_once_per_repository_with_the_tag`
+  `scripts/test_report.py::Report::test_one_secret_is_singular`
+  `scripts/test_report.py::Report::test_no_secrets_or_none_counted_is_not_flagged`
+  `scripts/test_report.py::Report::test_the_newest_count_stands_for_the_repository`
+- With nothing to flag the section says "Nothing.".
+  `scripts/test_report.py::Report::test_nothing_to_flag_says_so`
+
+### Releases (ADR-0007)
+
+- Each entry shows its tag, date, age and commits since with their basis; an age of one day is singular; package
+  names with no path are shown beside the count.
+  `scripts/test_report.py::Report::test_the_releases_table_shows_tag_date_age_and_the_commits_with_their_basis`
+  `scripts/test_report.py::Report::test_an_age_of_one_day_is_singular`
+  `scripts/test_report.py::Report::test_a_package_with_no_path_is_shown_beside_the_repository_count`
+- "No release" and "not collected yet" are different rows, and neither is flagged.
+  `scripts/test_report.py::Report::test_no_release_and_not_collected_yet_are_different_rows`
+  `scripts/test_report.py::Report::test_no_release_and_not_collected_are_never_flagged`
+- A latest release more than `release_overdue_days` whole days old is flagged (at 29 days with the default 28, not at
+  28 days 23 hours), per artifact or for the repository; `main` reads the setting from `sources.toml`.
+  `scripts/test_report.py::Report::test_a_release_older_than_the_setting_is_flagged_at_29_days_and_not_at_28`
+  `scripts/test_report.py::Report::test_the_overdue_setting_is_a_parameter`
+  `scripts/test_report.py::Report::test_a_repository_with_only_repository_level_releases_is_still_flagged`
+  `scripts/test_report.py::Report::test_a_pre_split_release_adds_nothing_and_finance_is_flagged_by_its_own_age_only`
+  `scripts/test_report.py::Report::test_main_reads_the_overdue_setting_and_defaults_to_28`
+- Each release in `missing_metrics` is flagged and all are listed in one row; a source with only those is not also
+  "no release".
+  `scripts/test_report.py::Report::test_a_release_without_metrics_json_is_flagged_and_listed_in_one_row`
+  `scripts/test_report.py::Report::test_a_source_with_only_missing_releases_is_not_also_no_release`
+- A status checked more than a day ago says so in every row of its source, the missing row included.
+  `scripts/test_report.py::Report::test_a_status_checked_more_than_a_day_ago_says_so_in_every_row_of_its_source`
+  `scripts/test_report.py::Report::test_the_missing_row_says_when_the_status_is_frozen`
+- `releases.json` is not a measurement for the trends.
+  `scripts/test_report.py::Report::test_releases_json_is_not_a_measurement_for_the_trends`
+
+### Performance (ADR-0010)
+
+- Over the window: the releases, the median lead time over all their commits, and fix releases among the settled
+  ones; a window that started before the first counted release reads "since" that date.
+  `scripts/test_report.py::Performance::test_figures_over_the_window_with_a_median_lead_time_and_fix_releases`
+- Releases before the window are left out, a full window is named "last N days", and a lead time of 48 hours or more
+  reads in days.
+  `scripts/test_report.py::Performance::test_releases_before_the_window_are_left_out_and_a_full_window_is_named`
+- A release younger than the fix window without a next one is not settled; one release has no lead time.
+  `scripts/test_report.py::Performance::test_a_release_younger_than_the_fix_window_without_a_next_one_is_not_settled`
+- `dora_window_days` and `fix_release_days` change the window and the fix releases.
+  `scripts/test_report.py::Performance::test_the_settings_change_the_window_and_the_fix_releases`
+- Each artifact has its own row with its Lighthouse score, _not measured_ without one.
+  `scripts/test_report.py::Performance::test_each_artifact_has_its_own_row_with_its_lighthouse_score`
+- A `deliveries.json` checked more than a day ago is marked.
+  `scripts/test_report.py::Performance::test_a_file_the_collector_has_not_refreshed_is_marked`
+- Without any history the section says so, and nothing in it is flagged.
+  `scripts/test_report.py::Performance::test_without_any_history_the_section_says_so_and_nothing_is_flagged`
+- `main` reads `dora_window_days` and `fix_release_days` from `sources.toml`. `untested`
+
+### Scorecard (ADR-0005)
+
+- Without any result the section says so, and the cell is _not measured_.
+  `scripts/test_report.py::Report::test_without_results_the_section_says_so_and_the_cell_is_not_measured`
+- Checks are compared side by side, an undecided one is "—", and the overall scores are said not to be a ranking.
+  `scripts/test_report.py::Report::test_checks_are_compared_side_by_side_and_an_undecided_one_is_a_dash`
+- Checks that reward a second reviewer are marked not actionable.
+  `scripts/test_report.py::Report::test_checks_that_need_a_second_reviewer_are_marked_not_actionable`
+- The Overview and the section show the overall score with its version, and the section how many checks were decided.
+  `scripts/test_report.py::Report::test_the_overview_and_the_section_show_the_overall_score_and_version`
+- A Scorecard version change between a repository's last two results is noted; the same version is not.
+  `scripts/test_report.py::Report::test_a_version_change_between_the_last_two_results_is_noted`
+  `scripts/test_report.py::Report::test_the_same_version_is_not_noted`
+
+### Trends
+
+- A chart needs two measurements with coverage; with one the repository is named, with none the section says so.
+  `scripts/test_report.py::Report::test_a_trend_needs_two_measurements_with_coverage`
+  `scripts/test_report.py::Report::test_artifacts_are_shown_separately`
+- Coverage is drawn in time order, on an axis from 2 below the lowest to 1 above the highest value, rounded outwards.
+  `scripts/test_report.py::Report::test_a_trend_shows_coverage_in_time_order`
+- Two measurements on one day are labelled with their UTC time.
+  `scripts/test_report.py::Report::test_two_measurements_on_one_day_get_their_time`
+- A chart shows only the newest 30 measurements with coverage. `untested`
+
+## Known gaps (as found on 2026-12-09)
+
+- **The title is still `# System health`**, the repository's name before it became control-tower.
+- **A single gate is shown nowhere but the Overview count.** A section lists the gates only when there are more than
+  one; ADR-0006 says they are collapsed when there is more than one, not that one is hidden.
+- `features.toml` names ADR-0006, 0007, 0010 and 0011 for this feature, not ADR-0005, which the Scorecard section
+  implements.
+- Untested: the Overview's run link, the trend's 30-point cap, and `main` reading the two delivery settings.
+
+## Out of scope
+
+- Fetching or validating anything: the [collector](collector.md) does both.
+- An HTML page or hosting: GitHub renders `REPORT.md` on the `history` branch (ADR-0006).
+- Rating delivery figures against DORA's bands, or ranking repositories by Scorecard's overall score.
+- Trends of anything but coverage.
