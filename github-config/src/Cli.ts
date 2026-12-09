@@ -2,11 +2,12 @@
  * `github-config generate` and `github-config audit`: the shared files, from `Repos.ts` and
  * `Security.ts`.
  *
- * - `generate [--out DIR]` writes jan-ru/.github's files under `DIR/.github/` (default `out`),
- *   to be copied into that repository by a pull request there. Offline.
+ * - `generate [--out DIR]` writes the generated files (jan-ru/.github's SECURITY.md and each
+ *   kept repository's ruleset file) under `DIR/<repository>/` (default `out`), to be copied
+ *   into those repositories by pull requests there. Offline.
  * - `check-live` reads every managed repository's settings, `SECURITY.md` and private
- *   reporting flag, and jan-ru/.github's files, and lists where they differ from `Repos.ts`
- *   and the convention. Read-only; needs `GITHUB_TOKEN`. Exit 3 when it finds something.
+ *   reporting flag, each repository's ruleset `main`, and every generated file, and lists
+ *   where they differ from `Repos.ts` and the convention. Read-only; needs `GITHUB_TOKEN`. Exit 3 when it finds something.
  *   A settings difference is what the next `pnpm deploy` would change.
  * - `matrix [--config]` prints the managed repositories as rows and their settings as
  *   columns, live from GitHub, marking each value `Repos.ts` would change. Read-only; needs
@@ -19,24 +20,28 @@ import { Command, Flag } from "effect/cli"
 import { GitHub, type GitHubError } from "./GitHub.ts"
 import { DOT_GITHUB, managed, OWNER } from "./Repos.ts"
 import * as Matrix from "./Matrix.ts"
+import * as Rulesets from "./Rulesets.ts"
 import * as Security from "./Security.ts"
 import * as Settings from "./Settings.ts"
 
-/** The files jan-ru/.github holds, by path in that repository. */
-export const dotGithubFiles = (owner: string): ReadonlyArray<readonly [path: string, text: string]> => [
-  ["SECURITY.md", Security.accountDefault(owner)]
+/** Every file `generate` writes, as (repository, path in it, text). */
+export const generatedFiles = (owner: string): ReadonlyArray<readonly [repo: string, path: string, text: string]> => [
+  [DOT_GITHUB, "SECURITY.md", Security.accountDefault(owner)],
+  ...managed
+    .filter((repo) => repo.rulesetFile)
+    .map((repo) => [repo.name, Rulesets.RULESET_FILE, Rulesets.render(Rulesets.declared(repo))] as const)
 ]
 
 export const CHECKS_FAILED = 3
 
 const generate = Command.make("generate", {
-  out: Flag.String("out").pipe(Flag.withDescription("Where to write; files go under OUT/.github/."), Flag.withDefault("out"))
+  out: Flag.String("out").pipe(Flag.withDescription("Where to write; each file goes under OUT/<repository>/."), Flag.withDefault("out"))
 }, ({ out }) =>
   Effect.gen(function*() {
     const fs = yield* FileSystem.FileSystem
     const path = yield* Path.Path
-    for (const [file, text] of dotGithubFiles(OWNER)) {
-      const target = path.join(out, DOT_GITHUB, file)
+    for (const [repo, file, text] of generatedFiles(OWNER)) {
+      const target = path.join(out, repo, file)
       yield* fs.makeDirectory(path.dirname(target), { recursive: true })
       yield* fs.writeFileString(target, text)
       yield* Console.log(`wrote ${target}`)
@@ -55,14 +60,13 @@ const observe = Effect.gen(function*() {
     }), { concurrency: 4 })
 })
 
-/** jan-ru/.github's files that differ from what `generate` writes. */
+/** The generated files that differ from what `generate` writes, in their repositories. */
 const drift = Effect.gen(function*() {
   const github = yield* GitHub
   const findings: Array<Security.Finding> = []
-  for (const [file, text] of dotGithubFiles(OWNER)) {
-    const live = yield* github.file(DOT_GITHUB, file)
-    if (live !== text) {
-      findings.push({ repository: DOT_GITHUB, problem: `${file} differs from what generate writes` })
+  for (const [repo, file, text] of generatedFiles(OWNER)) {
+    if ((yield* github.file(repo, file)) !== text) {
+      findings.push({ repository: repo, problem: `${file} differs from what generate writes` })
     }
   }
   return findings
@@ -80,11 +84,27 @@ const settingsDrift = Effect.gen(function*() {
   return found.flat()
 })
 
+/** Each managed repository whose ruleset `main` differs from the one ADR-0020 declares. */
+const rulesetDrift = Effect.gen(function*() {
+  const github = yield* GitHub
+  const found = yield* Effect.forEach(managed, (repo) =>
+    github.ruleset(repo.name, Rulesets.RULESET).pipe(
+      Effect.map((live) =>
+        Rulesets.differences(Rulesets.declared(repo), live).map((d) => ({
+          repository: repo.name,
+          problem: `ruleset ${Rulesets.RULESET}: ${d}`
+        }))
+      )
+    ), { concurrency: 4 })
+  return found.flat()
+})
+
 /** The findings of `check-live`, without printing them. */
 export const findings = Effect.gen(function*() {
   const observed = yield* observe
   return [
     ...(yield* settingsDrift),
+    ...(yield* rulesetDrift),
     ...observed.flatMap((repo) => Security.audit(OWNER, repo)),
     ...(yield* drift)
   ]
