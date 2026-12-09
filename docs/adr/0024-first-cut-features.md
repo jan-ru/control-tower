@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-09
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0024: A feature may be marked a first cut, which has no spec by design and is not a gap
 
 - **Proposed:** 2026-12-09, after the browser showed 44 of finance-tools' features in red as "no spec".
+- **Accepted:** 2026-12-09, by the maintainer.
 - **Component:** [`scripts/features.py`](../../scripts/features.py), [`scripts/index.py`](../../scripts/index.py),
   `ct` ([`scripts/ct.py`](../../scripts/ct.py)), [`browser/`](../../browser/index.html); specs:
   [feature registry](../specs/feature-registry.md), [index](../specs/index.md), [ct](../specs/ct.md),
