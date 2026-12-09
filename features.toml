@@ -68,3 +68,9 @@ id = "ct"
 name = "ct: the index from the command line"   # #42
 spec = "docs/specs/ct.md"
 code = ["scripts/ct.py", "scripts/test_ct.py"]
+
+[[feature]]
+id = "browser"
+name = "The index in a static page"   # #42
+spec = "docs/specs/browser.md"
+code = ["browser/**", "scripts/test_browser.py", "scripts/ct.py"]

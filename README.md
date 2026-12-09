@@ -2,7 +2,7 @@
 
 [![Validate](https://github.com/jan-ru/control-tower/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/jan-ru/control-tower/actions/workflows/validate.yml)
 [![Metrics format](https://img.shields.io/badge/metrics%20format-v1-blue)](schema/metrics.v1.schema.json)
-[![ADRs](https://img.shields.io/badge/ADRs-20-lightgrey)](docs/adr/README.md)
+[![ADRs](https://img.shields.io/badge/ADRs-21-lightgrey)](docs/adr/README.md)
 
 Cross-repo quality, security and performance indicators for the maintainer's repositories. Each repository keeps its
 own gates; this one defines a common metrics format, collects what the repositories publish, and shows it in one place
@@ -54,6 +54,7 @@ The collector and the history follow [ADR-0002](docs/adr/0002-pull-metrics-do-no
 | [`features.toml`](features.toml), [`scripts/features.py`](scripts/features.py) | The features: each owns its files, and its spec's statements cite the tests that prove them; a file no feature owns fails CI ([ADR-0016](docs/adr/0016-feature-registry.md)); [spec](docs/specs/feature-registry.md) |
 | [`scripts/index.py`](scripts/index.py) | One index of every repository read for the dependency graph: workspaces, packages, modules, features, spec statements and tests, with metrics such as features without a spec and tests no spec cites, stored as `index.json` on `history` ([ADR-0017](docs/adr/0017-cross-repo-index.md)); [spec](docs/specs/index.md) |
 | [`scripts/ct.py`](scripts/ct.py) | `ct`, the index from the command line, as text or `--json` for agents: `ct show finance-tools/fintran --specs`, `ct gaps`, `ct find camt053` ([ADR-0018](docs/adr/0018-ct-cli.md)); [spec](docs/specs/ct.md) |
+| [`browser/`](browser/index.html) | The index in a static page: the views of `ct`, ported to JavaScript and tested against it, with links and red on what is missing; open `browser/index.html` from a checkout ([ADR-0021](docs/adr/0021-static-browser.md)); [spec](docs/specs/browser.md) |
 | [`docs/adr/`](docs/adr/README.md) | The design decisions |
 | [`github-config/`](github-config/README.md) | The repositories' settings and shared files as code: TypeScript, Effect and Alchemy, its own pnpm package ([ADR-0012](docs/adr/0012-github-config-as-code.md)) |
 
@@ -70,6 +71,7 @@ python3 scripts/dependencies.py                  # ./history/dependencies.json, 
 python3 scripts/index.py history                 # ./history/index.json, the cross-repo index, with your gh login
 python3 scripts/report.py                        # ./history/REPORT.md from that collection
 python3 scripts/ct.py gaps                       # read index.json (from history, or --index ./history/index.json)
+python3 -m http.server -d browser                # the browser at localhost:8000 (?index=<url> for another index)
 ```
 
 ## Status
