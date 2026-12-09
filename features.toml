@@ -9,6 +9,7 @@ ignore = ["README.md", "SECURITY.md", "docs/**", ".gitignore"]
 [[feature]]
 id = "metrics-format"
 name = "The metrics format, version 1, and its examples"
+spec = "docs/specs/metrics-format.md"
 adrs = ["docs/adr/0003-metrics-format-v1.md", "docs/adr/0004-artifact-and-packages.md",
         "docs/adr/0005-openssf-scorecard.md", "docs/adr/0009-scorecard-cli-in-the-release-run.md",
         "docs/adr/0011-secret-scanning.md"]
@@ -48,6 +49,7 @@ code = ["scripts/dependencies.py", "scripts/test_dependencies.py", "dependencies
 [[feature]]
 id = "report"
 name = "REPORT.md, rendered from what is stored"
+spec = "docs/specs/report.md"
 adrs = ["docs/adr/0006-markdown-report.md", "docs/adr/0007-release-status.md", "docs/adr/0010-delivery-performance.md",
         "docs/adr/0011-secret-scanning.md"]
 code = ["scripts/report.py", "scripts/test_report.py"]
@@ -55,6 +57,7 @@ code = ["scripts/report.py", "scripts/test_report.py"]
 [[feature]]
 id = "self-metrics"
 name = "control-tower's own metrics.json"
+spec = "docs/specs/self-metrics.md"
 adrs = ["docs/adr/0003-metrics-format-v1.md"]
 code = ["scripts/self_metrics.py", "scripts/test_self_metrics.py", "scripts/unittest_json.py",
         ".github/workflows/metrics.yml"]
@@ -62,6 +65,7 @@ code = ["scripts/self_metrics.py", "scripts/test_self_metrics.py", "scripts/unit
 [[feature]]
 id = "github-config"
 name = "The repositories' settings and shared files as code"
+spec = "docs/specs/github-config.md"
 adrs = ["docs/adr/0012-github-config-as-code.md", "docs/adr/0020-one-ruleset-on-every-default-branch.md"]
 code = ["github-config/**", ".github/workflows/github-config.yml"]
 

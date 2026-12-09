@@ -88,18 +88,26 @@ The repositories page says how many changes there are since the version this bro
   `scripts/test_browser.py::Page::test_every_text_from_the_index_is_escaped`
 - The changes page names the earlier version by its commit, linked to it on GitHub, and the shown one the same when
   GitHub's list holds it (else "the index shown"); each with when it was generated. It says why the earlier one was
-  chosen: asked for, last seen, "the newest earlier version that differs", or "the oldest of the last 3 earlier
-  versions; none of them differs". What the shown index has links to its page: a feature added or that gained or lost its spec, a statement's
-  spec, a decision record added or changing status, a repository added or changed. What only the earlier index had
-  (a feature, statement or record removed, a repository removed) is plain text, with a link to its file on GitHub at
-  the earlier index's commit; an added statement links to its file at the shown index's commit.
+  chosen: asked for, last seen, "the newest earlier version that differs", or "the oldest of the last N earlier
+  versions; none of them differs", N the number it tried, at most 3 ("the only earlier version, which does not differ"
+  when it tried one). What the shown index has links to its page: a feature added or that gained or lost its spec, a
+  statement's spec, a decision record added or changing status, a repository added or changed. What only the earlier
+  index had (a feature, statement or record removed, a repository removed) is plain text, with a link to its file on
+  GitHub at the earlier index's commit; an added statement links to its file at the shown index's commit.
   `scripts/test_browser.py::Page::test_the_changes_page_names_both_versions_and_links_what_each_change_names`
+  `scripts/test_browser.py::Page::test_an_empty_comparison_and_an_unread_repository_say_so_and_a_repository_narrows_it`
+- Each changed repository's section opens with its changes counted by kind (features, statements, decisions,
+  metrics), kinds with none left out; a repository added or removed is reported alone, without counts. The
+  statements of a spec only one index has fold under one line, "new spec <path>: N statements added" or "removed
+  spec <path>: N statements removed", that opens to list them; a spec on both sides lists its statements.
+  `scripts/test_browser.py::Page::test_a_new_or_removed_spec_folds_its_statements_and_each_repository_counts_its_changes`
 - A comparison without changes says "Nothing changed", a repository read in only one of the two says what was not
   compared, and `#/changes/<repo>` keeps one repository, a name in neither showing the near matches.
   `scripts/test_browser.py::Page::test_an_empty_comparison_and_an_unread_repository_say_so_and_a_repository_narrows_it`
 - `#/changes` shows that it is loading the earlier index until it is in, never another page; the repositories page
-  holds the place of its "N changes since your last visit" line, a link to `#/changes?since=<that version>`; the
-  header links to `#/changes`.
+  holds the place of its "N changes since your last visit" line, a link to `#/changes?since=<that version>`, which
+  reads "the index's metrics changed since your last visit" when only the index's own metrics changed and is empty
+  when nothing did; the header links to `#/changes`.
   `scripts/test_browser.py::Page::test_the_changes_route_waits_for_the_earlier_index_and_the_repositories_page_holds_the_visit_line`
 - Every text on the changes page is escaped, from either index and from GitHub's list.
   `scripts/test_browser.py::Page::test_every_text_on_the_changes_page_is_escaped`

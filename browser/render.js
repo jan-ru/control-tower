@@ -326,6 +326,13 @@
     search: "the newest earlier version that differs",
     "search-none": `the oldest of the last ${ctHistory.SEARCH_LIMIT} earlier versions; none of them differs` };
 
+  /** Why the earlier version was chosen; a search that tried fewer versions than its limit says how many it tried. */
+  const reasonText = ({ reason, tried = ctHistory.SEARCH_LIMIT }) => {
+    if (reason !== "search-none") return REASONS[reason] ?? reason;
+    return tried === 1 ? "the only earlier version, which does not differ"
+      : `the oldest of the last ${tried} earlier versions; none of them differs`;
+  };
+
   const code7 = (sha) => `<code>${escape((sha ?? "none").slice(0, 7))}</code>`;
 
   /** A version of the index: its commit, linked on GitHub, and when it was generated; the shown one may have none. */
@@ -340,6 +347,41 @@
    * A repository's changes as list items. What the shown index has links to its page; what only the earlier one had
    * is plain text with a link to its file on GitHub at the earlier index's commit.
    */
+  const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+  /** The spec paths a repository has in an index. */
+  const specPaths = (index, repo) => new Set((index.repos[repo]?.specs ?? []).map((spec) => spec.path));
+
+  /**
+   * Statements as list items, those of a spec the other index lacks folded under one line per spec: a new spec's
+   * hundred statements are one line to open, not a hundred to scroll (ADR-0023). A spec on both sides stays listed.
+   */
+  const folded = (statements, otherSide, item, summary) => {
+    const lone = new Map();
+    const kept = [];
+    for (const x of statements) {
+      if (otherSide.has(x.spec)) kept.push(item(x));
+      else lone.set(x.spec, [...(lone.get(x.spec) ?? []), x]);
+    }
+    return [...[...lone].map(([path, xs]) => `<details><summary>${summary(path, xs.length)}</summary>` +
+      `${list(xs.map(item))}</details>`), ...kept];
+  };
+
+  /** One repository's changes counted by kind, kinds with none left out; a repository added or removed has none. */
+  const changeCounts = (r) => {
+    const kinds = [
+      ["features", r.features, [["added", "added"], ["removed", "removed"], ["spec_gained", "gained a spec"],
+        ["spec_lost", "lost a spec"]]],
+      ["statements", r.statements, [["added", "added"], ["removed", "removed"], ["now_tested", "now tested"],
+        ["now_untested", "now untested"]]],
+      ["decisions", r.adrs, [["added", "added"], ["removed", "removed"], ["status", "changed status"]]],
+      ["metrics", { changed: Object.keys(r.metrics) }, [["changed", "changed"]]]];
+    const parts = kinds.map(([name, part, labels]) => [name, part ? labels.filter(([key]) => part[key].length)
+      .map(([key, label]) => `${part[key].length} ${label}`) : []])
+      .filter(([, counts]) => counts.length).map(([name, counts]) => `${name}: ${counts.join(", ")}`);
+    return parts.length ? `<p class="nav">${escape(parts.join(" · "))}</p>` : "";
+  };
+
   const changeItems = (older, newer, r) => {
     const { repo, features: f, statements: s, adrs: a } = r;
     const said = (x) => escape(ct.statementText(x));
@@ -355,9 +397,13 @@
           github(older, repo, x.spec)));
     }
     if (s) {
-      items.push(...s.added.map((x) => `added statement ${at(x)} ${said(x)} ${github(newer, repo, x.spec, x.line)}`),
-        ...s.removed.map((x) => `removed statement ${escape(`${x.spec}:${x.line}`)} ${said(x)} ` +
-          github(older, repo, x.spec, x.line)),
+      const added = (x) => `added statement ${at(x)} ${said(x)} ${github(newer, repo, x.spec, x.line)}`;
+      const removed = (x) => `removed statement ${escape(`${x.spec}:${x.line}`)} ${said(x)} ` +
+        github(older, repo, x.spec, x.line);
+      items.push(...folded(s.added, specPaths(older, repo), added, (path, n) =>
+          `new spec ${show(`${repo}/${path}`, path)}: ${plural(n, "statement")} added`),
+        ...folded(s.removed, specPaths(newer, repo), removed, (path, n) =>
+          `removed spec ${escape(path)}: ${plural(n, "statement")} removed`),
         ...s.now_tested.map((x) => `now tested ${at(x)} ${said(x)}`),
         ...s.now_untested.map((x) => `<span class="gap">now untested</span> ${at(x)} ${said(x)}`));
     }
@@ -391,9 +437,10 @@
       throw error;
     }
     const sections = view.repos.map((r) => `<section><h2>${r.status === "removed" ? escape(r.repo) : show(r.repo)} ` +
-      `<span class="line">${escape(r.status)}</span></h2>${list(changeItems(older, newer, r))}</section>`);
+      `<span class="line">${escape(r.status)}</span></h2>${changeCounts(r)}` +
+      `${list(changeItems(older, newer, r))}</section>`);
     const metrics = metricItems(view.metrics);
-    const reason = REASONS[meta.base.reason] ?? meta.base.reason;
+    const reason = reasonText(meta.base);
     return `<h1>Changes${route.arg ? ` in ${escape(route.arg)}` : ""}</h1>` +
       `<p>From ${versionLabel(meta.base.sha, view.old.generated_at)} (${escape(reason)}) to ` +
       `${versionLabel(meta.current, view.new.generated_at)}: ${view.count} change${view.count === 1 ? "" : "s"}.</p>` +
@@ -404,9 +451,16 @@
   /** The changes page while the earlier index loads, or when it cannot be found or read. */
   const changesNote = (text, cls = "none") => `<h1>Changes</h1><p class="${escape(cls)}">${escape(text)}</p>`;
 
-  /** The repositories page's line: how much changed since the version this browser last showed (ADR-0023 point 4). */
-  const sinceVisit = (count, sha) =>
-    link("changes", "", `${count} change${count === 1 ? "" : "s"} since your last visit`, { since: sha });
+  /**
+   * The repositories page's line: how much changed since the version this browser last showed (ADR-0023 point 4).
+   * `metrics` counts the index's own metrics that changed, which `count` leaves out: when only they moved, the line
+   * says so, as the changes page does; when nothing moved, there is no line.
+   */
+  const sinceVisit = (count, sha, metrics = 0) => {
+    if (!count && !metrics) return "";
+    const text = count ? `${count} change${count === 1 ? "" : "s"}` : "the index's metrics changed";
+    return link("changes", "", `${text} since your last visit`, { since: sha });
+  };
 
   /** The HTML of a route over an index. */
   const page = (index, route) => {
