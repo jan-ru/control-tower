@@ -1,0 +1,97 @@
+name: Effect collector
+
+# The Effect-TS port of scripts/collect.py (docs/adr/0025-effect-collector-beside-python.md), checked beside the Python
+# collector until the maintainer chooses one. `check` type-checks and tests collector-effect/, then runs the parity
+# scenarios: edge cases from scripts/test_collect.py through both collectors, which must write the same files, summary
+# and exit code. `benchmark` runs both against the real repositories and OSV on a copy of the history branch: once to
+# compare their files, then timed with hyperfine. It reads the other repositories with METRICS_READ_TOKEN, as
+# collect.yml does, so it runs only for branches of this repository and when started by hand.
+on:
+  pull_request:
+    paths:
+      - "collector-effect/**"
+      - "scripts/collect.py"
+      - "scripts/test_collect.py"
+      - "schema/**"
+      - ".github/workflows/collector-effect.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: collector-effect-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CHECK: pipx run check-jsonschema==0.40.0
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      # Python 3.14, the floor for every repository: not the runner's default python3.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      # Corepack, bundled with Node 22, runs the pnpm that package.json's packageManager pins.
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+        working-directory: collector-effect
+      - run: pnpm check
+        working-directory: collector-effect
+      - name: Parity scenarios (collect.py and the Effect collector must agree)
+        run: python3 collector-effect/parity/test_scenarios.py -v
+
+  benchmark:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+        working-directory: collector-effect
+      - name: Check out the history branch
+        run: |
+          git fetch --depth=1 origin history
+          git worktree add --detach history FETCH_HEAD
+      - run: sudo apt-get install -y --no-install-recommends hyperfine
+      # check-jsonschema installed once, so neither collector's time includes pipx fetching it.
+      - run: pipx install check-jsonschema==0.40.0
+      - name: Same files from both against the real services
+        env:
+          GH_TOKEN: ${{ secrets.METRICS_READ_TOKEN }}
+          CHECK: check-jsonschema
+        run: python3 collector-effect/parity/parity.py live --history history | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Time both (hyperfine, a fresh copy of the history before each run)
+        env:
+          GH_TOKEN: ${{ secrets.METRICS_READ_TOKEN }}
+          CHECK: check-jsonschema
+        run: |
+          # A run exits 1 when a source fails; that is a result here, not a reason to stop timing (-i).
+          hyperfine --warmup 1 --runs 5 -i \
+            --prepare 'rm -rf /tmp/h && cp -r history /tmp/h && rm -f /tmp/h/.git' \
+            --export-markdown /tmp/bench.md --export-json /tmp/bench.json \
+            -n 'collect.py' 'python3 scripts/collect.py /tmp/h' \
+            -n 'Effect collector' 'node collector-effect/src/bin.ts /tmp/h'
+          { echo "### Collector benchmark (live GitHub and OSV, history branch)"; echo; cat /tmp/bench.md; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: collector-benchmark
+          path: /tmp/bench.json

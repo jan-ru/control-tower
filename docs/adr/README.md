@@ -30,3 +30,4 @@ lists every ADR with the same status as its file.
 | ADR-0022 | The index lists each repository's decision records, and a feature names the ones that shaped it | Accepted | [0022-decisions-in-the-index.md](0022-decisions-in-the-index.md) |
 | ADR-0023 | `ct` and the browser show what changed between two versions of the index, by meaning | Accepted | [0023-changes-between-two-indexes.md](0023-changes-between-two-indexes.md) |
 | ADR-0024 | A feature may be marked a first cut, which has no spec by design and is not a gap | Proposed | [0024-first-cut-features.md](0024-first-cut-features.md) |
+| ADR-0025 | Build an Effect-TS collector beside `collect.py`, prove it writes the same files, and choose one by measurement | Proposed | [0025-effect-collector-beside-python.md](0025-effect-collector-beside-python.md) |

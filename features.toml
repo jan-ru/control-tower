@@ -24,6 +24,13 @@ code = ["scripts/collect.py", "scripts/test_collect.py", "scripts/test_collect_i
         ".github/workflows/collect.yml"]
 
 [[feature]]
+id = "collector-effect"
+name = "The collector ported to Effect-TS, beside the Python one, for a measured choice"
+spec = "docs/specs/collector-effect.md"
+adrs = ["docs/adr/0025-effect-collector-beside-python.md"]
+code = ["collector-effect/**", ".github/workflows/collector-effect.yml"]
+
+[[feature]]
 id = "advisory-checks"
 name = "Each latest release's advisories, looked up in OSV"
 spec = "docs/specs/advisory-checks.md"
