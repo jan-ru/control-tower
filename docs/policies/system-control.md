@@ -1,6 +1,6 @@
 # System Control Policy
 
-- **Status:** Draft, version 0.4, 2026-12-09
+- **Status:** Draft, version 0.5, 2026-12-09
 - **Owner:** the maintainer of the repositories in scope (the owner)
 - **Approved:** not yet
 - **Related:**
@@ -8,6 +8,8 @@
   - [Information Protection Policy](information-protection.md)
   - [Delegation schedule](delegations.md)
   - [Infrastructure not yet in code](infrastructure-not-in-code.md)
+  - Procedures: [Change](../procedures/change.md), [Weekly review](../procedures/weekly-review.md),
+    [Incident](../procedures/incident.md)
   - [ADR-0001](../adr/0001-observe-centrally-gate-locally.md) (observe centrally, gate in each repository)
 
 ## 1. Purpose
