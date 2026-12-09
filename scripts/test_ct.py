@@ -57,9 +57,10 @@ INDEX = {
     },
 }
 
-#: The same index with only the uncited tests listed: the smaller format #42 may choose.
+#: The same index in version 2's shape: only the uncited tests, by file (ADR-0019).
 SMALL = json.loads(json.dumps(INDEX))
-SMALL["repos"]["jan-ru/demo"]["tests"] = [{"id": T_FREE, "cited": False}]
+del SMALL["repos"]["jan-ru/demo"]["tests"]
+SMALL["repos"]["jan-ru/demo"]["uncited_tests"] = {"pkgs/a/tests/test_parse.py": ["test_nobody_cites_this"]}
 
 
 def show(ref: str, index: dict = INDEX, **flags) -> dict:
@@ -152,7 +153,7 @@ class Show(unittest.TestCase):
                          [{"spec": "docs/parser.md", "line": 5, "text": f"A line is read. `{T_PARSE}`"}])
         self.assertEqual(show(f"jan-ru/demo/{T_FREE}")["cited_by"], [])
 
-    def test_the_answers_are_the_same_when_the_index_lists_only_uncited_tests(self):
+    def test_the_answers_are_the_same_from_an_index_listing_every_test_or_only_the_uncited_ones_by_file(self):
         for ref, flags in [("jan-ru/demo/pkgs/a", {"with_tests": True}), ("jan-ru/demo#parser", {"with_tests": True}),
                            (f"jan-ru/demo/{T_PARSE}", {}), ("jan-ru/demo/pkgs/a/tests/test_parse.py", {})]:
             with self.subTest(ref=ref):

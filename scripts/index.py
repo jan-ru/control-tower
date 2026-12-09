@@ -45,7 +45,7 @@ from collect import gh
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = "index.json"
-VERSION = 1
+VERSION = 2
 
 #: Files that are source code, so modules. Tests are listed as tests, not modules.
 SOURCE = {".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts", ".svelte", ".vue", ".rs", ".go",
@@ -231,6 +231,19 @@ def normalize(citation: str) -> str:
     return "::".join([file, *(n.split("[", 1)[0] for n in rest.split("::"))])
 
 
+def uncited_tests(found: Iterable[str], cited: set[str]) -> dict[str, list[str]]:
+    """The tests no statement cites, by file: `{"path/test_x.py": ["TestY::test_z", ...]}` (ADR-0019).
+
+    A cited test is not listed: the statement that cites it names it. Grouping by file writes each path once.
+    """
+    result: dict[str, list[str]] = {}
+    for test in found:
+        if test not in cited:
+            file, _, names = test.partition("::")
+            result.setdefault(file, []).append(names)
+    return result
+
+
 # --- one repository -------------------------------------------------------------------------------------------------
 
 
@@ -263,7 +276,9 @@ def spec_entries(root: Path, registry: Sequence[fx.Feature]) -> list[dict]:
     return result
 
 
-def metrics(entry: dict) -> dict:
+def metrics(entry: dict, found: Sequence[str]) -> dict:
+    """The counts of one repository; *found* is every test id in it, cited or not."""
+    cited = {normalize(t) for spec in entry["specs"] for s in spec["statements"] for t in s["tests"]}
     statements = [s for spec in entry["specs"] for s in spec["statements"]]
     return {
         "features": len(entry["features"]),
@@ -273,9 +288,9 @@ def metrics(entry: dict) -> dict:
         "statements": len(statements),
         "statements_citing_tests": sum(1 for s in statements if s["tests"]),
         "statements_untested": sum(1 for s in statements if not s["tests"]),
-        "tests": len(entry["tests"]),
-        "tests_cited": sum(1 for t in entry["tests"] if t["cited"]),
-        "tests_uncited": sum(1 for t in entry["tests"] if not t["cited"]),
+        "tests": len(found),
+        "tests_cited": sum(1 for t in found if t in cited),
+        "tests_uncited": sum(1 for t in found if t not in cited),
     }
 
 
@@ -296,6 +311,7 @@ def index_repo(root: Path, files: Sequence[str]) -> dict:
             owners.setdefault(path, []).append(fid)
     specs = spec_entries(root, registry)
     cited = {normalize(t) for spec in specs for s in spec["statements"] for t in s["tests"]}
+    found = tests(root, files)
     entry = {
         "registry": text is not None,
         "check_errors": checked.errors,
@@ -305,9 +321,9 @@ def index_repo(root: Path, files: Sequence[str]) -> dict:
                     for p in files if PurePosixPath(p).suffix in SOURCE and not is_test_file(p)],
         "features": feature_entries,
         "specs": specs,
-        "tests": [{"id": t, "cited": t in cited} for t in tests(root, files)],
+        "uncited_tests": uncited_tests(found, cited),
     }
-    entry["metrics"] = metrics(entry)
+    entry["metrics"] = metrics(entry, found)
     return entry
 
 
