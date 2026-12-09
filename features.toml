@@ -62,3 +62,9 @@ id = "index"
 name = "One index of every repository's structure, features, specs and tests"   # #42
 spec = "docs/specs/index.md"
 code = ["scripts/index.py", "scripts/test_index.py", "scripts/features.py", ".github/workflows/collect.yml"]
+
+[[feature]]
+id = "ct"
+name = "ct: the index from the command line"   # #42
+spec = "docs/specs/ct.md"
+code = ["scripts/ct.py", "scripts/test_ct.py"]
