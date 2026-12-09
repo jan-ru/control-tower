@@ -71,7 +71,7 @@ export const managed: ReadonlyArray<Settings> = [
     homepage: "https://jan-ru.github.io/businessglossary/",
     defaultBranch: "main",
     deleteBranchOnMerge: true,
-    requiredChecks: ["test (3.13)", "test (3.14)", "test (3.15)", "secrets"]
+    requiredChecks: ["test (3.14)", "test (3.15)", "secrets"]
   },
   {
     name: "phd-research",

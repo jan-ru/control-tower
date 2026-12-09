@@ -79,7 +79,7 @@ Add `requiredChecks` to every entry of `managed`, and `rulesetFile: true` to two
 | `a-bos-effect` | `requiredChecks: ["check"]` |
 | `my-svelte-app` | `requiredChecks: ["test"]` |
 | `.github` | `requiredChecks: ["test", "actionlint"]` |
-| `businessglossary` | `requiredChecks: ["test (3.13)", "test (3.14)", "test (3.15)", "secrets"]` |
+| `businessglossary` | `requiredChecks: ["test (3.14)", "test (3.15)", "secrets"]` |
 | `phd-research` | `requiredChecks: []` |
 | `finance-tools` | `requiredChecks: ["QA gate", "Repo guards gate", "Quality checks gate"], rulesetFile: true` |
 | `cap-tools` | `requiredChecks: ["Maintainability Index", "ESLint", "TypeScript build (duck_ui5)", "TypeScript build (archi_bpmn)", "TypeScript build (cap_aas)", "TypeScript build (cap_oclif_keycloack)", "Tests (cap_aas)", "Data checks (cap_cds_fiori)", "Features", "Quality docs", "Tests (confluence_structure)", "Tests (analytics-core)", "wdi5 UI tests (cap_cds_fiori)", "Secrets (gitleaks)"], rulesetFile: true` |
