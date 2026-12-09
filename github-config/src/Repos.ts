@@ -83,7 +83,7 @@ export const managed: ReadonlyArray<Settings> = [
   },
   {
     name: "control-tower",
-    visibility: "private",
+    visibility: "public",
     description:
       "Cross-repo quality, security and performance indicators: one metrics format, collected centrally; gates stay in each repo",
     defaultBranch: "main",
