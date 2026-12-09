@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-09
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
@@ -7,6 +7,7 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 
 - **Proposed:** 2026-12-09, after the `ruleset` column in `pnpm matrix` (#55) showed four default branches without
   one.
+- **Accepted:** 2026-12-09, by the maintainer, in #57.
 - **Component:** [`github-config/`](../../github-config/README.md): `Repos.ts`, a new `Rulesets.ts`, `alchemy.run.ts`,
   `check-live`, `matrix` and `generate`
 - **Extends:** [ADR-0012](0012-github-config-as-code.md), whose consequences left rulesets "not adopted yet".
