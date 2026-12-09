@@ -1,18 +1,18 @@
 # System health
 
-Generated 2026-12-09 09:26 UTC · 5 of 5 sources reporting · format [v1](https://github.com/jan-ru/control-tower/blob/main/schema/metrics.v1.schema.json)
+Generated 2026-12-09 09:50 UTC · 5 of 5 sources reporting · format [v1](https://github.com/jan-ru/control-tower/blob/main/schema/metrics.v1.schema.json)
 
-Collected 2026-12-09 09:24:14 UTC in 26.0 s ([run](https://github.com/jan-ru/control-tower/actions/runs/48270330189))
+Collected 2026-12-09 09:48:46 UTC in 22.9 s ([run](https://github.com/jan-ru/control-tower/actions/runs/48274579146))
 
 <details><summary>Collection time per source</summary>
 
 | Source | Metrics | Releases and advisories | Total |
 |---|---|---|---|
-| cap-tools | 2.2 s | 7.0 s | 9.2 s |
-| finance-tools | 2.3 s | 20.9 s | 23.2 s |
-| my-svelte-app | 2.2 s | 2.9 s | 5.0 s |
-| businessglossary | 2.2 s | 2.1 s | 4.3 s |
-| control-tower | 1.8 s | 0.6 s | 2.4 s |
+| cap-tools | 2.1 s | 3.1 s | 5.2 s |
+| finance-tools | 2.4 s | 16.7 s | 19.1 s |
+| my-svelte-app | 2.2 s | 2.4 s | 4.5 s |
+| businessglossary | 2.0 s | 1.6 s | 3.5 s |
+| control-tower | 2.0 s | 0.6 s | 2.6 s |
 
 </details>
 
@@ -85,7 +85,7 @@ flowchart LR
 | cap-tools | [2026.12.08](https://github.com/jan-ru/cap-tools/releases/tag/2026.12.08) | 2026-12-09 | 0 days | 2 <sub>whole repository</sub> |
 | finance-tools · education | [edu-2026.12.06](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.12.06) | 2026-12-06 | 2 days | 4 <sub>in its packages</sub> |
 | finance-tools · finance | [2026.12.06](https://github.com/jan-ru/finance-tools/releases/tag/2026.12.06) | 2026-12-06 | 2 days | 12 <sub>in its packages</sub> |
-| my-svelte-app | [2026.12.09](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.12.09) | 2026-12-09 | 0 days | 1 <sub>whole repository</sub> |
+| my-svelte-app | [2026.12.09](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.12.09) | 2026-12-09 | 0 days | 3 <sub>whole repository</sub> |
 | businessglossary | [v0.1.3](https://github.com/jan-ru/businessglossary/releases/tag/v0.1.3) | 2026-12-07 | 1 day | 18 <sub>whole repository</sub> |
 | control-tower | _no release_ | | | |
 
