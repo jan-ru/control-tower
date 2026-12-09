@@ -22,8 +22,8 @@ BROWSER = Path(__file__).resolve().parent.parent / "browser"
 HARNESS = """
 const fs = require("fs");
 const path = require("path");
-for (const name of ["ct.js", "render.js"]) require(path.join(process.argv[1], name));
-const { ct, ctRender } = globalThis;
+for (const name of ["ct.js", "history.js", "render.js"]) require(path.join(process.argv[1], name));
+const { ct, ctHistory, ctRender } = globalThis;
 const { index, calls } = JSON.parse(fs.readFileSync(0, "utf8"));
 const answer = ([what, ...args]) => {
   try {
@@ -35,6 +35,10 @@ const answer = ([what, ...args]) => {
       case "find": return ct.findView(index, args[0], args[1], args[2]);
       case "adrs": return ct.adrsView(index, args[0], args[1]);
       case "changes": return ct.changesView(args[0], args[1], args[2]);
+      case "chooseBase": return ctHistory.chooseBase(args[0], args[1]);
+      case "versionOf": return ctHistory.versionOf(args[0], args[1]);
+      case "urls": return { commits: ctHistory.COMMITS_URL, index: ctHistory.indexAt(args[0]),
+        commit: ctHistory.commitUrl(args[0]) };
       case "page": return ctRender.page(index, ctRender.parseRoute(args[0]));
       case "statement": return ct.statementText(args[0]);
       case "href": return ctRender.href(...args);
@@ -85,6 +89,25 @@ def python(call) -> dict:
         return call()
     except ct.NotFound as missing:
         return {"error": str(missing), "candidates": missing.candidates}
+
+
+def commit(sha: str, date: str) -> dict:
+    """One entry of GitHub's list of commits, as much of it as the browser reads."""
+    return {"sha": sha, "commit": {"committer": {"date": date}}}
+
+
+SHA_C, SHA_B, SHA_A, SHA_9, SHA_8 = "c" * 40, "b" * 40, "a" * 40, "9" * 40, "8" * 40
+#: The commits that changed index.json on `history`, newest first, as GitHub's API lists them.
+COMMITS = [commit(SHA_C, "2026-12-09T09:50:30Z"), commit(SHA_B, "2026-12-09T06:52:00Z"),
+           commit(SHA_A, "2026-12-08T06:31:00Z"), commit(SHA_9, "2026-12-07T06:31:00Z"),
+           commit(SHA_8, "2026-12-06T06:31:00Z")]
+#: The generated_at of the index commit c holds: a run generates the index, then commits it.
+SHOWN = "2026-12-09T09:50:05Z"
+
+
+def version(sha: str) -> dict:
+    """A version as history.js gives it: its commit and the date of that commit."""
+    return {"sha": sha, "date": next(c["commit"]["committer"]["date"] for c in COMMITS if c["sha"] == sha)}
 
 
 @unittest.skipUnless(shutil.which("node"), "the browser's tests run its JavaScript in Node")
@@ -139,6 +162,63 @@ class Views(unittest.TestCase):
         statements = [two, *(st for s in INDEX["repos"]["jan-ru/demo"]["specs"] for st in s["statements"])]
         self.assert_same(INDEX, [(["statement", st], lambda st=st: ct.statement_text(st)) for st in statements])
         self.assertEqual(ct.statement_text(two), "Both are refused.")
+
+
+@unittest.skipUnless(shutil.which("node"), "the browser's tests run its JavaScript in Node")
+class History(unittest.TestCase):
+    def test_since_takes_a_commit_or_the_last_version_on_or_before_a_date(self):
+        got = node(INDEX, [["chooseBase", COMMITS, {"since": since, "generatedAt": SHOWN}]
+                           for since in ("BBBB", "2026-12-08", "2026-12-09", "2026-12-05", "1234", "last week")])
+        self.assertEqual(got[0], {"reason": "since", **version(SHA_B)})   # a commit by its first digits, any case
+        self.assertEqual(got[1], {"reason": "since", **version(SHA_A)})   # the day itself counts
+        self.assertEqual(got[2]["sha"], SHA_C)
+        self.assertEqual(got[3], {"error": "No version of the index on or before 2026-12-05."})
+        self.assertEqual(got[4], {"error": "No version of the index at commit 1234."})
+        self.assertEqual(got[5], {"error": '?since= takes a commit or a date (YYYY-MM-DD), not "last week".'})
+
+    def test_without_since_the_version_last_shown_else_up_to_three_earlier_ones_newest_first(self):
+        got = node(INDEX, [["chooseBase", COMMITS, {"lastSeen": "2026-12-08T06:30:00Z", "generatedAt": SHOWN}],
+                           ["chooseBase", COMMITS, {"lastSeen": SHOWN, "generatedAt": SHOWN}],
+                           ["chooseBase", COMMITS, {"generatedAt": SHOWN}],
+                           ["chooseBase", COMMITS, {"generatedAt": "2026-12-07T06:30:00Z"}],
+                           ["chooseBase", COMMITS, {"generatedAt": "2026-12-06T06:30:00Z"}]])
+        self.assertEqual(got[0], {"reason": "last-seen", **version(SHA_A)})
+        three = {"reason": "search", "candidates": [version(SHA_B), version(SHA_A), version(SHA_9)]}
+        self.assertEqual(got[1], three)   # the version last shown is this one: look back instead
+        self.assertEqual(got[2], three)
+        self.assertEqual(got[3], {"reason": "search", "candidates": [version(SHA_8)]})
+        self.assertEqual(got[4], {"error": "There is no earlier version of the index to compare with."})
+
+    def test_an_index_is_the_oldest_version_committed_at_or_after_it_was_generated(self):
+        full = [commit(f"{n:040x}", f"2026-11-01T{n // 60:02d}:{n % 60:02d}:00Z") for n in range(99, -1, -1)]
+        got = node(INDEX, [["versionOf", COMMITS, SHOWN], ["versionOf", COMMITS, "2026-12-09T06:51:05Z"],
+                           ["versionOf", COMMITS, "2026-12-10T00:00:00Z"],
+                           ["versionOf", full, "2026-10-31T00:00:00Z"],
+                           ["versionOf", full[:99], "2026-10-31T00:00:00Z"]])
+        self.assertEqual(got[0], version(SHA_C))
+        self.assertEqual(got[1], version(SHA_B))
+        self.assertIsNone(got[2])                         # generated after every version listed
+        self.assertIsNone(got[3])                         # a full page may not reach back far enough
+        self.assertEqual(got[4]["sha"], f"{1:040x}")      # a shorter list is all there is
+
+    def test_without_github_s_list_or_the_history_branch_only_since_can_name_the_earlier_version(self):
+        got = node(INDEX, [["chooseBase", None, {"generatedAt": SHOWN}],
+                           ["chooseBase", None, {"since": SHA_B.upper(), "generatedAt": SHOWN}],
+                           ["chooseBase", None, {"since": "bbbb", "generatedAt": SHOWN}],
+                           ["chooseBase", COMMITS, {"generatedAt": SHOWN, "fromHistory": False}],
+                           ["chooseBase", COMMITS, {"since": "2026-12-08", "fromHistory": False}],
+                           ["urls", SHA_B]])
+        self.assertIn("60 requests an hour", got[0]["error"])
+        self.assertIn("#/changes?since=", got[0]["error"])
+        self.assertEqual(got[1], {"reason": "since", "sha": SHA_B, "date": None})
+        self.assertIn("60 requests an hour", got[2]["error"])
+        self.assertIn("not read from the history branch", got[3]["error"])
+        self.assertEqual(got[4], {"reason": "since", **version(SHA_A)})
+        self.assertEqual(got[5], {
+            "commits": "https://api.github.com/repos/jan-ru/control-tower/commits?sha=history&path=index.json"
+                       "&per_page=100",
+            "index": f"https://raw.githubusercontent.com/jan-ru/control-tower/{SHA_B}/index.json",
+            "commit": f"https://github.com/jan-ru/control-tower/commit/{SHA_B}"})
 
 
 @unittest.skipUnless(shutil.which("node"), "the browser's tests run its JavaScript in Node")

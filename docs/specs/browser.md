@@ -4,7 +4,7 @@
 - **Status:** third layer of #42
 - **Decision records:** [ADR-0021](../adr/0021-static-browser.md), [ADR-0022](../adr/0022-decisions-in-the-index.md)
   (decision records), [ADR-0023](../adr/0023-changes-between-two-indexes.md) (changes between two indexes)
-- **Code:** [`browser/`](../../browser/index.html) (`ct.js`, `render.js`, `app.js`), tests in
+- **Code:** [`browser/`](../../browser/index.html) (`ct.js`, `history.js`, `render.js`, `app.js`), tests in
   [`scripts/test_browser.py`](../../scripts/test_browser.py)
 
 ## Goal
@@ -40,6 +40,20 @@ The search box goes to a reference when one matches what was typed, and finds th
 - `changes` answers as `ct.py` does for every pair of indexes: alike, one with decision records and one without, a
   repository added, removed or unreadable on one side, a metric with its keys in another order, and for `--repo`.
   `scripts/test_browser.py::Views::test_changes_answers_as_ct_does_for_every_pair_of_indexes`
+- The earlier version `#/changes` compares with is, in this order: `?since=` (a commit by its first digits, or a date,
+  which takes the last version committed on or before that day); else the version this browser last showed, when it
+  is not the one shown; else the newest of up to three earlier versions that differs. A `?since=` that is neither a
+  commit nor a date, or names no version, says so.
+  `scripts/test_browser.py::History::test_since_takes_a_commit_or_the_last_version_on_or_before_a_date`
+  `scripts/test_browser.py::History::test_without_since_the_version_last_shown_else_up_to_three_earlier_ones_newest_first`
+- A version of the index is the oldest commit on `history` dated at or after its `generated_at`, and none when GitHub's
+  list does not reach back to it.
+  `scripts/test_browser.py::History::test_an_index_is_the_oldest_version_committed_at_or_after_it_was_generated`
+- Without GitHub's list (its API answers 60 requests an hour without a token), only a full commit in `?since=` names
+  the earlier version, and the page says so; an index from `?index=` or a chosen file has no earlier version but one
+  named by `?since=`. The list comes from `api.github.com`, the earlier index from `raw.githubusercontent.com` at its
+  commit.
+  `scripts/test_browser.py::History::test_without_github_s_list_or_the_history_branch_only_since_can_name_the_earlier_version`
 - A statement reads without its citations and the commas between them, as in `ct`'s text.
   `scripts/test_browser.py::Views::test_a_statement_reads_without_its_citations_and_the_commas_between_them`
 - The route is the location hash, and a reference survives it whole (its `/` and `#` included).
