@@ -25,3 +25,4 @@ lists every ADR with the same status as its file.
 | ADR-0017 | Index every repository's workspaces, packages, modules, features, specs and tests in one JSON file | Superseded by ADR-0019 | [0017-cross-repo-index.md](0017-cross-repo-index.md) |
 | ADR-0018 | Read the index with `ct`, a Python command line with `--json` on every command | Accepted | [0018-ct-cli.md](0018-ct-cli.md) |
 | ADR-0019 | The index lists only the tests no spec cites, grouped by file | Accepted | [0019-index-lists-only-uncited-tests.md](0019-index-lists-only-uncited-tests.md) |
+| ADR-0020 | One ruleset, declared in github-config, protects every repository's default branch | Accepted | [0020-one-ruleset-on-every-default-branch.md](0020-one-ruleset-on-every-default-branch.md) |
