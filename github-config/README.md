@@ -14,6 +14,7 @@ package; the Python next to it does not use it.
 | [`src/Repos.ts`](src/Repos.ts) | **The config.** Every managed repository and its settings. The archived ones are listed so they are never managed. |
 | [`alchemy.run.ts`](alchemy.run.ts) | The Alchemy stack: one `GitHub.Repository` per entry in `Repos.ts`. |
 | [`src/Security.ts`](src/Security.ts) | The security policy convention: jan-ru/.github's `SECURITY.md`, and the rule each repository's policy must follow for its visibility. Pure. |
+| [`src/Rulesets.ts`](src/Rulesets.ts) | The one ruleset on every default branch ([ADR-0020](../docs/adr/0020-one-ruleset-on-every-default-branch.md)): as GitHub's JSON and as Alchemy props, and compared with the live one. Pure. |
 | [`src/Settings.ts`](src/Settings.ts) | The compared settings, and declared against live: what a deploy would change. Pure. |
 | [`src/Matrix.ts`](src/Matrix.ts) | The `matrix` table: repositories as rows, settings as columns. Pure. |
 | [`src/GitHub.ts`](src/GitHub.ts) | The read-only GitHub reader `check-live` and `matrix` use, as an Effect service. |
@@ -27,7 +28,7 @@ corepack enable          # once: runs the pnpm that package.json pins
 pnpm install
 pnpm check               # type-check and tests; what CI runs, offline
 
-pnpm generate            # writes out/.github/SECURITY.md, for a pull request in jan-ru/.github
+pnpm generate            # writes out/<repo>/…: jan-ru/.github's SECURITY.md and each kept .github/rulesets/main.json
 pnpm check-live          # read-only: what differs between GitHub and the config (exit 3 if anything)
 pnpm matrix              # read-only: repositories × settings, live, marking what a deploy would change;
                          #   the last column, shown and not managed, names the rulesets on each default branch
@@ -46,6 +47,8 @@ in a `.env` file, which git ignores. Never commit it.
 1. Edit the repository's entry in `src/Repos.ts`, in a pull request here.
 2. `pnpm check-live` names each setting a deploy would change, as `name: live → declared`.
 3. After the merge, `pnpm deploy` on your machine.
+
+A required check is declared with its repository in `Repos.ts` (`requiredChecks`). Renaming a required CI job: deploy the new name first, then merge the rename right away (ADR-0020).
 
 ## The first deploy
 
