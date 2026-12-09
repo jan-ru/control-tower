@@ -14,7 +14,7 @@ from pathlib import Path
 
 import ct
 from test_ct import (A_FIRST, A_GONE, A_NEW, A_SECOND, A_WHOLE, CHANGED, DECIDED, ERRORED, FIRST_CUT, INDEX, REORDERED,
-                     SMALL, T_CASE, T_FREE, T_PARSE)
+                     SMALL, T_CASE, T_FREE, T_PARSE, decision)
 
 BROWSER = Path(__file__).resolve().parent.parent / "browser"
 
@@ -386,6 +386,33 @@ class Page(unittest.TestCase):
         self.assertIn('<h2>someone/demo <span class="line">removed</span></h2>', html)
         self.assertNotIn('href="#/show/someone%2Fdemo"', html)
         self.assertIn("<h2>The index's metrics</h2><ul class=\"list\"><li>features: 4 → 5</li>", html)
+
+    def test_a_new_or_removed_spec_folds_its_statements_and_each_repository_counts_its_changes(self):
+        newer = json.loads(json.dumps(CHANGED))
+        demo = newer["repos"]["jan-ru/demo"]
+        demo["specs"] = [spec for spec in demo["specs"] if spec["path"] != "docs/web.md"] + [
+            {"path": "docs/reader.md", "features": ["reader"], "statements": [
+                {"line": 3, "text": "A file is read. `untested`", "tests": [], "untested": True},
+                {"line": 4, "text": "A folder is read. `untested`", "tests": [], "untested": True}]}]
+        folded, listed = node(INDEX, [["changesPage", DECIDED, newer, "#/changes", META],
+                                      ["changesPage", DECIDED, CHANGED, "#/changes", META]])
+        added = (f'<li><details><summary>new spec <a href="{at("jan-ru/demo/docs/reader.md")}">docs/reader.md</a>: '
+                 "2 statements added</summary><ul class=\"list\"><li>added statement")
+        self.assertIn(added, folded)                                            # a new spec's statements, folded
+        self.assertIn("A folder is read.", folded.split(added, 1)[1].split("</details>", 1)[0])
+        self.assertIn("<li><details><summary>removed spec docs/web.md: 1 statement removed</summary>", folded)
+        self.assertIn("The app renders.", folded.split("removed spec docs/web.md", 1)[1].split("</details>", 1)[0])
+        self.assertEqual(folded.count("<details>"), 2)                          # Blank lines... stays a line
+        self.assertNotIn("<details>", listed)                                   # a spec on both sides: listed
+        self.assertIn('<p class="nav">features: 1 added, 1 removed, 1 gained a spec, 1 lost a spec · statements: '
+                      "2 added, 1 removed, 1 now tested, 1 now untested · decisions: 1 added, 1 removed, "
+                      "1 changed status · metrics: 2 changed</p>", listed)       # each repository's counts
+        one = json.loads(json.dumps(DECIDED))
+        one["repos"]["jan-ru/demo"]["adrs"].append(decision(A_NEW, "ADR-0004: Parse thrice", "Proposed"))
+        only = node(INDEX, [["changesPage", DECIDED, one, "#/changes", META]])[0]
+        self.assertIn('</h2><p class="nav">decisions: 1 added</p>', only)        # kinds with none left out
+        self.assertIn('<span class="line">added</span></h2><ul', listed)         # reported alone: nothing to count
+        self.assertIn('<span class="line">removed</span></h2><ul', listed)
 
     def test_an_empty_comparison_and_an_unread_repository_say_so_and_a_repository_narrows_it(self):
         same, down, nowhere, one, unknown, none = node(INDEX, [
