@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import unittest
+import urllib.parse
 from pathlib import Path
 
 import ct
@@ -69,6 +70,11 @@ def node(index: dict, calls: list) -> list:
     if done.returncode:
         raise AssertionError(f"node failed: {done.stderr}")
     return json.loads(done.stdout)
+
+
+def at(ref: str) -> str:
+    """The hash of `#/show/<ref>`, the reference encoded whole as render.js's href encodes it."""
+    return "#/show/" + urllib.parse.quote(ref, safe="")
 
 
 def python(call) -> dict:
@@ -164,15 +170,38 @@ class Page(unittest.TestCase):
         self.assertIn('href="#/show/jan-ru%2Fdemo%23parser"', feature)
         self.assertIn('href="#/show/someone%2Fdemo"', repo)
 
+    def test_a_decision_links_to_its_file_at_the_indexed_commit_its_supersessions_and_the_features_naming_it(self):
+        first, second, parser, web, adrs, unnamed, repos = node(DECIDED, [
+            ["page", at(f"jan-ru/demo/{A_FIRST}")], ["page", at(f"jan-ru/demo/{A_SECOND}")],
+            ["page", at("jan-ru/demo#parser")], ["page", at("jan-ru/demo#web")], ["page", "#/adrs"],
+            ["page", "#/adrs?unnamed=1"], ["page", "#/"]])
+        self.assertIn(f'href="https://github.com/jan-ru/demo/blob/0123456789abcdef/{A_FIRST}"', first)
+        self.assertIn("Superseded by ADR-0002", first)
+        self.assertIn(f'href="{at("jan-ru/demo/" + A_SECOND)}"', first)   # the record that replaced it
+        self.assertIn(f'href="{at("jan-ru/demo/" + A_FIRST)}"', second)   # the record it supersedes
+        self.assertIn(f'href="{at("jan-ru/demo#parser")}"', second)       # the feature that names it
+        self.assertIn("ADR-0002: Parse twice", parser)                    # a feature's records
+        self.assertIn(A_GONE, parser)
+        self.assertIn("decisions not read", web)
+        self.assertIn("no feature", adrs)
+        self.assertIn('href="#/show/jan-ru%2Fother"', adrs)                # a repository whose records were not read
+        self.assertIn(f'href="https://github.com/jan-ru/demo/blob/0123456789abcdef/{A_WHOLE}"', adrs)
+        self.assertNotIn(A_SECOND, unnamed)
+        self.assertIn('href="#/adrs/jan-ru%2Fdemo"', repos)
+
     def test_every_text_from_the_index_is_escaped(self):
-        hostile = json.loads(json.dumps(INDEX))
+        hostile = json.loads(json.dumps(DECIDED))
         entry = hostile["repos"]["jan-ru/demo"]
         entry["features"][0]["name"] = '<img src=x onerror="alert(1)">'
         entry["specs"][0]["statements"][2]["text"] = "<script>alert(2)</script> `untested`"
+        entry["adrs"][1]["title"] = '<img src=x onerror="alert(3)">'
+        entry["adrs"][1]["status"] = "<script>alert(4)</script>"
         html = "".join(node(hostile, [["page", "#/show/jan-ru%2Fdemo%2Fpkgs%2Fa"], ["page", "#/features"],
-                                      ["page", "#/find/alert"], ["page", "#/gaps"]]))
+                                      ["page", "#/find/alert"], ["page", "#/gaps"], ["page", "#/adrs"],
+                                      ["page", at(f"jan-ru/demo/{A_SECOND}")], ["page", at("jan-ru/demo#parser")]]))
         self.assertNotRegex(html, re.compile(r"<(img|script)", re.IGNORECASE))
         self.assertIn("&#60;script&#62;alert(2)&#60;/script&#62;", html)
+        self.assertIn("&#60;script&#62;alert(4)&#60;/script&#62;", html)
 
 
 if __name__ == "__main__":

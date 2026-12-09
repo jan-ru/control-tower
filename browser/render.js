@@ -15,7 +15,7 @@
   // --- routes ------------------------------------------------------------------------------------------------------
 
   /**
-   * A location hash as a route: `#/show/<ref>`, `#/features/<repo>`, `#/gaps/<repo>`, `#/find/<text>`, or the
+   * A location hash as a route: `#/show/<ref>`, `#/features/<repo>`, `#/gaps/<repo>`, `#/adrs/<repo>`, `#/find/<text>`, or the
    * repositories (`#/` or nothing). Query parameters after `?` are the CLI's flags.
    */
   const parseRoute = (hash) => {
@@ -49,6 +49,9 @@
           withSpec: params.get("spec") === "with" });
       case "gaps":
         return ct.gapsView(index, arg || null);
+      case "adrs":
+        return ct.adrsView(index, arg || null, { status: params.get("status") || null,
+          unnamed: params.get("unnamed") === "1" });
       case "find":
         return ct.findView(index, arg, params.get("repo") || null, { limit });
       default:
@@ -68,7 +71,8 @@
   const metricsLine = (m) => !m || !Object.keys(m).length ? "no metrics" :
     `${m.features ?? 0} features (<span class="${m.features_without_spec ? "gap" : ""}">${m.features_without_spec ?? 0}` +
     ` without spec</span>), ${m.statements_citing_tests ?? 0}/${m.statements ?? 0} statements tested, ` +
-    `${m.tests_cited ?? 0}/${m.tests ?? 0} tests cited`;
+    `${m.tests_cited ?? 0}/${m.tests ?? 0} tests cited` +
+    (m.adrs === undefined ? "" : `, ${escape(m.adrs)} decisions (${escape(m.adrs_unnamed ?? 0)} named by no feature)`);
 
   const specCell = (repo, spec) => spec ? show(`${repo}/${spec}`, spec) : `<span class="gap">no spec</span>`;
 
@@ -92,6 +96,16 @@
     `<p>features: ${spec.features.map((f) => show(`${repo}#${f}`, f)).join(", ")}</p>` +
     `<ol class="statements">${spec.statements.map((st) => statementItem(index, repo, spec.path, st)).join("")}</ol>` +
     `</section>`;
+
+  /** A decision record: a link to its page, its status, and its file on GitHub at the indexed commit (ADR-0022). */
+  const adrItem = (index, repo, a) => `<li>${show(`${repo}/${a.path}`, a.title || a.path)} ` +
+    `<span class="line">${escape(a.status || "no status")}</span> ${github(index, repo, a.path)}</li>`;
+
+  /** A feature's records; null when the index has not read them, which is not the same as none. */
+  const adrList = (index, repo, records) => records === null || records === undefined
+    ? '<p class="none">decisions not read</p>'
+    : !records.length ? '<p class="none">(none)</p>'
+      : `<ul class="list">${records.map((a) => adrItem(index, repo, a)).join("")}</ul>`;
 
   const testItem = (repo, t, prefix = "") =>
     `<li class="${t.cited ? "" : "missing"}"><span class="mark">${t.cited ? "cited" : "uncited"}</span> ` +
@@ -123,12 +137,15 @@
   const reposPage = (view) =>
     `<h1>Repositories</h1><p>Index generated ${escape(view.generated_at)}: ${metricsLine(view.metrics)}</p>` +
     `<table><tr><th>Repository</th><th>Commit</th><th>Read</th><th>Features</th><th>Statements tested</th>` +
-    `<th>Tests cited</th><th></th></tr>${view.repos.map((r) => {
+    `<th>Tests cited</th><th>Decisions</th><th></th></tr>${view.repos.map((r) => {
       const m = r.metrics ?? {};
-      const state = r.error ? `<td colspan="3" class="gap">error: ${escape(r.error)}</td>` :
+      const decisions = m.adrs === undefined ? '<span class="none">not read</span>'
+        : link("adrs", r.repo, `${m.adrs} (${m.adrs_unnamed ?? 0} named by no feature)`);
+      const state = r.error ? `<td colspan="4" class="gap">error: ${escape(r.error)}</td>` :
         `<td>${m.features ?? 0} <span class="${m.features_without_spec ? "gap" : ""}">(${m.features_without_spec ?? 0}` +
         ` without spec)</span></td><td class="${m.statements_untested ? "gap" : ""}">` +
-        `${m.statements_citing_tests ?? 0}/${m.statements ?? 0}</td><td>${m.tests_cited ?? 0}/${m.tests ?? 0}</td>`;
+        `${m.statements_citing_tests ?? 0}/${m.statements ?? 0}</td><td>${m.tests_cited ?? 0}/${m.tests ?? 0}</td>` +
+        `<td>${decisions}</td>`;
       return `<tr><td>${show(r.repo, short(r.repo))}${r.registry === false ? ' <span class="gap">no features.toml</span>' : ""}</td>` +
         `<td><code>${escape((r.commit ?? "").slice(0, 7))}</code></td><td>${escape(r.checked_at ?? "never")}</td>` +
         `${state}<td>${link("features", r.repo, "features")} · ${link("gaps", r.repo, "gaps")}</td></tr>`;
@@ -161,8 +178,9 @@
         `${featureTable(view.also_owned_by, () => repo)}</section>` : "");
     const specs = view.specs?.length ? `<section><h2>Specs</h2>${view.specs.map((s) => specBlock(index, repo, s)).join("")}` +
       `</section>` : "";
+    const decisions = kind === "feature" ? `<section><h2>Decisions</h2>${adrList(index, repo, view.adrs)}</section>` : "";
     return `<h1>${escape(kind)} ${title}</h1><ul class="facts">${facts.map((f) => `<li>${f}</li>`).join("")}</ul>` +
-      packages + features + specs +
+      packages + features + decisions + specs +
       paged("Tests", view.tests, (t) => testItem(repo, t), route, { toggle: true }) +
       paged("Modules", view.modules, (m) => `<li>${show(`${repo}/${m.path}`, m.path)}</li>`, route);
   };
@@ -208,6 +226,36 @@
           `<li class="gap">${escape(e)}</li>`).join("")}</ul>`).join("")}</section>` : "");
   };
 
+  /** A repository's decision records, or every repository's, with their status and the features naming each. */
+  const adrsPage = (index, view, route) => {
+    const repo = route.arg;
+    const filter = (params, label) => link("adrs", repo, label, params);
+    const features = (a) => a.features.length ? a.features.map((f) => show(`${a.repo}#${f}`, f)).join(", ")
+      : '<span class="none">no feature</span>';
+    return `<h1>Decisions${repo ? ` in ${show(repo, short(repo))}` : ""}</h1>` +
+      `<p class="nav">${filter({}, "all")} · ${filter({ unnamed: 1 }, "named by no feature")} (${view.adrs.length})</p>` +
+      (!view.adrs.length ? '<p class="none">(none)</p>' :
+        `<table><tr><th>Record</th><th>Status</th><th>Date</th><th>Features</th><th></th></tr>${view.adrs.map((a) =>
+          `<tr><td>${show(`${a.repo}/${a.path}`, `${short(a.repo)}/${a.path}`)}<br>${escape(a.title)}</td>` +
+          `<td>${escape(a.status || "no status")}</td><td>${escape(a.date)}</td><td>${features(a)}</td>` +
+          `<td>${github(index, a.repo, a.path)}</td></tr>`).join("")}</table>`) +
+      (view.repos_not_read.length ? `<p class="none">not read: ${view.repos_not_read.map((r) => show(r, short(r)))
+        .join(", ")}</p>` : "");
+  };
+
+  /** One decision record: its status, its file on GitHub, the records it supersedes or that replaced it, its features. */
+  const adrPage = (index, view) => {
+    const { repo } = view;
+    const records = (paths) => paths.map((p) => show(`${repo}/${p}`, p)).join(", ");
+    const facts = [escape(view.title || "(no title)"), `status ${escape(view.status || "none")}`,
+      `date ${escape(view.date || "none")}`, github(index, repo, view.path)];
+    if (view.supersedes.length) facts.push(`supersedes ${records(view.supersedes)}`);
+    if (view.superseded_by.length) facts.push(`superseded by ${records(view.superseded_by)}`);
+    return `<h1>decision ${breadcrumbs(repo, view.path)}</h1>` +
+      `<ul class="facts">${facts.map((f) => `<li>${f}</li>`).join("")}</ul>` +
+      `<section><h2>Features naming it</h2>${featureTable(view.features, () => repo)}</section>`;
+  };
+
   const findPage = (index, view, route) => `<h1>Find “${escape(view.text)}”</h1>` +
     paged("Features", view.features, (f) => `<li>${show(`${f.repo}#${f.id}`, `${short(f.repo)}#${f.id}`)} ` +
       `${escape(f.name)} ${f.spec ? "" : '<span class="gap">no spec</span>'}</li>`, route) +
@@ -239,6 +287,8 @@
       case "repos": return reposPage(view);
       case "features": return featuresPage(view, route);
       case "gaps": return gapsPage(index, view, route);
+      case "adrs": return adrsPage(index, view, route);
+      case "adr": return adrPage(index, view);
       case "find": return findPage(index, view, route);
       case "test": return testPage(index, view);
       case "tests": return testsPage(view, route);
