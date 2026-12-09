@@ -1,15 +1,16 @@
 # Information Protection Policy
 
-- **Status:** Draft, version 0.3, 2026-12-09
+- **Status:** Draft, version 0.4, 2026-12-09
 - **Owner:** the owner (see the [System Control Policy](system-control.md))
 - **Approved:** not yet
-- **Related:** [System Control Policy](system-control.md), [Approved third parties](third-parties.md),
+- **Related:** [Vision](../vision.md), [System Control Policy](system-control.md), [Approved third parties](third-parties.md),
   [Delegation schedule](delegations.md)
 
 ## 1. Purpose
 
 Information in the system is kept only where it is allowed to be, seen only by those allowed to see it, sent only to
-the parties allowed to receive it, and kept no longer than needed.
+the parties allowed to receive it, and kept no longer than needed. The [Vision](../vision.md) asks that the system can
+be trusted with clients' and students' data; this policy says how.
 
 ## 2. Scope
 

@@ -67,3 +67,13 @@ repo = "jan-ru/.github"
 kind = "artifact"
 name = "metrics"
 branch = "main"
+
+[[source]]
+# Public. A TypeScript port of finance-tools' a-bos (Effect, Effect UI, Alchemy), deployed by hand as a Cloudflare
+# Worker with D1 behind Cloudflare Access, with made-up data only. In the system's scope since 2026-12-09. It neither
+# releases nor publishes metrics.json yet, so the report shows it as "nothing published" until a `metrics` artifact
+# from main exists.
+repo = "jan-ru/a-bos-effect"
+kind = "artifact"
+name = "metrics"
+branch = "main"

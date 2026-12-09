@@ -1,9 +1,10 @@
 # System Control Policy
 
-- **Status:** Draft, version 0.3, 2026-12-09
+- **Status:** Draft, version 0.4, 2026-12-09
 - **Owner:** the maintainer of the repositories in scope (the owner)
 - **Approved:** not yet
 - **Related:**
+  - [Vision](../vision.md), which this policy serves
   - [Information Protection Policy](information-protection.md)
   - [Delegation schedule](delegations.md)
   - [Infrastructure not yet in code](infrastructure-not-in-code.md)
@@ -12,7 +13,11 @@
 ## 1. Purpose
 
 The system is a closed, controllable problem space. The owner can see its state every week, from one place
-(control-tower), and trust what that view shows.
+(control-tower), and trust what that view shows. That is what the [Vision](../vision.md) needs: a business operating
+system that one person keeps under control in a weekly rhythm.
+
+This policy covers the system controls. The controls of the company the system runs (its financial and governance
+functions) are company controls; they live in a-bos and are outside this policy.
 
 ## 2. Scope
 
@@ -37,7 +42,8 @@ The system is a closed, controllable problem space. The owner can see its state 
   of `untested` statements only goes down.
 - **Observable.**
   - Each repository publishes its state in the shared metrics format.
-  - Every week control-tower collects it and commits the result to its `history/` folder, which keeps one year.
+  - control-tower collects it at least once a week and commits the result to its `history` branch, which keeps one
+    year. The owner reviews it every week.
   - The weekly view shows, per repository:
     - completeness, evidence, quality and security;
     - delivery;
@@ -91,8 +97,8 @@ The system is a closed, controllable problem space. The owner can see its state 
 
 Two kinds of change reach the system without a pull request that the owner approved:
 
-1. **The weekly collection.** control-tower's collector commits the weekly view to its `history/` folder. It changes
-   nothing else.
+1. **The collection.** control-tower's collector commits what it collected, and the report made from it, to its
+   `history` branch. It writes to no other branch and changes nothing else.
 2. **Incident containment.** It is allowed while the owner is reachable but not at work, only as the
    [Delegation schedule](delegations.md) names it (D-2). It contains an incident, changes nothing else, and is
    reported to the owner at once. When the owner cannot be reached, everything stops (§5).
