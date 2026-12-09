@@ -2,8 +2,8 @@
 
 - **Date:** 2026-12-08
 - **Status:** first layer of #42; the CLI and the GUI that read it come later
-- **Decision records:** [ADR-0017](../adr/0017-cross-repo-index.md), and
-  [ADR-0019](../adr/0019-index-lists-only-uncited-tests.md) (proposed: only uncited tests, by file)
+- **Decision records:** [ADR-0017](../adr/0017-cross-repo-index.md), superseded by
+  [ADR-0019](../adr/0019-index-lists-only-uncited-tests.md) (only uncited tests, by file)
 - **Code:** [`scripts/index.py`](../../scripts/index.py), tests in [`scripts/test_index.py`](../../scripts/test_index.py);
   run in [`collect.yml`](../../.github/workflows/collect.yml) after `dependencies.py`
 

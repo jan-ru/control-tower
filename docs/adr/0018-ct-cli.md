@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-08
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0018: Read the index with `ct`, a Python command line with `--json` on every command
 
 - **Proposed:** 2026-12-08, as the second layer of #42.
+- **Accepted:** 2026-12-09, by the maintainer, after the CLI merged in #48.
 - **Component:** [`scripts/ct.py`](../../scripts/ct.py); spec: [ct](../specs/ct.md)
 - **Related:** [ADR-0017](0017-cross-repo-index.md) (`index.json`, the only thing `ct` reads)
 
