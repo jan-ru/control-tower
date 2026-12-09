@@ -43,6 +43,7 @@ export const managed: ReadonlyArray<Settings> = [
   {
     name: "a-bos-effect",
     visibility: "public",
+    description: "A learning port of finance-tools' a-bos to TypeScript with Effect, Effect UI and Alchemy",
     defaultBranch: "main",
     deleteBranchOnMerge: true,
     requiredChecks: ["check"]
@@ -50,6 +51,7 @@ export const managed: ReadonlyArray<Settings> = [
   {
     name: "my-svelte-app",
     visibility: "public",
+    description: "SvelteKit app comparing valuation multiples from the NYU Stern (Damodaran) industry datasets",
     homepage: "https://my-svelte-app-alpha.vercel.app",
     defaultBranch: "main",
     deleteBranchOnMerge: true,
@@ -112,6 +114,7 @@ export const managed: ReadonlyArray<Settings> = [
   {
     name: "syncdb",
     visibility: "private",
+    description: "Exports MS SQL Server tables to Parquet or DuckDB with Hive-style partitioning",
     defaultBranch: "main",
     deleteBranchOnMerge: true,
     requiredChecks: []
