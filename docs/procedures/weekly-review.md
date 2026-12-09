@@ -1,0 +1,41 @@
+# Procedure: weekly review
+
+- **Status:** Draft, version 0.1, 2026-12-09
+- **Carries out:** [System Control Policy](../policies/system-control.md), §3 (Observable) and §7
+- **Related:** [Change](change.md), [Vision](../vision.md)
+
+Every **Sunday** the owner reviews the system's state and the board, and decides the next week's work. The review is
+recorded in an issue in control-tower titled `Weekly review YYYY-Www` (ISO week), opened at the start of the review and
+closed at its end.
+
+## Agenda
+
+1. **The view.** Read the week's report on control-tower's `history` branch. Note what changed since last week:
+   anything red, any repository that published nothing, any change in the number of open issues or untested
+   statements.
+2. **In review.** Merge or send back every pull request waiting for the owner. Finishing comes before starting.
+3. **The board, oldest first.** For each issue in progress: still moving? If not, say why on the issue, or move it
+   back to Ready.
+4. **Non-conformances.** Check the counts in the view: `untested` statements, ratchet baselines, the list of
+   [infrastructure not yet in code](../policies/infrastructure-not-in-code.md), recorded "not affected" analyses,
+   known test failures. A count that went up without a recorded reason is a fault, and gets an issue.
+5. **Releases.** Decide which repositories release their merged changes this week (Change, §5).
+6. **Refill Ready.** Look at the Inbox. Classify the issues worth doing next, measured against the
+   [Vision](../vision.md), and move them to Ready. Close what is no longer worth doing, saying why.
+7. **One improvement.** What is the one thing to do differently next week? It becomes an issue, or a change to a
+   procedure.
+
+## Twice a year
+
+In the first review of January and of July, also review access, as the
+[Information Protection Policy](../policies/information-protection.md) (§6) asks: the allow-lists, the admin lists and
+the tokens. And check retention (§8): delete students' and clients' data whose period has ended.
+
+## Once a year
+
+In the first review of January, also review the [Vision](../vision.md), both policies and these procedures.
+
+## The record
+
+The review's issue lists, in short: what the view showed, what was merged and released, what moved to Ready, the
+non-conformances found, and the improvement decided. It holds no Confidential or Secret information.
