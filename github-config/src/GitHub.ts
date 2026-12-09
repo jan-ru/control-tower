@@ -22,6 +22,8 @@ export interface LiveSettings {
   readonly defaultBranch: string
   readonly deleteBranchOnMerge: boolean
   readonly archived: boolean
+  /** The names of the rulesets with a rule on the default branch, in GitHub's order; empty when none. */
+  readonly defaultBranchRulesets: ReadonlyArray<string>
 }
 
 export interface Reader {
@@ -43,6 +45,27 @@ export class GitHub extends Context.Service<GitHub, Reader>()("github-config/Git
         return live(owner, token)
       })
     )
+}
+
+/** A rule as `GET /repos/{owner}/{repo}/rules/branches/{branch}` lists it. */
+export interface Rule {
+  readonly ruleset_id?: unknown
+}
+
+/** A ruleset as `GET /repos/{owner}/{repo}/rulesets` lists it. */
+export interface Ruleset {
+  readonly id?: unknown
+  readonly name?: unknown
+}
+
+/**
+ * The names of the rulesets the rules come from, each once, in the order of their first rule.
+ * A ruleset the list does not name (one inherited from elsewhere) shows as `#<id>`.
+ */
+export const rulesetNames = (rules: ReadonlyArray<Rule>, rulesets: ReadonlyArray<Ruleset>): ReadonlyArray<string> => {
+  const names = new Map(rulesets.map((r) => [r.id, typeof r.name === "string" ? r.name : undefined]))
+  const ids = [...new Set(rules.map((rule) => rule.ruleset_id).filter((id) => typeof id === "number"))]
+  return ids.map((id) => names.get(id) ?? `#${id}`)
 }
 
 const API = "https://api.github.com"
@@ -71,6 +94,22 @@ const live = (owner: string, token: Redacted.Redacted<string>): Reader => {
   const refused = (what: string, response: Response) =>
     new GitHubError({ message: `GitHub refused ${what}`, status: response.status })
 
+  const json = (what: string, path: string) =>
+    Effect.gen(function*() {
+      const response = yield* get(path, "application/vnd.github+json")
+      if (!response.ok) return yield* refused(what, response)
+      return JSON.parse(yield* text(response)) as unknown
+    })
+
+  // The rules on a branch name the ruleset each comes from by id; the repository's rulesets name them.
+  const rulesetsOn = (repo: string, branch: string) =>
+    Effect.gen(function*() {
+      const rules = (yield* json(`${repo}'s rules on ${branch}`, `${repo}/rules/branches/${encodeURIComponent(branch)}`)) as
+        ReadonlyArray<Rule>
+      if (rules.length === 0) return []
+      return rulesetNames(rules, (yield* json(`${repo}'s rulesets`, `${repo}/rulesets`)) as ReadonlyArray<Ruleset>)
+    })
+
   return {
     settings: (repo) =>
       Effect.gen(function*() {
@@ -78,13 +117,15 @@ const live = (owner: string, token: Redacted.Redacted<string>): Reader => {
         if (response.status === 404) return undefined
         if (!response.ok) return yield* refused(`${repo}'s settings`, response)
         const body = JSON.parse(yield* text(response)) as Record<string, unknown>
+        const defaultBranch = String(body["default_branch"])
         return {
           visibility: String(body["visibility"]),
           description: typeof body["description"] === "string" ? body["description"] : null,
           homepage: typeof body["homepage"] === "string" ? body["homepage"] : null,
-          defaultBranch: String(body["default_branch"]),
+          defaultBranch,
           deleteBranchOnMerge: body["delete_branch_on_merge"] === true,
-          archived: body["archived"] === true
+          archived: body["archived"] === true,
+          defaultBranchRulesets: yield* rulesetsOn(repo, defaultBranch)
         }
       }),
     file: (repo, path) =>

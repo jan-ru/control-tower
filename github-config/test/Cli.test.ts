@@ -14,7 +14,8 @@ const liveOf = (name: string): LiveSettings => {
     homepage: r.homepage ?? null,
     defaultBranch: r.defaultBranch,
     deleteBranchOnMerge: r.deleteBranchOnMerge,
-    archived: false
+    archived: false,
+    defaultBranchRulesets: []
   }
 }
 
