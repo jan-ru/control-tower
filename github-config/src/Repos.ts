@@ -26,7 +26,17 @@ export interface Settings {
   readonly defaultBranch: string
   /** Delete a pull request's head branch once it is merged. */
   readonly deleteBranchOnMerge: boolean
+  /**
+   * The checks the default branch's ruleset requires, by the name CI reports (ADR-0020).
+   * Empty for a repository without CI: its ruleset then has no required-checks rule.
+   */
+  readonly requiredChecks: ReadonlyArray<string>
+  /** The repository keeps its ruleset as `.github/rulesets/main.json`, which `generate` writes. */
+  readonly rulesetFile?: true
 }
+
+/** Squash only, as the ruleset allows (ADR-0020 decision 3): GitHub then offers no other button. */
+export const MERGE_BUTTONS = { allowSquashMerge: true, allowMergeCommit: false, allowRebaseMerge: false } as const
 
 /** The repositories this stack manages. */
 export const managed: ReadonlyArray<Settings> = [
@@ -34,21 +44,24 @@ export const managed: ReadonlyArray<Settings> = [
     name: "a-bos-effect",
     visibility: "public",
     defaultBranch: "main",
-    deleteBranchOnMerge: true
+    deleteBranchOnMerge: true,
+    requiredChecks: ["check"]
   },
   {
     name: "my-svelte-app",
     visibility: "public",
     homepage: "https://my-svelte-app-alpha.vercel.app",
     defaultBranch: "main",
-    deleteBranchOnMerge: true
+    deleteBranchOnMerge: true,
+    requiredChecks: ["test"]
   },
   {
     name: ".github",
     visibility: "public",
     description: "GitHub profile and default community health files",
     defaultBranch: "main",
-    deleteBranchOnMerge: true
+    deleteBranchOnMerge: true,
+    requiredChecks: ["test", "actionlint"]
   },
   {
     name: "businessglossary",
@@ -57,21 +70,25 @@ export const managed: ReadonlyArray<Settings> = [
       "Research plan on setting up a business glossary at the start of an enterprise software implementation project.",
     homepage: "https://jan-ru.github.io/businessglossary/",
     defaultBranch: "main",
-    deleteBranchOnMerge: true
+    deleteBranchOnMerge: true,
+    requiredChecks: ["test (3.14)", "test (3.15)", "secrets"]
   },
   {
     name: "phd-research",
     visibility: "public",
     description: "PhD research monorepo (lss_greenbelt, yr2_website, biblatex2qmd)",
     defaultBranch: "main",
-    deleteBranchOnMerge: true
+    deleteBranchOnMerge: true,
+    requiredChecks: []
   },
   {
     name: "finance-tools",
     visibility: "private",
     description: "Finance tools monorepo (fintran, B2T, fpa, excel2budget, DBT_CDS, FPA_Arquero, xaf)",
     defaultBranch: "main",
-    deleteBranchOnMerge: true
+    deleteBranchOnMerge: true,
+    requiredChecks: ["QA gate", "Repo guards gate", "Quality checks gate"],
+    rulesetFile: true
   },
   {
     name: "cap-tools",
@@ -79,7 +96,9 @@ export const managed: ReadonlyArray<Settings> = [
     description:
       "SAP CAP/UI5 tools monorepo (cap_aas, cap9ui5_3apps, cap_data, cap_oclif_keycloack, cap_cds_fiori, duck_ui5)",
     defaultBranch: "main",
-    deleteBranchOnMerge: true
+    deleteBranchOnMerge: true,
+    requiredChecks: ["Maintainability Index", "ESLint", "TypeScript build (duck_ui5)", "TypeScript build (archi_bpmn)", "TypeScript build (cap_aas)", "TypeScript build (cap_oclif_keycloack)", "Tests (cap_aas)", "Data checks (cap_cds_fiori)", "Features", "Quality docs", "Tests (confluence_structure)", "Tests (analytics-core)", "wdi5 UI tests (cap_cds_fiori)", "Secrets (gitleaks)"],
+    rulesetFile: true
   },
   {
     name: "control-tower",
@@ -87,13 +106,15 @@ export const managed: ReadonlyArray<Settings> = [
     description:
       "Cross-repo quality, security and performance indicators: one metrics format, collected centrally; gates stay in each repo",
     defaultBranch: "main",
-    deleteBranchOnMerge: true
+    deleteBranchOnMerge: true,
+    requiredChecks: ["validate"]
   },
   {
     name: "syncdb",
     visibility: "private",
     defaultBranch: "main",
-    deleteBranchOnMerge: true
+    deleteBranchOnMerge: true,
+    requiredChecks: []
   }
 ]
 

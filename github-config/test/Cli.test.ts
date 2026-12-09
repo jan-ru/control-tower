@@ -1,9 +1,10 @@
 /** `check-live` against a fake GitHub, and `generate`'s files. */
 import { describe, expect, it } from "@effect/vitest"
 import { Effect, Layer } from "effect"
-import { dotGithubFiles, findings } from "../src/Cli.ts"
-import { GitHub, type LiveSettings, type Reader } from "../src/GitHub.ts"
+import { findings, generatedFiles } from "../src/Cli.ts"
+import { GitHub, GitHubError, type LiveSettings, type Reader } from "../src/GitHub.ts"
 import { managed } from "../src/Repos.ts"
+import * as Rulesets from "../src/Rulesets.ts"
 import { accountDefault } from "../src/Security.ts"
 
 const liveOf = (name: string): LiveSettings => {
@@ -15,7 +16,10 @@ const liveOf = (name: string): LiveSettings => {
     defaultBranch: r.defaultBranch,
     deleteBranchOnMerge: r.deleteBranchOnMerge,
     archived: false,
-    defaultBranchRulesets: []
+    allowSquashMerge: true,
+    allowMergeCommit: false,
+    allowRebaseMerge: false,
+    defaultBranchRulesets: ["main"]
   }
 }
 
@@ -24,7 +28,11 @@ const conforming: Reader = {
   settings: (repo) => Effect.succeed(liveOf(repo)),
   file: (repo, path) =>
     Effect.succeed(
-      path !== "SECURITY.md"
+      path === Rulesets.RULESET_FILE
+        ? managed.find((m) => m.name === repo)?.rulesetFile
+          ? Rulesets.render(Rulesets.declared(managed.find((m) => m.name === repo)!))
+          : undefined
+        : path !== "SECURITY.md"
         ? undefined
         : repo === ".github"
         ? accountDefault("jan-ru")
@@ -32,7 +40,8 @@ const conforming: Reader = {
         ? "Tell @jan-ru directly."
         : undefined
     ),
-  privateReporting: () => Effect.succeed(true)
+  privateReporting: () => Effect.succeed(true),
+  ruleset: (repo) => Effect.succeed(Rulesets.declared(managed.find((m) => m.name === repo)!))
 }
 
 const run = (reader: Reader) => findings.pipe(Effect.provide(Layer.succeed(GitHub, reader)))
@@ -58,10 +67,56 @@ describe("check-live", () => {
         { repository: ".github", problem: "SECURITY.md differs from what generate writes" }
       ])
     }))
+
+  it.effect("reports a repository that does not exist once, without reading its ruleset", () =>
+    Effect.gen(function*() {
+      const found = yield* run({
+        ...conforming,
+        settings: (repo) => repo === "syncdb" ? Effect.succeed(undefined) : conforming.settings(repo),
+        ruleset: (repo) =>
+          repo === "syncdb"
+            ? Effect.fail(new GitHubError({ message: "GitHub refused syncdb's rulesets", status: 404 }))
+            : conforming.ruleset(repo, Rulesets.RULESET)
+      })
+      expect(found).toEqual([{ repository: "syncdb", problem: "does not exist; a deploy would create it" }])
+    }))
+
+  it.effect("reports a repository whose ruleset differs, and one without it", () =>
+    Effect.gen(function*() {
+      const found = yield* run({
+        ...conforming,
+        ruleset: (repo) =>
+          repo === "syncdb"
+            ? Effect.succeed(undefined)
+            : repo === "cap-tools"
+            ? Effect.succeed({ ...Rulesets.declared(managed.find((m) => m.name === repo)!), enforcement: "evaluate" })
+            : conforming.ruleset(repo, Rulesets.RULESET)
+      })
+      expect(found).toEqual([
+        { repository: "cap-tools", problem: "ruleset main: enforcement: \"evaluate\" → \"active\"" },
+        { repository: "syncdb", problem: "ruleset main: no ruleset \"main\" on the default branch" }
+      ])
+    }))
+
+  it.effect("reports a main.json that differs from what generate writes", () =>
+    Effect.gen(function*() {
+      const found = yield* run({
+        ...conforming,
+        file: (repo, path) =>
+          repo === "finance-tools" && path === Rulesets.RULESET_FILE ? Effect.succeed("{}\n") : conforming.file(repo, path)
+      })
+      expect(found).toEqual([
+        { repository: "finance-tools", problem: ".github/rulesets/main.json differs from what generate writes" }
+      ])
+    }))
 })
 
 describe("generate", () => {
-  it("writes jan-ru/.github's SECURITY.md from the one template", () => {
-    expect(dotGithubFiles("jan-ru")).toEqual([["SECURITY.md", accountDefault("jan-ru")]])
+  it("writes jan-ru/.github's SECURITY.md and each kept ruleset file, from the one template", () => {
+    expect(generatedFiles("jan-ru")).toEqual([
+      [".github", "SECURITY.md", accountDefault("jan-ru")],
+      ["finance-tools", ".github/rulesets/main.json", Rulesets.render(Rulesets.declared(managed.find((m) => m.name === "finance-tools")!))],
+      ["cap-tools", ".github/rulesets/main.json", Rulesets.render(Rulesets.declared(managed.find((m) => m.name === "cap-tools")!))]
+    ])
   })
 })

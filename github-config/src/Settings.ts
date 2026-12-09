@@ -10,7 +10,8 @@
  * `Matrix.ts` (for `matrix`) both read it, so a setting added here shows up in both.
  */
 import type { LiveSettings } from "./GitHub.ts"
-import type { Settings } from "./Repos.ts"
+import { MERGE_BUTTONS, type Settings } from "./Repos.ts"
+import { RULESET } from "./Rulesets.ts"
 
 /** A setting's value, as either side holds it. `null` is "not set". */
 export type Value = string | boolean | null
@@ -35,6 +36,25 @@ export const columns: ReadonlyArray<Column> = [
     live: (l) => l.deleteBranchOnMerge,
     declared: (d) => d.deleteBranchOnMerge
   },
+  // Squash only (ADR-0020 decision 3): the same for every repository, so declared here, not per entry.
+  {
+    name: "squash merge",
+    header: "squash",
+    live: (l) => l.allowSquashMerge,
+    declared: () => MERGE_BUTTONS.allowSquashMerge
+  },
+  {
+    name: "merge commit",
+    header: "merge",
+    live: (l) => l.allowMergeCommit,
+    declared: () => MERGE_BUTTONS.allowMergeCommit
+  },
+  {
+    name: "rebase merge",
+    header: "rebase",
+    live: (l) => l.allowRebaseMerge,
+    declared: () => MERGE_BUTTONS.allowRebaseMerge
+  },
   // An undeclared description or homepage is not managed, so it cannot differ.
   {
     name: "description",
@@ -49,12 +69,12 @@ export const columns: ReadonlyArray<Column> = [
     declared: (d, l) => d.homepage ?? l?.homepage ?? (l === undefined ? null : "")
   },
   { name: "archived", header: "archived", live: (l) => l.archived, declared: () => false },
-  // Shown, not managed: Repos.ts declares no rulesets, so the column wants what is live and never differs.
+  // One ruleset, `main`, on every default branch (ADR-0020): any other set of names is marked.
   {
     name: "default branch rulesets",
     header: "ruleset",
     live: (l) => l.defaultBranchRulesets.join(", "),
-    declared: (_d, l) => l === undefined ? null : l.defaultBranchRulesets.join(", ")
+    declared: () => RULESET
   }
 ]
 

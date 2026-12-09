@@ -11,13 +11,16 @@
  * A repository is never deleted when it leaves this file or the stack is destroyed:
  * `GitHub.Repository` defaults to the `retain` removal policy.
  *
+ * Each repository also gets the one ruleset of ADR-0020 (src/Rulesets.ts).
+ *
  * Authentication: the GitHub provider takes `GITHUB_TOKEN` from the environment, or the
  * `gh` CLI's login. Never commit a token.
  */
 import * as GitHub from "@alchemy.run/github"
 import * as Alchemy from "alchemy"
 import * as Effect from "effect/Effect"
-import { managed, OWNER } from "./src/Repos.ts"
+import { managed, MERGE_BUTTONS, OWNER } from "./src/Repos.ts"
+import { alchemyProps } from "./src/Rulesets.ts"
 
 export default Alchemy.Stack(
   "GitHubConfig",
@@ -33,9 +36,13 @@ export default Alchemy.Stack(
         visibility: repo.visibility,
         defaultBranch: repo.defaultBranch,
         deleteBranchOnMerge: repo.deleteBranchOnMerge,
+        ...MERGE_BUTTONS,
         ...(repo.description === undefined ? {} : { description: repo.description }),
         ...(repo.homepage === undefined ? {} : { homepage: repo.homepage })
       }))
-    return { repositories: repos.map((repo) => repo.fullName) }
+    // ADR-0020: one ruleset, `main`, on each default branch. `--adopt` takes over a live ruleset of that
+    // name (finance-tools, cap-tools) and updates it in place; elsewhere it is created.
+    const rulesets = yield* Effect.forEach(managed, (repo) => GitHub.Ruleset(`${repo.name}-ruleset`, alchemyProps(repo)))
+    return { repositories: repos.map((repo) => repo.fullName), rulesets: rulesets.map((r) => r.name) }
   })
 )
