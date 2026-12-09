@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-05
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0012: Keep the repositories' settings and shared files as code here, with Alchemy for the settings
 
 - **Proposed:** 2026-12-05, with the code in [`github-config/`](../../github-config/README.md).
+- **Accepted:** 2026-12-09, by the owner.
 - **Component:** `github-config/` (TypeScript, its own pnpm package), its CI job
   [`github-config.yml`](../../.github/workflows/github-config.yml), and jan-ru/.github's `SECURITY.md`
 

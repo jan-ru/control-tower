@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-08
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0016: Each repository lists its features in `features.toml`, owning every file, and each spec statement cites its test by a language-agnostic id
 
 - **Proposed:** 2026-12-08, with the pilot in control-tower (#42).
+- **Accepted:** 2026-12-09, by the owner.
 - **Component:** [`features.toml`](../../features.toml), [`scripts/features.py`](../../scripts/features.py),
   [`docs/specs/`](../specs/); spec: [feature registry](../specs/feature-registry.md)
 - **Related:** finance-tools' ADR-131 (a spec describes what the code does now, each statement citing its test), which

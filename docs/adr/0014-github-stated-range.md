@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-07
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0014: Where OSV's range for a GitHub advisory is open, the range GitHub states decides for an npm version
 
 - **Proposed:** 2026-12-07.
+- **Accepted:** 2026-12-09, by the owner.
 - **Component:** [`scripts/collect.py`](../../scripts/collect.py), [`scripts/report.py`](../../scripts/report.py),
   `<owner>/<repo>/advisories.json` on the `history` branch
 - **Refines:** ADR-0008's known limit "OSV's version matching is trusted as it is".

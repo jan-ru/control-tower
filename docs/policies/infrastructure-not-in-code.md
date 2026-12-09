@@ -1,6 +1,6 @@
 # Infrastructure not yet in code
 
-- **Status:** Draft, version 0.3, 2026-12-09
+- **Status:** Draft, version 0.4, 2026-12-09
 - **Governed by:** [System Control Policy](system-control.md), §3 (Complete)
 
 Infrastructure that is still set by hand rather than declared in Alchemy code. This list only shrinks: a resource
@@ -12,7 +12,7 @@ are a-bos-effect's Worker, D1 database and Access application and policy (its `a
 
 | Resource | Repository | Where it is set today |
 |---|---|---|
-| Alchemy's state (still local, in `github-config/.alchemy/`) | control-tower | the owner's machine |
+| Alchemy's state (still local, in `github-config/.alchemy/`; moves to Cloudflare's state store, #78) | control-tower | the owner's machine |
 | Vercel project, its settings and environment variables (Production and Preview) | my-svelte-app | Vercel dashboard |
 | Cloudflare Pages project for the API reference | my-svelte-app | Cloudflare dashboard |
 | Cloudflare Pages project `finance-tools-docs` | finance-tools | Cloudflare dashboard |
