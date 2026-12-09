@@ -48,7 +48,7 @@ export const managed: ReadonlyArray<Settings> = [
     visibility: "public",
     description: "GitHub profile and default community health files",
     defaultBranch: "main",
-    deleteBranchOnMerge: false
+    deleteBranchOnMerge: true
   },
   {
     name: "businessglossary",
@@ -57,14 +57,14 @@ export const managed: ReadonlyArray<Settings> = [
       "Research plan on setting up a business glossary at the start of an enterprise software implementation project.",
     homepage: "https://jan-ru.github.io/businessglossary/",
     defaultBranch: "master",
-    deleteBranchOnMerge: false
+    deleteBranchOnMerge: true
   },
   {
     name: "phd-research",
     visibility: "public",
     description: "PhD research monorepo (lss_greenbelt, yr2_website, biblatex2qmd)",
     defaultBranch: "main",
-    deleteBranchOnMerge: false
+    deleteBranchOnMerge: true
   },
   {
     name: "finance-tools",
@@ -87,13 +87,13 @@ export const managed: ReadonlyArray<Settings> = [
     description:
       "Cross-repo quality, security and performance indicators: one metrics format, collected centrally; gates stay in each repo",
     defaultBranch: "main",
-    deleteBranchOnMerge: false
+    deleteBranchOnMerge: true
   },
   {
     name: "syncdb",
     visibility: "private",
     defaultBranch: "main",
-    deleteBranchOnMerge: false
+    deleteBranchOnMerge: true
   }
 ]
 
