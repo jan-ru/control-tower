@@ -3,7 +3,7 @@
 - **Date:** 2026-12-09
 - **Status:** third layer of #42
 - **Decision records:** [ADR-0021](../adr/0021-static-browser.md), [ADR-0022](../adr/0022-decisions-in-the-index.md)
-  (decision records)
+  (decision records), [ADR-0023](../adr/0023-changes-between-two-indexes.md) (changes between two indexes)
 - **Code:** [`browser/`](../../browser/index.html) (`ct.js`, `render.js`, `app.js`), tests in
   [`scripts/test_browser.py`](../../scripts/test_browser.py)
 
@@ -37,6 +37,9 @@ The search box goes to a reference when one matches what was typed, and finds th
   `scripts/test_browser.py::Views::test_repos_features_gaps_and_find_answer_as_ct_does`
 - `adrs` answers as `ct.py` does, from an index with decision records or without, for every filter.
   `scripts/test_browser.py::Views::test_adrs_answers_as_ct_does_from_an_index_with_decision_records_or_without`
+- `changes` answers as `ct.py` does for every pair of indexes: alike, one with decision records and one without, a
+  repository added, removed or unreadable on one side, a metric with its keys in another order, and for `--repo`.
+  `scripts/test_browser.py::Views::test_changes_answers_as_ct_does_for_every_pair_of_indexes`
 - A statement reads without its citations and the commas between them, as in `ct`'s text.
   `scripts/test_browser.py::Views::test_a_statement_reads_without_its_citations_and_the_commas_between_them`
 - The route is the location hash, and a reference survives it whole (its `/` and `#` included).

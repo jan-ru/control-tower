@@ -13,7 +13,8 @@ import urllib.parse
 from pathlib import Path
 
 import ct
-from test_ct import A_FIRST, A_GONE, A_SECOND, A_WHOLE, DECIDED, INDEX, SMALL, T_CASE, T_FREE, T_PARSE
+from test_ct import (A_FIRST, A_GONE, A_SECOND, A_WHOLE, CHANGED, DECIDED, ERRORED, INDEX, REORDERED, SMALL, T_CASE,
+                     T_FREE, T_PARSE)
 
 BROWSER = Path(__file__).resolve().parent.parent / "browser"
 
@@ -33,6 +34,7 @@ const answer = ([what, ...args]) => {
       case "gaps": return ct.gapsView(index, args[0]);
       case "find": return ct.findView(index, args[0], args[1], args[2]);
       case "adrs": return ct.adrsView(index, args[0], args[1]);
+      case "changes": return ct.changesView(args[0], args[1], args[2]);
       case "page": return ctRender.page(index, ctRender.parseRoute(args[0]));
       case "statement": return ct.statementText(args[0]);
       case "href": return ctRender.href(...args);
@@ -93,6 +95,14 @@ class Views(unittest.TestCase):
         for (call, expected), got in zip(calls, js, strict=True):
             with self.subTest(call=call):
                 self.assertEqual(got, json.loads(json.dumps(python(expected))))
+
+    def test_changes_answers_as_ct_does_for_every_pair_of_indexes(self):
+        pairs = [(INDEX, DECIDED), (SMALL, DECIDED), (DECIDED, DECIDED), (DECIDED, INDEX), (DECIDED, REORDERED),
+                 (DECIDED, CHANGED), (CHANGED, DECIDED), (INDEX, CHANGED), (DECIDED, ERRORED), (ERRORED, DECIDED)]
+        calls = [(["changes", old, new, repo], lambda o=old, n=new, r=repo: ct.changes_view(o, n, r))
+                 for old, new in pairs
+                 for repo in (None, "jan-ru/demo", "someone/demo", "new", "demo", "nowhere")]
+        self.assert_same(INDEX, calls)
 
     def test_show_answers_as_ct_does_for_every_reference_and_flag_from_either_index_version(self):
         for index in (INDEX, SMALL, DECIDED):

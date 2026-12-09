@@ -317,6 +317,101 @@
     return { kind: "adrs", adrs: rows, repos_not_read: unread };
   };
 
+  // --- changes between two indexes (ADR-0023) ------------------------------------------------------------------------
+
+  /** Whether a key is absent from an entry: "not read", not "none" (ADR-0022). */
+  const unread = (value) => value === undefined || value === null;
+
+  /** Python's == over JSON values: objects are equal by their keys and values, whatever the keys' order. */
+  const same = (a, b) => {
+    if (a === b) return true;
+    if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
+    if (Array.isArray(a) !== Array.isArray(b)) return false;
+    const keys = Object.keys(a);
+    return keys.length === Object.keys(b).length && keys.every((k) => Object.hasOwn(b, k) && same(a[k], b[k]));
+  };
+
+  const featureBrief = (f) => ({ id: f.id, name: f.name, spec: f.spec ?? null });
+  const recordBrief = (r) => ({ path: r.path, title: r.title ?? null, status: r.status ?? null });
+  const byKey = (rows, key) => new Map(rows.map((r) => [key(r), r]));
+
+  /** What only `after` has, what only `before` has (each as `row`), and the pairs both have, in the indexes' order. */
+  const splitChanges = (before, after, row) => [
+    [...after].filter(([k]) => !before.has(k)).map(([, v]) => row(v)),
+    [...before].filter(([k]) => !after.has(k)).map(([, v]) => row(v)),
+    [...after].filter(([k]) => before.has(k)).map(([k, v]) => [before.get(k), v]),
+  ];
+
+  /**
+   * Each statement as `{spec, line, text, tests}` under its identity: its spec and its text without the citations,
+   * since citing a test changes the text but not the statement (ADR-0023). null when specs were not read.
+   */
+  const statementsByIdentity = (entry) => unread(entry.specs) ? null : new Map(entry.specs.flatMap((s) =>
+    s.statements.map((st) => [JSON.stringify([s.path, statementText(st)]),
+      { spec: s.path, line: st.line, text: st.text, tests: st.tests }])));
+
+  const featureChanges = (before, after) => {
+    if (unread(before.features) || unread(after.features)) return null;
+    const [added, removed, both] = splitChanges(byKey(before.features, (f) => f.id),
+      byKey(after.features, (f) => f.id), featureBrief);
+    return { added, removed,
+      spec_gained: both.filter(([o, n]) => n.spec && !o.spec).map(([, n]) => featureBrief(n)),
+      spec_lost: both.filter(([o, n]) => o.spec && !n.spec).map(([o]) => featureBrief(o)) };
+  };
+
+  const statementChanges = (before, after) => {
+    const old = statementsByIdentity(before);
+    const now = statementsByIdentity(after);
+    if (!old || !now) return null;
+    const [added, removed, both] = splitChanges(old, now, (s) => ({ ...s }));
+    return { added, removed,
+      now_tested: both.filter(([o, n]) => n.tests.length && !o.tests.length).map(([, n]) => ({ ...n })),
+      now_untested: both.filter(([o, n]) => o.tests.length && !n.tests.length).map(([, n]) => ({ ...n })) };
+  };
+
+  const adrChanges = (before, after) => {
+    if (unread(before.adrs) || unread(after.adrs)) return null;
+    const [added, removed, both] = splitChanges(byKey(before.adrs, (r) => r.path), byKey(after.adrs, (r) => r.path),
+      recordBrief);
+    return { added, removed, status: both.filter(([o, n]) => (o.status ?? null) !== (n.status ?? null))
+      .map(([o, n]) => ({ path: n.path, title: n.title ?? null, old: o.status ?? null, new: n.status ?? null })) };
+  };
+
+  /** Each metric both sides measured whose value changed, as [old, new]; one side's alone is not read on the other. */
+  const metricChanges = (before, after) => (unread(before) || unread(after) ? {} : Object.fromEntries(
+    Object.entries(after).filter(([k, v]) => Object.hasOwn(before, k) && !same(before[k], v))
+      .map(([k, v]) => [k, [before[k], v]])));
+
+  /** One repository's changes; one added or removed is that alone, its contents not compared. */
+  const repoChanges = (name, before, after) => {
+    const commits = [before?.commit ?? null, after?.commit ?? null];
+    const row = { repo: name, status: before === null ? "added" : after === null ? "removed" : "changed",
+      commit: commits[0] !== commits[1] ? commits : null, features: null, statements: null, adrs: null, metrics: {} };
+    if (before === null || after === null) return row;
+    return { ...row, features: featureChanges(before, after), statements: statementChanges(before, after),
+      adrs: adrChanges(before, after), metrics: metricChanges(before.metrics, after.metrics) };
+  };
+
+  /** How many changes a repository's row holds: 1 for one added or removed, else one per item and metric. */
+  const changeCount = (row) => (row.status !== "changed" ? 1
+    : [row.features, row.statements, row.adrs].filter(Boolean).flatMap((part) => Object.values(part))
+      .reduce((n, items) => n + items.length, 0) + Object.keys(row.metrics).length);
+
+  /**
+   * What changed from `older` to `newer`, by identity (ADR-0023); only the repositories with a change are listed.
+   * `repo` keeps one repository, named in either index; the index's own metrics are then left out.
+   */
+  const changesView = (older, newer, repo = null) => {
+    const names = repo ? [repoOf({ repos: { ...older.repos, ...newer.repos } }, repo)]
+      : [...Object.keys(newer.repos), ...Object.keys(older.repos).filter((r) => !Object.hasOwn(newer.repos, r))];
+    const entry = (index, r) => (Object.hasOwn(index.repos, r) ? index.repos[r] : null);
+    const rows = names.map((r) => repoChanges(r, entry(older, r), entry(newer, r)))
+      .filter((r) => r.commit || r.status !== "changed" || changeCount(r));
+    return { kind: "changes", old: { generated_at: older.generated_at ?? null },
+      new: { generated_at: newer.generated_at ?? null }, count: rows.reduce((n, r) => n + changeCount(r), 0),
+      repos: rows, metrics: repo ? {} : metricChanges(older.metrics, newer.metrics) };
+  };
+
   /** A statement without the citations at its end, for a person to read. */
   const statementText = (statement) => {
     let words = statement.text;
@@ -327,5 +422,6 @@
   globalThis.ct = {
     DEFAULT_LIMIT, INDEX_URL, NotFound, within, normalize, tests, homePath, featuresIn, specsOf, adrsOf, namedBy, page,
     repoOf, split, resolve, reposView, showView, featuresView, gapsView, findView, adrsView, statementText,
+    same, statementsByIdentity, changeCount, changesView,
   };
 })();
