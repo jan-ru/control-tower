@@ -25,3 +25,4 @@ lists every ADR with the same status as its file.
 | ADR-0017 | Index every repository's workspaces, packages, modules, features, specs and tests in one JSON file | Accepted | [0017-cross-repo-index.md](0017-cross-repo-index.md) |
 | ADR-0018 | Read the index with `ct`, a Python command line with `--json` on every command | Proposed | [0018-ct-cli.md](0018-ct-cli.md) |
 | ADR-0019 | The index lists only the tests no spec cites, grouped by file | Proposed | [0019-index-lists-only-uncited-tests.md](0019-index-lists-only-uncited-tests.md) |
+| ADR-0020 | Browse the index in a static page that ports `ct`'s views to JavaScript and reads `index.json` as it is | Proposed | [0020-static-browser.md](0020-static-browser.md) |

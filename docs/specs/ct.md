@@ -1,7 +1,7 @@
 # ct: the index from the command line
 
 - **Date:** 2026-12-08
-- **Status:** second layer of #42; the GUI comes later
+- **Status:** second layer of #42; the [browser](browser.md) shows the same views
 - **Decision record:** [ADR-0018](../adr/0018-ct-cli.md)
 - **Code:** [`scripts/ct.py`](../../scripts/ct.py), tests in [`scripts/test_ct.py`](../../scripts/test_ct.py)
 

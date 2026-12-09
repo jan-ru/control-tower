@@ -1,0 +1,54 @@
+# Browser: the index in a static page
+
+- **Date:** 2026-12-09
+- **Status:** third layer of #42
+- **Decision record:** [ADR-0020](../adr/0020-static-browser.md)
+- **Code:** [`browser/`](../../browser/index.html) (`ct.js`, `render.js`, `app.js`), tests in
+  [`scripts/test_browser.py`](../../scripts/test_browser.py)
+
+## Goal
+
+Click through what [`ct`](ct.md) answers: repositories, packages, directories, modules, features, specs and tests,
+the gaps and search, with red on what is missing, from `index.json` alone ([index](index.md)).
+
+## Usage
+
+Open `browser/index.html` from a checkout, or serve the directory (`python3 -m http.server -d browser`). It reads
+`index.json` from the `history` branch; `?index=<url>` reads another, and "Open a file" a local copy.
+
+| Hash | Shows | As |
+|---|---|---|
+| `#/` | every repository, its metrics and any read error | `ct repos` |
+| `#/show/<ref>` | a repository, package, directory, module, feature, spec or test, with its specs, tests and modules; `?uncited=1`, `?limit=0` | `ct show <ref> --specs --tests --modules` |
+| `#/features/<repo>` | features, `?spec=with` or `?spec=without` | `ct features` |
+| `#/gaps/<repo>` | features without a spec, statements without a test, uncited tests per repository | `ct gaps` |
+| `#/find/<text>` | features, statements, modules and tests holding the text | `ct find` |
+
+The search box goes to a reference when one matches what was typed, and finds the text otherwise.
+
+## Behaviour
+
+- `ct show` answers as `ct.py` does, as JSON, for every kind of reference, every flag, and either index version.
+  `scripts/test_browser.py::Views::test_show_answers_as_ct_does_for_every_reference_and_flag_from_either_index_version`
+- `repos`, `features`, `gaps` and `find` answer as `ct.py` does.
+  `scripts/test_browser.py::Views::test_repos_features_gaps_and_find_answer_as_ct_does`
+- A statement reads without its citations and the commas between them, as in `ct`'s text.
+  `scripts/test_browser.py::Views::test_a_statement_reads_without_its_citations_and_the_commas_between_them`
+- The route is the location hash, and a reference survives it whole (its `/` and `#` included).
+  `scripts/test_browser.py::Page::test_a_route_is_the_location_hash_and_a_reference_survives_it_whole`
+- Each view is a page that links to what it names (repositories, features, specs, tests, modules) and marks red a
+  feature without a spec, an untested statement, an uncited test and a read error.
+  `scripts/test_browser.py::Page::test_each_view_is_a_page_linking_to_what_it_names_and_red_marks_what_is_missing`
+- Tests and modules are paged at 100, with links to show all and to switch between all tests and the uncited ones.
+  `scripts/test_browser.py::Page::test_tests_and_lists_are_paged_with_links_to_all_and_to_only_the_uncited`
+- A reference that matches nothing shows the error with links to its near matches.
+  `scripts/test_browser.py::Page::test_a_reference_that_matches_nothing_shows_the_error_and_links_its_near_matches`
+- Every text from the index is escaped.
+  `scripts/test_browser.py::Page::test_every_text_from_the_index_is_escaped`
+- The index is read from `?index=<url>`, else from the `history` branch, or from a file chosen in the page. `untested`
+
+## Out of scope
+
+- Spec contents beyond the statements: each spec links to its file on GitHub at the indexed commit.
+- The dependency graph (`dependencies.json`) and package-level edges, which #42 also names; a later view.
+- Hosting: GitHub Pages needs a workflow and the repository setting (ADR-0020).
