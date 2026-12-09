@@ -1,9 +1,10 @@
 # System Control Policy
 
-- **Status:** Draft, version 0.3, 2026-12-09
+- **Status:** Draft, version 0.4, 2026-12-09
 - **Owner:** the maintainer of the repositories in scope (the owner)
 - **Approved:** not yet
 - **Related:**
+  - [Vision](../vision.md), which this policy serves
   - [Information Protection Policy](information-protection.md)
   - [Delegation schedule](delegations.md)
   - [Infrastructure not yet in code](infrastructure-not-in-code.md)
@@ -12,7 +13,11 @@
 ## 1. Purpose
 
 The system is a closed, controllable problem space. The owner can see its state every week, from one place
-(control-tower), and trust what that view shows.
+(control-tower), and trust what that view shows. That is what the [Vision](../vision.md) needs: a business operating
+system that one person keeps under control in a weekly rhythm.
+
+This policy covers the system controls. The controls of the company the system runs (its financial and governance
+functions) are company controls; they live in a-bos and are outside this policy.
 
 ## 2. Scope
 
