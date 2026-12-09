@@ -29,6 +29,10 @@ name = "Beta"
 code = ["web/**"]
 """
 
+ALPHA_ADR = "docs/adr/0001-alpha.md"
+#: REGISTRY with alpha naming one decision record (ADR-0022).
+NAMED = REGISTRY.replace('spec = "docs/alpha.md"\n', f'spec = "docs/alpha.md"\nadrs = ["{ALPHA_ADR}"]\n')
+
 PY_TEST = """
 import unittest
 
@@ -187,6 +191,25 @@ class Registry(unittest.TestCase):
             result = repo.check()
         self.assertEqual(result.errors, [])
         self.assertEqual(result.without_spec, ["beta"])
+
+
+class Decisions(unittest.TestCase):
+    def test_a_feature_names_its_decision_records_by_path(self):
+        with good_repo(**{"features.toml": NAMED, ALPHA_ADR: "# ADR-0001: Alpha\n"}) as repo:
+            result = repo.check()
+        self.assertEqual(result.errors, [])
+        self.assertEqual([f["adrs"] for f in result.features], [[ALPHA_ADR], []])
+        registry, _, _ = features.load(NAMED)
+        self.assertEqual([f.adrs for f in registry], [(ALPHA_ADR,), ()])
+
+    def test_a_decision_record_that_is_not_a_file_fails(self):
+        with good_repo(**{"features.toml": NAMED}) as repo:
+            errors = repo.check().errors
+        self.assertEqual(errors, [f"features.toml: alpha: adr {ALPHA_ADR} is not a file"])
+
+    def test_adrs_that_is_not_a_list_of_paths_fails(self):
+        _, _, errors = features.load(NAMED.replace(f'adrs = ["{ALPHA_ADR}"]', f'adrs = "{ALPHA_ADR}"'))
+        self.assertEqual(errors, ["features.toml: alpha: adrs must be a list of paths"])
 
 
 class Statements(unittest.TestCase):

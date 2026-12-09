@@ -2,7 +2,8 @@
 
 - **Date:** 2026-12-08
 - **Status:** pilot in control-tower (#42); the other repositories adopt it separately
-- **Decision record:** [ADR-0016](../adr/0016-feature-registry.md)
+- **Decision records:** [ADR-0016](../adr/0016-feature-registry.md), [ADR-0022](../adr/0022-decisions-in-the-index.md)
+  (`adrs`)
 - **Code:** [`features.toml`](../../features.toml), [`scripts/features.py`](../../scripts/features.py), tests in
   [`scripts/test_features.py`](../../scripts/test_features.py); run in [`validate.yml`](../../.github/workflows/validate.yml)
 
@@ -21,6 +22,7 @@ ignore = ["README.md", "docs/**"]   # globs that are not code and need no owner
 id = "dependency-graph"                    # lowercase words joined by hyphens, unique in the repository
 name = "How the repositories depend on each other"
 spec = "docs/specs/dependency-graph.md"    # optional
+adrs = ["docs/adr/0015-dependency-graph.md"]   # optional: the decision records that shaped it
 code = ["scripts/dependencies.py", "scripts/test_dependencies.py", "dependencies.toml"]
 ```
 
@@ -60,6 +62,11 @@ The path is from the repository root.
 - A spec path that does not exist fails; a feature without a spec is reported, not failed.
   `scripts/test_features.py::Registry::test_a_missing_spec_fails`
   `scripts/test_features.py::Registry::test_a_feature_without_a_spec_is_reported_not_failed`
+- A feature may name the decision records that shaped it in `adrs`, paths from the repository root; a path that is
+  not a file fails, as does an `adrs` that is not a list of paths. A record no feature names is not a gap.
+  `scripts/test_features.py::Decisions::test_a_feature_names_its_decision_records_by_path`
+  `scripts/test_features.py::Decisions::test_a_decision_record_that_is_not_a_file_fails`
+  `scripts/test_features.py::Decisions::test_adrs_that_is_not_a_list_of_paths_fails`
 - Only top-level bullets under `## Behaviour` are statements; a nested bullet belongs to the one above it. A spec
   without that section is all statements.
   `scripts/test_features.py::Statements::test_only_top_level_bullets_under_behaviour_are_statements`
