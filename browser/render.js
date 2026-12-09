@@ -228,20 +228,59 @@
           `<li class="gap">${escape(e)}</li>`).join("")}</ul>`).join("")}</section>` : "");
   };
 
-  /** A repository's decision records, or every repository's, with their status and the features naming each. */
+  /** The decisions page's sort keys. An empty value sorts last in either direction; ties keep the index's order. */
+  const ADR_SORTS = { record: (a) => `${a.repo}/${a.path}`, status: (a) => a.status || "", date: (a) => a.date || "",
+    features: (a) => a.features.join(", ") };
+  const compare = (x, y) => (x < y ? -1 : x > y ? 1 : 0);
+
+  const sortAdrs = (rows, key, desc) => {
+    if (!ADR_SORTS[key]) return rows;
+    const value = ADR_SORTS[key];
+    return [...rows].sort((x, y) => {
+      const a = value(x), b = value(y);
+      if (!a !== !b) return a ? -1 : 1;
+      return compare(a, b) * (desc ? -1 : 1);
+    });
+  };
+
+  /**
+   * A repository's decision records, or every repository's, with their status and the features naming each. The
+   * columns sort (`?sort=record|status|date|features`, `&desc=1`): an order of the page, not one of `ct`'s flags.
+   */
   const adrsPage = (index, view, route) => {
     const repo = route.arg;
-    const status = route.params.get("status");
-    const filter = (params, label) => link("adrs", repo, label, status ? { ...params, status } : params);
+    const params = route.params;
+    const state = { unnamed: params.get("unnamed") === "1" ? 1 : undefined, status: params.get("status") || undefined,
+      sort: ADR_SORTS[params.get("sort")] ? params.get("sort") : undefined,
+      desc: params.get("desc") === "1" ? 1 : undefined };
+    const to = (changes, label) => link("adrs", repo, label, { ...state, ...changes });
     const features = (a) => a.features.length ? a.features.map((f) => show(`${a.repo}#${f}`, f)).join(", ")
       : '<span class="none">no feature</span>';
+    const counts = {};
+    for (const a of ct.adrsView(index, repo || null, { unnamed: state.unnamed === 1 }).adrs) {
+      const word = (a.status || "").split(/\s/)[0];
+      if (word) counts[word] = (counts[word] ?? 0) + 1;
+    }
+    const statuses = Object.keys(counts).sort().map((word) => {
+      const label = `${word} (${counts[word]})`;
+      return state.status?.toLowerCase() === word.toLowerCase() ? `<b>${escape(label)}</b>`
+        : to({ status: word.toLowerCase() }, label);
+    });
+    const head = (key, label) => {
+      const on = state.sort === key;
+      return `<th>${to({ sort: key, desc: on && !state.desc ? 1 : undefined },
+        `${label}${on ? (state.desc ? " ▼" : " ▲") : ""}`)}</th>`;
+    };
+    const rows = sortAdrs(view.adrs, state.sort, state.desc === 1);
     return `<h1>Decisions${repo ? ` in ${show(repo, short(repo))}` : ""} (${view.adrs.length})</h1>` +
-      `<p class="nav">${filter({}, "all")} · ${filter({ unnamed: 1 }, "named by no feature")}</p>` +
-      (!view.adrs.length ? '<p class="none">(none)</p>' :
-        `<table><tr><th>Record</th><th>Status</th><th>Date</th><th>Features</th><th></th></tr>${view.adrs.map((a) =>
-          `<tr><td>${show(`${a.repo}/${a.path}`, `${short(a.repo)}/${a.path}`)}<br>${escape(a.title)}</td>` +
-          `<td>${escape(a.status || "no status")}</td><td>${escape(a.date)}</td><td>${features(a)}</td>` +
-          `<td>${github(index, a.repo, a.path)}</td></tr>`).join("")}</table>`) +
+      `<p class="nav">${to({ unnamed: undefined }, "all")} · ${to({ unnamed: 1 }, "named by no feature")}</p>` +
+      `<p class="nav">${[to({ status: undefined }, "any status"), ...statuses].join(" · ")}</p>` +
+      (!rows.length ? '<p class="none">(none)</p>' :
+        `<table><tr>${head("record", "Record")}${head("status", "Status")}${head("date", "Date")}` +
+        `${head("features", "Features")}</tr>${rows.map((a) =>
+          `<tr><td>${show(`${a.repo}/${a.path}`, `${short(a.repo)}/${a.path}`)} ${github(index, a.repo, a.path)}` +
+          `<br>${escape(a.title)}</td><td>${escape(a.status || "no status")}</td><td>${escape(a.date)}</td>` +
+          `<td>${features(a)}</td></tr>`).join("")}</table>`) +
       (view.repos_not_read.length ? `<p class="none">not read: ${view.repos_not_read.map((r) => show(r, short(r)))
         .join(", ")}</p>` : "");
   };

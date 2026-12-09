@@ -196,6 +196,36 @@ class Page(unittest.TestCase):
         self.assertIn('href="#/adrs?unnamed=1&#38;status=superseded"', filtered)
         self.assertIn('href="#/adrs/jan-ru%2Fdemo"', repos)
 
+    def test_the_decisions_page_sorts_by_a_column_and_filters_by_the_first_word_of_a_status(self):
+        pages = ["#/adrs?sort=date", "#/adrs?sort=date&desc=1", "#/adrs?sort=status", "#/adrs?sort=features",
+                 "#/adrs?sort=record&desc=1", "#/adrs", "#/adrs?status=accepted&sort=date"]
+        by_date, by_date_desc, by_status, by_features, by_record_desc, plain, accepted = node(
+            DECIDED, [["page", p] for p in pages])
+
+        def order(html: str) -> list[str]:
+            return sorted((A_FIRST, A_SECOND, A_WHOLE), key=lambda path: html.index(f"demo/{path}"))
+
+        def attr(hash_: str) -> str:
+            return f'href="{hash_.replace("&", "&#38;")}"'
+
+        self.assertEqual(order(plain), [A_FIRST, A_SECOND, A_WHOLE])          # unsorted: the index's order
+        self.assertEqual(order(by_date), [A_FIRST, A_SECOND, A_WHOLE])        # an empty value sorts last
+        self.assertEqual(order(by_date_desc), [A_SECOND, A_FIRST, A_WHOLE])   # ... in either direction
+        self.assertEqual(order(by_status), [A_SECOND, A_FIRST, A_WHOLE])      # Accepted, Superseded, none
+        self.assertEqual(order(by_features), [A_SECOND, A_FIRST, A_WHOLE])    # parser, then the index's order
+        self.assertEqual(order(by_record_desc), [A_WHOLE, A_SECOND, A_FIRST])
+        self.assertIn(attr("#/adrs?sort=date&desc=1") + ">Date ▲", by_date)   # the sorted column turns around
+        self.assertIn(attr("#/adrs?sort=date") + ">Date ▼", by_date_desc)
+        self.assertIn(attr("#/adrs?sort=status") + ">Status<", by_date)
+        self.assertNotIn("<th></th>", plain)                                  # no column without a header
+        self.assertIn(attr("#/adrs?status=accepted") + ">Accepted (1)<", plain)
+        self.assertIn(attr("#/adrs?status=superseded") + ">Superseded (1)<", plain)
+        self.assertNotIn(">Accepted (1)</a>", accepted)                       # the active status is not a link
+        self.assertIn("<b>Accepted (1)</b>", accepted)
+        self.assertIn(attr("#/adrs?status=superseded&sort=date") + ">Superseded (1)<", accepted)  # the sort stays
+        self.assertIn(attr("#/adrs?sort=date") + ">any status<", accepted)
+        self.assertNotIn(A_FIRST, accepted)
+
     def test_every_text_from_the_index_is_escaped(self):
         hostile = json.loads(json.dumps(DECIDED))
         entry = hostile["repos"]["jan-ru/demo"]
