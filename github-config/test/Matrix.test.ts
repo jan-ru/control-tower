@@ -14,7 +14,8 @@ const live: LiveSettings = {
   homepage: null,
   defaultBranch: "main",
   deleteBranchOnMerge: true,
-  archived: false
+  archived: false,
+  defaultBranchRulesets: []
 }
 
 describe("fromConfig", () => {
@@ -36,6 +37,18 @@ describe("fromLive", () => {
     expect(Matrix.changes(m)).toBe(1)
   })
 
+  it("shows the default branch's rulesets by name, unmarked: they are not managed", () => {
+    const m = Matrix.fromLive([[demo, { ...live, defaultBranchRulesets: ["Basic_Rules", "Protect_main"] }]])
+    const i = m.columns.findIndex((c) => c.name === "default branch rulesets")
+    expect(m.columns[i]!.header).toBe("ruleset")
+    expect(m.rows[0]!.cells[i]).toEqual({
+      shown: "Basic_Rules, Protect_main",
+      declared: "Basic_Rules, Protect_main",
+      differs: false
+    })
+    expect(Matrix.changes(m)).toBe(0)
+  })
+
   it("counts a missing repository as one change", () => {
     const m = Matrix.fromLive([[demo, undefined]])
     expect(m.rows[0]!.exists).toBe(false)
@@ -50,10 +63,10 @@ describe("render", () => {
       "jan-ru"
     )
     expect(text).toBe([
-      "repository  visibility  branch  delete merged  description  homepage  archived",
-      "----------  ----------  ------  -------------  -----------  --------  --------",
-      "demo        public      main    no *           Live only    -         no",
-      "gone *      public      main    yes            -            -         no",
+      "repository  visibility  branch  delete merged  description  homepage  archived  ruleset",
+      "----------  ----------  ------  -------------  -----------  --------  --------  -------",
+      "demo        public      main    no *           Live only    -         no        -",
+      "gone *      public      main    yes            -            -         no        -",
       "",
       "Live from GitHub. * differs from Repos.ts; a deploy would change:",
       "  jan-ru/demo: delete branch on merge: false → true",

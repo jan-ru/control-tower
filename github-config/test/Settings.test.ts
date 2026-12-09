@@ -18,7 +18,8 @@ const live: LiveSettings = {
   homepage: "https://example.org",
   defaultBranch: "main",
   deleteBranchOnMerge: true,
-  archived: false
+  archived: false,
+  defaultBranchRulesets: []
 }
 
 describe("differences", () => {
@@ -35,6 +36,10 @@ describe("differences", () => {
 
   it("flags a managed repository that is archived on GitHub", () => {
     expect(differences(declared, { ...live, archived: true })).toEqual(["archived: true → false"])
+  })
+
+  it("never reports the default branch's rulesets, which are shown and not managed", () => {
+    expect(differences(declared, { ...live, defaultBranchRulesets: ["Protect_main"] })).toEqual([])
   })
 })
 

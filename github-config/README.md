@@ -29,7 +29,8 @@ pnpm check               # type-check and tests; what CI runs, offline
 
 pnpm generate            # writes out/.github/SECURITY.md, for a pull request in jan-ru/.github
 pnpm check-live          # read-only: what differs between GitHub and the config (exit 3 if anything)
-pnpm matrix              # read-only: repositories × settings, live, marking what a deploy would change
+pnpm matrix              # read-only: repositories × settings, live, marking what a deploy would change;
+                         #   the last column, shown and not managed, names the rulesets on each default branch
 pnpm matrix --config     # the same table from Repos.ts alone; reads nothing
 pnpm plan                # alchemy plan --adopt
 pnpm deploy              # alchemy deploy --adopt: asks before it changes anything
