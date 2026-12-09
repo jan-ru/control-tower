@@ -1,6 +1,6 @@
 # Information Protection Policy
 
-- **Status:** Draft, version 0.2, 2026-12-09
+- **Status:** Draft, version 0.3, 2026-12-09
 - **Owner:** the owner (see the [System Control Policy](system-control.md))
 - **Approved:** not yet
 - **Related:** [System Control Policy](system-control.md), [Approved third parties](third-parties.md),
@@ -87,7 +87,7 @@ At the end of its period the information is deleted.
 ## 9. Incidents
 
 - **A Secret that leaves its store**, for example by a commit or a log line, is revoked and replaced at once. Removing
-  it from history is not enough. Containing it is allowed while the owner is absent (delegation D-2).
+  it from history is not enough. Containing it is allowed while the owner is reachable but not at work (delegation D-2).
 - **Confidential information that reaches a place it may not be** is removed. The owner assesses the harm and reports
   it where the GDPR or a client contract requires.
 - Every incident gets an issue that records what happened and what was changed so it does not happen again. The issue

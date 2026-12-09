@@ -1,6 +1,6 @@
 # System Control Policy
 
-- **Status:** Draft, version 0.2, 2026-12-09
+- **Status:** Draft, version 0.3, 2026-12-09
 - **Owner:** the maintainer of the repositories in scope (the owner)
 - **Approved:** not yet
 - **Related:**
@@ -37,7 +37,7 @@ The system is a closed, controllable problem space. The owner can see its state 
   of `untested` statements only goes down.
 - **Observable.**
   - Each repository publishes its state in the shared metrics format.
-  - Every week control-tower collects it and commits the result to the view's history, which keeps one year.
+  - Every week control-tower collects it and commits the result to its `history/` folder, which keeps one year.
   - The weekly view shows, per repository:
     - completeness, evidence, quality and security;
     - delivery;
@@ -91,11 +91,11 @@ The system is a closed, controllable problem space. The owner can see its state 
 
 Two kinds of change reach the system without a pull request that the owner approved:
 
-1. **The weekly collection.** control-tower's collector commits the weekly view to its history. It changes nothing
-   else.
-2. **Incident containment.** It is allowed even when the owner is absent, only as the
-   [Delegation schedule](delegations.md) names it (D-2). It contains an incident and changes nothing else. The owner
-   reviews it on return.
+1. **The weekly collection.** control-tower's collector commits the weekly view to its `history/` folder. It changes
+   nothing else.
+2. **Incident containment.** It is allowed while the owner is reachable but not at work, only as the
+   [Delegation schedule](delegations.md) names it (D-2). It contains an incident, changes nothing else, and is
+   reported to the owner at once. When the owner cannot be reached, everything stops (§5).
 
 ## 7. Non-conformance
 
