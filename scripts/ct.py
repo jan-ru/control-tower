@@ -9,6 +9,7 @@
     python3 scripts/ct.py find camt053
     python3 scripts/ct.py adrs finance-tools --unnamed             # decision records, their status, who names them
     python3 scripts/ct.py show control-tower/docs/adr/0022-decisions-in-the-index.md   # one record
+    python3 scripts/ct.py changes yesterday.json                   # what changed since a saved index, by meaning
     ... --json                                                     # any command, as JSON for agents and scripts
 
 A reference names a repository (`finance-tools` or `jan-ru/finance-tools`) and optionally something in it:
@@ -18,7 +19,8 @@ A reference names a repository (`finance-tools` or `jan-ru/finance-tools`) and o
 The index is `index.json` on the `history` branch (docs/adr/0017-cross-repo-index.md), read from `--index` (a path or
 URL), else `CT_INDEX`, else GitHub; a downloaded copy is kept in the user cache for an hour (`--refresh` to fetch).
 
-Read-only, standard library only, Python 3.13+. Exit codes: 0 found, 1 nothing matches the reference, 2 usage.
+Read-only, standard library only, Python 3.14+. Exit codes: 0 found, 1 nothing matches the reference, 2 usage (an
+earlier index for `changes` that cannot be read included).
 """
 
 from __future__ import annotations
@@ -363,6 +365,105 @@ def adrs_view(index: Mapping, repo: str | None, *, status: str | None = None, un
     return {"kind": "adrs", "adrs": rows, "repos_not_read": unread}
 
 
+# --- changes between two indexes (ADR-0023) --------------------------------------------------------------------------
+
+
+def _feature_brief(feature: Mapping) -> dict:
+    return {"id": feature["id"], "name": feature["name"], "spec": feature.get("spec")}
+
+
+def _record_brief(record: Mapping) -> dict:
+    return {"path": record["path"], "title": record.get("title"), "status": record.get("status")}
+
+
+def _split_changes(old: Mapping, new: Mapping, row: Callable[[Mapping], dict]) -> tuple[list, list, list]:
+    """What only *new* has, what only *old* has (each as *row*), and the pairs both have, in their indexes' order."""
+    return ([row(v) for k, v in new.items() if k not in old], [row(v) for k, v in old.items() if k not in new],
+            [(old[k], v) for k, v in new.items() if k in old])
+
+
+def statements_by_identity(entry: Mapping) -> dict[tuple[str, str], dict] | None:
+    """Each statement as `{"spec", "line", "text", "tests"}` under its identity: its spec and its text without the
+    citations, since citing a test changes the text but not the statement (ADR-0023). None when specs were not read."""
+    if entry.get("specs") is None:
+        return None
+    return {(s["path"], statement_text(st)): {"spec": s["path"], "line": st["line"], "text": st["text"],
+                                              "tests": st["tests"]}
+            for s in entry["specs"] for st in s["statements"]}
+
+
+def _feature_changes(old: Mapping, new: Mapping) -> dict | None:
+    if old.get("features") is None or new.get("features") is None:
+        return None
+    added, removed, both = _split_changes({f["id"]: f for f in old["features"]},
+                                          {f["id"]: f for f in new["features"]}, _feature_brief)
+    return {"added": added, "removed": removed,
+            "spec_gained": [_feature_brief(n) for o, n in both if n.get("spec") and not o.get("spec")],
+            "spec_lost": [_feature_brief(o) for o, n in both if o.get("spec") and not n.get("spec")]}
+
+
+def _statement_changes(old: Mapping, new: Mapping) -> dict | None:
+    before, after = statements_by_identity(old), statements_by_identity(new)
+    if before is None or after is None:
+        return None
+    added, removed, both = _split_changes(before, after, dict)
+    return {"added": added, "removed": removed,
+            "now_tested": [dict(n) for o, n in both if n["tests"] and not o["tests"]],
+            "now_untested": [dict(n) for o, n in both if o["tests"] and not n["tests"]]}
+
+
+def _adr_changes(old: Mapping, new: Mapping) -> dict | None:
+    if old.get("adrs") is None or new.get("adrs") is None:
+        return None
+    added, removed, both = _split_changes({r["path"]: r for r in old["adrs"]}, {r["path"]: r for r in new["adrs"]},
+                                          _record_brief)
+    return {"added": added, "removed": removed,
+            "status": [{"path": n["path"], "title": n.get("title"), "old": o.get("status"), "new": n.get("status")}
+                       for o, n in both if o.get("status") != n.get("status")]}
+
+
+def _metric_changes(old: Mapping | None, new: Mapping | None) -> dict:
+    """Each metric both sides measured whose value changed, as [old, new]; one side's alone is not read on the other."""
+    if old is None or new is None:
+        return {}
+    return {k: [old[k], v] for k, v in new.items() if k in old and old[k] != v}
+
+
+def _repo_changes(name: str, old: Mapping | None, new: Mapping | None) -> dict:
+    """One repository's changes; one added or removed is that alone, its contents not compared."""
+    commits = [(old or {}).get("commit"), (new or {}).get("commit")]
+    row = {"repo": name, "status": "added" if old is None else "removed" if new is None else "changed",
+           "commit": commits if commits[0] != commits[1] else None,
+           "features": None, "statements": None, "adrs": None, "metrics": {}}
+    if old is not None and new is not None:
+        row |= {"features": _feature_changes(old, new), "statements": _statement_changes(old, new),
+                "adrs": _adr_changes(old, new), "metrics": _metric_changes(old.get("metrics"), new.get("metrics"))}
+    return row
+
+
+def change_count(row: Mapping) -> int:
+    """How many changes a repository's row holds: 1 for one added or removed, else one per item and metric. A moved
+    commit alone is not counted: it moves on every run that finds a new commit."""
+    if row["status"] != "changed":
+        return 1
+    parts = [row["features"], row["statements"], row["adrs"]]
+    return sum(len(items) for part in parts if part for items in part.values()) + len(row["metrics"])
+
+
+def changes_view(old: Mapping, new: Mapping, repo: str | None = None) -> dict:
+    """What changed from *old* to *new*, by identity (ADR-0023); only the repositories with a change are listed.
+
+    *repo* keeps one repository, named in either index; the index's own metrics are then left out.
+    """
+    names = ([repo_of({"repos": {**old["repos"], **new["repos"]}}, repo)] if repo
+             else [*new["repos"], *(r for r in old["repos"] if r not in new["repos"])])
+    rows = [_repo_changes(r, old["repos"].get(r), new["repos"].get(r)) for r in names]
+    rows = [r for r in rows if r["commit"] or r["status"] != "changed" or change_count(r)]
+    return {"kind": "changes", "old": {"generated_at": old.get("generated_at")},
+            "new": {"generated_at": new.get("generated_at")}, "count": sum(change_count(r) for r in rows),
+            "repos": rows, "metrics": {} if repo else _metric_changes(old.get("metrics"), new.get("metrics"))}
+
+
 # --- text output -----------------------------------------------------------------------------------------------------
 
 
@@ -443,6 +544,8 @@ def text(view: Mapping) -> str:
             lines.append(f"  {_short(r['repo']):<20} {(r['commit'] or '')[:7]:<8} {state}")
     elif kind in ("features", "gaps", "find", "adrs"):
         lines = _list_text(view)
+    elif kind == "changes":
+        lines = _changes_text(view)
     elif kind == "adr":
         lines = _record_text(view)
     elif kind == "test":
@@ -513,6 +616,42 @@ def _list_text(view: Mapping) -> list[str]:
             *_page_lines("tests", view["tests"], lambda t: _test_line(t, _short(t["repo"]) + "/"))]
 
 
+def _changes_text(view: Mapping) -> list[str]:
+    lines = [f"changes from {view['old']['generated_at']} to {view['new']['generated_at']}: {view['count']} changes"]
+    for row in view["repos"]:
+        moved = row["commit"]
+        lines.append(f"{row['repo']} {row['status']}"
+                     + (f"  {(moved[0] or 'none')[:7]} -> {(moved[1] or 'none')[:7]}" if moved else ""))
+        lines += _change_lines(row)
+    return lines + [f"index metric {k}: {json.dumps(o)} -> {json.dumps(n)}" for k, (o, n) in view["metrics"].items()]
+
+
+def _change_lines(row: Mapping) -> list[str]:
+    """A repository's changes, one per line: `+` added, `-` removed, `~` changed."""
+    features, statements, adrs = row["features"], row["statements"], row["adrs"]
+    lines: list[str] = []
+    if features is not None:
+        lines += [f"  + feature {f['id']}  {f['name']}  [{f['spec'] or 'NO SPEC'}]" for f in features["added"]]
+        lines += [f"  - feature {f['id']}  {f['name']}" for f in features["removed"]]
+        lines += [f"  + spec {f['spec']} of {f['id']}" for f in features["spec_gained"]]
+        lines += [f"  - spec {f['spec']} of {f['id']}" for f in features["spec_lost"]]
+    if statements is not None:
+        for mark, key in (("+ statement", "added"), ("- statement", "removed"), ("~ now tested", "now_tested"),
+                          ("~ now untested", "now_untested")):
+            lines += [f"  {mark} {s['spec']}:{s['line']}  {statement_text(s)}" for s in statements[key]]
+    if adrs is not None:
+        lines += [f"  + decision {_adr_line(r)}" for r in adrs["added"]]
+        lines += [f"  - decision {_adr_line(r)}" for r in adrs["removed"]]
+        lines += [f"  ~ decision {r['path']}  {r['old'] or 'NO STATUS'} -> {r['new'] or 'NO STATUS'}"
+                  for r in adrs["status"]]
+    lines += [f"  ~ {k}: {json.dumps(o)} -> {json.dumps(n)}" for k, (o, n) in row["metrics"].items()]
+    unread = [name for name, part in (("features", features), ("statements", statements), ("decisions", adrs))
+              if part is None]
+    if unread and row["status"] == "changed":
+        lines.append(f"  not compared (not read in one of the two): {', '.join(unread)}")
+    return lines
+
+
 # --- the command line ------------------------------------------------------------------------------------------------
 
 
@@ -547,11 +686,15 @@ def parser() -> argparse.ArgumentParser:
     adrs.add_argument("repo", nargs="?")
     adrs.add_argument("--status", help="only the records whose status starts with this text, case ignored")
     adrs.add_argument("--unnamed", action="store_true", help="only the records no feature names")
+    changes = sub.add_parser("changes", parents=[common], help="what changed since an earlier index, by meaning: "
+                             "features, statements, decision records, metrics")
+    changes.add_argument("old", help="the earlier index.json, as a path or URL; --index is the later one")
+    changes.add_argument("--repo", help="only this repository, named in either index")
     return top
 
 
-def run(args: argparse.Namespace, index: Mapping) -> dict:
-    """The view a parsed command asks for; raises NotFound."""
+def run(args: argparse.Namespace, index: Mapping, old: Mapping | None = None) -> dict:
+    """The view a parsed command asks for; `changes` compares *old* with *index*. Raises NotFound."""
     match args.command:
         case "repos":
             return repos_view(index)
@@ -564,22 +707,43 @@ def run(args: argparse.Namespace, index: Mapping) -> dict:
             return gaps_view(index, args.repo)
         case "adrs":
             return adrs_view(index, args.repo, status=args.status, unnamed=args.unnamed)
+        case "changes":
+            return changes_view(old or {"repos": {}}, index, args.repo)
         case _:
             return find_view(index, args.text, args.repo, limit=args.limit)
+
+
+def read_index(source: str, cache: Path) -> dict:
+    """An index named on the command line; raises OSError or ValueError when it cannot be read or is not an index."""
+    data = load(source, cache)
+    if not isinstance(data, dict) or not isinstance(data.get("repos"), dict):
+        raise ValueError("not an index: no repos")
+    return data
+
+
+def _report(as_json: bool, message: str, candidates: Sequence[str] = ()) -> None:
+    """An error as JSON on stdout with `--json`, else as one line on stderr."""
+    if as_json:
+        print(json.dumps({"error": message, "candidates": list(candidates)}, indent=1))
+    else:
+        print(f"ct: {message}" + (f"; did you mean: {', '.join(candidates)}" if candidates else ""), file=sys.stderr)
 
 
 def main(argv: Sequence[str] | None = None, environ: Mapping[str, str] | None = None) -> int:
     args = parser().parse_args(argv)
     env = settings(os.environ if environ is None else environ)
     index = load(args.index or env["index"], env["cache"], refresh=args.refresh)
+    old = None
+    if args.command == "changes":
+        try:
+            old = read_index(args.old, env["cache"])
+        except (OSError, ValueError) as unreadable:  # a missing file, a failed download, not JSON, not an index
+            _report(args.json, f"cannot read {args.old}: {unreadable}")
+            return 2
     try:
-        view = run(args, index)
+        view = run(args, index, old)
     except NotFound as missing:
-        if args.json:
-            print(json.dumps({"error": str(missing), "candidates": missing.candidates}, indent=1))
-        else:
-            print(f"ct: {missing}" + (f"; did you mean: {', '.join(missing.candidates)}" if missing.candidates
-                                      else ""), file=sys.stderr)
+        _report(args.json, str(missing), missing.candidates)
         return 1
     print(json.dumps(view, indent=1) if args.json else text(view))
     return 0

@@ -3,7 +3,7 @@
 - **Date:** 2026-12-08
 - **Status:** second layer of #42; the [browser](browser.md) shows the same views
 - **Decision records:** [ADR-0018](../adr/0018-ct-cli.md), [ADR-0022](../adr/0022-decisions-in-the-index.md)
-  (decision records)
+  (decision records), [ADR-0023](../adr/0023-changes-between-two-indexes.md) (changes between two indexes)
 - **Code:** [`scripts/ct.py`](../../scripts/ct.py), tests in [`scripts/test_ct.py`](../../scripts/test_ct.py)
 
 ## Goal
@@ -28,6 +28,8 @@ ct find camt053                                # features, statements, modules a
 ct adrs finance-tools --unnamed                # decision records, their status and the features naming each
 ct adrs --status superseded                    # the records whose status starts with a text, case ignored
 ct show control-tower/docs/adr/0022-decisions-in-the-index.md   # one record, its supersessions, its features
+ct changes yesterday.json                      # what changed since a saved index, by meaning, not by text
+ct changes yesterday.json --repo cap-tools     # in one repository; --index names the later index
 ct ... --json                                  # the same answer as JSON
 ```
 
@@ -81,6 +83,29 @@ ct ... --json                                  # the same answer as JSON
 - As text, a record reads as its path, `[status]` and title, a record no feature names is marked so, `repos` counts
   each repository's records and those no feature names, and a feature says when its records were not read.
   `scripts/test_ct.py::Decisions::test_adrs_a_record_and_a_feature_print_their_decisions_as_text_or_json`
+- `changes <old index>` compares a saved index (a path or URL) with the one `ct` reads, by identity: a repository by
+  its name, a feature by its id, a statement by its spec and its text without its citations, a decision record by its
+  path. `generated_at`, `checked_at` and a statement's line are not changes, and two indexes alike list no repository.
+  What one of the two has not read (an older index without decision records, a repository that could not be read)
+  is not compared, so it never shows as removed or added; a metric only one of them has is not compared either.
+  `scripts/test_ct.py::Changes::test_nothing_changed_and_what_one_index_did_not_read_is_no_change`
+  `scripts/test_ct.py::Changes::test_a_repository_unread_on_one_side_reports_its_commit_and_compares_nothing_inside`
+- Per repository, `changes` lists the features added or removed and those that gained or lost their spec.
+  `scripts/test_ct.py::Changes::test_features_are_added_removed_and_gain_or_lose_their_spec`
+- It lists the statements added or removed and those whose cited tests went from none to some or back; citing one
+  more test is no change, and a reworded statement is one removed and one added.
+  `scripts/test_ct.py::Changes::test_a_statement_is_its_spec_and_its_text_without_citations_and_reports_gaining_or_losing_tests`
+- It lists the decision records added or removed and those whose status changed.
+  `scripts/test_ct.py::Changes::test_decision_records_are_added_removed_and_change_status`
+- A repository added or removed is reported as that, its contents not compared; a changed one with its commit moved
+  and each metric both indexes have that changed, old and new; then the index's own metrics. The count is one per
+  repository added or removed and per item and metric changed; a moved commit alone does not count.
+  `scripts/test_ct.py::Changes::test_repositories_are_added_removed_or_changed_with_their_commit_and_metrics_old_and_new`
+- `--repo` keeps one repository, named in either index; a name in neither exits 1 with near matches.
+  `scripts/test_ct.py::Changes::test_repo_narrows_to_one_repository_named_in_either_index`
+- `changes` prints text, one line per change (`+` added, `-` removed, `~` changed), or the view with `--json`; an
+  earlier index that cannot be read or is not an index exits 2 with the reason.
+  `scripts/test_ct.py::Changes::test_changes_prints_text_or_json_and_an_earlier_index_that_cannot_be_read_exits_2`
 - Every command prints text, or with `--json` the same view as JSON; text drops a statement's citations.
   `scripts/test_ct.py::Cli::test_json_prints_the_view_and_text_drops_the_citations_from_statements`
 - The index is read from `--index` or `CT_INDEX` (a path or URL), else from the `history` branch through a cache in
