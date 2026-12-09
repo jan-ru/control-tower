@@ -340,6 +340,41 @@
    * A repository's changes as list items. What the shown index has links to its page; what only the earlier one had
    * is plain text with a link to its file on GitHub at the earlier index's commit.
    */
+  const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+  /** The spec paths a repository has in an index. */
+  const specPaths = (index, repo) => new Set((index.repos[repo]?.specs ?? []).map((spec) => spec.path));
+
+  /**
+   * Statements as list items, those of a spec the other index lacks folded under one line per spec: a new spec's
+   * hundred statements are one line to open, not a hundred to scroll (ADR-0023). A spec on both sides stays listed.
+   */
+  const folded = (statements, otherSide, item, summary) => {
+    const lone = new Map();
+    const kept = [];
+    for (const x of statements) {
+      if (otherSide.has(x.spec)) kept.push(item(x));
+      else lone.set(x.spec, [...(lone.get(x.spec) ?? []), x]);
+    }
+    return [...[...lone].map(([path, xs]) => `<details><summary>${summary(path, xs.length)}</summary>` +
+      `${list(xs.map(item))}</details>`), ...kept];
+  };
+
+  /** One repository's changes counted by kind, kinds with none left out; a repository added or removed has none. */
+  const changeCounts = (r) => {
+    const kinds = [
+      ["features", r.features, [["added", "added"], ["removed", "removed"], ["spec_gained", "gained a spec"],
+        ["spec_lost", "lost a spec"]]],
+      ["statements", r.statements, [["added", "added"], ["removed", "removed"], ["now_tested", "now tested"],
+        ["now_untested", "now untested"]]],
+      ["decisions", r.adrs, [["added", "added"], ["removed", "removed"], ["status", "changed status"]]],
+      ["metrics", { changed: Object.keys(r.metrics) }, [["changed", "changed"]]]];
+    const parts = kinds.map(([name, part, labels]) => [name, part ? labels.filter(([key]) => part[key].length)
+      .map(([key, label]) => `${part[key].length} ${label}`) : []])
+      .filter(([, counts]) => counts.length).map(([name, counts]) => `${name}: ${counts.join(", ")}`);
+    return parts.length ? `<p class="nav">${escape(parts.join(" · "))}</p>` : "";
+  };
+
   const changeItems = (older, newer, r) => {
     const { repo, features: f, statements: s, adrs: a } = r;
     const said = (x) => escape(ct.statementText(x));
@@ -355,9 +390,13 @@
           github(older, repo, x.spec)));
     }
     if (s) {
-      items.push(...s.added.map((x) => `added statement ${at(x)} ${said(x)} ${github(newer, repo, x.spec, x.line)}`),
-        ...s.removed.map((x) => `removed statement ${escape(`${x.spec}:${x.line}`)} ${said(x)} ` +
-          github(older, repo, x.spec, x.line)),
+      const added = (x) => `added statement ${at(x)} ${said(x)} ${github(newer, repo, x.spec, x.line)}`;
+      const removed = (x) => `removed statement ${escape(`${x.spec}:${x.line}`)} ${said(x)} ` +
+        github(older, repo, x.spec, x.line);
+      items.push(...folded(s.added, specPaths(older, repo), added, (path, n) =>
+          `new spec ${show(`${repo}/${path}`, path)}: ${plural(n, "statement")} added`),
+        ...folded(s.removed, specPaths(newer, repo), removed, (path, n) =>
+          `removed spec ${escape(path)}: ${plural(n, "statement")} removed`),
         ...s.now_tested.map((x) => `now tested ${at(x)} ${said(x)}`),
         ...s.now_untested.map((x) => `<span class="gap">now untested</span> ${at(x)} ${said(x)}`));
     }
@@ -391,7 +430,8 @@
       throw error;
     }
     const sections = view.repos.map((r) => `<section><h2>${r.status === "removed" ? escape(r.repo) : show(r.repo)} ` +
-      `<span class="line">${escape(r.status)}</span></h2>${list(changeItems(older, newer, r))}</section>`);
+      `<span class="line">${escape(r.status)}</span></h2>${changeCounts(r)}` +
+      `${list(changeItems(older, newer, r))}</section>`);
     const metrics = metricItems(view.metrics);
     const reason = REASONS[meta.base.reason] ?? meta.base.reason;
     return `<h1>Changes${route.arg ? ` in ${escape(route.arg)}` : ""}</h1>` +
