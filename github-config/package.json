@@ -9,7 +9,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "effect-tsgo tsc --noEmit",
     "test": "vitest run",
     "check": "pnpm typecheck && pnpm test",
     "generate": "node src/bin.ts generate",
@@ -26,6 +26,7 @@
     "effect": "4.2.0"
   },
   "devDependencies": {
+    "@effect/tsgo": "0.74.2",
     "@effect/vitest": "4.2.0",
     "@types/node": "^22.20.7",
     "typescript": "^7.0.2",

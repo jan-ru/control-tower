@@ -26,7 +26,7 @@ package; the Python next to it does not use it.
 ```sh
 corepack enable          # once: runs the pnpm that package.json pins
 pnpm install
-pnpm check               # type-check and tests; what CI runs, offline
+pnpm check               # type-check (with Effect's diagnostics) and tests; what CI runs, offline
 
 pnpm generate            # writes out/<repo>/…: jan-ru/.github's SECURITY.md and each kept .github/rulesets/main.json
 pnpm check-live          # read-only: what differs between GitHub and the config (exit 3 if anything)
@@ -74,6 +74,16 @@ Alchemy v2 is a beta, so every version is pinned exactly: `alchemy` and `@alchem
 `effect` 4.2.0. `@alchemy.run/github` beta.88 brings `@distilled.cloud/github` rc.23, which asks for effect ~4.1.7
 while alchemy asks for ~4.2.0; `pnpm-workspace.yaml` allows 4.2.0, which is what alchemy's own build uses. Upgrade
 all three together, in one pull request, and re-run `pnpm check` and `pnpm check-live`.
+
+## Effect's diagnostics
+
+The [Effect language service](https://github.com/Effect-TS/language-service) adds Effect's own diagnostics (a floating
+Effect, a missing service, layers provided in the wrong order) to the type check, as in jan-ru/a-bos-effect. On
+TypeScript 7 it is [`@effect/tsgo`](https://github.com/Effect-TS/tsgo) (pinned at 0.74.2, npm's `latest`), configured
+as the `@effect/language-service` plugin in `tsconfig.json`: `pnpm typecheck` runs `effect-tsgo tsc`, so a warning or
+error fails CI, and suggestions are only printed. `unstableApiUsage` and `experimentalApiUsage` are off, because
+Effect 4 marks most modules as unstable. Nothing in `node_modules` is patched; for the diagnostics in an editor, point
+its TypeScript language server at `pnpm exec effect-tsgo tsc --lsp --stdio` instead of plain `tsgo`.
 
 ## What Alchemy teaches here
 
