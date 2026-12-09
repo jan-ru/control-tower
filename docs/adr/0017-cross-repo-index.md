@@ -1,5 +1,5 @@
 ---
-status: Accepted
+status: Superseded by ADR-0019
 date: 2026-12-08
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
@@ -7,6 +7,8 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 
 - **Proposed:** 2026-12-08, as the first layer of #42.
 - **Accepted:** 2026-12-08, by the maintainer, after the index merged in #46.
+- **Superseded by:** [ADR-0019](0019-index-lists-only-uncited-tests.md) on 2026-12-09: the index lists only the tests no
+  spec cites, by file; the rest of this decision stands there.
 - **Component:** [`scripts/index.py`](../../scripts/index.py), `index.json` on the `history` branch; spec:
   [index](../specs/index.md)
 - **Related:** [ADR-0015](0015-dependency-graph.md) (the repositories read, and `dependencies.json` beside it),
