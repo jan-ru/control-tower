@@ -905,11 +905,13 @@ Do these back to back: while an old ruleset and the new `main` both apply, the m
   - control-tower: `Protect_main`
 
   `gh api -X DELETE repos/jan-ru/<repo>/rulesets/<id>` for each.
-- [ ] **Step 3:** `pnpm -s check-live`. Expected: only the two `main.json differs` findings (Task 7 fixes them). `pnpm -s matrix`: `ruleset` reads `main` in every row, squash `yes`, merge and rebase `no`.
+- [ ] **Step 3:** `pnpm -s check-live`. Expected: only the two `main.json differs` findings (Task 7 fixes them). If `rule pull_request require_extra_approval_for_unattributed_changes: undefined → false` survives the deploy on every repository, GitHub does not echo that key: treat an absent key as false in `Rulesets.differences` (a small PR), rather than chasing it live.
+- [ ] **Recovery:** with no bypass, a required check whose name no job reports blocks every merge in that repository. Fix it with `gh api -X PUT repos/jan-ru/<repo>/rulesets/<id> --input <corrected.json>`, then correct `requiredChecks` in `Repos.ts`. (Names were matched against recent check runs on 2026-12-09: a-bos-effect `check`; .github `test`, `actionlint`; control-tower `validate`; all on app 15368.) `pnpm -s matrix`: `ruleset` reads `main` in every row, squash `yes`, merge and rebase `no`.
 
 ### Task 7 (orchestrator): The generated files, and finance-tools' ADR
 
 - [ ] **Step 1:** `pnpm generate --out /tmp/<scratch>/out`, then in each of finance-tools and cap-tools, on a branch, copy `out/<repo>/.github/rulesets/main.json` over the repository's file.
 - [ ] **Step 2:** finance-tools: in the same PR, add `docs/adr/workspace/0134-the-main-ruleset-is-generated-in-control-tower.md` (MADR front matter, status Proposed): ADR-051's decision stands; its file is now written by control-tower's github-config (ADR-0020) and is not edited by hand; `required_gates` keeps reading it. Add its row to `docs/adr/README.md`. Run `python scripts/checks.py`. The maintainer accepts it.
 - [ ] **Step 3:** cap-tools: the PR replaces `.github/rulesets/main.json`; run its `scripts/gates.sh ci` on Node 24.
+- [ ] **Step 3b:** In both repositories, after committing, check the file is byte-identical to `out/<repo>/.github/rulesets/main.json` (`cmp`): a commit hook that reformats JSON would make `check-live`'s file drift permanent.
 - [ ] **Step 4:** After both merge: `pnpm -s check-live` reports "all repositories follow the convention".
