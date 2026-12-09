@@ -3,7 +3,8 @@
 - **Date:** 2026-12-09
 - **Status:** third layer of #42
 - **Decision records:** [ADR-0021](../adr/0021-static-browser.md), [ADR-0022](../adr/0022-decisions-in-the-index.md)
-  (decision records), [ADR-0023](../adr/0023-changes-between-two-indexes.md) (changes between two indexes)
+  (decision records), [ADR-0023](../adr/0023-changes-between-two-indexes.md) (changes between two indexes),
+  [ADR-0024](../adr/0024-first-cut-features.md) (first cuts)
 - **Code:** [`browser/`](../../browser/index.html) (`ct.js`, `history.js`, `render.js`, `app.js`), tests in
   [`scripts/test_browser.py`](../../scripts/test_browser.py)
 
@@ -64,6 +65,9 @@ The repositories page says how many changes there are since the version this bro
 - Each view is a page that links to what it names (repositories, features, specs, tests, modules) and marks red a
   feature without a spec, an untested statement, an uncited test and a read error.
   `scripts/test_browser.py::Page::test_each_view_is_a_page_linking_to_what_it_names_and_red_marks_what_is_missing`
+- A first cut is not marked red: it reads "first cut" in muted text where a feature without a spec reads "no spec",
+  and the Gaps page leaves it out, as `ct gaps` does.
+  `scripts/test_browser.py::Page::test_a_first_cut_is_not_marked_red_and_not_listed_as_a_gap`
 - Tests and modules are paged at 100, with links to show all and to switch between all tests and the uncited ones.
   `scripts/test_browser.py::Page::test_tests_and_lists_are_paged_with_links_to_all_and_to_only_the_uncited`
 - A reference that matches nothing shows the error with links to its near matches.

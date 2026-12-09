@@ -379,7 +379,8 @@ def metrics(entry: dict, found: Sequence[str]) -> dict:
     return {
         "features": len(entry["features"]),
         "features_with_spec": sum(1 for f in entry["features"] if f["spec"]),
-        "features_without_spec": sum(1 for f in entry["features"] if not f["spec"]),
+        "features_without_spec": sum(1 for f in entry["features"] if not f["spec"] and not f["first_cut"]),
+        "features_first_cut": sum(1 for f in entry["features"] if f["first_cut"]),
         "specs": len(entry["specs"]),
         "statements": len(statements),
         "statements_citing_tests": sum(1 for s in statements if s["tests"]),
@@ -402,7 +403,7 @@ def index_repo(root: Path, files: Sequence[str]) -> dict:
     registry, _, _ = fx.load(text) if text is not None else ([], (), [])
     checked = fx.check(root, files) if text is not None else fx.Result()
     owned = {f["id"]: f["files"] for f in checked.features}
-    feature_entries = [{"id": f.id, "name": f.name, "spec": f.spec, "adrs": list(f.adrs),
+    feature_entries = [{"id": f.id, "name": f.name, "spec": f.spec, "first_cut": f.first_cut, "adrs": list(f.adrs),
                         "files": len(owned.get(f.id, [])),
                         "home": home(owned.get(f.id, []), dirs, spaces)} for f in registry]
     owners: dict[str, list[str]] = {}
@@ -446,8 +447,9 @@ def scan(repos: Sequence[str], api: Callable[..., bytes], previous: dict, now: d
     return result
 
 
-TOTALS = ("features", "features_with_spec", "features_without_spec", "specs", "statements", "statements_citing_tests",
-          "statements_untested", "tests", "tests_cited", "tests_uncited", "adrs", "adrs_unnamed")
+TOTALS = ("features", "features_with_spec", "features_without_spec", "features_first_cut", "specs", "statements",
+          "statements_citing_tests", "statements_untested", "tests", "tests_cited", "tests_uncited", "adrs",
+          "adrs_unnamed")
 
 
 def build(repos: Sequence[str], history: Path, api: Callable[..., bytes], now: datetime) -> dict:

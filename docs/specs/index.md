@@ -4,7 +4,7 @@
 - **Status:** first layer of #42; the CLI and the GUI that read it come later
 - **Decision records:** [ADR-0017](../adr/0017-cross-repo-index.md), superseded by
   [ADR-0019](../adr/0019-index-lists-only-uncited-tests.md) (only uncited tests, by file);
-  [ADR-0022](../adr/0022-decisions-in-the-index.md) (decision records)
+  [ADR-0022](../adr/0022-decisions-in-the-index.md) (decision records); [ADR-0024](../adr/0024-first-cut-features.md) (first cuts)
 - **Code:** [`scripts/index.py`](../../scripts/index.py), tests in [`scripts/test_index.py`](../../scripts/test_index.py);
   run in [`collect.yml`](../../.github/workflows/collect.yml) after `dependencies.py`
 
@@ -84,6 +84,9 @@ without a spec, statements without a test, tests no spec cites.
   not cited, and decision records: all of them, by status, and those no feature names (not a gap).
   `scripts/test_index.py::Repo::test_the_metrics_count_features_statements_and_tests`
   `scripts/test_index.py::Decisions::test_a_feature_carries_the_records_it_names_and_the_metrics_count_them_by_status_and_unnamed`
+- A feature carries `first_cut`; a first cut is counted as `features_first_cut`, not among the features without a
+  spec.
+  `scripts/test_index.py::Repo::test_a_first_cut_is_marked_and_counted_apart_from_the_features_without_a_spec`
 - A repository without `features.toml` is indexed with no features, and all its tests uncited.
   `scripts/test_index.py::Repo::test_a_repository_without_a_registry_is_indexed_without_features`
 - A decision record is a Markdown file under a `docs/adr` directory at any depth, other than a `README.md`; the

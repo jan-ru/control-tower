@@ -192,6 +192,23 @@ class Registry(unittest.TestCase):
         self.assertEqual(result.errors, [])
         self.assertEqual(result.without_spec, ["beta"])
 
+    def test_a_first_cut_is_reported_apart_from_the_features_without_a_spec(self):
+        with good_repo(**{"features.toml": REGISTRY + "first_cut = true\n"}) as repo:
+            result = repo.check()
+        self.assertEqual(result.errors, [])
+        self.assertEqual((result.without_spec, result.first_cuts), ([], ["beta"]))
+        self.assertEqual([f["first_cut"] for f in result.features], [False, True])
+        self.assertIn("beta: 1 file, first cut", features.render(result))
+        self.assertIn("note: first cuts, specced as parts are split out: beta", features.render(result))
+
+    def test_a_first_cut_with_a_spec_or_a_first_cut_that_is_not_a_boolean_fails(self):
+        _, _, errors = features.load('[[feature]]\nid = "a"\nname = "A"\ncode = ["a/**"]\nspec = "a.md"\n'
+                                     'first_cut = true\n[[feature]]\nid = "b"\nname = "B"\ncode = ["b/**"]\n'
+                                     'first_cut = "yes"\n')
+        self.assertEqual(errors, [
+            "features.toml: a: a first cut has no spec; split the specced part into its own feature",
+            "features.toml: b: first_cut must be true or false"])
+
 
 class Decisions(unittest.TestCase):
     def test_a_feature_names_its_decision_records_by_path(self):

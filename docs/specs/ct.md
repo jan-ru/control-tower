@@ -3,7 +3,8 @@
 - **Date:** 2026-12-08
 - **Status:** second layer of #42; the [browser](browser.md) shows the same views
 - **Decision records:** [ADR-0018](../adr/0018-ct-cli.md), [ADR-0022](../adr/0022-decisions-in-the-index.md)
-  (decision records), [ADR-0023](../adr/0023-changes-between-two-indexes.md) (changes between two indexes)
+  (decision records), [ADR-0023](../adr/0023-changes-between-two-indexes.md) (changes between two indexes),
+  [ADR-0024](../adr/0024-first-cut-features.md) (first cuts)
 - **Code:** [`scripts/ct.py`](../../scripts/ct.py), tests in [`scripts/test_ct.py`](../../scripts/test_ct.py)
 
 ## Goal
@@ -67,6 +68,9 @@ ct ... --json                                  # the same answer as JSON
   `scripts/test_ct.py::Lists::test_features_filters_by_repository_and_by_whether_a_spec_exists`
 - `gaps` lists the features without a spec, the statements without a test, and the uncited tests per repository.
   `scripts/test_ct.py::Lists::test_gaps_lists_features_without_a_spec_and_statements_without_a_test`
+- A first cut is not a gap: `gaps` leaves it out, and where a feature is listed it reads `[first cut]`, not
+  `[NO SPEC]`.
+  `scripts/test_ct.py::Lists::test_a_first_cut_is_not_a_gap_and_is_labelled_where_a_feature_is_listed`
 - `find` matches feature ids and names, statements, module paths and test ids, case ignored.
   `scripts/test_ct.py::Lists::test_find_matches_feature_names_statements_modules_and_tests_ignoring_case`
 - `adrs` lists each repository's decision records with their status and the features naming each, and apart from

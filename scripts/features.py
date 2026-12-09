@@ -41,7 +41,7 @@ from pathlib import Path, PurePosixPath
 REGISTRY = "features.toml"
 BEHAVIOUR = "## Behaviour"
 _ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-_FEATURE_KEYS = {"id", "name", "code", "spec", "adrs"}
+_FEATURE_KEYS = {"id", "name", "code", "spec", "adrs", "first_cut"}
 _TOP_KEYS = {"ignore", "feature"}
 #: A code span that is a test id: a file path with an extension (any characters but spaces, so SvelteKit's
 #: `(group)`, `[param]` and `+page` paths work), then at least one `::name`.
@@ -57,6 +57,7 @@ class Feature:
     code: tuple[str, ...]
     spec: str | None
     adrs: tuple[str, ...] = ()  # the decision records that shaped it, paths from the root (ADR-0022)
+    first_cut: bool = False  # a whole package or tree, specced only as parts are split out (ADR-0024)
 
 
 @dataclass(frozen=True)
@@ -72,6 +73,7 @@ class Result:
     errors: list[str] = field(default_factory=list)
     features: list[dict] = field(default_factory=list)
     without_spec: list[str] = field(default_factory=list)
+    first_cuts: list[str] = field(default_factory=list)
     uncited: list[dict] = field(default_factory=list)
 
 
@@ -117,7 +119,14 @@ def load(text: str) -> tuple[list[Feature], tuple[str, ...], list[str]]:
         if not _strings(adrs):
             errors.append(f"{where}: adrs must be a list of paths")
             adrs = []
-        features.append(Feature(fid, name if isinstance(name, str) else "", tuple(code), spec, tuple(adrs)))
+        first_cut = entry.get("first_cut", False)
+        if not isinstance(first_cut, bool):
+            errors.append(f"{where}: first_cut must be true or false")
+            first_cut = False
+        elif first_cut and spec is not None:
+            errors.append(f"{where}: a first cut has no spec; split the specced part into its own feature")
+        features.append(Feature(fid, name if isinstance(name, str) else "", tuple(code), spec, tuple(adrs),
+                                first_cut))
     return features, tuple(ignore), errors
 
 
@@ -334,13 +343,14 @@ def check(root: Path, files: Iterable[str]) -> Result:
     result.errors += ownership(files, features, ignore)
     for feature in features:
         summary = {"id": feature.id, "name": feature.name, "spec": feature.spec, "adrs": list(feature.adrs),
+                   "first_cut": feature.first_cut,
                    "files": [p for p in files if any(matches(p, g) for g in feature.code)],
                    "statements": 0, "cited": 0}
         result.features.append(summary)
         result.errors += [f"{REGISTRY}: {feature.id}: adr {path} is not a file"
                           for path in feature.adrs if not (root / path).is_file()]
         if feature.spec is None:
-            result.without_spec.append(feature.id)
+            (result.first_cuts if feature.first_cut else result.without_spec).append(feature.id)
             continue
         if not (root / feature.spec).is_file():
             result.errors.append(f"{REGISTRY}: {feature.id}: spec {feature.spec} does not exist")
@@ -367,12 +377,15 @@ def tracked(root: Path) -> list[str]:
 def render(result: Result) -> str:
     lines = [f"error: {e}" for e in result.errors]
     for f in result.features:
-        spec = f"{f['cited']}/{f['statements']} statements cited" if f["spec"] else "no spec"
+        spec = (f"{f['cited']}/{f['statements']} statements cited" if f["spec"] else
+                "first cut" if f["first_cut"] else "no spec")
         count = len(f["files"])
         lines.append(f"{f['id']}: {count} file{'' if count == 1 else 's'}, {spec}")
     lines += [f"note: {s['spec']}:{s['line']}: statement cites no test" for s in result.uncited]
     if result.without_spec:
         lines.append(f"note: features without a spec: {', '.join(result.without_spec)}")
+    if result.first_cuts:
+        lines.append(f"note: first cuts, specced as parts are split out: {', '.join(result.first_cuts)}")
     lines.append("FAIL" if result.errors else "OK")
     return "\n".join(lines)
 
@@ -385,7 +398,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     result = check(args.root, tracked(args.root))
     if args.json:
         print(json.dumps({"ok": not result.errors, "errors": result.errors, "features": result.features,
-                          "without_spec": result.without_spec, "uncited": result.uncited}, indent=2))
+                          "without_spec": result.without_spec, "first_cuts": result.first_cuts,
+                          "uncited": result.uncited}, indent=2))
     else:
         print(render(result))
     return 1 if result.errors else 0
