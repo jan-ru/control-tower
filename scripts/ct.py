@@ -7,10 +7,12 @@
     python3 scripts/ct.py features cap-tools --without-spec
     python3 scripts/ct.py gaps                                     # features without a spec, untested statements
     python3 scripts/ct.py find camt053
+    python3 scripts/ct.py adrs finance-tools --unnamed             # decision records, their status, who names them
+    python3 scripts/ct.py show control-tower/docs/adr/0022-decisions-in-the-index.md   # one record
     ... --json                                                     # any command, as JSON for agents and scripts
 
 A reference names a repository (`finance-tools` or `jan-ru/finance-tools`) and optionally something in it:
-`<repo>/<path>` for a package (by path or name), a directory, a module, a spec or a test file;
+`<repo>/<path>` for a package (by path or name), a directory, a module, a spec, a decision record or a test file;
 `<repo>/<file>::<names>` for a test, or the tests under a class or `describe`; `<repo>#<feature>` for a feature.
 
 The index is `index.json` on the `history` branch (docs/adr/0017-cross-repo-index.md), read from `--index` (a path or
@@ -124,6 +126,23 @@ def specs_of(entry: Mapping, feature_ids: Iterable[str]) -> list[dict]:
     return [s for s in entry.get("specs", []) if wanted & set(s["features"])]
 
 
+def adrs_of(entry: Mapping, feature: Mapping) -> list[dict] | None:
+    """The decision records a feature names, as the index lists them; a path it does not list has no title or status.
+
+    None when the index has not read them: an absent key is "not read", not "none" (ADR-0022).
+    """
+    paths = feature.get("adrs")
+    if paths is None:
+        return None
+    known = {r["path"]: r for r in entry.get("adrs") or []}
+    return [known.get(p, {"path": p, "title": None, "status": None}) for p in paths]
+
+
+def named_by(entry: Mapping, path: str) -> list[dict]:
+    """The features that name the decision record at *path*."""
+    return [f for f in entry.get("features", []) if path in (f.get("adrs") or [])]
+
+
 def page(items: Sequence, limit: int) -> dict:
     """A long list as `{"total", "items"}`, cut to *limit* items (0 for all)."""
     return {"total": len(items), "items": list(items[:limit] if limit else items)}
@@ -177,6 +196,9 @@ def resolve(index: Mapping, ref: str) -> dict:
     for spec in entry.get("specs", []):
         if spec["path"] == rest:
             return {"kind": "spec", "repo": repo, "path": rest, "spec": spec}
+    for found in entry.get("adrs") or []:
+        if found["path"] == rest:
+            return {"kind": "adr", "repo": repo, "path": rest, "adr": found}
     if any(t["id"].partition("::")[0] == rest for t in tests(entry)):
         return _tests_target(entry, repo, rest)
     if any(within(m["path"], rest) for m in entry.get("modules", [])) or any(
@@ -243,11 +265,14 @@ def show_view(index: Mapping, target: Mapping, *, specs: bool = False, with_test
     elif kind == "feature":
         feature = target["feature"]
         out |= _feature_row(feature) | {"files": feature["files"]}
+        out["adrs"] = adrs_of(entry, feature)
         feature_ids = [feature["id"]]
         unit_modules = [m for m in entry.get("modules", []) if feature["id"] in m["features"]]
         cited = {normalize(c) for s in specs_of(entry, feature_ids) for st in s["statements"] for c in st["tests"]}
         unit_tests = [t for t in tests(entry) if t["id"] in cited]
         out["counts"] = {"modules": len(unit_modules), "tests_cited": len(unit_tests)}
+    elif kind == "adr":
+        return out | target["adr"] | {"features": [_feature_row(f) for f in named_by(entry, unit)]}
     elif kind == "spec":
         return out | target["spec"]
     elif kind == "test":
@@ -316,6 +341,28 @@ def find_view(index: Mapping, text: str, repo: str | None, *, limit: int = DEFAU
     return {"kind": "find", "text": text} | {k: page(v, limit) for k, v in hits.items()}
 
 
+def adrs_view(index: Mapping, repo: str | None, *, status: str | None = None, unnamed: bool = False) -> dict:
+    """Each repository's decision records with their status and the features naming them (ADR-0022).
+
+    *status* keeps the records whose status starts with it, case ignored (`superseded` keeps `Superseded by ADR-N`);
+    *unnamed* keeps those no feature names. A repository whose records the index has not read is listed apart.
+    """
+    rows, unread = [], []
+    for r in _repos(index, repo):
+        entry = index["repos"][r]
+        if entry.get("adrs") is None:
+            unread.append(r)
+            continue
+        for found in entry["adrs"]:
+            names = [f["id"] for f in named_by(entry, found["path"])]
+            if status and not (found.get("status") or "").casefold().startswith(status.casefold()):
+                continue
+            if unnamed and names:
+                continue
+            rows.append({"repo": r, **found, "features": names})
+    return {"kind": "adrs", "adrs": rows, "repos_not_read": unread}
+
+
 # --- text output -----------------------------------------------------------------------------------------------------
 
 
@@ -326,9 +373,12 @@ def _short(repo: str) -> str:
 def _metrics_line(m: Mapping) -> str:
     if not m:
         return "no metrics"
-    return (f"{m.get('features', 0)} features ({m.get('features_without_spec', 0)} without spec), "
+    line = (f"{m.get('features', 0)} features ({m.get('features_without_spec', 0)} without spec), "
             f"{m.get('statements_citing_tests', 0)}/{m.get('statements', 0)} statements tested, "
             f"{m.get('tests_cited', 0)}/{m.get('tests', 0)} tests cited")
+    if "adrs" in m:
+        line += f", {m['adrs']} decisions ({m.get('adrs_unnamed', 0)} named by no feature)"
+    return line
 
 
 def _feature_lines(rows: Iterable[Mapping], indent: str = "  ") -> list[str]:
@@ -363,6 +413,25 @@ def _spec_lines(specs: Iterable[Mapping]) -> list[str]:
     return lines
 
 
+def _adr_line(r: Mapping) -> str:
+    return f"{r['path']}  [{r.get('status') or 'NO STATUS'}]  {r.get('title') or ''}".rstrip()
+
+
+def _adr_lines(records: Sequence[Mapping] | None) -> list[str]:
+    """A feature's decision records, or that the index has not read them."""
+    if records is None:
+        return ["decisions: not read"]
+    return ["decisions:", *("  " + _adr_line(r) for r in records)] if records else ["decisions: (none)"]
+
+
+def _record_text(view: Mapping) -> list[str]:
+    lines = [f"decision {_short(view['repo'])}/{view['path']}", f"  {view['title'] or '(no title)'}",
+             f"  status {view['status'] or 'NONE'}, date {view['date'] or 'NONE'}"]
+    lines += [f"  supersedes {p}" for p in view["supersedes"]]
+    lines += [f"  superseded by {p}" for p in view["superseded_by"]]
+    return [*lines, "features:", *(_feature_lines(view["features"]) or ["  (none)"])]
+
+
 def text(view: Mapping) -> str:
     """A view as lines for a person; `--json` prints the view itself."""
     kind = view["kind"]
@@ -372,8 +441,10 @@ def text(view: Mapping) -> str:
         for r in view["repos"]:
             state = f"ERROR {r['error'][:100]}" if r["error"] else _metrics_line(r["metrics"])
             lines.append(f"  {_short(r['repo']):<20} {(r['commit'] or '')[:7]:<8} {state}")
-    elif kind in ("features", "gaps", "find"):
+    elif kind in ("features", "gaps", "find", "adrs"):
         lines = _list_text(view)
+    elif kind == "adr":
+        lines = _record_text(view)
     elif kind == "test":
         lines.append(_test_line(view))
         lines += [f"  cited by {c['spec']}:{c['line']}" for c in view["cited_by"]]
@@ -404,6 +475,7 @@ def _unit_text(view: Mapping) -> list[str]:
     if kind == "feature":
         lines.append(f"  {view['name']}; spec {view['spec'] or 'NONE'}; home {view['home']['kind']} "
                      f"{view['home']['path']}; {view['files']} files")
+        lines += _adr_lines(view["adrs"])
     if "counts" in view:
         lines.append("  " + ", ".join(f"{v} {k.replace('_', ' ')}" for k, v in view["counts"].items()))
     if kind != "feature":
@@ -420,6 +492,10 @@ def _unit_text(view: Mapping) -> list[str]:
 
 def _list_text(view: Mapping) -> list[str]:
     kind = view["kind"]
+    if kind == "adrs":
+        return [*(f"{_short(r['repo'])}/{_adr_line(r)}" + ("" if r["features"] else "  (no feature)")
+                  for r in view["adrs"]),
+                *(f"not read: {_short(r)}" for r in view["repos_not_read"])]
     if kind == "features":
         return [f"{_short(r['repo'])}#{r['id']}  {r['name']}  [{r['spec'] or 'NO SPEC'}]" for r in view["features"]]
     if kind == "gaps":
@@ -467,6 +543,10 @@ def parser() -> argparse.ArgumentParser:
     find.add_argument("text")
     find.add_argument("--repo")
     find.add_argument("--limit", type=int, default=DEFAULT_LIMIT, help="longest list printed, 0 for all")
+    adrs = sub.add_parser("adrs", parents=[common], help="decision records, in one repository or all, with their status")
+    adrs.add_argument("repo", nargs="?")
+    adrs.add_argument("--status", help="only the records whose status starts with this text, case ignored")
+    adrs.add_argument("--unnamed", action="store_true", help="only the records no feature names")
     return top
 
 
@@ -482,6 +562,8 @@ def run(args: argparse.Namespace, index: Mapping) -> dict:
             return features_view(index, args.repo, without_spec=args.without_spec, with_spec=args.with_spec)
         case "gaps":
             return gaps_view(index, args.repo)
+        case "adrs":
+            return adrs_view(index, args.repo, status=args.status, unnamed=args.unnamed)
         case _:
             return find_view(index, args.text, args.repo, limit=args.limit)
 

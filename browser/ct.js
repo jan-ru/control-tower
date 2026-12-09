@@ -86,6 +86,19 @@
     return (entry.specs ?? []).filter((s) => s.features.some((f) => wanted.has(f)));
   };
 
+  /**
+   * The decision records a feature names, as the index lists them; a path it does not list has no title or status.
+   * null when the index has not read them: an absent key is "not read", not "none" (ADR-0022).
+   */
+  const adrsOf = (entry, feature) => {
+    if (feature.adrs === undefined || feature.adrs === null) return null;
+    const known = new Map((entry.adrs ?? []).map((r) => [r.path, r]));
+    return feature.adrs.map((p) => known.get(p) ?? { path: p, title: null, status: null });
+  };
+
+  /** The features that name the decision record at `path`. */
+  const namedBy = (entry, path) => (entry.features ?? []).filter((f) => (f.adrs ?? []).includes(path));
+
   /** A long list as `{total, items}`, cut to `limit` items (0 for all). */
   const page = (items, limit) => ({ total: items.length, items: limit ? items.slice(0, limit) : [...items] });
 
@@ -137,6 +150,9 @@
     }
     for (const spec of entry.specs ?? []) {
       if (spec.path === rest) return { kind: "spec", repo, path: rest, spec };
+    }
+    for (const found of entry.adrs ?? []) {
+      if (found.path === rest) return { kind: "adr", repo, path: rest, adr: found };
     }
     const all = tests(entry);
     if (all.some((t) => partition(t.id, "::")[0] === rest)) return testsTarget(entry, repo, rest);
@@ -212,13 +228,15 @@
       featureIds = owners.map((f) => f.id);
     } else if (kind === "feature") {
       const feature = target.feature;
-      out = { ...out, ...featureRow(feature), files: feature.files };
+      out = { ...out, ...featureRow(feature), files: feature.files, adrs: adrsOf(entry, feature) };
       featureIds = [feature.id];
       unitModules = (entry.modules ?? []).filter((m) => m.features.includes(feature.id));
       const cited = new Set(specsOf(entry, featureIds).flatMap((s) => s.statements.flatMap((st) => st.tests))
         .map(normalize));
       unitTests = tests(entry).filter((t) => cited.has(t.id));
       out.counts = { modules: unitModules.length, tests_cited: unitTests.length };
+    } else if (kind === "adr") {
+      return { ...out, ...target.adr, features: namedBy(entry, target.path).map(featureRow) };
     } else if (kind === "spec") {
       return { ...out, ...target.spec };
     } else if (kind === "test") {
@@ -276,6 +294,29 @@
       modules: page(hits.modules, limit), tests: page(hits.tests, limit) };
   };
 
+  /**
+   * Each repository's decision records with their status and the features naming them (ADR-0022). `status` keeps the
+   * records whose status starts with it, case ignored; `unnamed` keeps those no feature names.
+   */
+  const adrsView = (index, repo, { status = null, unnamed = false } = {}) => {
+    const rows = [];
+    const unread = [];
+    for (const r of reposNamed(index, repo)) {
+      const entry = index.repos[r];
+      if (entry.adrs === undefined || entry.adrs === null) {
+        unread.push(r);
+        continue;
+      }
+      for (const found of entry.adrs) {
+        const names = namedBy(entry, found.path).map((f) => f.id);
+        if (status && !(found.status ?? "").toLowerCase().startsWith(status.toLowerCase())) continue;
+        if (unnamed && names.length) continue;
+        rows.push({ repo: r, ...found, features: names });
+      }
+    }
+    return { kind: "adrs", adrs: rows, repos_not_read: unread };
+  };
+
   /** A statement without the citations at its end, for a person to read. */
   const statementText = (statement) => {
     let words = statement.text;
@@ -284,7 +325,7 @@
   };
 
   globalThis.ct = {
-    DEFAULT_LIMIT, INDEX_URL, NotFound, within, normalize, tests, homePath, featuresIn, specsOf, page, repoOf, split,
-    resolve, reposView, showView, featuresView, gapsView, findView, statementText,
+    DEFAULT_LIMIT, INDEX_URL, NotFound, within, normalize, tests, homePath, featuresIn, specsOf, adrsOf, namedBy, page,
+    repoOf, split, resolve, reposView, showView, featuresView, gapsView, findView, adrsView, statementText,
   };
 })();

@@ -63,6 +63,30 @@ del SMALL["repos"]["jan-ru/demo"]["tests"]
 SMALL["repos"]["jan-ru/demo"]["uncited_tests"] = {"pkgs/a/tests/test_parse.py": ["test_nobody_cites_this"]}
 
 
+A_FIRST = "docs/adr/0001-parse-first.md"
+A_SECOND = "docs/adr/0002-parse-twice.md"
+A_WHOLE = "docs/adr/0003-one-repository.md"
+A_GONE = "docs/adr/0009-gone.md"
+
+
+def decision(path: str, title: str, status: str, date: str = "2026-12-01", supersedes: tuple[str, ...] = (),
+             superseded_by: tuple[str, ...] = ()) -> dict:
+    return {"path": path, "title": title, "status": status, "date": date, "supersedes": list(supersedes),
+            "superseded_by": list(superseded_by)}
+
+
+#: SMALL with decision records (ADR-0022). parser names one record the index lists and one it does not, writer names
+#: none, and everything and web were not read for them; the other two repositories' records were not read either.
+DECIDED = json.loads(json.dumps(SMALL))
+_DEMO = DECIDED["repos"]["jan-ru/demo"]
+_DEMO["adrs"] = [decision(A_FIRST, "ADR-0001: Parse first", "Superseded by ADR-0002", superseded_by=(A_SECOND,)),
+                 decision(A_SECOND, "ADR-0002: Parse twice", "Accepted", "2026-12-02", supersedes=(A_FIRST,)),
+                 decision(A_WHOLE, "ADR-0003: One repository", "", "")]
+_DEMO["features"][0]["adrs"] = [A_SECOND, A_GONE]
+_DEMO["features"][1]["adrs"] = []
+_DEMO["metrics"] |= {"adrs": 3, "adrs_by_status": {"": 1, "Accepted": 1, "Superseded": 1}, "adrs_unnamed": 2}
+
+
 def show(ref: str, index: dict = INDEX, **flags) -> dict:
     return ct.show_view(index, ct.resolve(index, ref), **flags)
 
@@ -184,6 +208,56 @@ class Lists(unittest.TestCase):
         self.assertEqual(found["modules"]["items"], [{"repo": "jan-ru/demo", "path": "pkgs/a/src/parse.py"}])
         self.assertEqual(found["tests"]["total"], 3)
         self.assertEqual(ct.find_view(INDEX, "comments", "jan-ru/demo")["statements"]["items"][0]["line"], 9)
+
+
+class Decisions(unittest.TestCase):
+    def test_adrs_lists_the_records_of_each_repository_with_their_status_and_the_features_naming_them(self):
+        view = ct.adrs_view(DECIDED, None)
+        self.assertEqual([(r["repo"], r["path"], r["status"], r["features"]) for r in view["adrs"]], [
+            ("jan-ru/demo", A_FIRST, "Superseded by ADR-0002", []),
+            ("jan-ru/demo", A_SECOND, "Accepted", ["parser"]),
+            ("jan-ru/demo", A_WHOLE, "", [])])
+        self.assertEqual(view["repos_not_read"], ["jan-ru/other", "someone/demo"])
+        self.assertEqual(ct.adrs_view(INDEX, "jan-ru/demo"),
+                         {"kind": "adrs", "adrs": [], "repos_not_read": ["jan-ru/demo"]})
+
+    def test_adrs_keeps_the_records_whose_status_starts_with_a_text_or_that_no_feature_names(self):
+        paths = lambda view: [r["path"] for r in view["adrs"]]  # noqa: E731
+        self.assertEqual(paths(ct.adrs_view(DECIDED, "jan-ru/demo", status="superseded")), [A_FIRST])
+        self.assertEqual(paths(ct.adrs_view(DECIDED, "jan-ru/demo", status="ACC")), [A_SECOND])
+        self.assertEqual(paths(ct.adrs_view(DECIDED, None, unnamed=True)), [A_FIRST, A_WHOLE])
+
+    def test_a_record_path_names_the_record_with_its_supersessions_and_the_features_naming_it(self):
+        second = show(f"jan-ru/demo/{A_SECOND}", DECIDED)
+        self.assertEqual((second["kind"], second["title"], second["status"], second["supersedes"]),
+                         ("adr", "ADR-0002: Parse twice", "Accepted", [A_FIRST]))
+        self.assertEqual([f["id"] for f in second["features"]], ["parser"])
+        first = show(f"jan-ru/demo/{A_FIRST}", DECIDED)
+        self.assertEqual((first["superseded_by"], first["features"]), ([A_SECOND], []))
+        with self.assertRaises(ct.NotFound):
+            ct.resolve(INDEX, f"jan-ru/demo/{A_SECOND}")
+
+    def test_a_feature_shows_its_records_none_as_an_empty_list_and_unread_as_null(self):
+        second = DECIDED["repos"]["jan-ru/demo"]["adrs"][1]
+        self.assertEqual(show("jan-ru/demo#parser", DECIDED)["adrs"],
+                         [second, {"path": A_GONE, "title": None, "status": None}])
+        self.assertEqual(show("jan-ru/demo#writer", DECIDED)["adrs"], [])
+        self.assertIsNone(show("jan-ru/demo#web", DECIDED)["adrs"])
+        self.assertIsNone(show("jan-ru/demo#parser", INDEX)["adrs"])
+
+    def test_adrs_a_record_and_a_feature_print_their_decisions_as_text_or_json(self):
+        code, out, _ = run("adrs", index=DECIDED)
+        self.assertEqual(code, 0)
+        self.assertIn(f"demo/{A_FIRST}  [Superseded by ADR-0002]  ADR-0001: Parse first  (no feature)\n", out)
+        self.assertIn(f"demo/{A_SECOND}  [Accepted]  ADR-0002: Parse twice\n", out)
+        self.assertIn("not read: other", out)
+        self.assertIn(f"  superseded by {A_SECOND}", run("show", f"jan-ru/demo/{A_FIRST}", index=DECIDED)[1])
+        parser = run("show", "jan-ru/demo#parser", index=DECIDED)[1]
+        self.assertIn(f"  {A_SECOND}  [Accepted]  ADR-0002: Parse twice\n", parser)
+        self.assertIn(f"  {A_GONE}  [NO STATUS]", parser)
+        self.assertIn("decisions: not read", run("show", "jan-ru/demo#web", index=DECIDED)[1])
+        self.assertIn("3 decisions (2 named by no feature)", run("repos", index=DECIDED)[1])
+        self.assertEqual(json.loads(run("adrs", "--unnamed", "--json", index=DECIDED)[1])["kind"], "adrs")
 
 
 class Cli(unittest.TestCase):

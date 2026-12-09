@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 import ct
-from test_ct import INDEX, SMALL, T_CASE, T_FREE, T_PARSE
+from test_ct import A_FIRST, A_GONE, A_SECOND, A_WHOLE, DECIDED, INDEX, SMALL, T_CASE, T_FREE, T_PARSE
 
 BROWSER = Path(__file__).resolve().parent.parent / "browser"
 
@@ -31,6 +31,7 @@ const answer = ([what, ...args]) => {
       case "features": return ct.featuresView(index, args[0], args[1]);
       case "gaps": return ct.gapsView(index, args[0]);
       case "find": return ct.findView(index, args[0], args[1], args[2]);
+      case "adrs": return ct.adrsView(index, args[0], args[1]);
       case "page": return ctRender.page(index, ctRender.parseRoute(args[0]));
       case "statement": return ct.statementText(args[0]);
       case "href": return ctRender.href(...args);
@@ -55,8 +56,10 @@ REFS = ["jan-ru/demo", "jan-ru/other", "other", "jan-ru/demo/", "jan-ru/demo/pkg
         f"jan-ru/demo/{T_PARSE}", f"jan-ru/demo/{T_CASE}", f"jan-ru/demo/{T_FREE}",
         "jan-ru/demo/pkgs/a/tests/test_parse.py", "jan-ru/demo/pkgs/a/tests/test_parse.py::TestParse",
         "jan-ru/demo/web/src/app.test.ts::app",
+        f"jan-ru/demo/{A_FIRST}", f"jan-ru/demo/{A_SECOND}", f"jan-ru/demo/{A_WHOLE}",
         # references that match nothing, each with its near matches
-        "demo", "nowhere", "jan-ru/demo#pars", "jan-ru/demo/pkgs/c", "jan-ru/demo/pkgs/a/tests/test_parse.py::TestNone"]
+        "demo", "nowhere", "jan-ru/demo#pars", "jan-ru/demo/pkgs/c", "jan-ru/demo/pkgs/a/tests/test_parse.py::TestNone",
+        f"jan-ru/demo/{A_GONE}"]
 
 
 def node(index: dict, calls: list) -> list:
@@ -86,10 +89,18 @@ class Views(unittest.TestCase):
                 self.assertEqual(got, json.loads(json.dumps(python(expected))))
 
     def test_show_answers_as_ct_does_for_every_reference_and_flag_from_either_index_version(self):
-        for index in (INDEX, SMALL):
+        for index in (INDEX, SMALL, DECIDED):
             calls = [(["show", ref, {JS_FLAG[k]: v for k, v in flags.items()}],
                       lambda ref=ref, flags=flags, index=index: ct.show_view(index, ct.resolve(index, ref), **flags))
                      for ref in REFS for flags in FLAGS]
+            self.assert_same(index, calls)
+
+    def test_adrs_answers_as_ct_does_from_an_index_with_decision_records_or_without(self):
+        for index in (INDEX, DECIDED):
+            calls = [(["adrs", repo, {"status": status, "unnamed": unnamed}],
+                      lambda r=repo, s=status, u=unnamed, i=index: ct.adrs_view(i, r, status=s, unnamed=u))
+                     for repo in (None, "jan-ru/demo", "demo") for status in (None, "superseded")
+                     for unnamed in (False, True)]
             self.assert_same(index, calls)
 
     def test_repos_features_gaps_and_find_answer_as_ct_does(self):

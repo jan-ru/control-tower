@@ -2,12 +2,13 @@
 
 - **Date:** 2026-12-08
 - **Status:** second layer of #42; the [browser](browser.md) shows the same views
-- **Decision record:** [ADR-0018](../adr/0018-ct-cli.md)
+- **Decision records:** [ADR-0018](../adr/0018-ct-cli.md), [ADR-0022](../adr/0022-decisions-in-the-index.md)
+  (decision records)
 - **Code:** [`scripts/ct.py`](../../scripts/ct.py), tests in [`scripts/test_ct.py`](../../scripts/test_ct.py)
 
 ## Goal
 
-Answer questions about every repository's structure, features, specs and tests with one command each, as text for a
+Answer questions about every repository's structure, features, specs, tests and decision records with one command each, as text for a
 person or JSON for an agent, from `index.json` alone ([index](index.md)).
 
 ## Usage
@@ -24,6 +25,9 @@ ct show my-svelte-app/src/lib/at.ts            # a module, its package and the f
 ct features cap-tools --without-spec
 ct gaps                                        # features without a spec, statements without a test
 ct find camt053                                # features, statements, modules and tests holding a text
+ct adrs finance-tools --unnamed                # decision records, their status and the features naming each
+ct adrs --status superseded                    # the records whose status starts with a text, case ignored
+ct show control-tower/docs/adr/0022-decisions-in-the-index.md   # one record, its supersessions, its features
 ct ... --json                                  # the same answer as JSON
 ```
 
@@ -63,6 +67,20 @@ ct ... --json                                  # the same answer as JSON
   `scripts/test_ct.py::Lists::test_gaps_lists_features_without_a_spec_and_statements_without_a_test`
 - `find` matches feature ids and names, statements, module paths and test ids, case ignored.
   `scripts/test_ct.py::Lists::test_find_matches_feature_names_statements_modules_and_tests_ignoring_case`
+- `adrs` lists each repository's decision records with their status and the features naming each, and apart from
+  them the repositories whose records the index has not read; `--status` keeps the records whose status starts with
+  the text, case ignored, and `--unnamed` those no feature names.
+  `scripts/test_ct.py::Decisions::test_adrs_lists_the_records_of_each_repository_with_their_status_and_the_features_naming_them`
+  `scripts/test_ct.py::Decisions::test_adrs_keeps_the_records_whose_status_starts_with_a_text_or_that_no_feature_names`
+- A record's path names it: its title, status, date, the records it supersedes and is superseded by, and the
+  features that name it.
+  `scripts/test_ct.py::Decisions::test_a_record_path_names_the_record_with_its_supersessions_and_the_features_naming_it`
+- A feature shows the records it names beside its spec, a record the index does not list by its path alone; a feature
+  the index has not read for records shows `null` ("not read"), not an empty list ("none").
+  `scripts/test_ct.py::Decisions::test_a_feature_shows_its_records_none_as_an_empty_list_and_unread_as_null`
+- As text, a record reads as its path, `[status]` and title, a record no feature names is marked so, `repos` counts
+  each repository's records and those no feature names, and a feature says when its records were not read.
+  `scripts/test_ct.py::Decisions::test_adrs_a_record_and_a_feature_print_their_decisions_as_text_or_json`
 - Every command prints text, or with `--json` the same view as JSON; text drops a statement's citations.
   `scripts/test_ct.py::Cli::test_json_prints_the_view_and_text_drops_the_citations_from_statements`
 - The index is read from `--index` or `CT_INDEX` (a path or URL), else from the `history` branch through a cache in

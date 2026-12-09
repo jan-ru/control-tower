@@ -28,10 +28,13 @@ The search box goes to a reference when one matches what was typed, and finds th
 
 ## Behaviour
 
-- `ct show` answers as `ct.py` does, as JSON, for every kind of reference, every flag, and either index version.
+- `ct show` answers as `ct.py` does, as JSON, for every kind of reference (a decision record included), every flag,
+  and either index version, with decision records or without.
   `scripts/test_browser.py::Views::test_show_answers_as_ct_does_for_every_reference_and_flag_from_either_index_version`
 - `repos`, `features`, `gaps` and `find` answer as `ct.py` does.
   `scripts/test_browser.py::Views::test_repos_features_gaps_and_find_answer_as_ct_does`
+- `adrs` answers as `ct.py` does, from an index with decision records or without, for every filter.
+  `scripts/test_browser.py::Views::test_adrs_answers_as_ct_does_from_an_index_with_decision_records_or_without`
 - A statement reads without its citations and the commas between them, as in `ct`'s text.
   `scripts/test_browser.py::Views::test_a_statement_reads_without_its_citations_and_the_commas_between_them`
 - The route is the location hash, and a reference survives it whole (its `/` and `#` included).
