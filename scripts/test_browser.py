@@ -1,4 +1,4 @@
-"""Tests for the static browser (browser/, docs/adr/0020-static-browser.md): its views against ct.py's, and its HTML.
+"""Tests for the static browser (browser/, docs/adr/0021-static-browser.md): its views against ct.py's, and its HTML.
 
 The browser's JavaScript runs in Node, which CI's runner has; no DOM, no network.
 python3 -m unittest discover -s scripts

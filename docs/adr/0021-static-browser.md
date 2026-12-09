@@ -3,7 +3,7 @@ status: Proposed
 date: 2026-12-09
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
-# ADR-0020: Browse the index in a static page that ports `ct`'s views to JavaScript and reads `index.json` as it is
+# ADR-0021: Browse the index in a static page that ports `ct`'s views to JavaScript and reads `index.json` as it is
 
 - **Proposed:** 2026-12-09, as the third layer of #42.
 - **Component:** [`browser/`](../../browser/index.html); spec: [browser](../specs/browser.md)

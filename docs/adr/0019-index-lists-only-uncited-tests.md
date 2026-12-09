@@ -1,13 +1,14 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-08
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0019: The index lists only the tests no spec cites, grouped by file
 
 - **Proposed:** 2026-12-08, after the CLI (#48, ADR-0018), for #42.
+- **Accepted:** 2026-12-09, by the maintainer, after the change merged in #49.
 - **Component:** [`scripts/index.py`](../../scripts/index.py), `index.json` on `history`; spec: [index](../specs/index.md)
-- **Supersedes:** [ADR-0017](0017-cross-repo-index.md) when accepted; everything in it stands except point 4's test list.
+- **Supersedes:** [ADR-0017](0017-cross-repo-index.md); everything in it stands except point 4's test list.
 
 ## Context
 

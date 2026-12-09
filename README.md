@@ -2,7 +2,7 @@
 
 [![Validate](https://github.com/jan-ru/control-tower/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/jan-ru/control-tower/actions/workflows/validate.yml)
 [![Metrics format](https://img.shields.io/badge/metrics%20format-v1-blue)](schema/metrics.v1.schema.json)
-[![ADRs](https://img.shields.io/badge/ADRs-20-lightgrey)](docs/adr/README.md)
+[![ADRs](https://img.shields.io/badge/ADRs-21-lightgrey)](docs/adr/README.md)
 
 Cross-repo quality, security and performance indicators for the maintainer's repositories. Each repository keeps its
 own gates; this one defines a common metrics format, collects what the repositories publish, and shows it in one place
@@ -15,17 +15,22 @@ where they record history, such as `system-health#13`.
 
 ```mermaid
 flowchart LR
-    subgraph repos["Each repository: gates stay here"]
+    subgraph repos["Each repository: gates stay here (sources.toml)"]
         FT["finance-tools"]
         CT["cap-tools"]
         SV["my-svelte-app"]
+        BG["businessglossary"]
+        CTW["control-tower itself"]
     end
-    FT & CT & SV -- "publish metrics.json<br/>(workflow artifact or release asset)" --> PUB[("Published files")]
-    PUB -- "scheduled pull,<br/>read-only token" --> COL["Collector"]
+    FT & CT & SV & BG -- "release assets:<br/>metrics.json, sbom.cdx.json" --> PUB[("Published files")]
+    CTW -- "workflow artifact:<br/>metrics.json" --> PUB
+    PUB -- "daily pull,<br/>read-only token" --> COL["Collector"]
     SCH["schema/metrics.v1.schema.json"] -. validates .-> COL
+    OSV["OSV"] -. "advisories for<br/>each SBOM" .-> COL
     COL -- "valid: commit" --> HIST[("History")]
     COL -- "invalid: report" --> REP["Failed run<br/>(GitHub emails it)"]
-    HIST --> PAGE["REPORT.md"]
+    HIST --> IDX["dependencies.json,<br/>index.json"]
+    HIST & IDX --> PAGE["REPORT.md"]
 ```
 
 The collector and the history follow [ADR-0002](docs/adr/0002-pull-metrics-do-not-push.md), the page
@@ -49,11 +54,13 @@ The collector and the history follow [ADR-0002](docs/adr/0002-pull-metrics-do-no
 | [`features.toml`](features.toml), [`scripts/features.py`](scripts/features.py) | The features: each owns its files, and its spec's statements cite the tests that prove them; a file no feature owns fails CI ([ADR-0016](docs/adr/0016-feature-registry.md)); [spec](docs/specs/feature-registry.md) |
 | [`scripts/index.py`](scripts/index.py) | One index of every repository read for the dependency graph: workspaces, packages, modules, features, spec statements and tests, with metrics such as features without a spec and tests no spec cites, stored as `index.json` on `history` ([ADR-0017](docs/adr/0017-cross-repo-index.md)); [spec](docs/specs/index.md) |
 | [`scripts/ct.py`](scripts/ct.py) | `ct`, the index from the command line, as text or `--json` for agents: `ct show finance-tools/fintran --specs`, `ct gaps`, `ct find camt053` ([ADR-0018](docs/adr/0018-ct-cli.md)); [spec](docs/specs/ct.md) |
-| [`browser/`](browser/index.html) | The index in a static page: the views of `ct`, ported to JavaScript and tested against it, with links and red on what is missing; open `browser/index.html` from a checkout ([ADR-0020](docs/adr/0020-static-browser.md)); [spec](docs/specs/browser.md) |
+| [`browser/`](browser/index.html) | The index in a static page: the views of `ct`, ported to JavaScript and tested against it, with links and red on what is missing; open `browser/index.html` from a checkout ([ADR-0021](docs/adr/0021-static-browser.md)); [spec](docs/specs/browser.md) |
 | [`docs/adr/`](docs/adr/README.md) | The design decisions |
 | [`github-config/`](github-config/README.md) | The repositories' settings and shared files as code: TypeScript, Effect and Alchemy, its own pnpm package ([ADR-0012](docs/adr/0012-github-config-as-code.md)) |
 
 ## Checking
+
+The scripts need Python 3.14 or newer and the standard library only; CI sets up 3.14.
 
 ```sh
 scripts/validate.sh                              # needs uv; CI uses CHECK="pipx run check-jsonschema==0.40.0"
@@ -61,6 +68,7 @@ python3 -m unittest discover -s scripts          # the collector and the report;
 python3 scripts/features.py                      # every file owned by a feature, every spec citation resolves (--json)
 python3 scripts/collect.py                       # a collection into ./history (ignored by git), with your gh login
 python3 scripts/dependencies.py                  # ./history/dependencies.json, with your gh login
+python3 scripts/index.py history                 # ./history/index.json, the cross-repo index, with your gh login
 python3 scripts/report.py                        # ./history/REPORT.md from that collection
 python3 scripts/ct.py gaps                       # read index.json (from history, or --index ./history/index.json)
 python3 -m http.server -d browser                # the browser at localhost:8000 (?index=<url> for another index)
@@ -69,8 +77,8 @@ python3 -m http.server -d browser                # the browser at localhost:8000
 ## Status
 
 The decisions, the format, the collector and the report are in place. cap-tools, finance-tools (both trains),
-my-svelte-app and businessglossary publish a `metrics.json` with each release, and finance-tools and my-svelte-app (from
-2026.12.07) an SBOM with it. control-tower measures itself on every push to main (`metrics.yml`) and is a source like
+my-svelte-app and businessglossary publish a `metrics.json` and an SBOM (`sbom.cdx.json`) with each release; cap-tools
+attaches the SBOM from 2026.12.08. control-tower measures itself on every push to main (`metrics.yml`) and is a source like
 the others.
 
 my-svelte-app, businessglossary and control-tower itself are the public sources. my-svelte-app's development moved

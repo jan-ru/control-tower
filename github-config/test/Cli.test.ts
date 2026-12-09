@@ -14,7 +14,8 @@ const liveOf = (name: string): LiveSettings => {
     homepage: r.homepage ?? null,
     defaultBranch: r.defaultBranch,
     deleteBranchOnMerge: r.deleteBranchOnMerge,
-    archived: false
+    archived: false,
+    defaultBranchRulesets: []
   }
 }
 
@@ -47,11 +48,11 @@ describe("check-live", () => {
       const found = yield* run({
         ...conforming,
         settings: (repo) =>
-          Effect.succeed(repo === "syncdb" ? { ...liveOf(repo), deleteBranchOnMerge: true } : liveOf(repo)),
+          Effect.succeed(repo === "syncdb" ? { ...liveOf(repo), deleteBranchOnMerge: false } : liveOf(repo)),
         file: (repo, path) => repo === ".github" ? Effect.succeed("# edited by hand\n") : conforming.file(repo, path)
       })
       expect(found).toEqual([
-        { repository: "syncdb", problem: "deploy would change delete branch on merge: true → false" },
+        { repository: "syncdb", problem: "deploy would change delete branch on merge: false → true" },
         // The hand edit also dropped the button, which the policy check sees on its own.
         { repository: ".github", problem: "the policy does not send reporters to Report a vulnerability" },
         { repository: ".github", problem: "SECURITY.md differs from what generate writes" }

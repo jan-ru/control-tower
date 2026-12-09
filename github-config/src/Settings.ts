@@ -48,7 +48,14 @@ export const columns: ReadonlyArray<Column> = [
     live: (l) => l.homepage ?? "",
     declared: (d, l) => d.homepage ?? l?.homepage ?? (l === undefined ? null : "")
   },
-  { name: "archived", header: "archived", live: (l) => l.archived, declared: () => false }
+  { name: "archived", header: "archived", live: (l) => l.archived, declared: () => false },
+  // Shown, not managed: Repos.ts declares no rulesets, so the column wants what is live and never differs.
+  {
+    name: "default branch rulesets",
+    header: "ruleset",
+    live: (l) => l.defaultBranchRulesets.join(", "),
+    declared: (_d, l) => l === undefined ? null : l.defaultBranchRulesets.join(", ")
+  }
 ]
 
 /** Each declared setting that differs from the live value, as `name: live → declared`. */

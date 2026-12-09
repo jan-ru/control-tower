@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-09
 - **Status:** third layer of #42
-- **Decision record:** [ADR-0020](../adr/0020-static-browser.md)
+- **Decision record:** [ADR-0021](../adr/0021-static-browser.md)
 - **Code:** [`browser/`](../../browser/index.html) (`ct.js`, `render.js`, `app.js`), tests in
   [`scripts/test_browser.py`](../../scripts/test_browser.py)
 
@@ -51,4 +51,4 @@ The search box goes to a reference when one matches what was typed, and finds th
 
 - Spec contents beyond the statements: each spec links to its file on GitHub at the indexed commit.
 - The dependency graph (`dependencies.json`) and package-level edges, which #42 also names; a later view.
-- Hosting: GitHub Pages needs a workflow and the repository setting (ADR-0020).
+- Hosting: GitHub Pages needs a workflow and the repository setting (ADR-0021).

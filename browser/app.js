@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * The page's edges: load index.json, follow the location hash, wire the search box
- * (docs/adr/0020-static-browser.md, issue #42). Everything it shows comes from render.js and ct.js.
+ * (docs/adr/0021-static-browser.md, issue #42). Everything it shows comes from render.js and ct.js.
  *
  * The index is read from `?index=<url>`, else from the history branch on GitHub; "Open a file" reads a local copy.
  */

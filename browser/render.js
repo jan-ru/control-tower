@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * The views of ct.js as HTML, and the routes that ask for them (docs/adr/0020-static-browser.md, issue #42).
+ * The views of ct.js as HTML, and the routes that ask for them (docs/adr/0021-static-browser.md, issue #42).
  *
  * Pure: a route string in, an HTML string out, so Node can test it without a DOM. Every text from the index is
  * escaped: spec statements, names and paths are written in other repositories. A classic script; sets

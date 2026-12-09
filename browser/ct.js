@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * The views of scripts/ct.py, for the browser (docs/adr/0020-static-browser.md, issue #42).
+ * The views of scripts/ct.py, for the browser (docs/adr/0021-static-browser.md, issue #42).
  *
  * A port of ct.py's reading, resolving and view functions, and nothing else: each function here has the name and
  * the answer of its Python original, so `ct show … --json` and the browser show the same thing.
