@@ -69,7 +69,7 @@ code = ["github-config/**", ".github/workflows/github-config.yml"]
 id = "feature-registry"
 name = "Every file owned by a feature, every spec statement citing a test"
 spec = "docs/specs/feature-registry.md"
-adrs = ["docs/adr/0016-feature-registry.md", "docs/adr/0022-decisions-in-the-index.md"]
+adrs = ["docs/adr/0016-feature-registry.md", "docs/adr/0022-decisions-in-the-index.md", "docs/adr/0024-first-cut-features.md"]
 code = ["features.toml", "scripts/features.py", "scripts/test_features.py"]
 
 [[feature]]
@@ -77,19 +77,20 @@ id = "index"
 name = "One index of every repository's structure, features, specs, tests and decision records"   # #42
 spec = "docs/specs/index.md"
 adrs = ["docs/adr/0017-cross-repo-index.md", "docs/adr/0019-index-lists-only-uncited-tests.md",
-        "docs/adr/0022-decisions-in-the-index.md"]
+        "docs/adr/0022-decisions-in-the-index.md", "docs/adr/0024-first-cut-features.md"]
 code = ["scripts/index.py", "scripts/test_index.py", "scripts/features.py", ".github/workflows/collect.yml"]
 
 [[feature]]
 id = "ct"
 name = "ct: the index from the command line"   # #42
 spec = "docs/specs/ct.md"
-adrs = ["docs/adr/0018-ct-cli.md", "docs/adr/0022-decisions-in-the-index.md"]
+adrs = ["docs/adr/0018-ct-cli.md", "docs/adr/0022-decisions-in-the-index.md", "docs/adr/0024-first-cut-features.md"]
 code = ["scripts/ct.py", "scripts/test_ct.py"]
 
 [[feature]]
 id = "browser"
 name = "The index in a static page"   # #42
 spec = "docs/specs/browser.md"
-adrs = ["docs/adr/0021-static-browser.md", "docs/adr/0022-decisions-in-the-index.md"]
+adrs = ["docs/adr/0021-static-browser.md", "docs/adr/0022-decisions-in-the-index.md",
+        "docs/adr/0024-first-cut-features.md"]
 code = ["browser/**", "scripts/test_browser.py", "scripts/ct.py"]

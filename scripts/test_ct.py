@@ -57,6 +57,10 @@ INDEX = {
     },
 }
 
+#: The same index with "everything", a whole workspace, marked a first cut (ADR-0024).
+FIRST_CUT = json.loads(json.dumps(INDEX))
+FIRST_CUT["repos"]["jan-ru/demo"]["features"][2]["first_cut"] = True
+
 #: The same index in version 2's shape: only the uncited tests, by file (ADR-0019).
 SMALL = json.loads(json.dumps(INDEX))
 del SMALL["repos"]["jan-ru/demo"]["tests"]
@@ -253,6 +257,13 @@ class Lists(unittest.TestCase):
         self.assertEqual([f["id"] for f in gaps["features_without_spec"]], ["writer", "everything"])
         self.assertEqual([(s["spec"], s["line"]) for s in gaps["statements_untested"]], [("docs/parser.md", 9)])
         self.assertEqual(gaps["tests_uncited"]["jan-ru/demo"], 1)
+
+    def test_a_first_cut_is_not_a_gap_and_is_labelled_where_a_feature_is_listed(self):
+        self.assertEqual([f["id"] for f in ct.gaps_view(FIRST_CUT, None)["features_without_spec"]], ["writer"])
+        rows = ct.features_view(FIRST_CUT, "jan-ru/demo", without_spec=True)["features"]
+        self.assertEqual([(f["id"], f["first_cut"]) for f in rows], [("writer", False), ("everything", True)])
+        self.assertIn("demo#everything  The everything  [first cut]", ct.text(ct.features_view(FIRST_CUT, None)))
+        self.assertIn("demo#writer  The writer  [NO SPEC]", ct.text(ct.features_view(FIRST_CUT, None)))
 
     def test_find_matches_feature_names_statements_modules_and_tests_ignoring_case(self):
         found = ct.find_view(INDEX, "PARSE", None)

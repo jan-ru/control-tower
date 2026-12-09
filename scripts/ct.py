@@ -224,7 +224,8 @@ def _tests_target(entry: Mapping, repo: str, rest: str) -> dict:
 
 
 def _feature_row(feature: Mapping) -> dict:
-    return {"id": feature["id"], "name": feature["name"], "spec": feature["spec"], "home": feature["home"]}
+    return {"id": feature["id"], "name": feature["name"], "spec": feature["spec"],
+            "first_cut": feature.get("first_cut") is True, "home": feature["home"]}
 
 
 def repos_view(index: Mapping) -> dict:
@@ -307,13 +308,14 @@ def features_view(index: Mapping, repo: str | None, *, without_spec: bool = Fals
 
 
 def gaps_view(index: Mapping, repo: str | None) -> dict:
-    """What the browser shows red: features without a spec, statements without a test, the per-repository counts."""
+    """What the browser shows red: features without a spec (a first cut is not a gap, ADR-0024), statements without a
+    test, the per-repository counts."""
     names = _repos(index, repo)
     entries = {r: index["repos"][r] for r in names}
     return {
         "kind": "gaps",
         "features_without_spec": [{"repo": r, **_feature_row(f)} for r, e in entries.items()
-                                  for f in e.get("features", []) if not f["spec"]],
+                                  for f in e.get("features", []) if not f["spec"] and f.get("first_cut") is not True],
         "statements_untested": [{"repo": r, "spec": s["path"], "line": st["line"], "text": st["text"],
                                 "tests": st["tests"]}
                                 for r, e in entries.items() for s in e.get("specs", []) for st in s["statements"]
@@ -483,7 +485,11 @@ def _metrics_line(m: Mapping) -> str:
 
 
 def _feature_lines(rows: Iterable[Mapping], indent: str = "  ") -> list[str]:
-    return [f"{indent}{r['id']}  {r['name']}  [{r['spec'] or 'NO SPEC'}]" for r in rows]
+    return [f"{indent}{r['id']}  {r['name']}  [{_spec_label(r)}]" for r in rows]
+
+
+def _spec_label(feature: Mapping) -> str:
+    return feature["spec"] or ("first cut" if feature.get("first_cut") is True else "NO SPEC")
 
 
 def _page_lines(title: str, paged: Mapping, line: Callable[[Mapping], str]) -> list[str]:
@@ -576,7 +582,7 @@ def _unit_text(view: Mapping) -> list[str]:
     if kind == "module":
         lines.append(f"  package {view['package']}")
     if kind == "feature":
-        lines.append(f"  {view['name']}; spec {view['spec'] or 'NONE'}; home {view['home']['kind']} "
+        lines.append(f"  {view['name']}; spec {_spec_label(view)}; home {view['home']['kind']} "
                      f"{view['home']['path']}; {view['files']} files")
         lines += _adr_lines(view["adrs"])
     if "counts" in view:
@@ -600,7 +606,7 @@ def _list_text(view: Mapping) -> list[str]:
                   for r in view["adrs"]),
                 *(f"not read: {_short(r)}" for r in view["repos_not_read"])]
     if kind == "features":
-        return [f"{_short(r['repo'])}#{r['id']}  {r['name']}  [{r['spec'] or 'NO SPEC'}]" for r in view["features"]]
+        return [f"{_short(r['repo'])}#{r['id']}  {r['name']}  [{_spec_label(r)}]" for r in view["features"]]
     if kind == "gaps":
         return [f"features without a spec ({len(view['features_without_spec'])}):",
                 *(f"  {_short(f['repo'])}#{f['id']}  {f['name']}" for f in view["features_without_spec"]),
@@ -631,7 +637,7 @@ def _change_lines(row: Mapping) -> list[str]:
     features, statements, adrs = row["features"], row["statements"], row["adrs"]
     lines: list[str] = []
     if features is not None:
-        lines += [f"  + feature {f['id']}  {f['name']}  [{f['spec'] or 'NO SPEC'}]" for f in features["added"]]
+        lines += [f"  + feature {f['id']}  {f['name']}  [{_spec_label(f)}]" for f in features["added"]]
         lines += [f"  - feature {f['id']}  {f['name']}" for f in features["removed"]]
         lines += [f"  + spec {f['spec']} of {f['id']}" for f in features["spec_gained"]]
         lines += [f"  - spec {f['spec']} of {f['id']}" for f in features["spec_lost"]]

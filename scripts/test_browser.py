@@ -13,8 +13,8 @@ import urllib.parse
 from pathlib import Path
 
 import ct
-from test_ct import (A_FIRST, A_GONE, A_NEW, A_SECOND, A_WHOLE, CHANGED, DECIDED, ERRORED, INDEX, REORDERED, SMALL,
-                     T_CASE, T_FREE, T_PARSE)
+from test_ct import (A_FIRST, A_GONE, A_NEW, A_SECOND, A_WHOLE, CHANGED, DECIDED, ERRORED, FIRST_CUT, INDEX, REORDERED,
+                     SMALL, T_CASE, T_FREE, T_PARSE)
 
 BROWSER = Path(__file__).resolve().parent.parent / "browser"
 
@@ -254,6 +254,17 @@ class Page(unittest.TestCase):
         self.assertIn('<span class="gap">no spec</span>', feature)
         self.assertIn("Features without a spec (2)", gaps)
         self.assertIn("Statements without a test (1)", gaps)
+
+    def test_a_first_cut_is_not_marked_red_and_not_listed_as_a_gap(self):
+        gaps, features, everything = node(FIRST_CUT, [["page", "#/gaps"], ["page", "#/features"],
+                                                      ["page", "#/show/jan-ru%2Fdemo%23everything"]])
+        self.assertIn("Features without a spec (1)", gaps)
+        self.assertNotIn("everything", gaps)
+        row = re.search(r'<tr class="([^"]*)"><td><a href="#/show/jan-ru%2Fdemo%23everything">.*?</tr>', features)
+        self.assertEqual(row.group(1), "")
+        self.assertIn('<span class="none">first cut</span>', row.group(0))
+        self.assertIn('spec <span class="none">first cut</span>', everything)
+        self.assertEqual(node(FIRST_CUT, [["gaps", None]]), [ct.gaps_view(FIRST_CUT, None)])
 
     def test_tests_and_lists_are_paged_with_links_to_all_and_to_only_the_uncited(self):
         cut, uncited = node(INDEX, [["page", "#/show/jan-ru%2Fdemo?limit=1"], ["page", "#/show/jan-ru%2Fdemo?uncited=1"]])

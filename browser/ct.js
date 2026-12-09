@@ -176,7 +176,7 @@
 
   // --- views: pure functions from the index to a JSON-ready object ---------------------------------------------------
 
-  const featureRow = (f) => ({ id: f.id, name: f.name, spec: f.spec, home: f.home });
+  const featureRow = (f) => ({ id: f.id, name: f.name, spec: f.spec, first_cut: f.first_cut === true, home: f.home });
 
   const reposView = (index) => ({
     kind: "repos",
@@ -259,12 +259,13 @@
       .map((f) => ({ repo: r, ...featureRow(f) }))),
   });
 
-  /** What the browser shows red: features without a spec, statements without a test, the per-repository counts. */
+  /** What the browser shows red: features without a spec (a first cut is not a gap, ADR-0024), statements without a
+   * test, the per-repository counts. */
   const gapsView = (index, repo) => {
     const entries = reposNamed(index, repo).map((r) => [r, index.repos[r]]);
     return {
       kind: "gaps",
-      features_without_spec: entries.flatMap(([r, e]) => (e.features ?? []).filter((f) => !f.spec)
+      features_without_spec: entries.flatMap(([r, e]) => (e.features ?? []).filter((f) => !f.spec && f.first_cut !== true)
         .map((f) => ({ repo: r, ...featureRow(f) }))),
       statements_untested: entries.flatMap(([r, e]) => (e.specs ?? []).flatMap((s) => s.statements
         .filter((st) => !st.tests.length)

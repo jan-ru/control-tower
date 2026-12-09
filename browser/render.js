@@ -75,14 +75,16 @@
     `${m.tests_cited ?? 0}/${m.tests ?? 0} tests cited` +
     (m.adrs === undefined ? "" : `, ${escape(m.adrs)} decisions (${escape(m.adrs_unnamed ?? 0)} named by no feature)`);
 
-  const specCell = (repo, spec) => spec ? show(`${repo}/${spec}`, spec) : `<span class="gap">no spec</span>`;
+  /** A feature's spec, else "no spec" in red; a first cut has none by design and is not a gap (ADR-0024). */
+  const specCell = (repo, f) => f.spec ? show(`${repo}/${f.spec}`, f.spec)
+    : f.first_cut ? '<span class="none">first cut</span>' : '<span class="gap">no spec</span>';
 
   const featureTable = (rows, repoOf) => !rows.length ? "<p class=\"none\">(none)</p>" :
     `<table><tr><th>Feature</th><th>Name</th><th>Home</th><th>Spec</th></tr>${rows.map((f) => {
       const repo = repoOf(f);
-      return `<tr class="${f.spec ? "" : "missing"}"><td>${show(`${repo}#${f.id}`, `${short(repo)}#${f.id}`)}</td>` +
+      return `<tr class="${f.spec || f.first_cut ? "" : "missing"}"><td>${show(`${repo}#${f.id}`, `${short(repo)}#${f.id}`)}</td>` +
         `<td>${escape(f.name)}</td><td>${escape(f.home.kind)} ${escape(f.home.path)}</td>` +
-        `<td>${specCell(repo, f.spec)}</td></tr>`;
+        `<td>${specCell(repo, f)}</td></tr>`;
     }).join("")}</table>`;
 
   const statementItem = (index, repo, spec, st) => {
@@ -170,7 +172,7 @@
     if (kind === "package") facts.push(`package ${escape(view.name)}, ${escape(view.manifest)}, workspace ${escape(view.workspace)}`);
     if (kind === "module") facts.push(`package ${view.package ? show(`${repo}/${view.package}`, view.package) : "(none)"} ` +
       github(index, repo, view.path));
-    if (kind === "feature") facts.push(`${escape(view.name)}`, `spec ${specCell(repo, view.spec)}`,
+    if (kind === "feature") facts.push(`${escape(view.name)}`, `spec ${specCell(repo, view)}`,
       `home ${escape(view.home.kind)} ${view.home.kind === "repo" ? show(repo, ".") : show(`${repo}/${view.home.path}`, view.home.path)}`,
       `${escape(view.files)} files`);
     if (view.counts) facts.push(Object.entries(view.counts).map(([k, v]) => `${v} ${k.replace("_", " ")}`).join(", "));
@@ -302,7 +304,7 @@
 
   const findPage = (index, view, route) => `<h1>Find “${escape(view.text)}”</h1>` +
     paged("Features", view.features, (f) => `<li>${show(`${f.repo}#${f.id}`, `${short(f.repo)}#${f.id}`)} ` +
-      `${escape(f.name)} ${f.spec ? "" : '<span class="gap">no spec</span>'}</li>`, route) +
+      `${escape(f.name)} ${f.spec ? "" : specCell(f.repo, f)}</li>`, route) +
     paged("Statements", view.statements, (s) => untestedItem(index, s), route) +
     paged("Modules", view.modules, (m) => `<li>${show(`${m.repo}/${m.path}`, `${short(m.repo)}/${m.path}`)}</li>`, route) +
     paged("Tests", view.tests, (t) => testItem(t.repo, t, `${short(t.repo)}/`), route);

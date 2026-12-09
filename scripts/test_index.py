@@ -209,9 +209,18 @@ class Repo(unittest.TestCase):
 
     def test_the_metrics_count_features_statements_and_tests(self):
         self.assertEqual(self.entry()["metrics"], {
-            "features": 2, "features_with_spec": 1, "features_without_spec": 1, "specs": 1, "statements": 2,
+            "features": 2, "features_with_spec": 1, "features_without_spec": 1, "features_first_cut": 0, "specs": 1,
+            "statements": 2,
             "statements_citing_tests": 1, "statements_untested": 1, "tests": 2, "tests_cited": 1, "tests_uncited": 1,
             "adrs": 0, "adrs_by_status": {}, "adrs_unnamed": 0})
+
+    def test_a_first_cut_is_marked_and_counted_apart_from_the_features_without_a_spec(self):
+        files = {**REPO, "features.toml": REPO["features.toml"] + "first_cut = true\n"}
+        with tempfile.TemporaryDirectory() as tmp:
+            entry = index.index_repo(Path(tmp), write(Path(tmp), files))
+        self.assertEqual(entry["check_errors"], [])
+        self.assertEqual([(f["id"], f["first_cut"]) for f in entry["features"]], [("parser", False), ("everything", True)])
+        self.assertEqual((entry["metrics"]["features_without_spec"], entry["metrics"]["features_first_cut"]), (0, 1))
 
     def test_a_repository_without_a_registry_is_indexed_without_features(self):
         with tempfile.TemporaryDirectory() as tmp:
