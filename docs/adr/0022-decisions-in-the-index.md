@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-09
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
@@ -7,6 +7,7 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 
 - **Proposed:** 2026-12-09, after the browser (ADR-0021) showed every feature's spec and tests but none of the reasons
   behind them.
+- **Accepted:** 2026-12-09, by the maintainer.
 - **Component:** [`scripts/index.py`](../../scripts/index.py), [`scripts/features.py`](../../scripts/features.py),
   `ct` ([`scripts/ct.py`](../../scripts/ct.py)), [`browser/`](../../browser/index.html); specs:
   [index](../specs/index.md), [feature registry](../specs/feature-registry.md), [ct](../specs/ct.md),
