@@ -42,7 +42,8 @@ functions) are company controls; they live in a-bos and are outside this policy.
   of `untested` statements only goes down.
 - **Observable.**
   - Each repository publishes its state in the shared metrics format.
-  - Every week control-tower collects it and commits the result to its `history/` folder, which keeps one year.
+  - control-tower collects it at least once a week and commits the result to its `history` branch, which keeps one
+    year. The owner reviews it every week.
   - The weekly view shows, per repository:
     - completeness, evidence, quality and security;
     - delivery;
@@ -96,8 +97,8 @@ functions) are company controls; they live in a-bos and are outside this policy.
 
 Two kinds of change reach the system without a pull request that the owner approved:
 
-1. **The weekly collection.** control-tower's collector commits the weekly view to its `history/` folder. It changes
-   nothing else.
+1. **The collection.** control-tower's collector commits what it collected, and the report made from it, to its
+   `history` branch. It writes to no other branch and changes nothing else.
 2. **Incident containment.** It is allowed while the owner is reachable but not at work, only as the
    [Delegation schedule](delegations.md) names it (D-2). It contains an incident, changes nothing else, and is
    reported to the owner at once. When the owner cannot be reached, everything stops (§5).

@@ -1,13 +1,14 @@
 # Infrastructure not yet in code
 
-- **Status:** Draft, version 0.2, 2026-12-09
+- **Status:** Draft, version 0.3, 2026-12-09
 - **Governed by:** [System Control Policy](system-control.md), §3 (Complete)
 
 Infrastructure that is still set by hand rather than declared in Alchemy code. This list only shrinks: a resource
 leaves it when its code is merged, and nothing new is added to it. A change to a resource on the list is still made
 only with the owner's approval.
 
-Repository settings and rulesets are already code (control-tower's `github-config`, ADR-0012) and are not listed.
+Repository settings and rulesets are already code (control-tower's `github-config`, ADR-0012) and are not listed, nor
+are a-bos-effect's Worker, D1 database and Access application and policy (its `alchemy.run.ts`).
 
 | Resource | Repository | Where it is set today |
 |---|---|---|
@@ -23,6 +24,8 @@ Repository settings and rulesets are already code (control-tower's `github-confi
 | Actions secrets of cap-tools (see the note below) | cap-tools | GitHub settings |
 | Deployment environments: `production` (finance-tools); `Production`, `Preview`, `github-pages` (my-svelte-app); `github-pages` (businessglossary); `copilot` (cap-tools, my-svelte-app, control-tower) | several | GitHub settings |
 | Google OAuth client for Sign in with Google | my-svelte-app | Google Cloud console |
+| Cloudflare Zero Trust organisation, set up once per account before Access works | a-bos-effect | Cloudflare dashboard |
+| Actions secrets that `deploy.yml` reads (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `ABOS_ALLOWED_EMAIL`): not set today, so the stack is deployed from the owner's machine | a-bos-effect | GitHub settings |
 
 Note: cap-tools' `publish-docs.yml` reads `vars.CLOUDFLARE_PAGES_PROJECT` and Cloudflare credentials, but the
 repository has no such variable, and its one secret has a name that is not a variable name. That entry needs the
