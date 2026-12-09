@@ -171,22 +171,29 @@ class Page(unittest.TestCase):
         self.assertIn('href="#/show/someone%2Fdemo"', repo)
 
     def test_a_decision_links_to_its_file_at_the_indexed_commit_its_supersessions_and_the_features_naming_it(self):
-        first, second, parser, web, adrs, unnamed, repos = node(DECIDED, [
+        first, second, parser, web, adrs, unnamed, repos, filtered = node(DECIDED, [
             ["page", at(f"jan-ru/demo/{A_FIRST}")], ["page", at(f"jan-ru/demo/{A_SECOND}")],
             ["page", at("jan-ru/demo#parser")], ["page", at("jan-ru/demo#web")], ["page", "#/adrs"],
-            ["page", "#/adrs?unnamed=1"], ["page", "#/"]])
+            ["page", "#/adrs?unnamed=1"], ["page", "#/"], ["page", "#/adrs?status=superseded"]])
         self.assertIn(f'href="https://github.com/jan-ru/demo/blob/0123456789abcdef/{A_FIRST}"', first)
         self.assertIn("Superseded by ADR-0002", first)
         self.assertIn(f'href="{at("jan-ru/demo/" + A_SECOND)}"', first)   # the record that replaced it
         self.assertIn(f'href="{at("jan-ru/demo/" + A_FIRST)}"', second)   # the record it supersedes
         self.assertIn(f'href="{at("jan-ru/demo#parser")}"', second)       # the feature that names it
         self.assertIn("ADR-0002: Parse twice", parser)                    # a feature's records
-        self.assertIn(A_GONE, parser)
+        self.assertIn(f"{A_GONE} <span", parser)                          # plain text, marked, not a link to an error page
+        self.assertIn("(not in the index)", parser)
+        self.assertNotIn(at(f"jan-ru/demo/{A_GONE}"), parser)
         self.assertIn("decisions not read", web)
         self.assertIn("no feature", adrs)
         self.assertIn('href="#/show/jan-ru%2Fother"', adrs)                # a repository whose records were not read
         self.assertIn(f'href="https://github.com/jan-ru/demo/blob/0123456789abcdef/{A_WHOLE}"', adrs)
         self.assertNotIn(A_SECOND, unnamed)
+        self.assertIn("<h1>Decisions (3)</h1>", adrs)                      # the count follows the heading
+        self.assertNotIn("feature (", adrs)
+        self.assertIn("<h1>Decisions (1)</h1>", filtered)
+        self.assertIn('href="#/adrs?status=superseded"', filtered)         # an active status stays on "all"
+        self.assertIn('href="#/adrs?unnamed=1&#38;status=superseded"', filtered)
         self.assertIn('href="#/adrs/jan-ru%2Fdemo"', repos)
 
     def test_every_text_from_the_index_is_escaped(self):

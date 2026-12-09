@@ -251,6 +251,26 @@ class Decisions(unittest.TestCase):
         self.assertEqual(found[FIRST], ([], [SECOND]))   # the anchor dropped; a URL and a missing file left out
         self.assertEqual(found[ABOS], ([], []))          # prose, not a link
 
+    def relations(self, files: dict[str, str]) -> dict[str, tuple[list[str], list[str]]]:
+        with tempfile.TemporaryDirectory() as tmp:
+            found = write(Path(tmp), files)
+            return {r["path"]: (r["supersedes"], r["superseded_by"]) for r in index.records(Path(tmp), found)}
+
+    def test_supersession_is_closed_both_ways_when_only_one_record_states_it(self):
+        old, new = "docs/adr/0010-old.md", "docs/adr/0011-new.md"
+        found = self.relations({old: "# ADR-0010\n\n- **Status:** Accepted\n",
+                                new: "# ADR-0011\n\n- **Supersedes:** [ADR-0010](0010-old.md)\n"})
+        self.assertEqual(found, {old: ([], [new]), new: ([old], [])})
+        found = self.relations({old: "# ADR-0010\n\n- **Superseded by:** [ADR-0011](0011-new.md)\n",
+                                new: "# ADR-0011\n"})
+        self.assertEqual(found, {old: ([], [new]), new: ([old], [])})
+
+    def test_a_superseded_line_with_a_date_counts_like_superseded_by(self):
+        old, new = "docs/adr/0010-old.md", "docs/adr/0011-new.md"
+        found = self.relations({
+            old: "# ADR-0010\n\n- **Superseded:** 2026-11-19 by [ADR-011](0011-new.md)\n", new: "# ADR-0011\n"})
+        self.assertEqual(found, {old: ([], [new]), new: ([old], [])})
+
     def test_a_record_that_cannot_be_read_is_listed_with_empty_fields(self):
         empty = {"title": "", "status": "", "date": "", "supersedes": [], "superseded_by": []}
         self.assertEqual(index.record("docs/adr/0001-x.md", None, set()), {"path": "docs/adr/0001-x.md", **empty})

@@ -92,10 +92,14 @@ without a spec, statements without a test, tests no spec cites.
 - A record's title is its first `# ` heading as written; its status and date come from its front matter, else from a
   `**Status:**` / `**Date:**` line (bulleted or not) above the first `## ` heading.
   `scripts/test_index.py::Decisions::test_status_and_date_come_from_the_front_matter_else_from_a_line_above_the_first_section`
-- The records it supersedes and is superseded by are the links on a `**Supersedes:**` / `**Superseded by:**` line,
-  resolved from the record's own directory, an anchor dropped, and kept only when they name a record of the same
-  repository.
+- The records it supersedes and is superseded by are the links on a `**Supersedes:**` / `**Superseded by:**` line
+  (a `**Superseded:** <date> by [ADR](path)` line counts as `**Superseded by:**`), resolved from the record's own
+  directory, an anchor dropped, and kept only when they name a record of the same repository.
   `scripts/test_index.py::Decisions::test_supersession_links_resolve_from_the_record_s_directory_to_records_of_the_repository`
+  `scripts/test_index.py::Decisions::test_a_superseded_line_with_a_date_counts_like_superseded_by`
+- The relation is closed both ways: when one record states it, the other lists it too, so a record that only the
+  newer one names as superseded still shows its successor.
+  `scripts/test_index.py::Decisions::test_supersession_is_closed_both_ways_when_only_one_record_states_it`
 - A record whose fields cannot be read is listed with them empty, not dropped and not failed.
   `scripts/test_index.py::Decisions::test_a_record_that_cannot_be_read_is_listed_with_empty_fields`
 - Each feature lists the records its `features.toml` entry names; the totals count every repository's records by

@@ -60,8 +60,8 @@ _JS_TEST = re.compile(r"[^/]*\.(?:test|spec)\.(?:js|jsx|mjs|cjs|ts|tsx|mts|cts)"
 _UNTESTED = "`untested`"
 _FRONT_MATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 #: A `**Status:**`-style line, bulleted or not (a-bos writes `-   **Status:** Accepted`). The colon is inside the bold,
-#: so finance-tools' `**Status note (…):**` is not one.
-_RECORD_FIELD = re.compile(r"\s*(?:[-*]\s+)?\*\*(Status|Date|Supersedes|Superseded by):\*\*(.*)")
+#: so finance-tools' `**Status note (…):**` is not one. my-svelte-app writes `**Superseded:** <date> by [ADR](path)`.
+_RECORD_FIELD = re.compile(r"\s*(?:[-*]\s+)?\*\*(Status|Date|Supersedes|Superseded by|Superseded):\*\*(.*)")
 _LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 
 
@@ -312,7 +312,7 @@ def record(path: str, text: str | None, known: Container[str]) -> dict:
         if name in ("Status", "Date"):
             stated.setdefault(name.lower(), value)
         else:
-            key = "supersedes" if name == "Supersedes" else "superseded_by"
+            key = "supersedes" if name == "Supersedes" else "superseded_by"  # `Superseded:` is `Superseded by:`
             entry[key] += [p for p in _record_links(path, value, known) if p not in entry[key]]
     entry["status"] = front.get("status") or stated.get("status", "")
     entry["date"] = front.get("date") or stated.get("date", "")
@@ -323,7 +323,14 @@ def records(root: Path, files: Sequence[str]) -> list[dict]:
     """Every decision record of a repository unpacked at *root*, by path (ADR-0022)."""
     paths = sorted(p for p in files if is_record(p))
     known = set(paths)
-    return [record(p, _text(root, p), known) for p in paths]
+    found = [record(p, _text(root, p), known) for p in paths]
+    by_path = {r["path"]: r for r in found}
+    for r in found:  # the relation is one fact: either record stating it is enough
+        for other in r["supersedes"]:
+            by_path[other]["superseded_by"] = sorted({*by_path[other]["superseded_by"], r["path"]})
+        for other in r["superseded_by"]:
+            by_path[other]["supersedes"] = sorted({*by_path[other]["supersedes"], r["path"]})
+    return found
 
 
 def status_kind(status: str) -> str:

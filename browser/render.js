@@ -98,8 +98,10 @@
     `</section>`;
 
   /** A decision record: a link to its page, its status, and its file on GitHub at the indexed commit (ADR-0022). */
-  const adrItem = (index, repo, a) => `<li>${show(`${repo}/${a.path}`, a.title || a.path)} ` +
-    `<span class="line">${escape(a.status || "no status")}</span> ${github(index, repo, a.path)}</li>`;
+  const adrItem = (index, repo, a) => a.title === null && a.status === null
+    ? `<li>${escape(a.path)} <span class="none">(not in the index)</span></li>`  // a feature names it; no page to show
+    : `<li>${show(`${repo}/${a.path}`, a.title || a.path)} ` +
+      `<span class="line">${escape(a.status || "no status")}</span> ${github(index, repo, a.path)}</li>`;
 
   /** A feature's records; null when the index has not read them, which is not the same as none. */
   const adrList = (index, repo, records) => records === null || records === undefined
@@ -229,11 +231,12 @@
   /** A repository's decision records, or every repository's, with their status and the features naming each. */
   const adrsPage = (index, view, route) => {
     const repo = route.arg;
-    const filter = (params, label) => link("adrs", repo, label, params);
+    const status = route.params.get("status");
+    const filter = (params, label) => link("adrs", repo, label, status ? { ...params, status } : params);
     const features = (a) => a.features.length ? a.features.map((f) => show(`${a.repo}#${f}`, f)).join(", ")
       : '<span class="none">no feature</span>';
-    return `<h1>Decisions${repo ? ` in ${show(repo, short(repo))}` : ""}</h1>` +
-      `<p class="nav">${filter({}, "all")} · ${filter({ unnamed: 1 }, "named by no feature")} (${view.adrs.length})</p>` +
+    return `<h1>Decisions${repo ? ` in ${show(repo, short(repo))}` : ""} (${view.adrs.length})</h1>` +
+      `<p class="nav">${filter({}, "all")} · ${filter({ unnamed: 1 }, "named by no feature")}</p>` +
       (!view.adrs.length ? '<p class="none">(none)</p>' :
         `<table><tr><th>Record</th><th>Status</th><th>Date</th><th>Features</th><th></th></tr>${view.adrs.map((a) =>
           `<tr><td>${show(`${a.repo}/${a.path}`, `${short(a.repo)}/${a.path}`)}<br>${escape(a.title)}</td>` +

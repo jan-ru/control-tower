@@ -49,8 +49,10 @@ The search box goes to a reference when one matches what was typed, and finds th
 - A reference that matches nothing shows the error with links to its near matches.
   `scripts/test_browser.py::Page::test_a_reference_that_matches_nothing_shows_the_error_and_links_its_near_matches`
 - A decision record links to its file on GitHub at the indexed commit, to the records it supersedes and is
-  superseded by, and to the features that name it; a feature lists its records or says they were not read; the
-  repositories page counts each repository's records and links to them.
+  superseded by, and to the features that name it; a feature lists its records or says they were not read, and a
+  record it names that the index does not list shows as plain text marked "(not in the index)", not as a link; the
+  repositories page counts each repository's records and links to them; the decisions page counts its records after
+  its heading, and keeps an active `?status=` on its "all" and "named by no feature" links.
   `scripts/test_browser.py::Page::test_a_decision_links_to_its_file_at_the_indexed_commit_its_supersessions_and_the_features_naming_it`
 - Every text from the index is escaped.
   `scripts/test_browser.py::Page::test_every_text_from_the_index_is_escaped`
