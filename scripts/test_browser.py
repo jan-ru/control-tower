@@ -302,6 +302,15 @@ class Page(unittest.TestCase):
         self.assertIn('href="#/show/jan-ru%2Fdemo%23parser"', feature)
         self.assertIn('href="#/show/someone%2Fdemo"', repo)
 
+    def test_a_link_into_a_private_repository_says_so_and_why_github_may_answer_404(self):
+        private = json.loads(json.dumps(DECIDED))
+        private["repos"]["jan-ru/demo"]["private"] = True
+        decision, feature = node(private, [["page", at(f"jan-ru/demo/{A_FIRST}")], ["page", at("jan-ru/demo#parser")]])
+        for html in (decision, feature):
+            self.assertIn('rel="noopener" title="A private repository: GitHub shows 404 unless you are signed in with '
+                          'access">GitHub (private)</a>', html)
+            self.assertNotIn(">GitHub</a>", html)
+
     def test_a_decision_links_to_its_file_at_the_indexed_commit_its_supersessions_and_the_features_naming_it(self):
         first, second, parser, web, adrs, unnamed, repos, filtered = node(DECIDED, [
             ["page", at(f"jan-ru/demo/{A_FIRST}")], ["page", at(f"jan-ru/demo/{A_SECOND}")],
@@ -320,6 +329,7 @@ class Page(unittest.TestCase):
         self.assertIn("no feature", adrs)
         self.assertIn('href="#/show/jan-ru%2Fother"', adrs)                # a repository whose records were not read
         self.assertIn(f'href="https://github.com/jan-ru/demo/blob/0123456789abcdef/{A_WHOLE}"', adrs)
+        self.assertNotIn("(private)", first)                              # a public repository's link is plain
         self.assertNotIn(A_SECOND, unnamed)
         self.assertIn("<h1>Decisions (3)</h1>", adrs)                      # the count follows the heading
         self.assertNotIn("feature (", adrs)
