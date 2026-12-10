@@ -25,6 +25,9 @@ name: Collect metrics
 #
 # The index (docs/adr/0017-cross-repo-index.md) reads the same repositories as the dependency graph, each as one tarball
 # of its default branch's head, with the same token. Newly needed: none.
+#
+# What got worse (docs/adr/0028-the-quality-loop.md): the index before this run is kept, compared with the new one, and
+# one issue labelled what-got-worse is opened, updated or closed here, with GITHUB_TOKEN. Newly needed: issues: write.
 on:
   schedule:
     - cron: "30 6 * * *" # daily, 06:30 UTC
@@ -32,6 +35,7 @@ on:
 
 permissions:
   contents: write
+  issues: write # the what-got-worse issue (ADR-0028)
 
 concurrency:
   group: collect
@@ -69,6 +73,7 @@ jobs:
           status=0
           python3 scripts/collect.py history || status=$?
           python3 scripts/dependencies.py history || status=$?
+          if [ -f history/index.json ]; then cp history/index.json "$RUNNER_TEMP/previous-index.json"; fi
           python3 scripts/index.py history || status=$?
           python3 scripts/report.py history
           cat history/REPORT.md >> "$GITHUB_STEP_SUMMARY"
@@ -84,3 +89,10 @@ jobs:
             git push origin history
           fi
           exit "$status"
+
+      # ADR-0028. Also after a failed collection: what it did write is compared.
+      - name: Report what got worse
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/worse_issue.sh "$RUNNER_TEMP/previous-index.json" history/index.json "$(date -u +%F)"

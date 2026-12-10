@@ -1,0 +1,175 @@
+"""Tests for scripts/worse.py and scripts/worse_issue.sh. Standard library only:  python3 -m unittest discover -s scripts"""
+
+import contextlib
+import io
+import json
+import os
+import re
+import shutil
+import stat
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+import worse
+
+ROOT = Path(__file__).resolve().parent.parent
+A, B, C = "jan-ru/a", "jan-ru/b", "jan-ru/c"
+
+
+def repo(without_spec=0, untested=0, errors=0, **extra) -> dict:
+    return {"metrics": {"features_without_spec": without_spec, "statements_untested": untested, "features": 9},
+            "check_errors": [f"error {i}" for i in range(errors)], **extra}
+
+
+def index(when="2026-12-09T06:51:00Z", **repos) -> dict:
+    return {"generated_at": when, "repos": {k.replace("_", "/"): v for k, v in repos.items()}}
+
+
+OLD = index(**{"jan-ru_a": repo(without_spec=1, untested=5), "jan-ru_b": repo(untested=2)})
+
+
+class Compare(unittest.TestCase):
+    def test_a_count_that_went_up_is_worse_and_one_that_went_down_is_better(self):
+        new = index(**{"jan-ru_a": repo(without_spec=2, untested=3, errors=1), "jan-ru_b": repo(untested=2)})
+        self.assertEqual(worse.compare(OLD, new), [{"repo": A, "unread": None,
+                                                    "worse": {"features_without_spec": [1, 2], "check_errors": [0, 1]},
+                                                    "better": {"statements_untested": [5, 3]}}])
+
+    def test_a_gap_that_was_there_before_raises_nothing(self):
+        self.assertEqual(worse.compare(OLD, OLD), [])
+        self.assertFalse(worse.got_worse(worse.compare(OLD, OLD)))
+
+    def test_a_repository_new_in_the_later_index_is_not_compared(self):
+        new = {**OLD, "repos": {**OLD["repos"], C: repo(without_spec=40, untested=90)}}
+        self.assertEqual(worse.compare(OLD, new), [])
+
+    def test_a_repository_not_read_is_worse_only_when_it_was_read_before(self):
+        unread = index(**{"jan-ru_a": repo(without_spec=1, untested=5, error="HTTP 404"), "jan-ru_b": repo(untested=2)})
+        self.assertEqual([r["unread"] for r in worse.compare(OLD, unread)], ["HTTP 404"])
+        self.assertEqual(worse.compare(unread, unread), [])
+
+    def test_counts_other_than_the_gaps_are_not_compared(self):
+        new = json.loads(json.dumps(OLD))
+        new["repos"][A]["metrics"]["features"] = 1
+        self.assertEqual(worse.compare(OLD, new), [])
+
+
+class Body(unittest.TestCase):
+    def test_nothing_worse_is_no_body_even_when_something_got_better(self):
+        better = index(**{"jan-ru_a": repo(untested=0), "jan-ru_b": repo(untested=0)})
+        self.assertEqual(worse.body(worse.compare(OLD, better), OLD, better, "2026-12-10"), "")
+
+    def test_the_body_lists_each_worse_number_with_its_old_and_new_value_and_where_to_look_then_what_got_better(self):
+        new = index("2026-12-10T06:51:00Z", **{"jan-ru_a": repo(without_spec=1, untested=7),
+                                                "jan-ru_b": repo(untested=0, error="HTTP 500")})
+        text = worse.body(worse.compare(OLD, new), OLD, new, "2026-12-10")
+        self.assertIn("The collection of 2026-12-10", text)
+        self.assertIn("- **jan-ru/a**: untested statements 5 → **7** (browser `#/gaps/jan-ru%2Fa`, or `ct gaps a`)",
+                      text)
+        self.assertIn("- **jan-ru/b**: not read in this run, kept from the run before: HTTP 500", text)
+        self.assertIn("## Better\n\n- jan-ru/b: untested statements 2 → 0", text)
+        self.assertLess(text.index("## Worse"), text.index("## Better"))
+
+
+class Main(unittest.TestCase):
+    def run_main(self, *args):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = worse.main(list(args))
+        return code, out.getvalue(), err.getvalue()
+
+    def test_prints_the_body_or_nothing_and_exits_0_and_2_on_an_unreadable_index(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old, new = Path(tmp, "old.json"), Path(tmp, "new.json")
+            old.write_text(json.dumps(OLD), encoding="utf-8")
+            new.write_text(json.dumps(index(**{"jan-ru_a": repo(without_spec=3, untested=5)})), encoding="utf-8")
+            code, out, _ = self.run_main(str(old), str(new), "--date", "2026-12-10")
+            self.assertEqual((code, out.startswith("The collection of 2026-12-10")), (0, True))
+            self.assertEqual(self.run_main(str(old), str(old))[:2], (0, ""))
+            code, out, err = self.run_main(str(old), str(Path(tmp, "missing.json")))
+            self.assertEqual((code, out), (2, ""))
+            self.assertIn("cannot read an index", err)
+
+
+FAKE_GH = """#!/usr/bin/env bash
+printf '%s\\n' "$*" >> "$FAKE_GH_LOG"
+case "$1 $2" in
+  "issue list") printf '%s' "${FAKE_OPEN:-}" ;;
+  "issue view") printf '%s' "${FAKE_BODY:-}" ;;
+esac
+"""
+
+
+@unittest.skipIf(os.name == "nt" and not os.environ.get("CI"), "needs a POSIX bash; CI runs it")
+class Issue(unittest.TestCase):
+    """scripts/worse_issue.sh with a stand-in `gh` that logs its arguments and answers `issue list` and `issue view`."""
+
+    def setUp(self):
+        if shutil.which("bash") is None:
+            self.fail("bash is needed to test worse_issue.sh")
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        fake = self.tmp / "bin" / "gh"
+        fake.parent.mkdir()
+        fake.write_text(FAKE_GH, encoding="utf-8", newline="\n")
+        fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+        self.old, self.new = self.tmp / "old.json", self.tmp / "new.json"
+        self.old.write_text(json.dumps(OLD), encoding="utf-8")
+
+    def run_script(self, new: dict | None, open_issue: str = "", body: str = "") -> list[str]:
+        if new is not None:
+            self.new.write_text(json.dumps(new), encoding="utf-8")
+        log = self.tmp / "gh.log"
+        env = {**os.environ, "PATH": f"{self.tmp / 'bin'}{os.pathsep}{os.environ['PATH']}", "FAKE_GH_LOG": str(log),
+               "FAKE_OPEN": open_issue, "FAKE_BODY": body}
+        subprocess.run(["bash", str(ROOT / "scripts" / "worse_issue.sh"), str(self.old), str(self.new), "2026-12-10"],
+                       env=env, check=True, capture_output=True, text=True)
+        return log.read_text(encoding="utf-8").splitlines() if log.exists() else []
+
+    WORSE = index(**{"jan-ru_a": repo(without_spec=1, untested=6), "jan-ru_b": repo(untested=2)})
+
+    def test_something_worse_and_no_issue_open_opens_one_titled_with_the_date(self):
+        calls = self.run_script(self.WORSE)
+        self.assertTrue(calls[0].startswith("issue list --label what-got-worse --state open"))
+        self.assertTrue(calls[1].startswith("label create what-got-worse"))
+        self.assertTrue(calls[2].startswith("issue create --title What got worse: 2026-12-10 --label what-got-worse"))
+        self.assertEqual(len(calls), 3)
+
+    def test_an_open_issue_is_updated_and_commented_only_when_its_worse_lines_change(self):
+        same = worse.body(worse.compare(OLD, self.WORSE), OLD, self.WORSE, "2026-12-09")
+        calls = self.run_script(self.WORSE, open_issue="7", body=same)
+        self.assertEqual([c.split(" --")[0] for c in calls], ["issue list", "issue view 7", "issue edit 7"])
+        calls = self.run_script(None, open_issue="7", body="- **jan-ru/a**: something else")
+        self.assertEqual([c.split(" --")[0] for c in calls[3:]], ["issue list", "issue view 7", "issue edit 7",
+                                                                   "issue comment 7"])
+
+    def test_nothing_worse_closes_the_open_issue_and_does_nothing_without_one(self):
+        self.assertEqual(self.run_script(OLD, open_issue="7")[1:],
+                         ["issue close 7 --comment Nothing got worse in the collection of 2026-12-10."])
+        (self.tmp / "gh.log").unlink()
+        self.assertEqual(len(self.run_script(OLD)), 1)                  # only the lookup
+
+    def test_without_a_previous_index_nothing_is_compared_or_asked(self):
+        self.old.unlink()
+        self.assertEqual(self.run_script(self.WORSE), [])
+
+
+class Workflow(unittest.TestCase):
+    """.github/workflows/collect.yml, read as text: the runner has no YAML parser in the standard library."""
+
+    def test_collect_yml_keeps_the_previous_index_and_reports_what_got_worse_after_any_collection(self):
+        text = (ROOT / ".github" / "workflows" / "collect.yml").read_text(encoding="utf-8")
+        self.assertRegex(text, r"(?m)^permissions:\n  contents: write\n  issues: write")
+        keep = text.index('cp history/index.json "$RUNNER_TEMP/previous-index.json"')
+        self.assertLess(keep, text.index("python3 scripts/index.py history"))
+        step = text[text.index("- name: Report what got worse"):]
+        self.assertIn("if: ${{ !cancelled() }}", step)
+        self.assertIn("GH_TOKEN: ${{ github.token }}", step)
+        self.assertRegex(step, r'scripts/worse_issue\.sh "\$RUNNER_TEMP/previous-index\.json" history/index\.json')
+        self.assertTrue(os.access(ROOT / "scripts" / "worse_issue.sh", os.X_OK) or os.name == "nt")
+
+
+if __name__ == "__main__":
+    unittest.main()
