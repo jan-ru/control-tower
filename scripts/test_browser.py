@@ -481,5 +481,311 @@ class Page(unittest.TestCase):
         self.assertIn("&#60;script&#62;alert(5)", html)
 
 
+#: Loads the page as index.html does, app.js last, with no DOM and no network: each scenario is one page load in its
+#: own context, with the few elements app.js uses, `location`, `localStorage` and a `fetch` that records each request.
+#: A request whose URL is in `routes` is answered at once; any other waits for a step that answers it, so the order in
+#: which answers arrive is the test's. After the load and after each step, once every promise has settled, it records
+#: what the page shows, what is remembered, and what was fetched.
+APP = r"""
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+const SLOT = /(<p id="since-visit"[^>]*>)([\s\S]*?)(<\/p>)/;
+const settle = () => new Promise((done) => setImmediate(done));
+const run = async ({ search = "", hash = "", storage = {}, routes = {}, steps = [] }) => {
+  const store = { ...storage };
+  const fetches = [];
+  const waiting = [];
+  const listeners = {};
+  const listen = (on) => (type, f) => (listeners[on + type] ??= []).push(f);
+  const fire = (key) => (listeners[key] ?? []).forEach((f) => f({ preventDefault() {} }));
+  const answer = (how, resolve, reject) => {
+    if (how.error) return reject(new TypeError(how.error));
+    const ok = how.status === undefined;
+    resolve({ ok, status: how.status ?? 200, json: async () => JSON.parse(JSON.stringify(how.json)) });
+  };
+  const main = { innerHTML: "", set textContent(text) { this.innerHTML = text; } };
+  const status = { textContent: "" };
+  const file = { files: [], addEventListener: listen("file:") };
+  const elements = { main, "#status": status, "#search": { addEventListener: listen("form:") }, "#file": file };
+  const fill = (html) => { main.innerHTML = main.innerHTML.replace(SLOT, (_, a, _b, c) => a + html + c); };
+  const slot = { set innerHTML(html) { fill(html); } };
+  const location = { hash, search };
+  const page = {
+    document: { title: "", querySelector: (s) => (s === "#since-visit" ? (SLOT.test(main.innerHTML) ? slot : null)
+      : elements[s]) },
+    location,
+    window: { addEventListener: listen("window:"), scrollTo() {} },
+    localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
+    fetch: (url, options = {}) => {
+      fetches.push({ url, cache: options.cache ?? null });
+      return new Promise((resolve, reject) => {
+        if (Object.hasOwn(routes, url)) answer(routes[url], resolve, reject);
+        else waiting.push({ url, resolve, reject });
+      });
+    },
+    console: { warn() {}, error() {}, log() {} },
+    URLSearchParams,
+  };
+  vm.createContext(page);
+  for (const name of ["ct.js", "history.js", "render.js", "app.js"]) {
+    vm.runInContext(fs.readFileSync(path.join(process.argv[1], name), "utf8"), page, { filename: name });
+  }
+  const seen = [];
+  const record = async () => {
+    for (let i = 0; i < 5; i++) await settle();
+    seen.push({ main: main.innerHTML, status: status.textContent, storage: { ...store },
+      fetches: fetches.map((f) => ({ ...f })), waiting: waiting.map((w) => w.url) });
+  };
+  await record();
+  for (const step of steps) {
+    if (step.hash !== undefined) {
+      location.hash = step.hash;
+      fire("window:hashchange");
+    } else if (step.file) {
+      file.files = [{ name: step.file.name, text: async () => step.file.text }];
+      fire("file:change");
+    } else if (step.store) {
+      Object.assign(store, step.store);                        // another tab of this browser remembers a version
+    } else if (step.answer) {
+      const at = waiting[step.last ? "findLastIndex" : "findIndex"]((w) => w.url === step.answer);
+      if (at < 0) throw new Error(`nothing waits for ${step.answer}`);
+      const [w] = waiting.splice(at, 1);
+      answer(step.with, w.resolve, w.reject);
+    }
+    await record();
+  }
+  return seen;
+};
+(async () => {
+  const out = [];
+  for (const scenario of JSON.parse(fs.readFileSync(0, "utf8"))) out.push(await run(scenario));
+  process.stdout.write(JSON.stringify(out));
+})().catch((error) => { console.error(error); process.exit(1); });
+"""
+
+
+def page_loads(*scenarios: dict) -> list[list[dict]]:
+    """For each scenario, one page load: what the page shows after the load and after each of its steps."""
+    done = subprocess.run(["node", "-e", APP, str(BROWSER)], input=json.dumps(list(scenarios)), capture_output=True,
+                          text=True, check=False, timeout=60)
+    if done.returncode:
+        raise AssertionError(f"node failed: {done.stderr}")
+    return json.loads(done.stdout)
+
+
+def copy(index: dict, **changes) -> dict:
+    """A copy of *index* with other top-level values."""
+    return json.loads(json.dumps(index)) | changes
+
+
+#: The urls app.js fetches: the history branch's index, GitHub's list of its versions, the index at a commit.
+BRANCH = "https://raw.githubusercontent.com/jan-ru/control-tower/history/index.json"
+LIST = "https://api.github.com/repos/jan-ru/control-tower/commits?sha=history&path=index.json&per_page=100"
+SEEN_KEY = "control-tower.last-seen"
+ELSEWHERE = "https://example.test/index.json"
+
+
+def at_commit(sha: str) -> str:
+    return f"https://raw.githubusercontent.com/jan-ru/control-tower/{sha}/index.json"
+
+
+#: The index shown, as commit c holds it; DECIDED is the one commit a holds (generated 2026-12-08T06:30:00Z).
+SHOWN_INDEX = copy(CHANGED, generated_at=SHOWN)
+LAST_SEEN = DECIDED["generated_at"]
+#: Earlier copies of the shown index: one alike, one whose repository only moved its commit, one whose index metric
+#: changed.
+ALIKE = copy(SHOWN_INDEX, generated_at="2026-12-09T06:50:00Z")
+MOVED = copy(ALIKE)
+MOVED["repos"]["jan-ru/demo"]["commit"] = "0" * 16
+METRIC = copy(ALIKE, metrics={"features": 4})
+OK_SHOWN = {"json": SHOWN_INDEX}
+OK_LIST = {"json": COMMITS}
+
+
+def requests(snapshot: dict, url: str) -> list[str | None]:
+    """The cache option of each request for *url* so far."""
+    return [f["cache"] for f in snapshot["fetches"] if f["url"] == url]
+
+
+@unittest.skipUnless(shutil.which("node"), "the browser's tests run its JavaScript in Node")
+class App(unittest.TestCase):
+    """app.js, the page's edges: loading the index, the earlier index, and what this browser remembers."""
+
+    def test_the_index_is_read_from_the_index_parameter_else_from_the_history_branch_or_from_a_chosen_file(self):
+        param, branch, chosen = page_loads(
+            {"search": "?index=" + urllib.parse.quote(ELSEWHERE, safe=""), "routes": {ELSEWHERE: {"json": DECIDED}}},
+            {"routes": {BRANCH: OK_SHOWN}},
+            {"routes": {BRANCH: {"status": 404}},
+             "steps": [{"file": {"name": "saved.json", "text": json.dumps(DECIDED)}}]})
+        self.assertEqual(param[0]["fetches"], [{"url": ELSEWHERE, "cache": "no-cache"}])
+        self.assertTrue(param[0]["status"].endswith(f"from {ELSEWHERE}"))
+        self.assertIn("<h1>Repositories</h1>", param[0]["main"])
+        self.assertEqual(branch[0]["fetches"][0], {"url": BRANCH, "cache": "no-cache"})
+        self.assertEqual(branch[0]["status"], f"index version 1, generated {SHOWN}, from {BRANCH}")
+        failed, opened = chosen
+        self.assertEqual(failed["status"],
+                         f"could not load {BRANCH}: Error: HTTP 404. Open a local index.json instead.")
+        self.assertEqual(failed["main"], "")
+        self.assertTrue(opened["status"].endswith("generated 2026-12-08T06:30:00Z, from saved.json"))
+        self.assertIn("<h1>Repositories</h1>", opened["main"])
+        self.assertEqual(opened["fetches"], failed["fetches"])                  # a chosen file is read, not fetched
+
+    def test_github_s_list_is_asked_for_once_per_page_load_only_for_changes_or_a_repositories_page_seen_older(self):
+        first, same, newer, older, changes = page_loads(
+            {"routes": {BRANCH: OK_SHOWN, LIST: OK_LIST, at_commit(SHA_B): {"json": MOVED},
+                        at_commit(SHA_A): {"json": DECIDED}},
+             "steps": [{"hash": "#/features"}, {"hash": "#/"}]},
+            {"storage": {SEEN_KEY: SHOWN}, "routes": {BRANCH: OK_SHOWN, LIST: OK_LIST}},
+            {"storage": {SEEN_KEY: "2026-12-10T00:00:00Z"}, "routes": {BRANCH: OK_SHOWN, LIST: OK_LIST}},
+            {"storage": {SEEN_KEY: LAST_SEEN}, "routes": {BRANCH: OK_SHOWN, LIST: OK_LIST,
+                                                          at_commit(SHA_A): {"json": DECIDED}},
+             "steps": [{"hash": "#/changes"}, {"hash": "#/"}, {"hash": "#/changes?since=" + SHA_A}]},
+            {"hash": "#/changes", "routes": {BRANCH: OK_SHOWN, LIST: OK_LIST, at_commit(SHA_B): {"json": DECIDED}},
+             "steps": [{"hash": "#/features"}, {"hash": "#/"}, {"hash": "#/changes"}]})
+        for load in (first, same, newer):                     # a first visit, or the version last shown is not older
+            self.assertEqual(requests(load[-1], LIST), [])
+        self.assertEqual(requests(older[0], LIST), ["no-cache"])
+        self.assertEqual(requests(older[-1], LIST), ["no-cache"])          # repositories page, changes, both again
+        self.assertEqual(requests(changes[0], LIST), ["no-cache"])
+        self.assertEqual(requests(changes[-1], LIST), ["no-cache"])
+
+    def test_the_earlier_index_is_fetched_at_its_commit_with_the_default_cache_the_others_revalidated(self):
+        load = page_loads({"hash": "#/changes", "storage": {SEEN_KEY: LAST_SEEN},
+                           "routes": {BRANCH: OK_SHOWN, LIST: OK_LIST, at_commit(SHA_A): {"json": DECIDED}}})[0]
+        self.assertEqual(load[-1]["fetches"], [{"url": BRANCH, "cache": "no-cache"}, {"url": LIST, "cache": "no-cache"},
+                                               {"url": at_commit(SHA_A), "cache": "default"}])
+        self.assertIn(f"commit/{SHA_A}", load[-1]["main"])
+        self.assertIn("(the version you last saw)", load[-1]["main"])
+
+    def test_looking_for_an_earlier_index_that_differs_downloads_at_most_three_and_a_moved_commit_alone_is_alike(self):
+        routes = {BRANCH: OK_SHOWN, LIST: OK_LIST, at_commit(SHA_8): {"json": DECIDED}}
+        none, second, metric = page_loads(
+            {"hash": "#/changes", "routes": routes | {at_commit(SHA_B): {"json": MOVED},
+                                                      at_commit(SHA_A): {"json": ALIKE},
+                                                      at_commit(SHA_9): {"json": ALIKE}}},
+            {"hash": "#/changes", "routes": routes | {at_commit(SHA_B): {"json": MOVED},
+                                                      at_commit(SHA_A): {"json": DECIDED}}},
+            {"hash": "#/changes", "routes": routes | {at_commit(SHA_B): {"json": METRIC}}})
+
+        def tried(load: list[dict]) -> list[str]:
+            """The earlier indexes downloaded, after the branch's index and GitHub's list."""
+            return [f["url"] for f in load[-1]["fetches"][2:]]
+
+        self.assertEqual(tried(none), [at_commit(SHA_B), at_commit(SHA_A), at_commit(SHA_9)])
+        self.assertIn("(the oldest of the last 3 earlier versions; none of them differs)", none[-1]["main"])
+        self.assertIn(f"commit/{SHA_9}", none[-1]["main"])
+        self.assertEqual(tried(second), [at_commit(SHA_B), at_commit(SHA_A)])
+        self.assertIn(f"commit/{SHA_A}", second[-1]["main"])
+        self.assertEqual(tried(metric), [at_commit(SHA_B)])                 # an index metric that changed differs
+        self.assertIn("<li>features: 4 → 5</li>", metric[-1]["main"])
+
+    def test_a_failure_shows_its_reason_on_the_changes_page_and_changes_nothing_elsewhere(self):
+        seen = {SEEN_KEY: LAST_SEEN}
+        no_list, no_index, repos_no_list, repos_no_index, left = page_loads(
+            {"hash": "#/changes", "routes": {BRANCH: OK_SHOWN, LIST: {"status": 403}}},
+            {"hash": "#/changes", "storage": seen,
+             "routes": {BRANCH: OK_SHOWN, LIST: OK_LIST, at_commit(SHA_A): {"error": "Failed to fetch"}}},
+            {"storage": seen, "routes": {BRANCH: OK_SHOWN, LIST: {"status": 403}}},
+            {"storage": seen, "routes": {BRANCH: OK_SHOWN, LIST: OK_LIST, at_commit(SHA_A): {"status": 404}}},
+            {"hash": "#/changes", "storage": seen, "routes": {BRANCH: OK_SHOWN, LIST: OK_LIST},
+             "steps": [{"hash": "#/features"}, {"answer": at_commit(SHA_A), "with": {"status": 404}}]})
+        self.assertIn('<p class="gap">GitHub&#39;s API did not list the earlier versions', no_list[-1]["main"])
+        self.assertIn('<p class="gap">Could not compare with the earlier index: TypeError: Failed to fetch</p>',
+                      no_index[-1]["main"])
+        for load in (repos_no_list, repos_no_index):
+            self.assertIn('<p id="since-visit" class="nav"></p>', load[-1]["main"])
+            self.assertEqual(load[-1]["storage"], seen)                      # tried again on the next visit
+            self.assertEqual(load[-1]["status"], f"index version 1, generated {SHOWN}, from {BRANCH}")
+        features, failed = left[1:]
+        self.assertEqual(failed["main"], features["main"])                  # the features page, not the failure
+        self.assertNotIn("Could not compare", failed["main"])
+        self.assertEqual(failed["storage"], seen)
+
+    def test_opening_another_file_while_the_comparison_loads_drops_it_and_the_new_index_starts_its_own(self):
+        since = "#/changes?since=" + SHA_A
+        mine = copy(DECIDED, generated_at="2026-12-10T00:00:00Z")            # nothing changed since commit a
+        _, opened, listed, own, dropped = page_loads(
+            {"hash": since, "routes": {BRANCH: OK_SHOWN},
+             "steps": [{"file": {"name": "mine.json", "text": json.dumps(mine)}},
+                       {"answer": LIST, "with": OK_LIST},
+                       {"answer": at_commit(SHA_A), "with": {"json": DECIDED}, "last": True},
+                       {"answer": at_commit(SHA_A), "with": {"json": DECIDED}}]})[0]
+        self.assertIn("Loading the earlier version", opened["main"])
+        self.assertEqual(listed["waiting"], [at_commit(SHA_A), at_commit(SHA_A)])   # each index asks for its own
+        self.assertIn("Nothing changed", own["main"])                         # the chosen file against commit a
+        self.assertEqual(dropped["main"], own["main"])                        # the dropped comparison shows nothing
+        self.assertTrue(dropped["status"].endswith("from mine.json"))
+
+    def test_the_visit_line_comes_after_the_first_render_only_while_the_repositories_page_is_shown(self):
+        seen = {SEEN_KEY: LAST_SEEN}
+        shown, away = page_loads(
+            {"storage": seen, "routes": {BRANCH: OK_SHOWN, LIST: OK_LIST},
+             "steps": [{"answer": at_commit(SHA_A), "with": {"json": DECIDED}}]},
+            {"storage": seen, "routes": {BRANCH: OK_SHOWN, LIST: OK_LIST},
+             "steps": [{"hash": "#/features"}, {"answer": at_commit(SHA_A), "with": {"json": DECIDED}},
+                       {"hash": "#/"}]})
+        line = f'<p id="since-visit" class="nav"><a href="#/changes?since={SHA_A}">16 changes since your last visit</a>'
+        self.assertIn('<p id="since-visit" class="nav"></p>', shown[0]["main"])    # rendered before the line
+        self.assertEqual(shown[0]["storage"], seen)
+        self.assertIn(line, shown[1]["main"])
+        self.assertEqual(shown[1]["storage"], {SEEN_KEY: SHOWN})
+        self.assertNotIn("since your last visit", away[2]["main"])            # the features page is shown meanwhile
+        self.assertEqual(away[2]["storage"], seen)                            # not shown, so not remembered
+        self.assertIn(line, away[3]["main"])                                  # shown when the page is
+        self.assertEqual(away[3]["storage"], {SEEN_KEY: SHOWN})
+
+    def test_the_visit_line_says_nothing_without_a_change_and_is_refilled_for_the_page_load(self):
+        alike = copy(SHOWN_INDEX, generated_at=LAST_SEEN)
+        routes = {BRANCH: OK_SHOWN, LIST: OK_LIST}
+        empty, kept = page_loads(
+            {"storage": {SEEN_KEY: LAST_SEEN}, "routes": routes | {at_commit(SHA_A): {"json": alike}}},
+            {"storage": {SEEN_KEY: LAST_SEEN}, "routes": routes | {at_commit(SHA_A): {"json": DECIDED}},
+             "steps": [{"hash": "#/features"}, {"hash": "#/"}, {"hash": "#/gaps"}, {"hash": "#/"}]})
+        self.assertIn('<p id="since-visit" class="nav"></p>', empty[-1]["main"])
+        self.assertEqual(empty[-1]["storage"], {SEEN_KEY: SHOWN})             # remembered: the line came, empty
+        for back in (kept[2], kept[4]):
+            self.assertIn(">16 changes since your last visit</a></p>", back["main"])
+        self.assertEqual(kept[-1]["fetches"], kept[0]["fetches"])            # counted once, for the page load
+
+    def test_a_first_visit_remembers_the_version_shown_and_never_one_older_than_what_is_remembered(self):
+        first, other_page, newer = page_loads(
+            {"routes": {BRANCH: OK_SHOWN}},
+            {"hash": "#/features", "routes": {BRANCH: OK_SHOWN}},
+            {"storage": {SEEN_KEY: "2026-12-10T00:00:00Z"}, "routes": {BRANCH: OK_SHOWN}})
+        self.assertEqual(first[0]["storage"], {SEEN_KEY: SHOWN})
+        self.assertEqual(other_page[0]["storage"], {})                         # remembered by the repositories page
+        self.assertEqual(newer[0]["storage"], {SEEN_KEY: "2026-12-10T00:00:00Z"})   # a stale copy is shown
+        self.assertIn('<p id="since-visit" class="nav"></p>', newer[0]["main"])
+        later = {SEEN_KEY: "2026-12-10T00:00:00Z"}
+        raced = page_loads({"storage": {SEEN_KEY: LAST_SEEN}, "routes": {BRANCH: OK_SHOWN, LIST: OK_LIST},
+                            "steps": [{"store": later}, {"answer": at_commit(SHA_A), "with": {"json": DECIDED}}]})[0]
+        self.assertIn(">16 changes since your last visit<", raced[-1]["main"])
+        self.assertEqual(raced[-1]["storage"], later)                         # never one older than remembered
+
+    def test_nothing_is_remembered_for_an_index_from_the_index_parameter_or_a_chosen_file(self):
+        seen = {SEEN_KEY: LAST_SEEN}
+        param, chosen = page_loads(
+            {"search": "?index=" + urllib.parse.quote(BRANCH + "?copy", safe=""),
+             "routes": {BRANCH + "?copy": OK_SHOWN}},
+            {"storage": seen, "routes": {BRANCH: {"status": 404}, LIST: OK_LIST},
+             "steps": [{"file": {"name": "index.json", "text": json.dumps(SHOWN_INDEX)}}, {"hash": "#/features"},
+                       {"hash": "#/"}]})
+        self.assertEqual(param[0]["storage"], {})
+        self.assertEqual(requests(param[0], LIST), [])
+        self.assertEqual(chosen[-1]["storage"], seen)
+        self.assertEqual(requests(chosen[-1], LIST), [])
+        self.assertIn('<p id="since-visit" class="nav"></p>', chosen[-1]["main"])
+
+    def test_when_github_s_list_no_longer_reaches_the_version_remembered_the_shown_one_is_remembered_no_line(self):
+        full = [commit(f"{n:040x}", f"2026-12-09T{n // 60:02d}:{n % 60:02d}:00Z") for n in range(99, -1, -1)]
+        full[0] = commit(SHA_C, "2026-12-09T09:50:30Z")
+        load = page_loads({"storage": {SEEN_KEY: "2026-12-01T00:00:00Z"},
+                           "routes": {BRANCH: OK_SHOWN, LIST: {"json": full}}})[0]
+        self.assertEqual(load[-1]["storage"], {SEEN_KEY: SHOWN})
+        self.assertEqual([f["url"] for f in load[-1]["fetches"]], [BRANCH, LIST])   # no earlier index downloaded
+        self.assertIn('<p id="since-visit" class="nav"></p>', load[-1]["main"])
+
+
 if __name__ == "__main__":
     unittest.main()

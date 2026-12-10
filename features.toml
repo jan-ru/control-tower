@@ -13,7 +13,7 @@ spec = "docs/specs/metrics-format.md"
 adrs = ["docs/adr/0003-metrics-format-v1.md", "docs/adr/0004-artifact-and-packages.md",
         "docs/adr/0005-openssf-scorecard.md", "docs/adr/0009-scorecard-cli-in-the-release-run.md",
         "docs/adr/0011-secret-scanning.md"]
-code = ["schema/**", "examples/**", "scripts/validate.sh", ".github/workflows/validate.yml"]
+code = ["schema/**", "examples/**", "scripts/validate.sh", "scripts/test_validate.py", ".github/workflows/validate.yml"]
 
 [[feature]]
 id = "collector"

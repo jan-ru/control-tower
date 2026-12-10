@@ -199,6 +199,37 @@ class Report(unittest.TestCase):
                    measurement(commit="b" * 40, measured_at="2026-11-20T09:30:00Z", quality={"coverage_pct": 91}))
         self.assertIn('x-axis ["11-20 06:00", "11-20 09:30"]', self.render())
 
+    def test_a_chart_shows_only_the_newest_30_measurements_with_coverage(self):
+        first = datetime(2026, 10, 1, 10, 0, tzinfo=timezone.utc)
+        self.store(*(measurement(commit=f"{i:040x}", measured_at=f"{first + timedelta(days=i):%Y-%m-%dT%H:%M:%SZ}",
+                                 quality={"coverage_pct": 60 + i}) for i in range(32)))
+        self.store(measurement(commit="f" * 40, measured_at="2026-11-20T10:00:00Z"))  # newest, but no coverage
+        text = self.render()
+        axis = next(line for line in text.splitlines() if line.strip().startswith("x-axis"))
+        labels = json.loads(axis.split("x-axis", 1)[1])
+        self.assertEqual(len(labels), 30)
+        self.assertEqual((labels[0], labels[-1]), ("10-03", "11-01"))  # the two oldest are left out
+        self.assertIn("line [62, 63,", text)
+
+    def test_the_overview_date_links_to_the_run_that_measured_it_when_it_names_one(self):
+        run = "https://github.com/jan-ru/cap-tools/actions/runs/7"
+        self.store(measurement(source={"run_url": run}), measurement(repo="jan-ru/my-svelte-app"))
+        overview = self.render().split("## Overview")[1]
+        self.assertIn(f"| **cap-tools** | [2026-11-20]({run}) · `aaaaaaa` |", overview)
+        self.assertIn("| **my-svelte-app** | 2026-11-20 · `aaaaaaa` |", overview)
+
+    def test_main_reads_the_delivery_window_and_the_fix_release_days_from_sources_toml(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for toml, expected in (('dora_window_days = 30\nfix_release_days = 5\n', (30, 5)),
+                                   ("", (report.WINDOW_DAYS, report.FIX_DAYS))):
+                (root / "sources.toml").write_text(toml + '[[source]]\nrepo = "jan-ru/a"\n', encoding="utf-8")
+                with (mock.patch.object(report, "ROOT", root), mock.patch.object(report, "render", return_value="x\n")
+                      as render, mock.patch("sys.argv", ["report.py", str(root / "history")]),
+                      contextlib.redirect_stdout(io.StringIO())):
+                    self.assertEqual(report.main(), 0)
+                self.assertEqual(render.call_args.args[5:7], expected, toml)
+
     def test_an_empty_history_renders(self):
         text = self.render()
         self.assertIn("0 of 3 sources reporting", text)

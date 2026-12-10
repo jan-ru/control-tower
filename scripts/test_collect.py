@@ -1193,6 +1193,25 @@ class Fetchers(unittest.TestCase):
         self.assertEqual(found[0].content, b'{"asset": 7}')
 
 
+class Main(unittest.TestCase):
+    def test_an_unknown_kind_stops_the_run_before_it_starts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, history = Path(tmp), Path(tmp) / "history"
+            history.mkdir()
+            (history / collect.RUN_FILE).write_text("{}", encoding="utf-8")  # the last run's timing
+            (root / "sources.toml").write_text(
+                '[[source]]\nrepo = "jan-ru/a"\nkind = "release"\n\n'
+                '[[source]]\nrepo = "jan-ru/b"\nkind = "nightly"\n', encoding="utf-8")
+            stderr = io.StringIO()
+            with (mock.patch.object(collect, "ROOT", root), mock.patch.object(collect, "collect") as run,
+                  mock.patch("sys.argv", ["collect.py", str(history)]), mock.patch("sys.stderr", stderr)):
+                code = collect.main()
+            self.assertEqual(code, 2)
+            run.assert_not_called()  # not even the release source before it is collected
+            self.assertTrue((history / collect.RUN_FILE).exists())  # nothing in the history is touched
+            self.assertIn("jan-ru/b: unknown kind 'nightly'", stderr.getvalue())
+
+
 @unittest.skipUnless(os.environ.get("CHECK_REAL"), "set CHECK_REAL=1 to run check-jsonschema")
 class RealSchema(unittest.TestCase):
     def test_valid_examples_pass_and_an_invalid_one_fails(self):

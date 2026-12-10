@@ -107,7 +107,8 @@ The advisory cells and flags are in [advisory checks](advisory-checks.md), the D
   `scripts/test_report.py::Report::test_the_real_examples_render`
 - The Releases section comes after the Overview and before the repository sections.
   `scripts/test_report.py::Report::test_the_releases_section_comes_after_the_overview_and_before_the_sections`
-- The Overview's date links to the measurement's CI run when it names one. `untested`
+- The Overview's date links to the measurement's CI run when it names one.
+  `scripts/test_report.py::Report::test_the_overview_date_links_to_the_run_that_measured_it_when_it_names_one`
 
 ### Needs attention
 
@@ -174,7 +175,8 @@ The advisory cells and flags are in [advisory checks](advisory-checks.md), the D
   `scripts/test_report.py::Performance::test_a_file_the_collector_has_not_refreshed_is_marked`
 - Without any history the section says so, and nothing in it is flagged.
   `scripts/test_report.py::Performance::test_without_any_history_the_section_says_so_and_nothing_is_flagged`
-- `main` reads `dora_window_days` and `fix_release_days` from `sources.toml`. `untested`
+- `main` reads `dora_window_days` and `fix_release_days` from `sources.toml`.
+  `scripts/test_report.py::Report::test_main_reads_the_delivery_window_and_the_fix_release_days_from_sources_toml`
 
 ### Scorecard (ADR-0005)
 
@@ -199,7 +201,8 @@ The advisory cells and flags are in [advisory checks](advisory-checks.md), the D
   `scripts/test_report.py::Report::test_a_trend_shows_coverage_in_time_order`
 - Two measurements on one day are labelled with their UTC time.
   `scripts/test_report.py::Report::test_two_measurements_on_one_day_get_their_time`
-- A chart shows only the newest 30 measurements with coverage. `untested`
+- A chart shows only the newest 30 measurements with coverage.
+  `scripts/test_report.py::Report::test_a_chart_shows_only_the_newest_30_measurements_with_coverage`
 
 ## Known gaps (as found on 2026-12-09)
 

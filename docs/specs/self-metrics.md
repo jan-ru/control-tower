@@ -85,9 +85,11 @@ Each statement cites the tests that prove it (ADR-0016): `python3 -m unittest di
 - `unittest_json` counts a failure, an error and an unexpected success as failed, a skip as skipped, and an expected
   failure as none of them.
   `scripts/test_self_metrics.py::UnittestJson::test_counts`
-- `unittest_json` exits 1 when the suite fails, after writing its file, and 2 on bad usage. `untested`
+- `unittest_json` exits 1 when the suite fails, after writing its file, and 2 on bad usage.
+  `scripts/test_self_metrics.py::UnittestJson::test_exits_1_when_the_suite_fails_after_writing_its_file_and_2_on_bad_usage`
 - `metrics.yml` writes the file whatever the outcomes of its three steps marked continue-on-error, checks it against
-  the schema, and uploads it only on a push. `untested`
+  the schema, and uploads it only on a push.
+  `scripts/test_self_metrics.py::Workflow::test_metrics_yml_writes_the_file_whatever_its_steps_did_checks_it_and_uploads_it_only_on_a_push`
 
 ## Known gaps (as found on 2026-12-09)
 
