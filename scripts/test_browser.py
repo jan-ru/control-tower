@@ -270,9 +270,11 @@ class Page(unittest.TestCase):
     def test_the_about_page_explains_each_word_and_label_and_the_header_links_to_it(self):
         about, topic = node(INDEX, [["page", "#/about"], ["page", "#/about/untested"]])
         self.assertEqual(about, topic)                                  # a topic is a place on the same page
-        for section in ("feature", "statement", "relation", "no-spec", "first-cut", "untested", "uncited"):
+        for section in ("feature", "statement", "relation", "no-spec", "first-cut", "untested", "uncited", "loop"):
             self.assertIn(f'<section id="about-{section}">', about)
         self.assertIn("feature ──(0 or 1)──▶ spec ──(1 or more)──▶ statements", about)
+        for circuit in ("(1) red: fix", "(2) pick the next gap", "(3) change"):
+            self.assertIn(circuit, about)                               # the loop's drawing, each circuit named
         self.assertIn('<a href="#/about">About</a>', (BROWSER / "index.html").read_text(encoding="utf-8"))
 
     def test_no_spec_first_cut_and_untested_link_to_their_paragraph_of_the_about_page(self):

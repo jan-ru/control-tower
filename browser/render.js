@@ -59,7 +59,33 @@ rel="noopener">ADR-0024</a>). Not a gap, so not red.</p></section>
 fail if the statement stopped being true.</p></section>
 <section id="about-uncited"><h2>Uncited test</h2>
 <p>A test that no statement cites: it proves something no spec states. Counted per repository, not marked red; a
-test can be worth keeping without a statement.</p></section>`;
+test can be worth keeping without a statement.</p></section>
+<section id="about-loop"><h2>The quality loop</h2>
+<p>These pages are one part of a loop with three circuits, which differ in how fast they turn and in what they
+change (<a href="https://github.com/jan-ru/control-tower/blob/main/docs/adr/0028-the-quality-loop.md" target="_blank"
+rel="noopener">ADR-0028</a>):</p>
+<ol><li><strong>The gate</strong>, on every pull request: the tests and the feature check must pass, and each
+repository's ruleset makes them required. It <em>prevents</em> new gaps.</li>
+<li><strong>The measurement</strong>, daily: each repository publishes <code>metrics.json</code>, control-tower
+collects them into one index, and these pages show the gaps and what changed. A gap picked here is fixed in a pull
+request, through the gate again. It <em>corrects</em> existing gaps.</li>
+<li><strong>The rules</strong>, when a measurement is wrong or the gate too weak: an ADR or a ruleset changes what
+counts (a first cut is not a gap; a cited test must run in CI). It <em>changes what quality means</em>.</li></ol>
+<pre>   ┌───────────── RULES: ADRs · features.toml format · rulesets ◀────────────┐
+   │                                                                         │
+   ▼                                                                    (3) change
+┌─────────────┐  PR   ┌─────────────┐ merge ┌─────────────┐ daily ┌─────────────┐  a rule
+│ CHANGE      │──────▶│ GATE (CI)   │──────▶│ PUBLISH     │──────▶│ MEASURE     │    │
+│ code, specs │       │ tests, spec │       │ metrics.json│       │ control-    │    │
+│ tests       │       │ citations,  │       │ per repo    │       │ tower index │    │
+└─────────────┘       │ required    │       └─────────────┘       └──────┬──────┘    │
+   ▲     ▲            │ checks      │                                    │           │
+   │     │            └──────┬──────┘                                    ▼           │
+   │     └── (1) red: fix ───┘                                    ┌─────────────┐    │
+   │                                                              │ SEE         │    │
+   └─────────────── (2) pick the next gap ◀───────────────────────│ browser, ct │────┘
+                                                                  │ gaps, trend │
+                                                                  └─────────────┘</pre></section>`;
 
   // --- routes ------------------------------------------------------------------------------------------------------
 
