@@ -89,12 +89,14 @@ def unpack(archive: bytes, dest: Path) -> list[str]:
     return sorted(paths)
 
 
-def read_repo(api: Callable[..., bytes], repo: str, dest: Path) -> tuple[str, str, list[str]]:
-    """The default branch, its head commit and the files at that commit, unpacked under *dest*."""
-    branch = json.loads(api(f"repos/{repo}"))["default_branch"]
+def read_repo(api: Callable[..., bytes], repo: str, dest: Path) -> tuple[str, str, bool, list[str]]:
+    """The default branch, its head commit, whether the repository is private, and the files at that commit, unpacked
+    under *dest*."""
+    about = json.loads(api(f"repos/{repo}"))
+    branch = about["default_branch"]
     commit = api("-H", "Accept: application/vnd.github.sha",
                  f"repos/{repo}/commits/{urllib.parse.quote(branch, safe='')}").decode().strip()
-    return branch, commit, unpack(api(f"repos/{repo}/tarball/{commit}"), dest)
+    return branch, commit, bool(about.get("private")), unpack(api(f"repos/{repo}/tarball/{commit}"), dest)
 
 
 # --- workspaces and packages ----------------------------------------------------------------------------------------
@@ -437,13 +439,14 @@ def scan(repos: Sequence[str], api: Callable[..., bytes], previous: dict, now: d
     for repo in repos:
         try:
             with tempfile.TemporaryDirectory() as tmp:
-                branch, commit, files = read_repo(api, repo, Path(tmp))
+                branch, commit, private, files = read_repo(api, repo, Path(tmp))
                 entry = index_repo(Path(tmp), files)
         except Exception as error:  # one unreadable repository must not hold back the others
             old = previous.get(repo)
             result[repo] = {**(old or {"checked_at": None}), "error": str(error)}
             continue
-        result[repo] = {"checked_at": f"{now:%Y-%m-%dT%H:%M:%SZ}", "branch": branch, "commit": commit, **entry}
+        result[repo] = {"checked_at": f"{now:%Y-%m-%dT%H:%M:%SZ}", "branch": branch, "commit": commit,
+                        "private": private, **entry}
     return result
 
 

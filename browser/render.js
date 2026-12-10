@@ -140,7 +140,11 @@ counts (a first cut is not a gap; a cited test must run in CI). It <em>changes w
     const entry = index.repos[repo] ?? {};
     const at = entry.commit ?? entry.branch ?? "HEAD";
     const url = `https://github.com/${repo}/blob/${at}/${path.split("::")[0]}${line ? `#L${line}` : ""}`;
-    return `<a class="gh" href="${escape(url)}" target="_blank" rel="noopener">GitHub</a>`;
+    // GitHub answers 404, not "sign in", for a private repository to anyone not signed in with access.
+    const label = entry.private === true
+      ? `title="A private repository: GitHub shows 404 unless you are signed in with access">GitHub (private)`
+      : `>GitHub`;
+    return `<a class="gh" href="${escape(url)}" target="_blank" rel="noopener" ${label}</a>`;
   };
 
   const metricsLine = (m) => !m || !Object.keys(m).length ? "no metrics" :

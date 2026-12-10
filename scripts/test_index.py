@@ -305,7 +305,7 @@ class Build(unittest.TestCase):
             if endpoint.endswith("/commits/main"):
                 self.assertEqual(args[:2], ("-H", "Accept: application/vnd.github.sha"))
                 return SHA.encode()
-            return json.dumps({"default_branch": "main"}).encode()
+            return json.dumps({"default_branch": "main", "private": repo == "jan-ru/b"}).encode()
         return call
 
     def test_each_repository_is_indexed_at_its_default_branch_head_with_totals(self):
@@ -315,6 +315,11 @@ class Build(unittest.TestCase):
         a = data["repos"]["jan-ru/a"]
         self.assertEqual((a["branch"], a["commit"], a["checked_at"]), ("main", SHA, "2026-12-08T06:30:00Z"))
         self.assertEqual(data["metrics"]["tests"], 4)
+
+    def test_the_index_records_whether_each_repository_is_private(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = index.build(["jan-ru/a", "jan-ru/b"], Path(tmp), self.api(set()), NOW)
+        self.assertEqual([data["repos"][r]["private"] for r in ("jan-ru/a", "jan-ru/b")], [False, True])
 
     def test_an_unreadable_repository_keeps_its_last_entry_and_says_why(self):
         with tempfile.TemporaryDirectory() as tmp:

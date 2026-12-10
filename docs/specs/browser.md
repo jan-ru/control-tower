@@ -91,6 +91,10 @@ The repositories page says how many changes there are since the version this bro
   one is not a link. A record's GitHub link sits beside its path, so no column is without a header, and a date
   does not wrap at its hyphens.
   `scripts/test_browser.py::Page::test_the_decisions_page_sorts_by_a_column_and_filters_by_the_first_word_of_a_status`
+- A GitHub link into a private repository reads "GitHub (private)", with a title saying that GitHub shows 404 unless
+  you are signed in with access; one into a public repository, or one the index does not mark, reads "GitHub".
+  `scripts/test_browser.py::Page::test_a_link_into_a_private_repository_says_so_and_why_github_may_answer_404`
+  `scripts/test_browser.py::Page::test_a_decision_links_to_its_file_at_the_indexed_commit_its_supersessions_and_the_features_naming_it`
 - Every text from the index is escaped.
   `scripts/test_browser.py::Page::test_every_text_from_the_index_is_escaped`
 - The changes page names the earlier version by its commit, linked to it on GitHub, and the shown one the same when
