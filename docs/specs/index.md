@@ -44,6 +44,8 @@ without a spec, statements without a test, tests no spec cites.
 - Each repository is read at its default branch's head commit, as one tarball, and the index records the branch, the
   commit and when; the totals add up every repository's metrics.
   `scripts/test_index.py::Build::test_each_repository_is_indexed_at_its_default_branch_head_with_totals`
+- The index records whether each repository is private, as GitHub's repository record says.
+  `scripts/test_index.py::Build::test_the_index_records_whether_each_repository_is_private`
 - The repositories are the dependency graph's: the sources, `dependencies.toml`'s `repos` and the collector.
   `scripts/test_index.py::Build::test_the_repositories_are_those_the_dependency_graph_reads`
 - A repository that cannot be read keeps its last entry with the error (none, with `checked_at` null, if it was never
