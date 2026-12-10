@@ -33,3 +33,4 @@ lists every ADR with the same status as its file.
 | ADR-0025 | Python for CI and the command line; JavaScript only in the browser, TypeScript only in github-config | Accepted | [0025-python-for-ci-and-cli-typescript-for-browser-and-github.md](0025-python-for-ci-and-cli-typescript-for-browser-and-github.md) |
 | ADR-0026 | Architecture, domain, value and planning are views over the same features, each kept where it is maintained, and drawn together in ArchiMate | Accepted | [0026-views-over-features.md](0026-views-over-features.md) |
 | ADR-0027 | Business processes are a hierarchy, drawn in BPMN, automated by features and observed in an event log | Accepted | [0027-processes-bpmn-and-event-logs.md](0027-processes-bpmn-and-event-logs.md) |
+| ADR-0028 | control-tower is one part of a quality loop with three circuits, and the measurement circuit reports what got worse | Proposed | [0028-the-quality-loop.md](0028-the-quality-loop.md) |
