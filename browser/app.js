@@ -153,6 +153,10 @@
     }
     document.title = `${route.arg || route.command} · control-tower`;
     window.scrollTo(0, 0);
+    // `#/about/<topic>` scrolls to that paragraph; a topic is lowercase words joined by hyphens, never a selector.
+    if (route.command === "about" && /^[a-z]+(-[a-z]+)*$/.test(route.arg)) {
+      document.querySelector(`#about-${route.arg}`)?.scrollIntoView();
+    }
     if (route.command === "changes") showChanges(route, hash);
     if (route.command === "repos") noteVisit(hash);
   };

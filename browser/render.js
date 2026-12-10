@@ -13,11 +13,58 @@
   const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const short = (repo) => repo.slice(repo.indexOf("/") + 1);
 
+  // --- about -------------------------------------------------------------------------------------------------------
+
+  /** A label that links to the paragraph of the About page that explains it. */
+  const explained = (topic, label) =>
+    `<a class="explained" href="#/about/${topic}" title="What does this mean?">${label}</a>`;
+
+  /** `#/about`: what a feature, a spec, a statement and a test are, and what each red or grey label means. */
+  const aboutPage = () => `<h1>About</h1>
+<p>Every repository read here lists its <em>features</em> in <code>features.toml</code>
+(<a href="https://github.com/jan-ru/control-tower/blob/main/docs/specs/feature-registry.md" target="_blank"
+rel="noopener">the format</a>). This page explains the words and labels the other pages use.</p>
+<section id="about-feature"><h2>Feature</h2>
+<p>An entry in <code>features.toml</code> that <strong>owns files</strong>: an id, a name, the globs of the files it
+owns, and optionally the path of <strong>one spec</strong>. It answers <em>which area does this file belong to?</em>
+Every tracked file belongs to at least one feature, and a file may belong to several.</p>
+<pre>[[feature]]
+id = "collector"
+name = "The daily collection into the history branch"
+spec = "docs/specs/collector.md"
+code = ["scripts/collect.py", "scripts/test_collect.py", "sources.toml"]</pre></section>
+<section id="about-statement"><h2>Spec and statement</h2>
+<p>A <strong>spec</strong> describes what a feature does now. Its <strong>statements</strong> are its top-level
+bullets under <code>## Behaviour</code> (in a spec without that section, every top-level bullet): one claim each,
+ending in the ids of the tests that prove it. A statement answers <em>what does this area promise, and which test
+would catch it breaking?</em></p>
+<pre>- An unknown \`kind\` in \`sources.toml\` stops the run before it starts (exit 2).
+  \`scripts/test_collect.py::Main::test_an_unknown_kind_stops_the_run_before_it_starts\`</pre></section>
+<section id="about-relation"><h2>How they relate</h2>
+<p>A feature has no spec or one; several features may share a spec. A spec has one statement or more (a spec with
+none fails the check). A statement cites one test or more. So a repository has at least as many statements as
+specs, but not necessarily as many as features: a feature without a spec has none.</p>
+<pre>feature ──(0 or 1)──▶ spec ──(1 or more)──▶ statements ──(1 or more each)──▶ tests</pre></section>
+<section id="about-no-spec"><h2><span class="gap">no spec</span></h2>
+<p>A feature without a spec: nothing says what it does. Shown in red, and listed on the Gaps page.</p></section>
+<section id="about-first-cut"><h2><span class="none">first cut</span></h2>
+<p>A feature that owns a whole package or tree and says <code>first_cut = true</code>. It has no spec by design: its
+parts get specs as they are split out into features of their own
+(<a href="https://github.com/jan-ru/control-tower/blob/main/docs/adr/0024-first-cut-features.md" target="_blank"
+rel="noopener">ADR-0024</a>). Not a gap, so not red.</p></section>
+<section id="about-untested"><h2><span class="gap">untested</span></h2>
+<p>A statement that cites no test: a promise nothing checks. Shown in red, and listed on the Gaps page.
+"<em>n</em>/<em>m</em> statements tested" means <em>n</em> of the <em>m</em> statements each cite a test that would
+fail if the statement stopped being true.</p></section>
+<section id="about-uncited"><h2>Uncited test</h2>
+<p>A test that no statement cites: it proves something no spec states. Counted per repository, not marked red; a
+test can be worth keeping without a statement.</p></section>`;
+
   // --- routes ------------------------------------------------------------------------------------------------------
 
   /**
    * A location hash as a route: `#/show/<ref>`, `#/features/<repo>`, `#/gaps/<repo>`, `#/adrs/<repo>`, `#/find/<text>`,
-   * `#/changes/<repo>`, or the repositories (`#/` or nothing). Query parameters after `?` are the CLI's flags.
+   * `#/changes/<repo>`, `#/about/<topic>`, or the repositories (`#/` or nothing). Query parameters after `?` are the CLI's flags.
    */
   const parseRoute = (hash) => {
     const [path, query = ""] = hash.replace(/^#\/?/, "").split("?", 2);
@@ -77,7 +124,8 @@
 
   /** A feature's spec, else "no spec" in red; a first cut has none by design and is not a gap (ADR-0024). */
   const specCell = (repo, f) => f.spec ? show(`${repo}/${f.spec}`, f.spec)
-    : f.first_cut ? '<span class="none">first cut</span>' : '<span class="gap">no spec</span>';
+    : f.first_cut ? explained("first-cut", '<span class="none">first cut</span>')
+    : explained("no-spec", '<span class="gap">no spec</span>');
 
   const featureTable = (rows, repoOf) => !rows.length ? "<p class=\"none\">(none)</p>" :
     `<table><tr><th>Feature</th><th>Name</th><th>Home</th><th>Spec</th></tr>${rows.map((f) => {
@@ -89,7 +137,8 @@
 
   const statementItem = (index, repo, spec, st) => {
     const tests = st.tests.length ? `<ul class="cites">${st.tests.map((t) =>
-      `<li>${show(`${repo}/${ct.normalize(t)}`, t)}</li>`).join("")}</ul>` : `<span class="gap">untested</span>`;
+      `<li>${show(`${repo}/${ct.normalize(t)}`, t)}</li>`).join("")}</ul>` :
+      explained("untested", '<span class="gap">untested</span>');
     return `<li class="${st.tests.length ? "" : "missing"}"><span class="line">:${escape(st.line)}</span> ` +
       `${escape(ct.statementText(st))} ${github(index, repo, spec, st.line)}${tests}</li>`;
   };
@@ -464,6 +513,7 @@
 
   /** The HTML of a route over an index. */
   const page = (index, route) => {
+    if (route.command === "about") return aboutPage();
     if (route.command === "changes") return changesNote("Loading the earlier version of the index …");
     let view;
     try {

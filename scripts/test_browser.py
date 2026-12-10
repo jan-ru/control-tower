@@ -263,8 +263,28 @@ class Page(unittest.TestCase):
         row = re.search(r'<tr class="([^"]*)"><td><a href="#/show/jan-ru%2Fdemo%23everything">.*?</tr>', features)
         self.assertEqual(row.group(1), "")
         self.assertIn('<span class="none">first cut</span>', row.group(0))
-        self.assertIn('spec <span class="none">first cut</span>', everything)
+        self.assertIn('spec <a class="explained" href="#/about/first-cut" title="What does this mean?">'
+                      '<span class="none">first cut</span></a>', everything)
         self.assertEqual(node(FIRST_CUT, [["gaps", None]]), [ct.gaps_view(FIRST_CUT, None)])
+
+    def test_the_about_page_explains_each_word_and_label_and_the_header_links_to_it(self):
+        about, topic = node(INDEX, [["page", "#/about"], ["page", "#/about/untested"]])
+        self.assertEqual(about, topic)                                  # a topic is a place on the same page
+        for section in ("feature", "statement", "relation", "no-spec", "first-cut", "untested", "uncited"):
+            self.assertIn(f'<section id="about-{section}">', about)
+        self.assertIn("feature ──(0 or 1)──▶ spec ──(1 or more)──▶ statements", about)
+        self.assertIn('<a href="#/about">About</a>', (BROWSER / "index.html").read_text(encoding="utf-8"))
+
+    def test_no_spec_first_cut_and_untested_link_to_their_paragraph_of_the_about_page(self):
+        writer, unit, everything = node(FIRST_CUT, [["page", "#/show/jan-ru%2Fdemo%23writer"],
+                                                    ["page", "#/show/jan-ru%2Fdemo%2Fpkgs%2Fa"],
+                                                    ["page", "#/show/jan-ru%2Fdemo%23everything"]])
+        about = node(INDEX, [["page", "#/about"]])[0]
+        for page, topic, label in ((writer, "no-spec", '<span class="gap">no spec</span>'),
+                                   (unit, "untested", '<span class="gap">untested</span>'),
+                                   (everything, "first-cut", '<span class="none">first cut</span>')):
+            self.assertIn(f'<a class="explained" href="#/about/{topic}" title="What does this mean?">{label}</a>', page)
+            self.assertIn(f'<section id="about-{topic}">', about)
 
     def test_tests_and_lists_are_paged_with_links_to_all_and_to_only_the_uncited(self):
         cut, uncited = node(INDEX, [["page", "#/show/jan-ru%2Fdemo?limit=1"], ["page", "#/show/jan-ru%2Fdemo?uncited=1"]])
@@ -511,9 +531,12 @@ const run = async ({ search = "", hash = "", storage = {}, routes = {}, steps = 
   const fill = (html) => { main.innerHTML = main.innerHTML.replace(SLOT, (_, a, _b, c) => a + html + c); };
   const slot = { set innerHTML(html) { fill(html); } };
   const location = { hash, search };
+  const scrolled = [];
+  const paragraph = (s) => (main.innerHTML.includes(`id="${s.slice(1)}"`)
+    ? { scrollIntoView: () => scrolled.push(s) } : null);         // an About paragraph shown on the page
   const page = {
     document: { title: "", querySelector: (s) => (s === "#since-visit" ? (SLOT.test(main.innerHTML) ? slot : null)
-      : elements[s]) },
+      : s.startsWith("#about-") ? paragraph(s) : elements[s]) },
     location,
     window: { addEventListener: listen("window:"), scrollTo() {} },
     localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
@@ -535,7 +558,7 @@ const run = async ({ search = "", hash = "", storage = {}, routes = {}, steps = 
   const record = async () => {
     for (let i = 0; i < 5; i++) await settle();
     seen.push({ main: main.innerHTML, status: status.textContent, storage: { ...store },
-      fetches: fetches.map((f) => ({ ...f })), waiting: waiting.map((w) => w.url) });
+      fetches: fetches.map((f) => ({ ...f })), waiting: waiting.map((w) => w.url), scrolled: [...scrolled] });
   };
   await record();
   for (const step of steps) {
@@ -611,6 +634,14 @@ def requests(snapshot: dict, url: str) -> list[str | None]:
 @unittest.skipUnless(shutil.which("node"), "the browser's tests run its JavaScript in Node")
 class App(unittest.TestCase):
     """app.js, the page's edges: loading the index, the earlier index, and what this browser remembers."""
+
+    def test_an_about_topic_scrolls_to_its_paragraph_and_nothing_else_does(self):
+        loads = page_loads({"hash": "#/about/untested", "routes": {BRANCH: OK_SHOWN},
+                            "steps": [{"hash": "#/about"}, {"hash": "#/about/first-cut"}, {"hash": "#/about/x,y"},
+                                      {"hash": "#/about/nothing-here"}, {"hash": "#/gaps"}]})[0]
+        self.assertEqual([s["scrolled"] for s in loads],
+                         [["#about-untested"], ["#about-untested"], ["#about-untested", "#about-first-cut"],
+                          *[["#about-untested", "#about-first-cut"]] * 3])
 
     def test_the_index_is_read_from_the_index_parameter_else_from_the_history_branch_or_from_a_chosen_file(self):
         param, branch, chosen = page_loads(

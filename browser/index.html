@@ -29,7 +29,7 @@
   border-bottom: 1px solid var(--line); vertical-align: top; } th { color: var(--muted); font-weight: 600; }
   ul.list, ul.facts { padding-left: 1.1rem; margin: .3rem 0; } ol.statements { padding-left: 1.6rem; }
   ol.statements > li { margin: .35rem 0; } ul.cites { margin: .1rem 0; padding-left: 1rem; font-size: 12px; }
-  .gap { color: var(--gap); font-weight: 600; } tr.missing td:first-child, li.missing { box-shadow: inset 3px 0 var(--gap); }
+  a.explained { text-decoration: none; } .gap { color: var(--gap); font-weight: 600; } tr.missing td:first-child, li.missing { box-shadow: inset 3px 0 var(--gap); }
   li.missing { padding-left: .4rem; } .mark { display: inline-block; width: 4.5rem; color: var(--muted); font-size: 12px; }
   li.missing .mark { color: var(--gap); } .line, .nav, .none { color: var(--muted); } .gh { font-size: 11px; color: var(--muted); }
   .nowrap { white-space: nowrap; }
@@ -40,7 +40,7 @@
 <header>
   <strong><a href="#/">control-tower</a></strong>
   <a href="#/">Repositories</a> <a href="#/features">Features</a> <a href="#/gaps">Gaps</a> <a href="#/adrs">Decisions</a>
-  <a href="#/changes">Changes</a>
+  <a href="#/changes">Changes</a> <a href="#/about">About</a>
   <form id="search"><input type="search" name="q" placeholder="Find text, or go to finance-tools/fintran or finance-tools#camt053-reader" aria-label="Find or go to"></form>
   <label>Open a file <input type="file" id="file" accept=".json,application/json"></label>
 </header>
