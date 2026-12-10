@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-10T06:51:29Z",
+  "generated_at": "2026-12-10T18:58:17Z",
   "repos": {
     "jan-ru/cap-tools": {
-      "checked_at": "2026-12-10T06:51:29Z",
+      "checked_at": "2026-12-10T18:58:17Z",
       "edges": [
         {
           "source": "jan-ru/cap-tools",
@@ -21,7 +21,7 @@
       ]
     },
     "jan-ru/finance-tools": {
-      "checked_at": "2026-12-10T06:51:29Z",
+      "checked_at": "2026-12-10T18:58:17Z",
       "edges": [
         {
           "source": "jan-ru/finance-tools",
@@ -54,7 +54,7 @@
       ]
     },
     "jan-ru/my-svelte-app": {
-      "checked_at": "2026-12-10T06:51:29Z",
+      "checked_at": "2026-12-10T18:58:17Z",
       "edges": [
         {
           "source": "jan-ru/my-svelte-app",
@@ -80,7 +80,7 @@
       ]
     },
     "jan-ru/businessglossary": {
-      "checked_at": "2026-12-10T06:51:29Z",
+      "checked_at": "2026-12-10T18:58:17Z",
       "edges": [
         {
           "source": "jan-ru/businessglossary",
@@ -99,16 +99,28 @@
       ]
     },
     "jan-ru/control-tower": {
-      "checked_at": "2026-12-10T06:51:29Z",
+      "checked_at": "2026-12-10T18:58:17Z",
       "edges": []
     },
     "jan-ru/.github": {
-      "checked_at": "2026-12-10T06:51:29Z",
+      "checked_at": "2026-12-10T18:58:17Z",
       "edges": []
     },
     "jan-ru/a-bos-effect": {
-      "checked_at": "2026-12-10T06:51:29Z",
+      "checked_at": "2026-12-10T18:58:17Z",
       "edges": []
+    },
+    "jan-ru/infra": {
+      "checked_at": "2026-12-10T18:58:17Z",
+      "edges": [
+        {
+          "source": "jan-ru/infra",
+          "target": "jan-ru/.github",
+          "kind": "action",
+          "detail": ".github/workflows/ci.yml",
+          "url": "https://github.com/jan-ru/infra/blob/main/.github/workflows/ci.yml"
+        }
+      ]
     }
   },
   "collected": [
@@ -150,6 +162,13 @@
     {
       "source": "jan-ru/control-tower",
       "target": "jan-ru/a-bos-effect",
+      "kind": "collects",
+      "detail": "metrics.json",
+      "url": "https://github.com/jan-ru/control-tower/blob/main/sources.toml"
+    },
+    {
+      "source": "jan-ru/control-tower",
+      "target": "jan-ru/infra",
       "kind": "collects",
       "detail": "metrics.json",
       "url": "https://github.com/jan-ru/control-tower/blob/main/sources.toml"
