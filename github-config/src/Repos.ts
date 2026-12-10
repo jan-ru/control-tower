@@ -99,7 +99,7 @@ export const managed: ReadonlyArray<Settings> = [
       "SAP CAP/UI5 tools monorepo (cap_aas, cap9ui5_3apps, cap_data, cap_oclif_keycloack, cap_cds_fiori, duck_ui5)",
     defaultBranch: "main",
     deleteBranchOnMerge: true,
-    requiredChecks: ["Maintainability Index", "ESLint", "TypeScript build (duck_ui5)", "TypeScript build (archi_bpmn)", "TypeScript build (cap_aas)", "TypeScript build (cap_oclif_keycloack)", "Tests (cap_aas)", "Data checks (cap_cds_fiori)", "Features", "Quality docs", "Tests (confluence_structure)", "Tests (analytics-core)", "wdi5 UI tests (cap_cds_fiori)", "Secrets (gitleaks)"],
+    requiredChecks: ["Maintainability Index", "ESLint", "TypeScript build (duck_ui5)", "TypeScript build (archi_bpmn)", "TypeScript build (cap_aas)", "TypeScript build (cap_oclif_keycloack)", "Tests (cap_aas)", "Data checks (cap_cds_fiori)", "Features", "Quality docs", "Tests (confluence_structure)", "Tests (analytics-core)", "Tests (duck_ui5)", "wdi5 UI tests (cap_cds_fiori)", "Secrets (gitleaks)"],
     rulesetFile: true
   },
   {
@@ -118,6 +118,15 @@ export const managed: ReadonlyArray<Settings> = [
     defaultBranch: "main",
     deleteBranchOnMerge: true,
     requiredChecks: []
+  },
+  {
+    name: "infra",
+    visibility: "private",
+    description:
+      "Shared infrastructure for the jan-ru repositories: the Hetzner host, its Docker swarm and the Rivet control plane, with Alchemy and Effect",
+    defaultBranch: "main",
+    deleteBranchOnMerge: true,
+    requiredChecks: ["features", "Secrets (gitleaks)"]
   }
 ]
 

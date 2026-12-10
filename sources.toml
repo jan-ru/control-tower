@@ -77,3 +77,13 @@ repo = "jan-ru/a-bos-effect"
 kind = "artifact"
 name = "metrics"
 branch = "main"
+
+
+[[source]]
+# Private. The shared infrastructure for the jan-ru repositories: the Hetzner host, its Docker swarm and the Rivet
+# control plane, declared with Alchemy and Effect. In the system's scope since 2026-12-10. It neither releases nor
+# publishes metrics.json yet, so the report shows it as "nothing published" until a `metrics` artifact from main exists.
+repo = "jan-ru/infra"
+kind = "artifact"
+name = "metrics"
+branch = "main"

@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-09
 - **Status:** implemented, and applied by hand from the maintainer's machine (ADR-0012); its local Alchemy state
-  lists all nine repositories, each with its ruleset `main`. CI only type-checks and tests it, offline.
+  lists all ten repositories, each with its ruleset `main`. CI only type-checks and tests it, offline.
 - **Decision records:** [ADR-0012](../adr/0012-github-config-as-code.md) (settings with Alchemy, shared files
   generated, `check-live`), [ADR-0020](../adr/0020-one-ruleset-on-every-default-branch.md) (one ruleset on every
   default branch)
@@ -14,7 +14,7 @@
 
 ## Goal
 
-Write down once, and check against GitHub, what nine repositories share: their settings, the ruleset on their
+Write down once, and check against GitHub, what ten repositories share: their settings, the ruleset on their
 default branch, and how a vulnerability is reported.
 
 ## Decisions
