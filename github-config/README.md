@@ -52,7 +52,7 @@ A required check is declared with its repository in `Repos.ts` (`requiredChecks`
 
 ## The first deploy
 
-With no state yet, `pnpm plan` lists all nine repositories as **create**. That is how Alchemy plans a resource it
+With no state yet, `pnpm plan` lists all ten repositories as **create**. That is how Alchemy plans a resource it
 has no state for. During the deploy, `GitHub.Repository` finds the existing repository and updates it in place
 instead; it never creates a second one. So check first:
 
