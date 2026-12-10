@@ -112,18 +112,33 @@ The repositories page says how many changes there are since the version this bro
 - Every text on the changes page is escaped, from either index and from GitHub's list.
   `scripts/test_browser.py::Page::test_every_text_on_the_changes_page_is_escaped`
 - GitHub's list of versions is asked for at most once per page load, only for `#/changes` or a repositories page whose
-  last-shown version differs; the earlier index is downloaded at its commit, up to three of them when looking for one
-  that differs (one that differs has a change, or an index metric that changed; a repository that only moved its
-  commit does not count). The earlier index is fetched with the default cache, the branch's index and GitHub's list
-  revalidated. A failure shows its reason on the changes page and changes nothing elsewhere. Opening another file
-  while the comparison loads drops it, and the new index starts its own. `untested`
-- The repositories page's line comes after its first render, and only while it is still shown; it says nothing when
-  no change was found, and stays for the page load, refilled each time the repositories page is shown. Only then, or
-  on a first visit, is the version shown remembered, by its `generated_at`, in this browser's local storage, and
-  never one older than what is remembered; nothing is remembered for an index from `?index=` or a chosen file. When
-  GitHub's list answers but no longer reaches back to the remembered version, the version shown is remembered and no
-  line appears. `untested`
-- The index is read from `?index=<url>`, else from the `history` branch, or from a file chosen in the page. `untested`
+  last-shown version differs.
+  `scripts/test_browser.py::App::test_github_s_list_is_asked_for_once_per_page_load_only_for_changes_or_a_repositories_page_seen_older`
+- The earlier index is downloaded at its commit, up to three of them when looking for one that differs (one that
+  differs has a change, or an index metric that changed; a repository that only moved its commit does not count).
+  `scripts/test_browser.py::App::test_looking_for_an_earlier_index_that_differs_downloads_at_most_three_and_a_moved_commit_alone_is_alike`
+- The earlier index is fetched with the default cache, the branch's index and GitHub's list revalidated.
+  `scripts/test_browser.py::App::test_the_earlier_index_is_fetched_at_its_commit_with_the_default_cache_the_others_revalidated`
+- A failure shows its reason on the changes page and changes nothing elsewhere.
+  `scripts/test_browser.py::App::test_a_failure_shows_its_reason_on_the_changes_page_and_changes_nothing_elsewhere`
+- Opening another file while the comparison loads drops it, and the new index starts its own.
+  `scripts/test_browser.py::App::test_opening_another_file_while_the_comparison_loads_drops_it_and_the_new_index_starts_its_own`
+- The repositories page's line comes after its first render, and only while it is still shown.
+  `scripts/test_browser.py::App::test_the_visit_line_comes_after_the_first_render_only_while_the_repositories_page_is_shown`
+- The line says nothing when no change was found, and stays for the page load, refilled each time the repositories
+  page is shown.
+  `scripts/test_browser.py::App::test_the_visit_line_says_nothing_without_a_change_and_is_refilled_for_the_page_load`
+- Only once the line is shown, or on a first visit, is the version shown remembered, by its `generated_at`, in this
+  browser's local storage, and never one older than what is remembered.
+  `scripts/test_browser.py::App::test_a_first_visit_remembers_the_version_shown_and_never_one_older_than_what_is_remembered`
+  `scripts/test_browser.py::App::test_the_visit_line_comes_after_the_first_render_only_while_the_repositories_page_is_shown`
+- Nothing is remembered for an index from `?index=` or a chosen file.
+  `scripts/test_browser.py::App::test_nothing_is_remembered_for_an_index_from_the_index_parameter_or_a_chosen_file`
+- When GitHub's list answers but no longer reaches back to the remembered version, the version shown is remembered and
+  no line appears.
+  `scripts/test_browser.py::App::test_when_github_s_list_no_longer_reaches_the_version_remembered_the_shown_one_is_remembered_no_line`
+- The index is read from `?index=<url>`, else from the `history` branch, or from a file chosen in the page.
+  `scripts/test_browser.py::App::test_the_index_is_read_from_the_index_parameter_else_from_the_history_branch_or_from_a_chosen_file`
 
 ## Out of scope
 

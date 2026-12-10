@@ -81,14 +81,19 @@ Python tests that touch the schema and examples. `RealSchema` runs only with `CH
   `scripts/test_collect.py::Collect::test_duplicate_package_names_are_rejected`
 - Every file in `examples/valid/` renders in the report under its own section.
   `scripts/test_report.py::Report::test_the_real_examples_render`
-- The schema is a valid draft 2020-12 JSON Schema. `untested`
+- The schema is a valid draft 2020-12 JSON Schema.
+  `scripts/test_validate.py::Schema::test_the_schema_is_a_valid_draft_2020_12_json_schema`
 - Each file in `examples/invalid/` is rejected on its own: the identity rules, closedness, no `null`, the ranges and
-  the scanner (ADR-0003). `untested`
+  the scanner (ADR-0003).
+  `scripts/test_validate.py::Schema::test_each_invalid_example_is_rejected_on_its_own`
 - A lowercase `artifact`, a non-empty `packages`, a `name` on every package, no empty category in a package and no
-  `gates` in one (ADR-0004). `untested`
+  `gates` in one (ADR-0004).
+  `scripts/test_validate.py::Schema::test_the_artifact_and_package_rules_reject_their_examples`
 - `scorecard` needs `version` and a `score` from 0 to 10, a check scored `-1` is rejected, and a package cannot carry
-  one (ADR-0005). `untested`
-- `validate.sh` refuses to pass when `examples/valid/` or `examples/invalid/` is empty. `untested`
+  one (ADR-0005).
+  `scripts/test_validate.py::Schema::test_the_scorecard_rules_reject_their_examples`
+- `validate.sh` refuses to pass when `examples/valid/` or `examples/invalid/` is empty.
+  `scripts/test_validate.py::ValidateScript::test_validate_refuses_to_pass_when_either_examples_directory_is_empty`
 
 ## Known gaps (as found on 2026-12-09)
 

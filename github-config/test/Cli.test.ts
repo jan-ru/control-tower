@@ -1,7 +1,10 @@
 /** `check-live` against a fake GitHub, and `generate`'s files. */
+import { NodeServices } from "@effect/platform-node"
 import { describe, expect, it } from "@effect/vitest"
-import { Effect, Layer } from "effect"
-import { findings, generatedFiles } from "../src/Cli.ts"
+import { ConfigProvider, Console, Effect, Layer } from "effect"
+import { Command } from "effect/cli"
+import { afterEach, vi } from "vitest"
+import { CHECKS_FAILED, cli, findings, generatedFiles } from "../src/Cli.ts"
 import { GitHub, GitHubError, type LiveSettings, type Reader } from "../src/GitHub.ts"
 import { managed } from "../src/Repos.ts"
 import * as Rulesets from "../src/Rulesets.ts"
@@ -119,4 +122,66 @@ describe("generate", () => {
       ["cap-tools", ".github/rulesets/main.json", Rulesets.render(Rulesets.declared(managed.find((m) => m.name === "cap-tools")!))]
     ])
   })
+})
+
+/**
+ * `github-config check-live` as `bin.ts` runs it, against a fake `fetch` answering `status` to every request,
+ * with `env` as the environment: what it prints, what it asked GitHub and the exit code it set.
+ */
+const checkLive = (status: number, env: Record<string, string>) =>
+  Effect.gen(function*() {
+    const stdout: Array<string> = []
+    const stderr: Array<string> = []
+    const requests: Array<string> = []
+    vi.stubGlobal("fetch", (url: string) => {
+      requests.push(url)
+      return Promise.resolve(new Response("{}", { status }))
+    })
+    const console: Console.Console = Object.assign(Object.create(globalThis.console), {
+      log: (...args: ReadonlyArray<unknown>) => stdout.push(args.join(" ")),
+      error: (...args: ReadonlyArray<unknown>) => stderr.push(args.join(" "))
+    })
+    process.exitCode = undefined
+    yield* Command.runWith(cli, { version: "0.1.0" })(["check-live"]).pipe(
+      Effect.provideService(Console.Console, console),
+      Effect.provide(Layer.mergeAll(NodeServices.layer, ConfigProvider.layer(ConfigProvider.fromUnknown(env))))
+    )
+    return { stdout, stderr, requests, exitCode: process.exitCode }
+  })
+
+describe("the check-live command", () => {
+  const exitCode = process.exitCode
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    process.exitCode = exitCode
+  })
+
+  it.effect("exits 3 when it finds something", () =>
+    Effect.gen(function*() {
+      // Every repository answers 404: each is reported as missing, and nothing fails.
+      const run = yield* checkLive(404, { GITHUB_TOKEN: "test-token" })
+      expect(CHECKS_FAILED).toBe(3)
+      expect(run.exitCode).toBe(3)
+      expect(run.stderr).toEqual([])
+      expect(run.stdout).toContain("jan-ru/syncdb: does not exist; a deploy would create it")
+      expect(run.stdout.at(-1)).toMatch(/^\d+ finding\(s\)$/)
+    }))
+
+  it.effect("reports a GitHub error in one line on stderr and exits 1", () =>
+    Effect.gen(function*() {
+      const run = yield* checkLive(500, { GITHUB_TOKEN: "test-token" })
+      expect(run.exitCode).toBe(1)
+      expect(run.stdout).toEqual([])
+      expect(run.stderr).toHaveLength(1)
+      expect(run.stderr[0]).toMatch(/^error: GitHub refused [^\n]+ \(HTTP 500\)$/)
+    }))
+
+  it.effect("reports a missing GITHUB_TOKEN in one line on stderr and exits 1, without asking GitHub", () =>
+    Effect.gen(function*() {
+      const run = yield* checkLive(200, {})
+      expect(run.exitCode).toBe(1)
+      expect(run.stdout).toEqual([])
+      expect(run.stderr).toEqual(["error: set GITHUB_TOKEN to a token that can read the repositories"])
+      expect(run.requests).toEqual([])
+    }))
 })

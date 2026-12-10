@@ -149,10 +149,19 @@ GitHub replaced by a fake layer.
   functions `check-live` compares with.
   `github-config/test/Cli.test.ts::generate::writes jan-ru/.github's SECURITY.md and each kept ruleset file, from the one template`
 - `check-live` exits 3 when it finds something; a GitHub error or a missing `GITHUB_TOKEN` is one line on stderr and
-  exit 1. `untested`
-- The live reader reads a 404 as absent and a 404 or 422 on private reporting as "cannot say". `untested`
+  exit 1.
+  `github-config/test/Cli.test.ts::the check-live command::exits 3 when it finds something`
+  `github-config/test/Cli.test.ts::the check-live command::reports a GitHub error in one line on stderr and exits 1`
+  `github-config/test/Cli.test.ts::the check-live command::reports a missing GITHUB_TOKEN in one line on stderr and exits 1, without asking GitHub`
+- The live reader reads a 404 as absent and a 404 or 422 on private reporting as "cannot say".
+  `github-config/test/GitHub.test.ts::the live reader::reads a 404 as no such repository, file or ruleset`
+  `github-config/test/GitHub.test.ts::the live reader::fails on any other refusal rather than reading it as absent`
+  `github-config/test/GitHub.test.ts::the live reader::reads a 404 or 422 on private reporting as cannot say`
 - The stack declares one repository and one ruleset per managed entry, with squash-only merge buttons, and never an
-  archived repository. `untested`
+  archived repository.
+  `github-config/test/Stack.test.ts::the stack::declares one repository and one ruleset per managed repository`
+  `github-config/test/Stack.test.ts::the stack::offers only the squash merge button on every repository`
+  `github-config/test/Stack.test.ts::the stack::never declares an archived repository`
 
 ## Known gaps (as found on 2026-12-09)
 
@@ -165,7 +174,8 @@ GitHub replaced by a fake layer.
 - **Stale names in comments:** `Cli.ts` and `GitHub.ts` still call `check-live` `audit`; the README calls the
   matrix's ruleset column "shown and not managed", which ADR-0020 (decision 5) made managed.
 - ADR-0012 is still marked Proposed, though its code is in CI and has been applied.
-- No test covers `alchemy.run.ts`, the live GitHub reader or the CLI's exit codes and file writing.
+- No test covers `generate` writing its files to disk, or `matrix` as a command. `alchemy.run.ts` is tested with
+  Alchemy replaced by a fake, so nothing checks it against Alchemy's own planning.
 
 ## Out of scope
 

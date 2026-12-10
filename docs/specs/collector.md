@@ -257,7 +257,8 @@ SBOMs in [SBOM ingestion](sbom-ingestion.md).
   `scripts/test_collect.py::Releases::test_gh_raises_an_error_that_shows_stderr_and_still_reads_as_not_found`
   `scripts/test_collect.py::Releases::test_the_endpoint_is_named_in_the_errors_of_the_metrics_fetch_and_of_the_release_step`
   `scripts/test_collect.py::Releases::test_the_release_step_error_names_its_own_endpoint`
-- An unknown `kind` in `sources.toml` stops the run before it starts (exit 2). `untested`
+- An unknown `kind` in `sources.toml` stops the run before it starts (exit 2).
+  `scripts/test_collect.py::Main::test_an_unknown_kind_stops_the_run_before_it_starts`
 
 ## Out of scope
 

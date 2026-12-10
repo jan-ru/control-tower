@@ -1,16 +1,22 @@
 """Tests for scripts/self_metrics.py and scripts/unittest_json.py: control-tower's own metrics.json."""
 
+import contextlib
+import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from datetime import datetime, timezone
 from pathlib import Path
 
 import self_metrics
 import unittest_json
+
+ROOT = Path(__file__).resolve().parent.parent
 
 ENV = {"GITHUB_REPOSITORY": "jan-ru/control-tower", "GITHUB_SHA": "a" * 40, "GITHUB_REF": "refs/heads/main",
        "GITHUB_SERVER_URL": "https://github.com", "GITHUB_RUN_ID": "42"}
@@ -105,6 +111,51 @@ class UnittestJson(unittest.TestCase):
         result = unittest.TestResult()
         unittest.defaultTestLoader.loadTestsFromTestCase(Case).run(result)
         self.assertEqual(unittest_json.counts(result), {"passed": 1, "failed": 3, "skipped": 1})
+
+    def test_exits_1_when_the_suite_fails_after_writing_its_file_and_2_on_bad_usage(self):
+        class Case(unittest.TestCase):
+            def test_pass(self): pass
+            def test_fail(self): self.fail("x")
+        suite = unittest.defaultTestLoader.loadTestsFromTestCase(Case)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "reports" / "unittest.json"
+            with (mock.patch.object(unittest.defaultTestLoader, "discover", return_value=suite),
+                  contextlib.redirect_stderr(io.StringIO())):
+                self.assertEqual(unittest_json.main(["unittest_json.py", str(out)]), 1)
+            self.assertEqual(json.loads(out.read_text(encoding="utf-8")), {"passed": 1, "failed": 1, "skipped": 0})
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            self.assertEqual(unittest_json.main(["unittest_json.py"]), 2)
+        self.assertIn("usage:", stderr.getvalue())
+
+
+class Workflow(unittest.TestCase):
+    """.github/workflows/metrics.yml, read as text: the runner has no YAML parser in the standard library."""
+
+    def steps(self) -> dict[str, str]:
+        text = (ROOT / ".github" / "workflows" / "metrics.yml").read_text(encoding="utf-8")
+        found = {}
+        for step in text.split("\n      - ")[1:]:
+            ident = re.search(r"^\s*(?:id|name): (.+)$", step, re.MULTILINE)
+            found[ident.group(1).strip() if ident else step.splitlines()[0]] = step
+        return found
+
+    def test_metrics_yml_writes_the_file_whatever_its_steps_did_checks_it_and_uploads_it_only_on_a_push(self):
+        steps = self.steps()
+        for gate in ("schema", "tests", "github-config"):
+            self.assertIn("continue-on-error: true", steps[gate], gate)
+        write = steps["metrics.json"]
+        self.assertNotIn("if:", write)  # runs whatever the three gates did; they cannot stop the job
+        self.assertIn("${{ steps.schema.outcome }}", write)
+        self.assertIn("${{ steps.tests.outcome }}", write)
+        self.assertIn("${{ steps.github-config.outcome }}", write)
+        self.assertIn("scripts/self_metrics.py reports", write)
+        self.assertIn("--schemafile schema/metrics.v1.schema.json metrics.json", write)
+        upload = next(s for s in steps.values() if "actions/upload-artifact@" in s)
+        self.assertIn("if: github.event_name == 'push'", upload)
+        self.assertIn("path: metrics.json", upload)
+        later = list(steps)[list(steps).index("metrics.json"):]
+        self.assertFalse(any("continue-on-error" in steps[k] for k in later))  # the check's failure fails the job
 
 
 if __name__ == "__main__":
