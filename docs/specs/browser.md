@@ -26,6 +26,7 @@ Open `browser/index.html` from a checkout, or serve the directory (`python3 -m h
 | `#/gaps/<repo>` | features without a spec, statements without a test, uncited tests per repository | `ct gaps` |
 | `#/adrs/<repo>` | decision records with their status, date and the features naming each; `?unnamed=1`, `?status=<text>`; `?sort=record\|status\|date\|features`, `&desc=1` (the page's order, not a `ct` flag) | `ct adrs` |
 | `#/find/<text>` | features, statements, modules and tests holding the text | `ct find` |
+| `#/about/<topic>` | what a feature, a spec, a statement and a test are, and what "no spec", "first cut", "untested" and an uncited test mean; a topic scrolls to its paragraph | none |
 | `#/changes/<repo>` | what changed from an earlier version of the index to the one shown: features, statements, decision records, metrics; `?since=<commit or date>`, else the version last shown, else the newest earlier one that differs | `ct changes <old> --repo <repo>` |
 
 The search box goes to a reference when one matches what was typed, and finds the text otherwise.
@@ -68,6 +69,11 @@ The repositories page says how many changes there are since the version this bro
 - A first cut is not marked red: it reads "first cut" in muted text where a feature without a spec reads "no spec",
   and the Gaps page leaves it out, as `ct gaps` does.
   `scripts/test_browser.py::Page::test_a_first_cut_is_not_marked_red_and_not_listed_as_a_gap`
+- The About page explains a feature, a spec and its statements, how they relate to tests, and each label ("no spec",
+  "first cut", "untested", an uncited test), a paragraph each; the header links to it.
+  `scripts/test_browser.py::Page::test_the_about_page_explains_each_word_and_label_and_the_header_links_to_it`
+- "no spec", "first cut" and "untested" link to their paragraph of the About page.
+  `scripts/test_browser.py::Page::test_no_spec_first_cut_and_untested_link_to_their_paragraph_of_the_about_page`
 - Tests and modules are paged at 100, with links to show all and to switch between all tests and the uncited ones.
   `scripts/test_browser.py::Page::test_tests_and_lists_are_paged_with_links_to_all_and_to_only_the_uncited`
 - A reference that matches nothing shows the error with links to its near matches.
@@ -139,6 +145,11 @@ The repositories page says how many changes there are since the version this bro
   `scripts/test_browser.py::App::test_when_github_s_list_no_longer_reaches_the_version_remembered_the_shown_one_is_remembered_no_line`
 - The index is read from `?index=<url>`, else from the `history` branch, or from a file chosen in the page.
   `scripts/test_browser.py::App::test_the_index_is_read_from_the_index_parameter_else_from_the_history_branch_or_from_a_chosen_file`
+- `#/about/<topic>` scrolls to that paragraph once the page is shown; a topic is lowercase words joined by hyphens, and
+  anything else, or a topic with no paragraph, scrolls nowhere.
+  `scripts/test_browser.py::App::test_an_about_topic_scrolls_to_its_paragraph_and_nothing_else_does`
+- The About page shows even when no index has loaded.
+  `scripts/test_browser.py::App::test_the_about_page_shows_when_no_index_has_loaded`
 
 ## Out of scope
 
