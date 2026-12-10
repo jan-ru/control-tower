@@ -27,7 +27,8 @@ rel="noopener">the format</a>). This page explains the words and labels the othe
 <section id="about-feature"><h2>Feature</h2>
 <p>An entry in <code>features.toml</code> that <strong>owns files</strong>: an id, a name, the globs of the files it
 owns, and optionally the path of <strong>one spec</strong>. It answers <em>which area does this file belong to?</em>
-Every tracked file belongs to at least one feature, and a file may belong to several.</p>
+Every tracked file belongs to at least one feature, unless an <code>ignore</code> glob in
+<code>features.toml</code> matches it (documentation, usually); a file may belong to several.</p>
 <pre>[[feature]]
 id = "collector"
 name = "The daily collection into the history branch"

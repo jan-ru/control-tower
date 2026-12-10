@@ -635,6 +635,13 @@ def requests(snapshot: dict, url: str) -> list[str | None]:
 class App(unittest.TestCase):
     """app.js, the page's edges: loading the index, the earlier index, and what this browser remembers."""
 
+    def test_the_about_page_shows_when_no_index_has_loaded(self):
+        failed, about = page_loads({"routes": {BRANCH: {"status": 404}}, "steps": [{"hash": "#/about/untested"}]})[0]
+        self.assertEqual(failed["main"], "")
+        self.assertIn("<h1>About</h1>", about["main"])
+        self.assertEqual(about["scrolled"], ["#about-untested"])
+        self.assertTrue(about["status"].startswith(f"could not load {BRANCH}"))  # the failure is still said
+
     def test_an_about_topic_scrolls_to_its_paragraph_and_nothing_else_does(self):
         loads = page_loads({"hash": "#/about/untested", "routes": {BRANCH: OK_SHOWN},
                             "steps": [{"hash": "#/about"}, {"hash": "#/about/first-cut"}, {"hash": "#/about/x,y"},

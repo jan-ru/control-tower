@@ -142,9 +142,9 @@
   };
 
   const draw = () => {
-    if (!index) return;
     const hash = location.hash;
     const route = ctRender.parseRoute(hash);
+    if (!index && route.command !== "about") return;  // the About page needs no index
     try {
       main.innerHTML = ctRender.page(index, route);
     } catch (error) {

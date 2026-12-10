@@ -148,6 +148,8 @@ The repositories page says how many changes there are since the version this bro
 - `#/about/<topic>` scrolls to that paragraph once the page is shown; a topic is lowercase words joined by hyphens, and
   anything else, or a topic with no paragraph, scrolls nowhere.
   `scripts/test_browser.py::App::test_an_about_topic_scrolls_to_its_paragraph_and_nothing_else_does`
+- The About page shows even when no index has loaded.
+  `scripts/test_browser.py::App::test_the_about_page_shows_when_no_index_has_loaded`
 
 ## Out of scope
 
