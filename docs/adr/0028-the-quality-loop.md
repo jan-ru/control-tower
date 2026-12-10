@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-10
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0028: control-tower is one part of a quality loop with three circuits, and the measurement circuit reports what got worse
 
 - **Proposed:** 2026-12-10, after a day in which every circuit below turned at least once.
+- **Accepted:** 2026-12-10, by the maintainer.
 - **Component:** the collector ([`scripts/collect.py`](../../scripts/collect.py)), the index
   ([`scripts/index.py`](../../scripts/index.py)), the changes between two indexes (ADR-0023), the browser's About page
 - **Related:** [ADR-0016](0016-feature-registry.md) (the registry the gate checks),
