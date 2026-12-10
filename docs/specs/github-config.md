@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-09
 - **Status:** implemented, and applied by hand from the maintainer's machine (ADR-0012); its local Alchemy state
-  lists all nine repositories, each with its ruleset `main`. CI only type-checks and tests it, offline. [ADR-0012](../adr/0012-github-config-as-code.md)'s front matter still says Proposed
+  lists all nine repositories, each with its ruleset `main`. CI only type-checks and tests it, offline.
 - **Decision records:** [ADR-0012](../adr/0012-github-config-as-code.md) (settings with Alchemy, shared files
   generated, `check-live`), [ADR-0020](../adr/0020-one-ruleset-on-every-default-branch.md) (one ruleset on every
   default branch)
@@ -173,7 +173,6 @@ GitHub replaced by a fake layer.
   would require, and `metrics.yml` says the required checks are in `validate.yml` and `github-config.yml`.
 - **Stale names in comments:** `Cli.ts` and `GitHub.ts` still call `check-live` `audit`; the README calls the
   matrix's ruleset column "shown and not managed", which ADR-0020 (decision 5) made managed.
-- ADR-0012 is still marked Proposed, though its code is in CI and has been applied.
 - No test covers `generate` writing its files to disk, or `matrix` as a command. `alchemy.run.ts` is tested with
   Alchemy replaced by a fake, so nothing checks it against Alchemy's own planning.
 
