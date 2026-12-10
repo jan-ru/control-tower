@@ -1,17 +1,17 @@
 {
  "version": 2,
- "generated_at": "2026-12-10T06:18:15Z",
+ "generated_at": "2026-12-10T06:51:59Z",
  "metrics": {
   "features": 107,
   "features_with_spec": 63,
   "features_without_spec": 0,
   "features_first_cut": 44,
   "specs": 63,
-  "statements": 1147,
-  "statements_citing_tests": 957,
-  "statements_untested": 190,
-  "tests": 18755,
-  "tests_cited": 2102,
+  "statements": 1155,
+  "statements_citing_tests": 982,
+  "statements_untested": 173,
+  "tests": 18786,
+  "tests_cited": 2133,
   "tests_uncited": 16653,
   "adrs": 194,
   "adrs_unnamed": 172,
@@ -24,7 +24,7 @@
  },
  "repos": {
   "jan-ru/cap-tools": {
-   "checked_at": "2026-12-10T06:18:15Z",
+   "checked_at": "2026-12-10T06:51:59Z",
    "branch": "main",
    "commit": "bb3efc9efdfabd158cd89857601b739593cb0f22",
    "registry": true,
@@ -8426,7 +8426,7 @@
    }
   },
   "jan-ru/finance-tools": {
-   "checked_at": "2026-12-10T06:18:15Z",
+   "checked_at": "2026-12-10T06:51:59Z",
    "branch": "main",
    "commit": "d3b56059e965e022ec3a49824572659abb28ce28",
    "registry": true,
@@ -37485,7 +37485,7 @@
    }
   },
   "jan-ru/my-svelte-app": {
-   "checked_at": "2026-12-10T06:18:15Z",
+   "checked_at": "2026-12-10T06:51:59Z",
    "branch": "main",
    "commit": "fb051ba0b15a5e7a8cefa4bbeafd125e0ff0fd7e",
    "registry": true,
@@ -43803,7 +43803,7 @@
    }
   },
   "jan-ru/businessglossary": {
-   "checked_at": "2026-12-10T06:18:15Z",
+   "checked_at": "2026-12-10T06:51:59Z",
    "branch": "main",
    "commit": "4d716c6f5f3e8482ab91f528a527d7f46e55792d",
    "registry": true,
@@ -44684,9 +44684,9 @@
    }
   },
   "jan-ru/control-tower": {
-   "checked_at": "2026-12-10T06:18:15Z",
+   "checked_at": "2026-12-10T06:51:59Z",
    "branch": "main",
-   "commit": "1c0d11f7376eea6f7ff31da26187bae50893c5d2",
+   "commit": "96e72056f2ec9a8158cb90f3a42302fe1f3a9980",
    "registry": true,
    "check_errors": [],
    "workspaces": [],
@@ -44873,7 +44873,7 @@
       "docs/adr/0009-scorecard-cli-in-the-release-run.md",
       "docs/adr/0011-secret-scanning.md"
      ],
-     "files": 29,
+     "files": 30,
      "home": {
       "kind": "repo",
       "path": "."
@@ -44980,7 +44980,7 @@
       "docs/adr/0012-github-config-as-code.md",
       "docs/adr/0020-one-ruleset-on-every-default-branch.md"
      ],
-     "files": 23,
+     "files": 24,
      "home": {
       "kind": "repo",
       "path": "."
@@ -45532,21 +45532,92 @@
       },
       {
        "line": 114,
-       "text": "GitHub's list of versions is asked for at most once per page load, only for `#/changes` or a repositories page whose last-shown version differs; the earlier index is downloaded at its commit, up to three of them when looking for one that differs (one that differs has a change, or an index metric that changed; a repository that only moved its commit does not count). The earlier index is fetched with the default cache, the branch's index and GitHub's list revalidated. A failure shows its reason on the changes page and changes nothing elsewhere. Opening another file while the comparison loads drops it, and the new index starts its own. `untested`",
-       "tests": [],
-       "untested": true
+       "text": "GitHub's list of versions is asked for at most once per page load, only for `#/changes` or a repositories page whose last-shown version differs. `scripts/test_browser.py::App::test_github_s_list_is_asked_for_once_per_page_load_only_for_changes_or_a_repositories_page_seen_older`",
+       "tests": [
+        "scripts/test_browser.py::App::test_github_s_list_is_asked_for_once_per_page_load_only_for_changes_or_a_repositories_page_seen_older"
+       ],
+       "untested": false
+      },
+      {
+       "line": 117,
+       "text": "The earlier index is downloaded at its commit, up to three of them when looking for one that differs (one that differs has a change, or an index metric that changed; a repository that only moved its commit does not count). `scripts/test_browser.py::App::test_looking_for_an_earlier_index_that_differs_downloads_at_most_three_and_a_moved_commit_alone_is_alike`",
+       "tests": [
+        "scripts/test_browser.py::App::test_looking_for_an_earlier_index_that_differs_downloads_at_most_three_and_a_moved_commit_alone_is_alike"
+       ],
+       "untested": false
       },
       {
        "line": 120,
-       "text": "The repositories page's line comes after its first render, and only while it is still shown; it says nothing when no change was found, and stays for the page load, refilled each time the repositories page is shown. Only then, or on a first visit, is the version shown remembered, by its `generated_at`, in this browser's local storage, and never one older than what is remembered; nothing is remembered for an index from `?index=` or a chosen file. When GitHub's list answers but no longer reaches back to the remembered version, the version shown is remembered and no line appears. `untested`",
-       "tests": [],
-       "untested": true
+       "text": "The earlier index is fetched with the default cache, the branch's index and GitHub's list revalidated. `scripts/test_browser.py::App::test_the_earlier_index_is_fetched_at_its_commit_with_the_default_cache_the_others_revalidated`",
+       "tests": [
+        "scripts/test_browser.py::App::test_the_earlier_index_is_fetched_at_its_commit_with_the_default_cache_the_others_revalidated"
+       ],
+       "untested": false
+      },
+      {
+       "line": 122,
+       "text": "A failure shows its reason on the changes page and changes nothing elsewhere. `scripts/test_browser.py::App::test_a_failure_shows_its_reason_on_the_changes_page_and_changes_nothing_elsewhere`",
+       "tests": [
+        "scripts/test_browser.py::App::test_a_failure_shows_its_reason_on_the_changes_page_and_changes_nothing_elsewhere"
+       ],
+       "untested": false
+      },
+      {
+       "line": 124,
+       "text": "Opening another file while the comparison loads drops it, and the new index starts its own. `scripts/test_browser.py::App::test_opening_another_file_while_the_comparison_loads_drops_it_and_the_new_index_starts_its_own`",
+       "tests": [
+        "scripts/test_browser.py::App::test_opening_another_file_while_the_comparison_loads_drops_it_and_the_new_index_starts_its_own"
+       ],
+       "untested": false
       },
       {
        "line": 126,
-       "text": "The index is read from `?index=<url>`, else from the `history` branch, or from a file chosen in the page. `untested`",
-       "tests": [],
-       "untested": true
+       "text": "The repositories page's line comes after its first render, and only while it is still shown. `scripts/test_browser.py::App::test_the_visit_line_comes_after_the_first_render_only_while_the_repositories_page_is_shown`",
+       "tests": [
+        "scripts/test_browser.py::App::test_the_visit_line_comes_after_the_first_render_only_while_the_repositories_page_is_shown"
+       ],
+       "untested": false
+      },
+      {
+       "line": 128,
+       "text": "The line says nothing when no change was found, and stays for the page load, refilled each time the repositories page is shown. `scripts/test_browser.py::App::test_the_visit_line_says_nothing_without_a_change_and_is_refilled_for_the_page_load`",
+       "tests": [
+        "scripts/test_browser.py::App::test_the_visit_line_says_nothing_without_a_change_and_is_refilled_for_the_page_load"
+       ],
+       "untested": false
+      },
+      {
+       "line": 131,
+       "text": "Only once the line is shown, or on a first visit, is the version shown remembered, by its `generated_at`, in this browser's local storage, and never one older than what is remembered. `scripts/test_browser.py::App::test_a_first_visit_remembers_the_version_shown_and_never_one_older_than_what_is_remembered` `scripts/test_browser.py::App::test_the_visit_line_comes_after_the_first_render_only_while_the_repositories_page_is_shown`",
+       "tests": [
+        "scripts/test_browser.py::App::test_a_first_visit_remembers_the_version_shown_and_never_one_older_than_what_is_remembered",
+        "scripts/test_browser.py::App::test_the_visit_line_comes_after_the_first_render_only_while_the_repositories_page_is_shown"
+       ],
+       "untested": false
+      },
+      {
+       "line": 135,
+       "text": "Nothing is remembered for an index from `?index=` or a chosen file. `scripts/test_browser.py::App::test_nothing_is_remembered_for_an_index_from_the_index_parameter_or_a_chosen_file`",
+       "tests": [
+        "scripts/test_browser.py::App::test_nothing_is_remembered_for_an_index_from_the_index_parameter_or_a_chosen_file"
+       ],
+       "untested": false
+      },
+      {
+       "line": 137,
+       "text": "When GitHub's list answers but no longer reaches back to the remembered version, the version shown is remembered and no line appears. `scripts/test_browser.py::App::test_when_github_s_list_no_longer_reaches_the_version_remembered_the_shown_one_is_remembered_no_line`",
+       "tests": [
+        "scripts/test_browser.py::App::test_when_github_s_list_no_longer_reaches_the_version_remembered_the_shown_one_is_remembered_no_line"
+       ],
+       "untested": false
+      },
+      {
+       "line": 140,
+       "text": "The index is read from `?index=<url>`, else from the `history` branch, or from a file chosen in the page. `scripts/test_browser.py::App::test_the_index_is_read_from_the_index_parameter_else_from_the_history_branch_or_from_a_chosen_file`",
+       "tests": [
+        "scripts/test_browser.py::App::test_the_index_is_read_from_the_index_parameter_else_from_the_history_branch_or_from_a_chosen_file"
+       ],
+       "untested": false
       }
      ]
     },
@@ -45829,9 +45900,11 @@
       },
       {
        "line": 260,
-       "text": "An unknown `kind` in `sources.toml` stops the run before it starts (exit 2). `untested`",
-       "tests": [],
-       "untested": true
+       "text": "An unknown `kind` in `sources.toml` stops the run before it starts (exit 2). `scripts/test_collect.py::Main::test_an_unknown_kind_stops_the_run_before_it_starts`",
+       "tests": [
+        "scripts/test_collect.py::Main::test_an_unknown_kind_stops_the_run_before_it_starts"
+       ],
+       "untested": false
       }
      ]
     },
@@ -46545,21 +46618,33 @@
       },
       {
        "line": 151,
-       "text": "`check-live` exits 3 when it finds something; a GitHub error or a missing `GITHUB_TOKEN` is one line on stderr and exit 1. `untested`",
-       "tests": [],
-       "untested": true
+       "text": "`check-live` exits 3 when it finds something; a GitHub error or a missing `GITHUB_TOKEN` is one line on stderr and exit 1. `github-config/test/Cli.test.ts::the check-live command::exits 3 when it finds something` `github-config/test/Cli.test.ts::the check-live command::reports a GitHub error in one line on stderr and exits 1` `github-config/test/Cli.test.ts::the check-live command::reports a missing GITHUB_TOKEN in one line on stderr and exits 1, without asking GitHub`",
+       "tests": [
+        "github-config/test/Cli.test.ts::the check-live command::exits 3 when it finds something",
+        "github-config/test/Cli.test.ts::the check-live command::reports a GitHub error in one line on stderr and exits 1",
+        "github-config/test/Cli.test.ts::the check-live command::reports a missing GITHUB_TOKEN in one line on stderr and exits 1, without asking GitHub"
+       ],
+       "untested": false
       },
       {
-       "line": 153,
-       "text": "The live reader reads a 404 as absent and a 404 or 422 on private reporting as \"cannot say\". `untested`",
-       "tests": [],
-       "untested": true
+       "line": 156,
+       "text": "The live reader reads a 404 as absent and a 404 or 422 on private reporting as \"cannot say\". `github-config/test/GitHub.test.ts::the live reader::reads a 404 as no such repository, file or ruleset` `github-config/test/GitHub.test.ts::the live reader::fails on any other refusal rather than reading it as absent` `github-config/test/GitHub.test.ts::the live reader::reads a 404 or 422 on private reporting as cannot say`",
+       "tests": [
+        "github-config/test/GitHub.test.ts::the live reader::reads a 404 as no such repository, file or ruleset",
+        "github-config/test/GitHub.test.ts::the live reader::fails on any other refusal rather than reading it as absent",
+        "github-config/test/GitHub.test.ts::the live reader::reads a 404 or 422 on private reporting as cannot say"
+       ],
+       "untested": false
       },
       {
-       "line": 154,
-       "text": "The stack declares one repository and one ruleset per managed entry, with squash-only merge buttons, and never an archived repository. `untested`",
-       "tests": [],
-       "untested": true
+       "line": 160,
+       "text": "The stack declares one repository and one ruleset per managed entry, with squash-only merge buttons, and never an archived repository. `github-config/test/Stack.test.ts::the stack::declares one repository and one ruleset per managed repository` `github-config/test/Stack.test.ts::the stack::offers only the squash merge button on every repository` `github-config/test/Stack.test.ts::the stack::never declares an archived repository`",
+       "tests": [
+        "github-config/test/Stack.test.ts::the stack::declares one repository and one ruleset per managed repository",
+        "github-config/test/Stack.test.ts::the stack::offers only the squash merge button on every repository",
+        "github-config/test/Stack.test.ts::the stack::never declares an archived repository"
+       ],
+       "untested": false
       }
      ]
     },
@@ -46778,33 +46863,43 @@
       },
       {
        "line": 84,
-       "text": "The schema is a valid draft 2020-12 JSON Schema. `untested`",
-       "tests": [],
-       "untested": true
+       "text": "The schema is a valid draft 2020-12 JSON Schema. `scripts/test_validate.py::Schema::test_the_schema_is_a_valid_draft_2020_12_json_schema`",
+       "tests": [
+        "scripts/test_validate.py::Schema::test_the_schema_is_a_valid_draft_2020_12_json_schema"
+       ],
+       "untested": false
       },
       {
-       "line": 85,
-       "text": "Each file in `examples/invalid/` is rejected on its own: the identity rules, closedness, no `null`, the ranges and the scanner (ADR-0003). `untested`",
-       "tests": [],
-       "untested": true
-      },
-      {
-       "line": 87,
-       "text": "A lowercase `artifact`, a non-empty `packages`, a `name` on every package, no empty category in a package and no `gates` in one (ADR-0004). `untested`",
-       "tests": [],
-       "untested": true
+       "line": 86,
+       "text": "Each file in `examples/invalid/` is rejected on its own: the identity rules, closedness, no `null`, the ranges and the scanner (ADR-0003). `scripts/test_validate.py::Schema::test_each_invalid_example_is_rejected_on_its_own`",
+       "tests": [
+        "scripts/test_validate.py::Schema::test_each_invalid_example_is_rejected_on_its_own"
+       ],
+       "untested": false
       },
       {
        "line": 89,
-       "text": "`scorecard` needs `version` and a `score` from 0 to 10, a check scored `-1` is rejected, and a package cannot carry one (ADR-0005). `untested`",
-       "tests": [],
-       "untested": true
+       "text": "A lowercase `artifact`, a non-empty `packages`, a `name` on every package, no empty category in a package and no `gates` in one (ADR-0004). `scripts/test_validate.py::Schema::test_the_artifact_and_package_rules_reject_their_examples`",
+       "tests": [
+        "scripts/test_validate.py::Schema::test_the_artifact_and_package_rules_reject_their_examples"
+       ],
+       "untested": false
       },
       {
-       "line": 91,
-       "text": "`validate.sh` refuses to pass when `examples/valid/` or `examples/invalid/` is empty. `untested`",
-       "tests": [],
-       "untested": true
+       "line": 92,
+       "text": "`scorecard` needs `version` and a `score` from 0 to 10, a check scored `-1` is rejected, and a package cannot carry one (ADR-0005). `scripts/test_validate.py::Schema::test_the_scorecard_rules_reject_their_examples`",
+       "tests": [
+        "scripts/test_validate.py::Schema::test_the_scorecard_rules_reject_their_examples"
+       ],
+       "untested": false
+      },
+      {
+       "line": 95,
+       "text": "`validate.sh` refuses to pass when `examples/valid/` or `examples/invalid/` is empty. `scripts/test_validate.py::ValidateScript::test_validate_refuses_to_pass_when_either_examples_directory_is_empty`",
+       "tests": [
+        "scripts/test_validate.py::ValidateScript::test_validate_refuses_to_pass_when_either_examples_directory_is_empty"
+       ],
+       "untested": false
       }
      ]
     },
@@ -46892,12 +46987,14 @@
       },
       {
        "line": 110,
-       "text": "The Overview's date links to the measurement's CI run when it names one. `untested`",
-       "tests": [],
-       "untested": true
+       "text": "The Overview's date links to the measurement's CI run when it names one. `scripts/test_report.py::Report::test_the_overview_date_links_to_the_run_that_measured_it_when_it_names_one`",
+       "tests": [
+        "scripts/test_report.py::Report::test_the_overview_date_links_to_the_run_that_measured_it_when_it_names_one"
+       ],
+       "untested": false
       },
       {
-       "line": 114,
+       "line": 115,
        "text": "A source in `sources.toml` that has published nothing is flagged and gets an Overview row saying so. `scripts/test_report.py::Report::test_sources_that_published_nothing_are_flagged_and_listed`",
        "tests": [
         "scripts/test_report.py::Report::test_sources_that_published_nothing_are_flagged_and_listed"
@@ -46905,7 +47002,7 @@
        "untested": false
       },
       {
-       "line": 116,
+       "line": 117,
        "text": "Critical or high advisories at measurement are flagged with their scanner; none is not flagged. `scripts/test_report.py::Report::test_critical_or_high_advisories_are_flagged_with_their_scanner` `scripts/test_report.py::Report::test_no_advisories_is_not_flagged`",
        "tests": [
         "scripts/test_report.py::Report::test_critical_or_high_advisories_are_flagged_with_their_scanner",
@@ -46914,7 +47011,7 @@
        "untested": false
       },
       {
-       "line": 119,
+       "line": 120,
        "text": "A failed gate and failed tests are flagged. `scripts/test_report.py::Report::test_failed_gates_and_tests_are_flagged`",
        "tests": [
         "scripts/test_report.py::Report::test_failed_gates_and_tests_are_flagged"
@@ -46922,7 +47019,7 @@
        "untested": false
       },
       {
-       "line": 121,
+       "line": 122,
        "text": "A newest measurement more than 7 days old is flagged. `scripts/test_report.py::Report::test_a_measurement_older_than_a_week_is_flagged`",
        "tests": [
         "scripts/test_report.py::Report::test_a_measurement_older_than_a_week_is_flagged"
@@ -46930,7 +47027,7 @@
        "untested": false
       },
       {
-       "line": 123,
+       "line": 124,
        "text": "Secrets found are flagged once per repository with the tag, from its newest measurement that counted them; 0 or not counted is not flagged. `scripts/test_report.py::Report::test_secrets_found_are_flagged_once_per_repository_with_the_tag` `scripts/test_report.py::Report::test_one_secret_is_singular` `scripts/test_report.py::Report::test_no_secrets_or_none_counted_is_not_flagged` `scripts/test_report.py::Report::test_the_newest_count_stands_for_the_repository`",
        "tests": [
         "scripts/test_report.py::Report::test_secrets_found_are_flagged_once_per_repository_with_the_tag",
@@ -46941,7 +47038,7 @@
        "untested": false
       },
       {
-       "line": 129,
+       "line": 130,
        "text": "With nothing to flag the section says \"Nothing.\". `scripts/test_report.py::Report::test_nothing_to_flag_says_so`",
        "tests": [
         "scripts/test_report.py::Report::test_nothing_to_flag_says_so"
@@ -46949,7 +47046,7 @@
        "untested": false
       },
       {
-       "line": 134,
+       "line": 135,
        "text": "Each entry shows its tag, date, age and commits since with their basis; an age of one day is singular; package names with no path are shown beside the count. `scripts/test_report.py::Report::test_the_releases_table_shows_tag_date_age_and_the_commits_with_their_basis` `scripts/test_report.py::Report::test_an_age_of_one_day_is_singular` `scripts/test_report.py::Report::test_a_package_with_no_path_is_shown_beside_the_repository_count`",
        "tests": [
         "scripts/test_report.py::Report::test_the_releases_table_shows_tag_date_age_and_the_commits_with_their_basis",
@@ -46959,7 +47056,7 @@
        "untested": false
       },
       {
-       "line": 139,
+       "line": 140,
        "text": "\"No release\" and \"not collected yet\" are different rows, and neither is flagged. `scripts/test_report.py::Report::test_no_release_and_not_collected_yet_are_different_rows` `scripts/test_report.py::Report::test_no_release_and_not_collected_are_never_flagged`",
        "tests": [
         "scripts/test_report.py::Report::test_no_release_and_not_collected_yet_are_different_rows",
@@ -46968,7 +47065,7 @@
        "untested": false
       },
       {
-       "line": 142,
+       "line": 143,
        "text": "A latest release more than `release_overdue_days` whole days old is flagged (at 29 days with the default 28, not at 28 days 23 hours), per artifact or for the repository; `main` reads the setting from `sources.toml`. `scripts/test_report.py::Report::test_a_release_older_than_the_setting_is_flagged_at_29_days_and_not_at_28` `scripts/test_report.py::Report::test_the_overdue_setting_is_a_parameter` `scripts/test_report.py::Report::test_a_repository_with_only_repository_level_releases_is_still_flagged` `scripts/test_report.py::Report::test_a_pre_split_release_adds_nothing_and_finance_is_flagged_by_its_own_age_only` `scripts/test_report.py::Report::test_main_reads_the_overdue_setting_and_defaults_to_28`",
        "tests": [
         "scripts/test_report.py::Report::test_a_release_older_than_the_setting_is_flagged_at_29_days_and_not_at_28",
@@ -46980,7 +47077,7 @@
        "untested": false
       },
       {
-       "line": 149,
+       "line": 150,
        "text": "Each release in `missing_metrics` is flagged and all are listed in one row; a source with only those is not also \"no release\". `scripts/test_report.py::Report::test_a_release_without_metrics_json_is_flagged_and_listed_in_one_row` `scripts/test_report.py::Report::test_a_source_with_only_missing_releases_is_not_also_no_release`",
        "tests": [
         "scripts/test_report.py::Report::test_a_release_without_metrics_json_is_flagged_and_listed_in_one_row",
@@ -46989,7 +47086,7 @@
        "untested": false
       },
       {
-       "line": 153,
+       "line": 154,
        "text": "A status checked more than a day ago says so in every row of its source, the missing row included. `scripts/test_report.py::Report::test_a_status_checked_more_than_a_day_ago_says_so_in_every_row_of_its_source` `scripts/test_report.py::Report::test_the_missing_row_says_when_the_status_is_frozen`",
        "tests": [
         "scripts/test_report.py::Report::test_a_status_checked_more_than_a_day_ago_says_so_in_every_row_of_its_source",
@@ -46998,7 +47095,7 @@
        "untested": false
       },
       {
-       "line": 156,
+       "line": 157,
        "text": "`releases.json` is not a measurement for the trends. `scripts/test_report.py::Report::test_releases_json_is_not_a_measurement_for_the_trends`",
        "tests": [
         "scripts/test_report.py::Report::test_releases_json_is_not_a_measurement_for_the_trends"
@@ -47006,7 +47103,7 @@
        "untested": false
       },
       {
-       "line": 161,
+       "line": 162,
        "text": "Over the window: the releases, the median lead time over all their commits, and fix releases among the settled ones; a window that started before the first counted release reads \"since\" that date. `scripts/test_report.py::Performance::test_figures_over_the_window_with_a_median_lead_time_and_fix_releases`",
        "tests": [
         "scripts/test_report.py::Performance::test_figures_over_the_window_with_a_median_lead_time_and_fix_releases"
@@ -47014,7 +47111,7 @@
        "untested": false
       },
       {
-       "line": 164,
+       "line": 165,
        "text": "Releases before the window are left out, a full window is named \"last N days\", and a lead time of 48 hours or more reads in days. `scripts/test_report.py::Performance::test_releases_before_the_window_are_left_out_and_a_full_window_is_named`",
        "tests": [
         "scripts/test_report.py::Performance::test_releases_before_the_window_are_left_out_and_a_full_window_is_named"
@@ -47022,7 +47119,7 @@
        "untested": false
       },
       {
-       "line": 167,
+       "line": 168,
        "text": "A release younger than the fix window without a next one is not settled; one release has no lead time. `scripts/test_report.py::Performance::test_a_release_younger_than_the_fix_window_without_a_next_one_is_not_settled`",
        "tests": [
         "scripts/test_report.py::Performance::test_a_release_younger_than_the_fix_window_without_a_next_one_is_not_settled"
@@ -47030,7 +47127,7 @@
        "untested": false
       },
       {
-       "line": 169,
+       "line": 170,
        "text": "`dora_window_days` and `fix_release_days` change the window and the fix releases. `scripts/test_report.py::Performance::test_the_settings_change_the_window_and_the_fix_releases`",
        "tests": [
         "scripts/test_report.py::Performance::test_the_settings_change_the_window_and_the_fix_releases"
@@ -47038,7 +47135,7 @@
        "untested": false
       },
       {
-       "line": 171,
+       "line": 172,
        "text": "Each artifact has its own row with its Lighthouse score, _not measured_ without one. `scripts/test_report.py::Performance::test_each_artifact_has_its_own_row_with_its_lighthouse_score`",
        "tests": [
         "scripts/test_report.py::Performance::test_each_artifact_has_its_own_row_with_its_lighthouse_score"
@@ -47046,7 +47143,7 @@
        "untested": false
       },
       {
-       "line": 173,
+       "line": 174,
        "text": "A `deliveries.json` checked more than a day ago is marked. `scripts/test_report.py::Performance::test_a_file_the_collector_has_not_refreshed_is_marked`",
        "tests": [
         "scripts/test_report.py::Performance::test_a_file_the_collector_has_not_refreshed_is_marked"
@@ -47054,7 +47151,7 @@
        "untested": false
       },
       {
-       "line": 175,
+       "line": 176,
        "text": "Without any history the section says so, and nothing in it is flagged. `scripts/test_report.py::Performance::test_without_any_history_the_section_says_so_and_nothing_is_flagged`",
        "tests": [
         "scripts/test_report.py::Performance::test_without_any_history_the_section_says_so_and_nothing_is_flagged"
@@ -47062,13 +47159,15 @@
        "untested": false
       },
       {
-       "line": 177,
-       "text": "`main` reads `dora_window_days` and `fix_release_days` from `sources.toml`. `untested`",
-       "tests": [],
-       "untested": true
+       "line": 178,
+       "text": "`main` reads `dora_window_days` and `fix_release_days` from `sources.toml`. `scripts/test_report.py::Report::test_main_reads_the_delivery_window_and_the_fix_release_days_from_sources_toml`",
+       "tests": [
+        "scripts/test_report.py::Report::test_main_reads_the_delivery_window_and_the_fix_release_days_from_sources_toml"
+       ],
+       "untested": false
       },
       {
-       "line": 181,
+       "line": 183,
        "text": "Without any result the section says so, and the cell is _not measured_. `scripts/test_report.py::Report::test_without_results_the_section_says_so_and_the_cell_is_not_measured`",
        "tests": [
         "scripts/test_report.py::Report::test_without_results_the_section_says_so_and_the_cell_is_not_measured"
@@ -47076,7 +47175,7 @@
        "untested": false
       },
       {
-       "line": 183,
+       "line": 185,
        "text": "Checks are compared side by side, an undecided one is \"\u2014\", and the overall scores are said not to be a ranking. `scripts/test_report.py::Report::test_checks_are_compared_side_by_side_and_an_undecided_one_is_a_dash`",
        "tests": [
         "scripts/test_report.py::Report::test_checks_are_compared_side_by_side_and_an_undecided_one_is_a_dash"
@@ -47084,7 +47183,7 @@
        "untested": false
       },
       {
-       "line": 185,
+       "line": 187,
        "text": "Checks that reward a second reviewer are marked not actionable. `scripts/test_report.py::Report::test_checks_that_need_a_second_reviewer_are_marked_not_actionable`",
        "tests": [
         "scripts/test_report.py::Report::test_checks_that_need_a_second_reviewer_are_marked_not_actionable"
@@ -47092,7 +47191,7 @@
        "untested": false
       },
       {
-       "line": 187,
+       "line": 189,
        "text": "The Overview and the section show the overall score with its version, and the section how many checks were decided. `scripts/test_report.py::Report::test_the_overview_and_the_section_show_the_overall_score_and_version`",
        "tests": [
         "scripts/test_report.py::Report::test_the_overview_and_the_section_show_the_overall_score_and_version"
@@ -47100,7 +47199,7 @@
        "untested": false
       },
       {
-       "line": 189,
+       "line": 191,
        "text": "A Scorecard version change between a repository's last two results is noted; the same version is not. `scripts/test_report.py::Report::test_a_version_change_between_the_last_two_results_is_noted` `scripts/test_report.py::Report::test_the_same_version_is_not_noted`",
        "tests": [
         "scripts/test_report.py::Report::test_a_version_change_between_the_last_two_results_is_noted",
@@ -47109,7 +47208,7 @@
        "untested": false
       },
       {
-       "line": 195,
+       "line": 197,
        "text": "A chart needs two measurements with coverage; with one the repository is named, with none the section says so. `scripts/test_report.py::Report::test_a_trend_needs_two_measurements_with_coverage` `scripts/test_report.py::Report::test_artifacts_are_shown_separately`",
        "tests": [
         "scripts/test_report.py::Report::test_a_trend_needs_two_measurements_with_coverage",
@@ -47118,7 +47217,7 @@
        "untested": false
       },
       {
-       "line": 198,
+       "line": 200,
        "text": "Coverage is drawn in time order, on an axis from 2 below the lowest to 1 above the highest value, rounded outwards. `scripts/test_report.py::Report::test_a_trend_shows_coverage_in_time_order`",
        "tests": [
         "scripts/test_report.py::Report::test_a_trend_shows_coverage_in_time_order"
@@ -47126,7 +47225,7 @@
        "untested": false
       },
       {
-       "line": 200,
+       "line": 202,
        "text": "Two measurements on one day are labelled with their UTC time. `scripts/test_report.py::Report::test_two_measurements_on_one_day_get_their_time`",
        "tests": [
         "scripts/test_report.py::Report::test_two_measurements_on_one_day_get_their_time"
@@ -47134,10 +47233,12 @@
        "untested": false
       },
       {
-       "line": 202,
-       "text": "A chart shows only the newest 30 measurements with coverage. `untested`",
-       "tests": [],
-       "untested": true
+       "line": 204,
+       "text": "A chart shows only the newest 30 measurements with coverage. `scripts/test_report.py::Report::test_a_chart_shows_only_the_newest_30_measurements_with_coverage`",
+       "tests": [
+        "scripts/test_report.py::Report::test_a_chart_shows_only_the_newest_30_measurements_with_coverage"
+       ],
+       "untested": false
       }
      ]
     },
@@ -47319,15 +47420,19 @@
       },
       {
        "line": 88,
-       "text": "`unittest_json` exits 1 when the suite fails, after writing its file, and 2 on bad usage. `untested`",
-       "tests": [],
-       "untested": true
+       "text": "`unittest_json` exits 1 when the suite fails, after writing its file, and 2 on bad usage. `scripts/test_self_metrics.py::UnittestJson::test_exits_1_when_the_suite_fails_after_writing_its_file_and_2_on_bad_usage`",
+       "tests": [
+        "scripts/test_self_metrics.py::UnittestJson::test_exits_1_when_the_suite_fails_after_writing_its_file_and_2_on_bad_usage"
+       ],
+       "untested": false
       },
       {
-       "line": 89,
-       "text": "`metrics.yml` writes the file whatever the outcomes of its three steps marked continue-on-error, checks it against the schema, and uploads it only on a push. `untested`",
-       "tests": [],
-       "untested": true
+       "line": 90,
+       "text": "`metrics.yml` writes the file whatever the outcomes of its three steps marked continue-on-error, checks it against the schema, and uploads it only on a push. `scripts/test_self_metrics.py::Workflow::test_metrics_yml_writes_the_file_whatever_its_steps_did_checks_it_and_uploads_it_only_on_a_push`",
+       "tests": [
+        "scripts/test_self_metrics.py::Workflow::test_metrics_yml_writes_the_file_whatever_its_steps_did_checks_it_and_uploads_it_only_on_a_push"
+       ],
+       "untested": false
       }
      ]
     }
@@ -47553,11 +47658,11 @@
     "features_without_spec": 0,
     "features_first_cut": 0,
     "specs": 12,
-    "statements": 260,
-    "statements_citing_tests": 243,
-    "statements_untested": 17,
-    "tests": 370,
-    "tests_cited": 367,
+    "statements": 268,
+    "statements_citing_tests": 268,
+    "statements_untested": 0,
+    "tests": 401,
+    "tests_cited": 398,
     "tests_uncited": 3,
     "adrs": 25,
     "adrs_by_status": {
@@ -47569,7 +47674,7 @@
    }
   },
   "jan-ru/.github": {
-   "checked_at": "2026-12-10T06:18:15Z",
+   "checked_at": "2026-12-10T06:51:59Z",
    "branch": "main",
    "commit": "c00ed5bc5a1619ebbad940d6d57ee17217e7739c",
    "registry": true,
@@ -48014,7 +48119,7 @@
    }
   },
   "jan-ru/a-bos-effect": {
-   "checked_at": "2026-12-10T06:18:15Z",
+   "checked_at": "2026-12-10T06:51:59Z",
    "branch": "main",
    "commit": "ed27208f2a245f2b1ce40898a607104b57ad4ed2",
    "registry": false,

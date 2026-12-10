@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-10T06:17:31Z",
+  "generated_at": "2026-12-10T06:51:29Z",
   "repos": {
     "jan-ru/cap-tools": {
-      "checked_at": "2026-12-10T06:17:31Z",
+      "checked_at": "2026-12-10T06:51:29Z",
       "edges": [
         {
           "source": "jan-ru/cap-tools",
@@ -21,7 +21,7 @@
       ]
     },
     "jan-ru/finance-tools": {
-      "checked_at": "2026-12-10T06:17:31Z",
+      "checked_at": "2026-12-10T06:51:29Z",
       "edges": [
         {
           "source": "jan-ru/finance-tools",
@@ -54,7 +54,7 @@
       ]
     },
     "jan-ru/my-svelte-app": {
-      "checked_at": "2026-12-10T06:17:31Z",
+      "checked_at": "2026-12-10T06:51:29Z",
       "edges": [
         {
           "source": "jan-ru/my-svelte-app",
@@ -80,7 +80,7 @@
       ]
     },
     "jan-ru/businessglossary": {
-      "checked_at": "2026-12-10T06:17:31Z",
+      "checked_at": "2026-12-10T06:51:29Z",
       "edges": [
         {
           "source": "jan-ru/businessglossary",
@@ -99,15 +99,15 @@
       ]
     },
     "jan-ru/control-tower": {
-      "checked_at": "2026-12-10T06:17:31Z",
+      "checked_at": "2026-12-10T06:51:29Z",
       "edges": []
     },
     "jan-ru/.github": {
-      "checked_at": "2026-12-10T06:17:31Z",
+      "checked_at": "2026-12-10T06:51:29Z",
       "edges": []
     },
     "jan-ru/a-bos-effect": {
-      "checked_at": "2026-12-10T06:17:31Z",
+      "checked_at": "2026-12-10T06:51:29Z",
       "edges": []
     }
   },

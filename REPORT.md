@@ -1,20 +1,20 @@
 # System health
 
-Generated 2026-12-10 06:18 UTC · 5 of 7 sources reporting · format [v1](https://github.com/jan-ru/control-tower/blob/main/schema/metrics.v1.schema.json)
+Generated 2026-12-10 06:52 UTC · 5 of 7 sources reporting · format [v1](https://github.com/jan-ru/control-tower/blob/main/schema/metrics.v1.schema.json)
 
-Collected 2026-12-10 06:17:04 UTC in 27.2 s ([run](https://github.com/jan-ru/control-tower/actions/runs/48486085405))
+Collected 2026-12-10 06:51:11 UTC in 17.2 s ([run](https://github.com/jan-ru/control-tower/actions/runs/48490701996))
 
 <details><summary>Collection time per source</summary>
 
 | Source | Metrics | Releases and advisories | Total |
 |---|---|---|---|
-| cap-tools | 1.6 s | 2.6 s | 4.1 s |
-| finance-tools | 1.9 s | 21.5 s | 23.4 s |
-| my-svelte-app | 1.6 s | 2.4 s | 4.0 s |
-| businessglossary | 1.6 s | 1.8 s | 3.4 s |
-| control-tower | 1.7 s | 0.5 s | 2.1 s |
-| .github | 0.9 s | 0.5 s | 1.4 s |
-| a-bos-effect | 1.0 s | 0.4 s | 1.4 s |
+| cap-tools | 1.3 s | 1.9 s | 3.2 s |
+| finance-tools | 1.4 s | 12.4 s | 13.8 s |
+| my-svelte-app | 1.2 s | 1.9 s | 3.1 s |
+| businessglossary | 1.2 s | 1.2 s | 2.4 s |
+| control-tower | 1.2 s | 0.4 s | 1.6 s |
+| .github | 0.8 s | 0.5 s | 1.3 s |
+| a-bos-effect | 0.8 s | 0.4 s | 1.1 s |
 
 </details>
 
@@ -30,7 +30,7 @@ Collected 2026-12-10 06:17:04 UTC in 27.2 s ([run](https://github.com/jan-ru/con
 |---|---|---|---|---|---|---|---|
 | **businessglossary** | [2026-12-07](https://github.com/jan-ru/businessglossary/actions/runs/47857036199) · `d49de6d` | ✅ 4 of 4 passed | 95.2 % | ✅ 92 passed, 0 failed | ✅ 0 critical, 0 high <sub>osv · v0.1.3</sub> | 5.4 <sub>v5.7.0</sub> | _not measured_ |
 | **cap-tools** | [2026-12-09](https://github.com/jan-ru/cap-tools/actions/runs/48244943481) · `f633bee` | ✅ 12 of 12 passed | _not measured_ | ✅ 1,023 passed, 0 failed, 27 skipped | 🟠 0 critical, 1 high, 1 not affected <sub>osv · 2026.12.08</sub> | 5.4 <sub>v5.7.0</sub> | _not measured_ |
-| **control-tower** | [2026-12-09](https://github.com/jan-ru/control-tower/actions/runs/48400470246) · `1c0d11f` | ✅ 3 of 3 passed | _not measured_ | ✅ 370 passed, 0 failed | ✅ 0 critical, 0 high <sub>pnpm-audit</sub> | _not measured_ | _not measured_ |
+| **control-tower** | [2026-12-10](https://github.com/jan-ru/control-tower/actions/runs/48488798759) · `96e7205` | ✅ 3 of 3 passed | _not measured_ | ✅ 401 passed, 0 failed | ✅ 0 critical, 0 high <sub>pnpm-audit</sub> | _not measured_ | _not measured_ |
 | **finance-tools · education** | [2026-12-06](https://github.com/jan-ru/finance-tools/actions/runs/47694009838) · `874a411` | ✅ 1 of 1 passed | 96.3 % | ✅ 8,363 passed, 0 failed, 1 skipped | ✅ 0 critical, 0 high <sub>osv · edu-2026.12.06</sub> | 5.5 <sub>v5.7.0</sub> | _not measured_ |
 | **finance-tools · finance** | [2026-12-06](https://github.com/jan-ru/finance-tools/actions/runs/47691515713) · `5ee1974` | ✅ 1 of 1 passed | 92.9 % | ✅ 17,422 passed, 0 failed, 28 skipped | 🟠 0 critical, 3 high <sub>osv · 2026.12.06</sub> | 5.5 <sub>v5.7.0</sub> | _not measured_ |
 | **my-svelte-app** | [2026-12-09](https://github.com/jan-ru/my-svelte-app/actions/runs/48262367566) · `a19d505` | ✅ 1 of 1 passed | 99.4 % | ✅ 1,632 passed, 0 failed | ✅ 0 critical, 0 high <sub>osv · 2026.12.09</sub> | 6.8 <sub>v5.7.0</sub> | 0.97 |
@@ -93,7 +93,7 @@ flowchart LR
 
 | Repository | Release | Published | Age | Commits since |
 |---|---|---|---|---|
-| cap-tools | [2026.12.08](https://github.com/jan-ru/cap-tools/releases/tag/2026.12.08) | 2026-12-09 | 0 days | 6 <sub>whole repository</sub> |
+| cap-tools | [2026.12.08](https://github.com/jan-ru/cap-tools/releases/tag/2026.12.08) | 2026-12-09 | 1 day | 6 <sub>whole repository</sub> |
 | finance-tools · education | [edu-2026.12.06](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.12.06) | 2026-12-06 | 3 days | 4 <sub>in its packages</sub> |
 | finance-tools · finance | [2026.12.06](https://github.com/jan-ru/finance-tools/releases/tag/2026.12.06) | 2026-12-06 | 3 days | 12 <sub>in its packages</sub> |
 | my-svelte-app | [2026.12.09](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.12.09) | 2026-12-09 | 0 days | 3 <sub>whole repository</sub> |
@@ -232,12 +232,12 @@ flowchart LR
 
 ## control-tower
 
-`refs/heads/main` at `1c0d11f`, measured 2026-12-09 20:41 UTC
+`refs/heads/main` at `96e7205`, measured 2026-12-10 06:37 UTC
 
 | | |
 |---|---|
 | Coverage | _not measured_ |
-| Tests | ✅ 370 passed, 0 failed |
+| Tests | ✅ 401 passed, 0 failed |
 | Type errors | _not measured_ |
 | Lint errors | _not measured_ |
 | Advisories | 0 critical · 0 high · 0 medium · 0 low <sub>pnpm-audit</sub> |
@@ -255,8 +255,8 @@ flowchart LR
 
 | Package | Coverage | Tests | Advisories | Extra |
 |---|---|---|---|---|
-| scripts | 95.7 % | ✅ 322 passed, 0 failed | _not measured_ |  |
-| github-config | _not measured_ | ✅ 48 passed, 0 failed | ✅ 0 critical, 0 high <sub>pnpm-audit</sub> |  |
+| scripts | 95.9 % | ✅ 344 passed, 0 failed | _not measured_ |  |
+| github-config | _not measured_ | ✅ 57 passed, 0 failed | ✅ 0 critical, 0 high <sub>pnpm-audit</sub> |  |
 
 ## finance-tools · education
 
