@@ -24,7 +24,7 @@ package; the Python next to it does not use it.
 ## Commands
 
 ```sh
-corepack enable          # once: runs the pnpm that package.json pins
+corepack enable          # once: runs the pnpm that package.json pins (else prefix each line with `corepack`)
 pnpm install
 pnpm check               # type-check (with Effect's diagnostics) and tests; what CI runs, offline
 
@@ -34,8 +34,10 @@ pnpm matrix              # read-only: repositories × settings, live, marking wh
                          #   the last column, shown and not managed, names the rulesets on each default branch
 pnpm matrix --config     # the same table from Repos.ts alone; reads nothing
 pnpm plan                # alchemy plan --adopt
-pnpm deploy              # alchemy deploy --adopt: asks before it changes anything
+pnpm run deploy          # alchemy deploy --adopt: asks before it changes anything
 ```
+
+`deploy` needs `run`: `pnpm deploy` is pnpm's own command (it copies a workspace package), not this script.
 
 `check-live`, `matrix`, `plan` and `deploy` need a token in `GITHUB_TOKEN` (or, for Alchemy, the `gh` CLI's login). A
 fine-grained token on the managed repositories with **Administration: read and write**, **Contents: read** and
@@ -46,7 +48,7 @@ in a `.env` file, which git ignores. Never commit it.
 
 1. Edit the repository's entry in `src/Repos.ts`, in a pull request here.
 2. `pnpm check-live` names each setting a deploy would change, as `name: live → declared`.
-3. After the merge, `pnpm deploy` on your machine.
+3. After the merge, `pnpm run deploy` on your machine.
 
 A required check is declared with its repository in `Repos.ts` (`requiredChecks`). Renaming a required CI job: deploy the new name first, then merge the rename right away (ADR-0020).
 
@@ -59,13 +61,13 @@ instead; it never creates a second one. So check first:
 1. `pnpm check-live`. On 2026-12-05 it found no settings difference, so the first deploy sends the settings the
    repositories already have. It did find two policy findings: finance-tools' `SECURITY.md` offers **Report a
    vulnerability** although the repository is private, and control-tower has no `SECURITY.md` yet (#27 adds one).
-2. `pnpm deploy`. It asks for confirmation before it changes anything.
+2. `pnpm run deploy`. It asks for confirmation before it changes anything.
 3. `pnpm plan` again: it should now show no changes.
 
 ## State
 
 Alchemy keeps what it manages in `.alchemy/`, on the machine that deploys, and git ignores it. Losing it costs
-nothing: the next `pnpm deploy` (which passes `--adopt`) takes the repositories over again. Removing a repository
+nothing: the next `pnpm run deploy` (which passes `--adopt`) takes the repositories over again. Removing a repository
 from `Repos.ts` stops managing it; it never deletes it, because `GitHub.Repository` retains what it removes.
 
 ## Versions

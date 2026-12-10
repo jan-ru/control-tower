@@ -44,7 +44,7 @@ default branch, and how a vulnerability is reported.
 | `pnpm generate [--out DIR]` | no | writes the generated files under `DIR/<repo>/` (default `out`) |
 | `pnpm check-live` | yes, read-only | each setting a deploy would change, ruleset differences, policy findings and generated files that drifted; exit 3 if any, 1 on an error |
 | `pnpm matrix [--config]` | yes, unless `--config` | repositories × settings, a `*` on each value a deploy would change |
-| `pnpm plan`, `pnpm deploy` | yes | `alchemy plan --adopt`, `alchemy deploy --adopt` (asks first) |
+| `pnpm plan`, `pnpm run deploy` | yes | `alchemy plan --adopt`, `alchemy deploy --adopt` (asks first) |
 
 The reader takes `GITHUB_TOKEN` as a redacted value. A 404 is "no such repository" or "no such file"; a 404 or 422
 on private reporting is "cannot say" (a private repository).
