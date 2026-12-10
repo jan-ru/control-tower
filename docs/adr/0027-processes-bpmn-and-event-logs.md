@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-10
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0027: Business processes are a hierarchy, drawn in BPMN, automated by features and observed in an event log
 
 - **Proposed:** 2026-12-10, with [ADR-0026](0026-views-over-features.md), whose "Not decided here" names processes.
+- **Accepted:** 2026-12-10, by the maintainer.
 - **Component:** the feature registry, the index, the browser and the ArchiMate export of ADR-0026; specs to follow
   with the implementation
 - **Related:** [ADR-0026](0026-views-over-features.md) (views over features; this adds the `process` viewpoint),

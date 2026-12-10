@@ -31,5 +31,5 @@ lists every ADR with the same status as its file.
 | ADR-0023 | `ct` and the browser show what changed between two versions of the index, by meaning | Accepted | [0023-changes-between-two-indexes.md](0023-changes-between-two-indexes.md) |
 | ADR-0024 | A feature may be marked a first cut, which has no spec by design and is not a gap | Accepted | [0024-first-cut-features.md](0024-first-cut-features.md) |
 | ADR-0025 | Python for CI and the command line; JavaScript only in the browser, TypeScript only in github-config | Accepted | [0025-python-for-ci-and-cli-typescript-for-browser-and-github.md](0025-python-for-ci-and-cli-typescript-for-browser-and-github.md) |
-| ADR-0026 | Architecture, domain, value and planning are views over the same features, each kept where it is maintained, and drawn together in ArchiMate | Proposed | [0026-views-over-features.md](0026-views-over-features.md) |
-| ADR-0027 | Business processes are a hierarchy, drawn in BPMN, automated by features and observed in an event log | Proposed | [0027-processes-bpmn-and-event-logs.md](0027-processes-bpmn-and-event-logs.md) |
+| ADR-0026 | Architecture, domain, value and planning are views over the same features, each kept where it is maintained, and drawn together in ArchiMate | Accepted | [0026-views-over-features.md](0026-views-over-features.md) |
+| ADR-0027 | Business processes are a hierarchy, drawn in BPMN, automated by features and observed in an event log | Accepted | [0027-processes-bpmn-and-event-logs.md](0027-processes-bpmn-and-event-logs.md) |

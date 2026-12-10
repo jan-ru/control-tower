@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-10
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
@@ -7,6 +7,7 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 
 - **Proposed:** 2026-12-10, after the question "what is the unit of work above a feature?" had four answers, one per
   way of looking at the system.
+- **Accepted:** 2026-12-10, by the maintainer.
 - **Component:** the feature registry ([`scripts/features.py`](../../scripts/features.py)), the index
   ([`scripts/index.py`](../../scripts/index.py)), `ct` and the browser; specs to follow with the implementation
 - **Related:** [ADR-0016](0016-feature-registry.md) (features own files; this adds views over them),
