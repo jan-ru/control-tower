@@ -1,6 +1,6 @@
 {
  "version": 2,
- "generated_at": "2026-12-10T18:58:51Z",
+ "generated_at": "2026-12-11T06:51:57Z",
  "metrics": {
   "features": 109,
   "features_with_spec": 64,
@@ -24,7 +24,7 @@
  },
  "repos": {
   "jan-ru/cap-tools": {
-   "checked_at": "2026-12-10T18:58:51Z",
+   "checked_at": "2026-12-11T06:51:57Z",
    "branch": "main",
    "commit": "93b6b41c47693e4c4e42f96cd84b69834d85cee9",
    "private": true,
@@ -8713,7 +8713,7 @@
    }
   },
   "jan-ru/finance-tools": {
-   "checked_at": "2026-12-10T18:58:51Z",
+   "checked_at": "2026-12-11T06:51:57Z",
    "branch": "main",
    "commit": "d3b56059e965e022ec3a49824572659abb28ce28",
    "private": true,
@@ -37773,7 +37773,7 @@
    }
   },
   "jan-ru/my-svelte-app": {
-   "checked_at": "2026-12-10T18:58:51Z",
+   "checked_at": "2026-12-11T06:51:57Z",
    "branch": "main",
    "commit": "ee40cdde7dd7186ff799e620e2e682825cf4fd7a",
    "private": false,
@@ -44264,7 +44264,7 @@
    }
   },
   "jan-ru/businessglossary": {
-   "checked_at": "2026-12-10T18:58:51Z",
+   "checked_at": "2026-12-11T06:51:57Z",
    "branch": "main",
    "commit": "1434ff179979ce11a448337edbd54803a3f30a70",
    "private": false,
@@ -45184,7 +45184,7 @@
    }
   },
   "jan-ru/control-tower": {
-   "checked_at": "2026-12-10T18:58:51Z",
+   "checked_at": "2026-12-11T06:51:57Z",
    "branch": "main",
    "commit": "e427cb50ddbd8bf13b2deda92fc5df8dc051e7f6",
    "private": false,
@@ -48360,7 +48360,7 @@
    }
   },
   "jan-ru/.github": {
-   "checked_at": "2026-12-10T18:58:51Z",
+   "checked_at": "2026-12-11T06:51:57Z",
    "branch": "main",
    "commit": "ccc472f8defcbd2d2c81b126529dea15da7f5317",
    "private": false,
@@ -48839,7 +48839,7 @@
    }
   },
   "jan-ru/a-bos-effect": {
-   "checked_at": "2026-12-10T18:58:51Z",
+   "checked_at": "2026-12-11T06:51:57Z",
    "branch": "main",
    "commit": "ed27208f2a245f2b1ce40898a607104b57ad4ed2",
    "private": false,
@@ -49355,7 +49355,7 @@
    }
   },
   "jan-ru/infra": {
-   "checked_at": "2026-12-10T18:58:51Z",
+   "checked_at": "2026-12-11T06:51:57Z",
    "branch": "main",
    "commit": "23229c5db258a269e9763e301b163232f3f970f3",
    "private": true,

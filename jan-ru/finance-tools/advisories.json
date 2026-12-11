@@ -1,6 +1,6 @@
 {
   "repo": "jan-ru/finance-tools",
-  "checked_at": "2026-12-10T18:57:56Z",
+  "checked_at": "2026-12-11T06:51:05Z",
   "source": "osv",
   "releases": [
     {
@@ -29,7 +29,7 @@
         "high": 3,
         "medium": 1,
         "low": 0,
-        "unscored": 3,
+        "unscored": 6,
         "not_affected": 0
       },
       "ignored_analyses": 0,
@@ -109,6 +109,42 @@
           "score": null,
           "published": "2026-02-11T21:30:39Z",
           "unscored": "cvss_v4_only"
+        },
+        {
+          "id": "PYSEC-2026-4403",
+          "aliases": [
+            "CVE-2026-111182",
+            "GHSA-8w9h-qcf8-jg86"
+          ],
+          "purl": "pkg:pypi/orjson@3.11.9",
+          "severity": "unscored",
+          "score": null,
+          "published": "2026-12-10T12:00:01.002Z",
+          "unscored": "no_cvss"
+        },
+        {
+          "id": "PYSEC-2026-4405",
+          "aliases": [
+            "CVE-2026-111189",
+            "GHSA-xx49-6mph-j9xm"
+          ],
+          "purl": "pkg:pypi/orjson@3.11.9",
+          "severity": "unscored",
+          "score": null,
+          "published": "2026-12-10T12:00:02.881Z",
+          "unscored": "no_cvss"
+        },
+        {
+          "id": "PYSEC-2026-4406",
+          "aliases": [
+            "CVE-2026-120506",
+            "GHSA-x24x-6cph-g679"
+          ],
+          "purl": "pkg:pypi/orjson@3.11.9",
+          "severity": "unscored",
+          "score": null,
+          "published": "2026-12-08T17:17:03.635Z",
+          "unscored": "no_cvss"
         }
       ]
     }
