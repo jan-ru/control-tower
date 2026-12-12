@@ -1,11 +1,12 @@
 # Procedure: incident
 
-- **Status:** Draft, version 0.2, 2026-12-12
-- **ITIL 4 practice:** incident management and information security management
+- **Status:** Draft, version 0.3, 2026-12-12
+- **ITIL 4 practice:** incident management, information security management and service level management
   ([ADR-0031](../adr/0031-itil-4-is-the-reference-for-the-practices.md))
 - **Carries out:** [Information Protection Policy](../policies/information-protection.md), §9;
   [System Control Policy](../policies/system-control.md), §6; delegation D-2 in the
-  [Delegation schedule](../policies/delegations.md)
+  [Delegation schedule](../policies/delegations.md); [Service Level Policy](../policies/service-level.md), §5
+  (Restored, Acknowledged)
 
 An incident is one of these:
 - **a Secret has left its store**: a key or token in a commit, a log line, a conversation or any other place it may
@@ -33,6 +34,8 @@ Containment changes nothing else: no code, no merge, no new release.
 - Tell the owner at once what happened and what was done.
 - Open an issue in the affected repository, titled `Incident: <what, in general terms>`, labelled `incident`. It says
   what happened, when, what was contained and how. It **never repeats the Secret or the Confidential content**.
+- When the incident affects a client's work, tell the client on the same working day, and record on the issue when
+  that was done, without naming the client ([Service Level Policy](../policies/service-level.md), §5).
 
 ## 3. Assess (the owner)
 
