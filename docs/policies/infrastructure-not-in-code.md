@@ -1,6 +1,6 @@
 # Infrastructure not yet in code
 
-- **Status:** Draft, version 0.4, 2026-12-09
+- **Status:** Draft, version 0.5, 2026-12-12
 - **Governed by:** [System Control Policy](system-control.md), §3 (Complete)
 
 Infrastructure that is still set by hand rather than declared in Alchemy code. This list only shrinks: a resource
@@ -26,6 +26,8 @@ are a-bos-effect's Worker, D1 database and Access application and policy (its `a
 | Google OAuth client for Sign in with Google | my-svelte-app | Google Cloud console |
 | Cloudflare Zero Trust organisation, set up once per account before Access works | a-bos-effect | Cloudflare dashboard |
 | Actions secrets that `deploy.yml` reads (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `ABOS_ALLOWED_EMAIL`): not set today, so the stack is deployed from the owner's machine | a-bos-effect | GitHub settings |
+| Storage Box in Hetzner project data-backup, and the sub-account that writes the off-site backup (missed until #109; no Alchemy resource exists for it) | none | Hetzner Console |
+| Server in Hetzner project dbt (missed until #109; moving into code, #110) | none | Hetzner Console |
 
 Note: cap-tools' `publish-docs.yml` reads `vars.CLOUDFLARE_PAGES_PROJECT` and Cloudflare credentials, but the
 repository has no such variable, and its one secret has a name that is not a variable name. That entry needs the
