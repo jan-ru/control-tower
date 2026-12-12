@@ -57,6 +57,7 @@ The collector and the history follow [ADR-0002](docs/adr/0002-pull-metrics-do-no
 | [`browser/`](browser/index.html) | The index in a static page: the views of `ct`, ported to JavaScript and tested against it, with links and red on what is missing; open `browser/index.html` from a checkout ([ADR-0021](docs/adr/0021-static-browser.md)); [spec](docs/specs/browser.md) |
 | [`docs/adr/`](docs/adr/README.md) | The design decisions |
 | [`docs/governance.md`](docs/governance.md) | How the vision, the policies and the procedures fit together, as a map |
+| [`docs/services.md`](docs/services.md) | Where the system runs: which service does which job, as a map |
 | [`github-config/`](github-config/README.md) | The repositories' settings and shared files as code: TypeScript, Effect and Alchemy, its own pnpm package ([ADR-0012](docs/adr/0012-github-config-as-code.md)) |
 
 ## Checking

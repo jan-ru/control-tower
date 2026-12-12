@@ -1,0 +1,97 @@
+# Where the system runs
+
+GitHub holds the code, runs CI and keeps the records. Each other service has its own job: Vercel serves the app,
+Cloudflare serves the documentation sites and a-bos-effect, Coolify deploys the containers to the Hetzner server,
+Hetzner also keeps the off-site backup, Sentry receives what the apps report, and Google and the market data providers
+are called by the apps.
+
+jan-ru/infra is the one repository that changes this infrastructure, and Bitwarden will hold the values of its keys
+([infra ADR-0001](https://github.com/jan-ru/infra/blob/main/docs/adr/0001-infra-owns-infrastructure-and-keys.md)).
+Its host replaces Coolify and the current server.
+
+This map is drawn from the [approved third parties](policies/third-parties.md), the
+[infrastructure not yet in code](policies/infrastructure-not-in-code.md) and infra's ADR-0001. Those are the source: a
+pull request that changes one also changes this map.
+
+```mermaid
+flowchart LR
+    subgraph GH["GitHub: code, CI, releases, records, GHCR"]
+        direction TB
+        MSA["my-svelte-app"]
+        FT["finance-tools"]
+        CT["cap-tools"]
+        ABE["a-bos-effect"]
+        CTRL["control-tower"]
+        INFRA["infra"]
+    end
+
+    OM["Owner's machine"]
+    COOL["Coolify (hosted)<br/>to be shut down"]
+    BW["Bitwarden<br/>key values"]
+
+    subgraph VC["Vercel"]
+        VAPP["my-svelte-app"]
+    end
+
+    subgraph CF["Cloudflare"]
+        direction TB
+        P1["Pages: my-svelte-app<br/>API reference"]
+        P2["Pages: finance-tools-docs<br/>behind Access"]
+        P3["Pages: cap-tools docs<br/>behind Access, not deployed yet"]
+        W["a-bos-effect:<br/>Worker, D1, Access"]
+        AS["Alchemy state store"]
+    end
+
+    subgraph HZ["Hetzner"]
+        direction TB
+        SRV["Server: containers<br/>project app-hosting"]
+        HOST["Host: Docker swarm, Rivet<br/>infra PR 1, not deployed yet"]
+        SB["Storage Box<br/>project data-backup"]
+    end
+
+    SEN["Sentry<br/>errors, traces, logs"]
+    GOO["Google<br/>sign-in"]
+    MD["FMP, Eulerpool, Yahoo<br/>market data"]
+    AI["Anthropic (Claude), Kiro<br/>AI agents"]
+
+    MSA -->|"deploys"| VAPP
+    MSA -->|"deploys docs"| P1
+    FT -->|"deploys docs"| P2
+    CT -.->|"from a release, once set up"| P3
+    GH -->|"source and images"| COOL
+    COOL -->|"deploys containers"| SRV
+    INFRA -.->|"deploys, replacing Coolify"| HOST
+    INFRA -.->|"fetches key values"| BW
+    OM -->|"deploys the stack"| W
+    OM -->|"daily, encrypted, over SSH"| SB
+    ABE -.->|"state moves here, issue 78"| AS
+    CTRL -.->|"github-config state, issue 78"| AS
+    VAPP -->|"OpenTelemetry"| SEN
+    SRV -->|"OpenTelemetry"| SEN
+    VAPP -->|"sign-in"| GOO
+    VAPP -->|"FMP, Eulerpool"| MD
+    FT -->|"Yahoo"| MD
+    AI -->|"work in"| GH
+```
+
+Solid arrows run today. Dashed arrows are planned and not running yet: cap-tools' docs wait on their Cloudflare
+setup, Alchemy's state is still on the owner's machine (#78), and infra's host and its use of Bitwarden come with
+infra#1 and the steps after it.
+
+Every app reports to Sentry through OpenTelemetry, wherever it runs (infra ADR-0001, §8). The map draws that from
+the two hosts that run apps outside Cloudflare.
+
+## Who does what
+
+| Service | Its job | What runs there |
+|---|---|---|
+| GitHub | Code, CI, issues, releases, container images | Every repository; the repository secrets |
+| Vercel | The app | my-svelte-app |
+| Cloudflare | Documentation sites, and a-bos-effect | Pages for my-svelte-app's API reference, `finance-tools-docs` and cap-tools' docs; a-bos-effect's Worker, D1 database and Access; Alchemy's state store; the Zero Trust organisation that Access needs |
+| Coolify | Deploying the containers to the Hetzner server, until infra's host replaces it | A hosted service, holding the apps' environment variables |
+| Hetzner | Container hosting, and the off-site backup, in two projects | A server for Docker containers in project app-hosting, and next infra's host with Docker swarm and Rivet; a Storage Box in project data-backup ([Service Continuity Policy](policies/service-continuity.md), §5). Kept apart, so a token for the servers cannot reach the backup |
+| Sentry | Observability | Each app's project, receiving errors, traces and logs through OpenTelemetry |
+| Bitwarden | The values of the keys | Secrets Manager, EU region, read by infra's deploy |
+| Google | Sign-in | The OAuth client of my-svelte-app |
+| FMP, Eulerpool, Yahoo | Market data | Called by my-svelte-app (FMP, Eulerpool) and finance-tools (Yahoo) |
+| Anthropic, Kiro | AI agents | Work in the repositories |
