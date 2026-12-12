@@ -52,7 +52,7 @@ Working days are the owner's.
 | Target | Applies to | Measured by |
 |---|---|---|
 | **Available.** A web application passes its daily check on every day of a calendar month but two at most. | The web applications of all three services | The production probe, collected into the weekly view (control-tower#91) |
-| **Restored.** A web application that fails works again within 1 working day. | The web applications of all three services | The probe, and the incident's issue |
+| **Restored.** A web application that fails works again within 1 working day. Not promised when the cause is infrastructure not yet in code ([Service Continuity Policy](service-continuity.md), §4). | The web applications of all three services | The probe, and the incident's issue |
 | **Answered.** A question from a client or a student is answered within 2 working days. The answer may be that it will take longer, and until when. | Education, Operations | The weekly review |
 | **Acknowledged.** An incident that affects a client's work is told to the client on the same working day. | Operations | The incident's issue, which records when the client was told, without naming the client |
 | **On time.** Deliverables and course feedback arrive on the dates the engagement agrees. This policy sets no dates of its own. | Education, Operations | The engagement's dates, in the weekly review |
@@ -71,6 +71,8 @@ backup may take (§4). The targets here are for the service as its users see it.
 - **Known shortfalls.** Until the weekly view shows availability (control-tower#91), only my-svelte-app is checked
   daily, by its own probe. The other web applications are a known shortfall, recorded as the
   [System Control Policy](system-control.md) says (§7).
+- **Answered** has no record yet: the weekly review counts the misses from the owner's mailbox and the school's
+  learning environment. Until a record exists, that count is the owner's own.
 
 ## 7. Missed targets
 
@@ -79,8 +81,8 @@ backup may take (§4). The targets here are for the service as its users see it.
 - The same target missed in two weeks running gets an issue.
 - An issue for a miss stays open until the change that prevents it is merged, or the owner records why no change is
   needed.
-- An application that is down or wrong for its users is also an incident
-  ([Incident](../procedures/incident.md)).
+- An application harmed by its running release is also an incident ([Incident](../procedures/incident.md)). A failure
+  with another cause, such as its host, is a miss of Restored and is counted, not an incident.
 
 ## 8. Review
 
