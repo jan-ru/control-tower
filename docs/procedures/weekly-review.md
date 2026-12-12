@@ -34,13 +34,13 @@ In the first review of January and of July, also review access, as the
 [Information Protection Policy](../policies/information-protection.md) (§6) asks: the allow-lists, the admin lists and
 the tokens. And check retention (§8): delete students' and clients' data whose period has ended.
 
-And prove the backups ([Service Continuity Policy](../policies/service-continuity.md), §5): restore the latest
-off-site backup of each data store into a scratch directory, compare it with the live store, delete the scratch copy,
-and record the result. A failed restore gets an issue.
-
 ## Once a year
 
 In the first review of January, also review the [Vision](../vision.md), the policies and these procedures.
+
+And prove the backups ([Service Continuity Policy](../policies/service-continuity.md), §5): restore the latest
+off-site backup of each data store into a scratch directory, using the key's offline copy, compare it with the live
+store, delete the scratch copy, and record the result. A failed restore gets an issue.
 
 ## When the scope changed
 

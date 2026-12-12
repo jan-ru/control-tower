@@ -90,7 +90,7 @@ When in doubt, use the higher class.
 | Application logs | The hosting provider's default retention |
 | The weekly view | One year |
 
-At the end of its period the information is deleted. Its backups are deleted within 90 days after that
+At the end of its period the information is deleted. Its backups are deleted within 30 days after that
 ([Service Continuity Policy](service-continuity.md), §5).
 
 ## 9. Incidents

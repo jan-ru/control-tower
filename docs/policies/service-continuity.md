@@ -65,13 +65,15 @@ A new kind of asset is added to this table before it holds data.
   - Off the machine, encrypted before it leaves, with a provider on the [approved list](third-parties.md), added
     before the first backup.
 - **The key.** The off-site backup's key is a Secret. It is kept in the owner's password manager and in one copy
-  offline, never in the backup or in a repository. A lost key is a lost backup.
-- **How long.** Every backup, local and off-site, is kept 90 days, then deleted. Information deleted at the end of its
+  offline, on paper, in a place apart from the machine; never in the backup, in a repository or in a photo. A lost key
+  is a lost backup.
+- **How long.** Every backup, local and off-site, is kept 30 days, then deleted. Information deleted at the end of its
   retention period ([Information Protection Policy](information-protection.md), §8) has therefore left every backup
-  within 90 days.
-- **Proved twice a year.** In the first weekly review of January and of July, the latest off-site backup of each data
-  store is restored into a scratch directory and compared with the live store, and the scratch copy is deleted. The
-  result is recorded in the review's issue. A failed restore is a fault and gets an issue.
+  within 30 days.
+- **Proved once a year.** In the first weekly review of January, the latest off-site backup of each data store is
+  restored into a scratch directory, with the key read from its offline copy, and compared with the live store; the
+  scratch copy is then deleted. That proves the backup and the offline key together. The result is recorded in the
+  review's issue. A failed restore is a fault and gets an issue.
 - **Watched.** A backup that fails tells the owner at once, so a day's loss is not exceeded unseen. The weekly review
   also checks the date of the last successful backup: one more than a day old is a fault and gets an issue.
 
