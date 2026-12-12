@@ -14,7 +14,7 @@ closed at its end.
 
 1. **The view.** Read the week's report on control-tower's `history` branch. Note what changed since last week:
    anything red, any repository that published nothing, any change in the number of open issues or untested
-   statements. Check the date of the last successful backup of the data stores: more than two days old is a fault,
+   statements. Check the date of the last successful backup of the data stores: more than a day old is a fault,
    and gets an issue ([Service Continuity Policy](../policies/service-continuity.md), §5).
 2. **In review.** Merge or send back every pull request waiting for the owner. Finishing comes before starting.
 3. **The board, oldest first.** For each issue in progress: still moving? If not, say why on the issue, or move it

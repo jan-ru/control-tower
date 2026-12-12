@@ -1,6 +1,6 @@
 # Information Protection Policy
 
-- **Status:** Draft, version 0.5, 2026-12-12
+- **Status:** Draft, version 0.6, 2026-12-12
 - **Owner:** the owner (see the [System Control Policy](system-control.md))
 - **Approved:** not yet
 - **Related:** [Vision](../vision.md), [System Control Policy](system-control.md), [Approved third parties](third-parties.md),
@@ -90,7 +90,8 @@ When in doubt, use the higher class.
 | Application logs | The hosting provider's default retention |
 | The weekly view | One year |
 
-At the end of its period the information is deleted.
+At the end of its period the information is deleted. Its backups are deleted within 90 days after that
+([Service Continuity Policy](service-continuity.md), §5).
 
 ## 9. Incidents
 

@@ -30,8 +30,8 @@ the only copy can be lost.
 2. **Secrets are reissued, never backed up.** A lost secret is replaced at its issuer and put in its store, as the
    [incident procedure](../procedures/incident.md) does for an exposed one.
 3. **A backup counts only once a restore has proved it.** An untested backup is a hope.
-4. **A backup keeps the class of what it holds.** Confidential information is encrypted before it leaves the machine,
-   so the backup's provider holds ciphertext only (ADR-0029).
+4. **A backup keeps the class of what it holds.** Every backup of Confidential information is encrypted, the local one
+   included, and the off-site one before it leaves the machine, so its provider holds ciphertext only (ADR-0029).
 5. **Three copies, on two kinds of media, one of them off-site.** The working copy, a local backup, and an encrypted
    backup off the machine.
 
@@ -66,13 +66,14 @@ A new kind of asset is added to this table before it holds data.
     before the first backup.
 - **The key.** The off-site backup's key is a Secret. It is kept in the owner's password manager and in one copy
   offline, never in the backup or in a repository. A lost key is a lost backup.
-- **How long.** A backup is kept 90 days, then deleted. Information deleted at the end of its retention period
-  ([Information Protection Policy](information-protection.md), §8) has therefore left every backup within 90 days.
+- **How long.** Every backup, local and off-site, is kept 90 days, then deleted. Information deleted at the end of its
+  retention period ([Information Protection Policy](information-protection.md), §8) has therefore left every backup
+  within 90 days.
 - **Proved twice a year.** In the first weekly review of January and of July, the latest off-site backup of each data
   store is restored into a scratch directory and compared with the live store, and the scratch copy is deleted. The
   result is recorded in the review's issue. A failed restore is a fault and gets an issue.
-- **Watched weekly.** The weekly review checks the date of the last successful backup. A backup more than two days
-  old is a fault and gets an issue.
+- **Watched.** A backup that fails tells the owner at once, so a day's loss is not exceeded unseen. The weekly review
+  also checks the date of the last successful backup: one more than a day old is a fault and gets an issue.
 
 ## 6. Scenarios
 
@@ -82,7 +83,7 @@ A new kind of asset is added to this table before it holds data.
 | **The GitHub account, or a repository** | Push the repositories from a clone or the backup to a new home. Until the rulesets and checks run again, no change reaches the system: everything stops, and the applications keep running. |
 | **A hosting provider** (Vercel, Cloudflare) | Deploy the applications to another host from their code; rebuild by hand what the [list of infrastructure not yet in code](infrastructure-not-in-code.md) names for that provider. |
 | **The backup's provider** | The data stores and the local backup are intact. Choose another approved provider and take a full backup within one week. |
-| **Data corrupted or deleted**, by a bug, an agent or a mistake | The owner decides to restore the last good version from the backup. The cause is handled as an incident ([Incident](../procedures/incident.md), §4). |
+| **Data corrupted or deleted**, by a bug, an agent or a mistake | The owner decides to restore the last good version from the backup. The cause gets an issue, which stays open until the change that stops it from happening again is merged. |
 | **The owner**, absent | Everything stops ([System Control Policy](system-control.md), §5): the applications and the daily backups keep running, and nothing is restored or changed. |
 
 ## 7. Roles
