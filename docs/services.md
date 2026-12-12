@@ -1,7 +1,7 @@
 # Where the system runs
 
 GitHub holds the code, runs CI and keeps the records. Each other service has its own job: Vercel serves the app,
-Cloudflare serves the documentation sites and a-bos-effect, Hetzner keeps the off-site backup and runs the dbt server,
+Cloudflare serves the documentation sites and a-bos-effect, Hetzner keeps the off-site backup and hosts containers,
 and the market data providers and Google are called by the apps.
 
 This map is drawn from the [approved third parties](policies/third-parties.md) and the
@@ -37,7 +37,7 @@ flowchart LR
     subgraph HZ["Hetzner"]
         direction TB
         SB["Storage Box<br/>project data-backup"]
-        SRV["Server<br/>project dbt"]
+        SRV["Server: containers<br/>project app-hosting"]
     end
 
     GOO["Google<br/>sign-in"]
@@ -70,7 +70,7 @@ The Hetzner server comes from the owner, not from the lists: the approved third 
 | GitHub | Code, CI, issues, releases, container images | Every repository; the repository secrets |
 | Vercel | The app | my-svelte-app |
 | Cloudflare | Documentation sites, and a-bos-effect | Pages for my-svelte-app's API reference, `finance-tools-docs` and cap-tools' docs; a-bos-effect's Worker, D1 database and Access; Alchemy's state store; the Zero Trust organisation that Access needs |
-| Hetzner | The off-site backup, and the dbt server | A Storage Box in project data-backup ([Service Continuity Policy](policies/service-continuity.md), §5); a server in project dbt |
+| Hetzner | The off-site backup, and container hosting | A Storage Box in project data-backup ([Service Continuity Policy](policies/service-continuity.md), §5); a server for Docker containers in project app-hosting, kept apart so that its tokens cannot reach the backup |
 | Google | Sign-in | The OAuth client of my-svelte-app |
 | FMP, Eulerpool, Yahoo | Market data | Called by my-svelte-app (FMP, Eulerpool) and finance-tools (Yahoo) |
 | Anthropic, Kiro | AI agents | Work in the repositories |
