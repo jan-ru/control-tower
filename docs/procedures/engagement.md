@@ -1,9 +1,9 @@
 # Procedure: engagement (a client or a course)
 
-- **Status:** Draft, version 0.1, 2026-12-12
+- **Status:** Draft, version 0.2, 2026-12-12
 - **ITIL 4 practice:** information security management ([ADR-0031](../adr/0031-itil-4-is-the-reference-for-the-practices.md))
 - **Carries out:** [Information Protection Policy](../policies/information-protection.md), §3 (GDPR and contracts), §4,
-  §5, §6 and §8; [ADR-0029](../adr/0029-company-data-is-confidential-and-lives-in-a-store-per-company.md) (the data
+  §5, §6, §7 and §8; [ADR-0029](../adr/0029-company-data-is-confidential-and-lives-in-a-store-per-company.md) (the data
   stores)
 - **Related:** [Incident](incident.md), [Weekly review](weekly-review.md), [Change](change.md) §8 (adding a third
   party)
@@ -33,6 +33,7 @@ ended = 2027-01-31                  # left out while the engagement runs
 delete_after = 2027-04-30           # ended plus three months
 terms = "contract, signed 2026-08-20"
 processing_agreement = "signed 2026-08-20"   # or: "not needed: no personal data"
+sub_processors = ["Hetzner (off-site backup)", "Anthropic (AI agents)"]   # those the terms allow
 access = ["the people given access, and where: an allow-list, a shared folder"]
 ```
 
@@ -50,9 +51,14 @@ Nothing of the engagement's data arrives before these steps are done.
    - A client: the contract is signed. If its data holds personal data, a processing agreement is signed too (GDPR
      art. 28).
    - A course: the school's terms are known, and they allow the tools the course uses.
+   - **Sub-processors.** When the owner processes the data on the controller's behalf, every outside party the data
+     will reach is a sub-processor, and the terms must allow it (GDPR art. 28(2)): by name, or by a general
+     authorisation under which the controller is told of each new one and may object. Record them in
+     `sub_processors`. When the owner teaches as the school's employee, the owner acts as the school and the school's
+     terms on tools apply instead.
 3. **Third parties.** Every outside party the data will reach is on the
-   [approved list](../policies/third-parties.md) for Confidential information. A party that is not is added first
-   ([Change](change.md), §8), or not used.
+   [approved list](../policies/third-parties.md) for Confidential information, and in `sub_processors` where step 2
+   asks for it. A party that is not on the list is added first ([Change](change.md), §8), or not used.
 4. **Directory.** Create the engagement's directory in its data store, with its `engagement.toml`.
 5. **Access.** Give access to the named people only, and record who and where in `access`.
 
@@ -64,6 +70,9 @@ Nothing of the engagement's data arrives before these steps are done.
   within five working days, and the owner helps it answer. The controller has one month to answer (GDPR art. 12).
 - **An incident** that touches the engagement's data follows the [incident procedure](incident.md), and the owner
   also tells the controller without undue delay (GDPR art. 33(2)).
+- **A new sub-processor** (a party added to the approved list, or a new use of one) reaches the engagement's data
+  only once the terms allow it: under a general authorisation, after the controller was told and did not object
+  within the time the terms give. Then it is added to `sub_processors`.
 - **A change of people** (someone joins or leaves) changes their access the same day, and the `access` line with it.
 
 ## 3. End
