@@ -49,7 +49,7 @@ flowchart TB
     SCP -->|"§2–§5, §9"| CH
     SCP -->|"§2, §9"| REPO
     IPP -->|"§7, §10"| REPO
-    IPP -->|"§3–§6, §8"| ENG
+    IPP -->|"§3–§8"| ENG
     IPP -->|"§9"| INC
     SCP -->|"§6"| INC
     DEL -->|"D-2"| INC
