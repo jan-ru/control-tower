@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-12
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
@@ -7,6 +7,7 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 
 - **Proposed:** 2026-12-12, when the vision's demo company, which runs on the owner's own companies, turned out to
   have no class in the Information Protection Policy.
+- **Accepted:** 2026-12-12, by the owner.
 - **Component:** the [Information Protection Policy](../policies/information-protection.md) (§2, §4, §5)
 - **Related:** [ADR-0030](0030-several-views-of-one-model.md) (the views that show company data);
   finance-tools' ADR-088 (client data outside the repository, `FT_DATA_DIR` and `FT_COURSES_DIR`) and ADR-115 (the

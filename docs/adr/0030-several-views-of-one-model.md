@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-12
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
@@ -7,6 +7,7 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 
 - **Proposed:** 2026-12-12, when the vision's "one view" met two facts: the system serves several companies, and all
   company data is Confidential (ADR-0029) while the weekly view is Public.
+- **Accepted:** 2026-12-12, by the owner.
 - **Component:** the [Vision](../vision.md) ("The point on the horizon")
 - **Related:** [ADR-0026](0026-views-over-features.md) (views over the same features, drawn in ArchiMate),
   [ADR-0029](0029-company-data-is-confidential-and-lives-in-a-store-per-company.md) (company data),
