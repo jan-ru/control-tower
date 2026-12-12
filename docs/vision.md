@@ -1,6 +1,6 @@
 # Vision
 
-- **Status:** Draft, 2026-12-09
+- **Status:** Draft, 2026-12-12
 - **Owner:** the owner (see the [System Control Policy](policies/system-control.md))
 - **Below it:** the [System Control Policy](policies/system-control.md) and the
   [Information Protection Policy](policies/information-protection.md). Each repository's own mission fits within this
@@ -34,10 +34,15 @@ The system and the company it runs are kept apart, and so are their controls:
   in control-tower.
 - **Company controls** keep the company's financial and governance functions under control. They live in a-bos.
 
+The line runs between code and content. The code of every tool, a-bos's included, is the system. A company's data,
+whether a client's or the owner's own, is the company's: it is Confidential and kept outside the repositories, one
+store per company ([ADR-0029](adr/0029-company-data-is-confidential-and-lives-in-a-store-per-company.md)). Company
+controls rely on the system controls: a control that the system performs is only as reliable as the system.
+
 ## The point on the horizon
 
-A company whose financial and governance functions are run by agents, and whose owner governs them from one view, in a
-weekly rhythm. The agents' autonomy grows one explicit delegation at a time
+A company whose financial and governance functions are run by agents, and whose owner governs them from one model,
+through several views, each for one concern ([ADR-0030](adr/0030-several-views-of-one-model.md)), in a weekly rhythm. The agents' autonomy grows one explicit delegation at a time
 ([Delegation schedule](policies/delegations.md)), never by a jump.
 
 ## What good looks like

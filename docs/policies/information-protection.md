@@ -1,10 +1,11 @@
 # Information Protection Policy
 
-- **Status:** Draft, version 0.4, 2026-12-09
+- **Status:** Draft, version 0.5, 2026-12-12
 - **Owner:** the owner (see the [System Control Policy](system-control.md))
 - **Approved:** not yet
 - **Related:** [Vision](../vision.md), [System Control Policy](system-control.md), [Approved third parties](third-parties.md),
-  [Delegation schedule](delegations.md)
+  [Delegation schedule](delegations.md), [ADR-0029](../adr/0029-company-data-is-confidential-and-lives-in-a-store-per-company.md)
+  (company data)
 
 ## 1. Purpose
 
@@ -17,7 +18,9 @@ be trusted with clients' and students' data; this policy says how.
 - **The system and its infrastructure**, as defined in the [System Control Policy](system-control.md).
 - **The agents** that work for the owner, and the accounts they use.
 - **The third parties** that receive any of the system's information.
-- The owner's machines are outside the scope.
+- **The data stores** that hold Confidential information outside the repositories (§5), although they sit on the
+  owner's machine.
+- The owner's machines are otherwise outside the scope.
 
 ## 3. External obligations
 
@@ -30,7 +33,7 @@ be trusted with clients' and students' data; this policy says how.
 |---|---|---|
 | **Public** | May be published | Code, tests, docs, specs, release assets, the weekly view and its history, public reference data (NYU, World Bank) |
 | **Internal** | Not published, but harmless if seen | Application logs without personal data |
-| **Confidential** | Harm, or a legal or contractual duty, if seen by the wrong party | Client data (a client's files and figures); students' data (results, feedback, submissions); other personal data, such as email addresses |
+| **Confidential** | Harm, or a legal or contractual duty, if seen by the wrong party | Company data, of every company the system runs: a client's, or one of the owner's own, the demo company included (its figures, documents, policies, risks, appetite and control results); students' data (results, feedback, submissions); other personal data, such as email addresses |
 | **Secret** | Grants access | API keys, tokens, session secrets, the infrastructure state and its store's credentials |
 
 When in doubt, use the higher class.
@@ -42,7 +45,10 @@ When in doubt, use the higher class.
 - **Confidential information lives outside every repository**, in the place the application that uses it defines:
   - in the browser of the person who opened it;
   - in a client's own file;
-  - in a data directory outside every checkout.
+  - in a data store outside every checkout: `finance-data`, with one directory per company, and `finance-courses` for
+    students' data (located by `FT_DATA_DIR` and `FT_COURSES_DIR`, finance-tools' ADR-088). A data store is encrypted
+    on disk and backed up off the machine, encrypted before it leaves, so the backup's provider holds ciphertext only
+    and is on the [approved list](third-parties.md).
 
   A server keeps it no longer than the request that uses it, unless a decision record says otherwise.
 - **Secrets live only in a secret store:**
@@ -80,6 +86,7 @@ When in doubt, use the higher class.
 |---|---|
 | Students' data | The end of the course, plus three months |
 | Client data | The end of the engagement, plus three months |
+| The owner's own companies' data, the demo company's included | Ten years after the end of the financial year it belongs to |
 | Application logs | The hosting provider's default retention |
 | The weekly view | One year |
 
