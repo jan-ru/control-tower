@@ -1,6 +1,6 @@
 # Approved third parties
 
-- **Status:** Draft, version 0.5, 2026-12-12
+- **Status:** Draft, version 0.6, 2026-12-12
 - **Governed by:** [Information Protection Policy](information-protection.md), §7
 
 Only a party listed here receives the system's information, and only the classes its row names. Only the owner adds,
@@ -16,3 +16,7 @@ changes or removes a row, by a pull request in control-tower.
 | Anthropic (Claude) | AI agents | Public; Internal; Confidential, as far as the task needs |
 | Kiro | AI agents | Public; Internal; Confidential, as far as the task needs |
 | Hetzner (Storage Box) | The off-site backup ([Service Continuity Policy](service-continuity.md), §5): a Storage Box in Germany or Finland, under a processing agreement, written only over SSH by a sub-account limited to the backup's directory, with no snapshots of its own | Confidential, encrypted before it leaves the machine, so ciphertext only |
+| Hetzner (Cloud server) | The server in project app-hosting, which runs the apps' Docker containers; next, the host that jan-ru/infra declares (its ADR-0001, §2). Kept in a project apart from the Storage Box, so its tokens cannot reach the backup | Public (container images); Secret (the containers' environment variables); Confidential in transit, only while a request is served |
+| Coolify (hosted) | Deploying the containers from GitHub to the Hetzner server, until jan-ru/infra's host replaces it and Coolify is shut down (infra ADR-0001, §10) | Public (source and images); Secret (the apps' environment variables, and its access to the server) |
+| Sentry | Observability: the errors, traces and logs that every app reports through OpenTelemetry (infra ADR-0001, §8) | Internal (errors, traces and logs, with personal data kept out by the app and scrubbed by Sentry; never Confidential); Secret (its own DSN and auth token) |
+| Bitwarden (Secrets Manager, EU region) | The value of every key, which jan-ru/infra's deploy fetches (infra ADR-0001, §6) | Secret |
