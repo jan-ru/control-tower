@@ -1,8 +1,8 @@
 # Information Protection Policy
 
-- **Status:** Draft, version 0.6, 2026-12-12
+- **Status:** Approved, version 1.0, 2026-12-12
 - **Owner:** the owner (see the [System Control Policy](system-control.md))
-- **Approved:** not yet
+- **Approved:** 2026-12-12, by the owner ([ADR-0032](../adr/0032-information-protection-policy-approved.md))
 - **Related:** [Vision](../vision.md), [System Control Policy](system-control.md), [Approved third parties](third-parties.md),
   [Delegation schedule](delegations.md), [ADR-0029](../adr/0029-company-data-is-confidential-and-lives-in-a-store-per-company.md)
   (company data)
