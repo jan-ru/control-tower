@@ -33,6 +33,12 @@ export interface Settings {
   readonly requiredChecks: ReadonlyArray<string>
   /** The repository keeps its ruleset as `.github/rulesets/main.json`, which `generate` writes. */
   readonly rulesetFile?: true
+  /**
+   * The Dependabot secrets the repository's workflows expect, by name. `check-live` reports one
+   * that is not set. Nothing here holds or sets a value: Alchemy has no Dependabot secret resource,
+   * and a token is created by hand, then stored with `gh secret set NAME --app dependabot`.
+   */
+  readonly dependabotSecrets?: ReadonlyArray<string>
 }
 
 /** Squash only, as the ruleset allows (ADR-0020 decision 3): GitHub then offers no other button. */
@@ -100,7 +106,10 @@ export const managed: ReadonlyArray<Settings> = [
     defaultBranch: "main",
     deleteBranchOnMerge: true,
     requiredChecks: ["Maintainability Index", "ESLint", "TypeScript build (duck_ui5)", "TypeScript build (archi_bpmn)", "TypeScript build (cap_aas)", "TypeScript build (cap_oclif_keycloack)", "Tests (cap_aas)", "Data checks (cap_cds_fiori)", "Features", "Quality docs", "Tests (confluence_structure)", "Tests (analytics-core)", "Tests (duck_ui5)", "wdi5 UI tests (cap_cds_fiori)", "Secrets (gitleaks)"],
-    rulesetFile: true
+    rulesetFile: true,
+    // dependabot-quality-docs.yml pushes the regenerated docs/quality with it (cap-tools#233): a
+    // fine-grained token, Contents read and write on cap-tools only.
+    dependabotSecrets: ["DEPENDABOT_DOCS_TOKEN"]
   },
   {
     name: "control-tower",

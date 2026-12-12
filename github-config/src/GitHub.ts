@@ -3,8 +3,8 @@
  *
  * Read-only. The token comes from `GITHUB_TOKEN` through Effect's `Config`, as a `Redacted`
  * value, so it never shows in a log or an error. It needs read access to the repositories'
- * contents and administration (for the private reporting flag); a fine-grained token with
- * those two read permissions is enough. Never commit it: put it in your shell or in `.env`,
+ * contents, administration (for the private reporting flag) and Dependabot secrets (whether a
+ * declared one exists); a fine-grained token with those three read permissions is enough. Never commit it: put it in your shell or in `.env`,
  * which is ignored.
  */
 import { Config, Context, Effect, Layer, Redacted, Schema } from "effect"
@@ -42,6 +42,8 @@ export interface Reader {
    * not exist or has no ruleset of that name.
    */
   readonly ruleset: (repo: string, name: string) => Effect.Effect<unknown | undefined, GitHubError>
+  /** Whether `repo` has the Dependabot secret `name`. GitHub says only that it exists, never its value. */
+  readonly dependabotSecret: (repo: string, name: string) => Effect.Effect<boolean, GitHubError>
 }
 
 export class GitHub extends Context.Service<GitHub, Reader>()("github-config/GitHub") {
@@ -165,6 +167,13 @@ const live = (owner: string, token: Redacted.Redacted<string>): Reader => {
         const match = listed.find((r) => r.name === name)
         if (match === undefined || typeof match.id !== "number") return undefined
         return yield* json(`${repo}'s ruleset ${name}`, `${repo}/rulesets/${match.id}`)
+      }),
+    dependabotSecret: (repo, name) =>
+      Effect.gen(function*() {
+        const response = yield* get(`${repo}/dependabot/secrets/${encodeURIComponent(name)}`, "application/vnd.github+json")
+        if (response.status === 404) return false
+        if (!response.ok) return yield* refused(`${repo}'s Dependabot secret ${name}`, response)
+        return true
       })
   }
 }

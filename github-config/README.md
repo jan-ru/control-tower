@@ -40,9 +40,13 @@ pnpm run deploy          # alchemy deploy --adopt: asks before it changes anythi
 `deploy` needs `run`: `pnpm deploy` is pnpm's own command (it copies a workspace package), not this script.
 
 `check-live`, `matrix`, `plan` and `deploy` need a token in `GITHUB_TOKEN` (or, for Alchemy, the `gh` CLI's login). A
-fine-grained token on the managed repositories with **Administration: read and write**, **Contents: read** and
-**Metadata: read** covers them all; `check-live` and `matrix` alone needs only the read permissions. Keep it in your shell or
-in a `.env` file, which git ignores. Never commit it.
+fine-grained token on the managed repositories with **Administration: read and write**, **Contents: read**,
+**Dependabot secrets: read** and **Metadata: read** covers them all; `check-live` and `matrix` alone needs only the read
+permissions. Keep it in your shell or in a `.env` file, which git ignores. Never commit it.
+
+`check-live` also reports a Dependabot secret that a repository declares (`dependabotSecrets` in `Repos.ts`) but does not
+have. It asks GitHub only whether the secret exists; the value is set by hand, with
+`gh secret set NAME --app dependabot -R jan-ru/<repo>`, because Alchemy has no resource for Dependabot secrets.
 
 ## Changing a setting
 

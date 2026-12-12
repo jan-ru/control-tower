@@ -62,4 +62,9 @@ describe("the repository list", () => {
   it("never manages an archived repository", () => {
     expect(managed.filter((r) => archived.includes(r.name))).toEqual([])
   })
+
+  it("declares, by name, the Dependabot secret cap-tools' docs workflow pushes with, and no other", () => {
+    expect(managed.filter((r) => r.dependabotSecrets !== undefined).map((r) => [r.name, r.dependabotSecrets]))
+      .toEqual([["cap-tools", ["DEPENDABOT_DOCS_TOKEN"]]])
+  })
 })
