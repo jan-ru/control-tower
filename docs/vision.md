@@ -2,8 +2,9 @@
 
 - **Status:** Draft, 2026-12-12
 - **Owner:** the owner (see the [System Control Policy](policies/system-control.md))
-- **Below it:** the [System Control Policy](policies/system-control.md) and the
-  [Information Protection Policy](policies/information-protection.md). Each repository's own mission fits within this
+- **Below it:** the [System Control Policy](policies/system-control.md), the
+  [Information Protection Policy](policies/information-protection.md) and the
+  [Service Continuity Policy](policies/service-continuity.md). Each repository's own mission fits within this
   vision.
 
 A point on the horizon, not a plan: it says where the system is heading, so that the weekly review can choose what to

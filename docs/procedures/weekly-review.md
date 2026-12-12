@@ -1,6 +1,8 @@
 # Procedure: weekly review
 
-- **Status:** Draft, version 0.2, 2026-12-12
+- **Status:** Draft, version 0.3, 2026-12-12
+- **ITIL 4 practice:** continual improvement, with the reviews that monitoring, information security and service
+  continuity management ask for ([ADR-0031](../adr/0031-itil-4-is-the-reference-for-the-practices.md))
 - **Carries out:** [System Control Policy](../policies/system-control.md), §3 (Observable) and §7
 - **Related:** [Change](change.md), [Vision](../vision.md)
 
@@ -12,7 +14,8 @@ closed at its end.
 
 1. **The view.** Read the week's report on control-tower's `history` branch. Note what changed since last week:
    anything red, any repository that published nothing, any change in the number of open issues or untested
-   statements.
+   statements. Check the date of the last successful backup of the data stores: more than a day old is a fault,
+   and gets an issue ([Service Continuity Policy](../policies/service-continuity.md), §5).
 2. **In review.** Merge or send back every pull request waiting for the owner. Finishing comes before starting.
 3. **The board, oldest first.** For each issue in progress: still moving? If not, say why on the issue, or move it
    back to Ready.
@@ -33,7 +36,11 @@ the tokens. And check retention (§8): delete students' and clients' data whose 
 
 ## Once a year
 
-In the first review of January, also review the [Vision](../vision.md), both policies and these procedures.
+In the first review of January, also review the [Vision](../vision.md), the policies and these procedures.
+
+And prove the backups ([Service Continuity Policy](../policies/service-continuity.md), §5): restore the latest
+off-site backup of each data store into a scratch directory, using the key's offline copy, compare it with the live
+store, delete the scratch copy, and record the result. A failed restore gets an issue.
 
 ## When the scope changed
 
