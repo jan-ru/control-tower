@@ -1,6 +1,6 @@
 # Approved third parties
 
-- **Status:** Draft, version 0.4, 2026-12-09
+- **Status:** Draft, version 0.5, 2026-12-12
 - **Governed by:** [Information Protection Policy](information-protection.md), §7
 
 Only a party listed here receives the system's information, and only the classes its row names. Only the owner adds,
@@ -15,3 +15,4 @@ changes or removes a row, by a pull request in control-tower.
 | FMP, Yahoo, Eulerpool | Market data | Public (tickers); Secret (their own key) |
 | Anthropic (Claude) | AI agents | Public; Internal; Confidential, as far as the task needs |
 | Kiro | AI agents | Public; Internal; Confidential, as far as the task needs |
+| Hetzner (Storage Box) | The off-site backup ([Service Continuity Policy](service-continuity.md), §5): a Storage Box in Germany or Finland, under a processing agreement, written only over SSH by a sub-account limited to the backup's directory, with no snapshots of its own | Confidential, encrypted before it leaves the machine, so ciphertext only |
