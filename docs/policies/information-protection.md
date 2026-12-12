@@ -86,6 +86,7 @@ When in doubt, use the higher class.
 |---|---|
 | Students' data | The end of the course, plus three months |
 | Client data | The end of the engagement, plus three months |
+| The owner's own companies' data, the demo company's included | Ten years after the end of the financial year it belongs to |
 | Application logs | The hosting provider's default retention |
 | The weekly view | One year |
 

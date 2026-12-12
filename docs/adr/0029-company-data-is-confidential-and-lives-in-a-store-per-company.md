@@ -40,13 +40,16 @@ a-bos keeps the register's format.
    first backup.
 4. **The repositories keep the code**, the formats (such as the register's) and a made-up example company for tests.
    Company content found in a repository is a known non-conformance until it moves to its company's directory.
+5. **The owner's own companies' data is kept ten years** after the end of the financial year it belongs to, then
+   deleted. A client's data keeps its own period: the end of the engagement, plus three months.
 
 Not decided here: a store in the cloud, with a bucket and a database per company, for when agents run there. It keeps
 the same layout, and its provider needs approval for Confidential information.
 
 ## Consequences
 
-- The Information Protection Policy names the company data and the data stores (§2, §4, §5), and goes to version 0.5.
+- The Information Protection Policy names the company data, the data stores and the own companies' retention (§2, §4,
+  §5, §8), and goes to version 0.5.
 - One company's register in finance-tools' `a-bos/policies/` is a known non-conformance, until finance-tools#2119
   moves it.
 - The data stores need encryption on disk and an encrypted off-machine backup (finance-tools#2120); the backup's
