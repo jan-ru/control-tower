@@ -97,7 +97,8 @@ describe("liveMatrix", () => {
         },
         file: () => Effect.succeed(undefined),
         privateReporting: () => Effect.succeed(undefined),
-        ruleset: () => Effect.succeed(undefined)
+        ruleset: () => Effect.succeed(undefined),
+        dependabotSecret: () => Effect.succeed(true)
       }
       const m = yield* liveMatrix.pipe(Effect.provide(Layer.succeed(GitHub, reader)))
       expect(m.rows.length).toBe(managed.length)

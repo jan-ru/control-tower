@@ -73,4 +73,21 @@ describe("the live reader", () => {
         Exit.fail(new GitHubError({ message: "GitHub refused control-tower's private reporting flag", status: 500 }))
       )
     }))
+
+  it.effect("reads a Dependabot secret as set (200) or not set (404), and fails on any other answer", () =>
+    Effect.gen(function*() {
+      // Only the secret's own URL answers; any other request is a server error.
+      const at = (code: number) => (url: string) =>
+        url.endsWith("/repos/jan-ru/cap-tools/dependabot/secrets/DEPENDABOT_DOCS_TOKEN")
+          ? status(code, { name: "DEPENDABOT_DOCS_TOKEN" })()
+          : status(500)()
+      expect(yield* (yield* reader(at(200))).dependabotSecret("cap-tools", "DEPENDABOT_DOCS_TOKEN")).toBe(true)
+      expect(yield* (yield* reader(at(404))).dependabotSecret("cap-tools", "DEPENDABOT_DOCS_TOKEN")).toBe(false)
+      expect(yield* Effect.exit((yield* reader(at(403))).dependabotSecret("cap-tools", "DEPENDABOT_DOCS_TOKEN")))
+        .toEqual(
+          Exit.fail(
+            new GitHubError({ message: "GitHub refused cap-tools's Dependabot secret DEPENDABOT_DOCS_TOKEN", status: 403 })
+          )
+        )
+    }))
 })

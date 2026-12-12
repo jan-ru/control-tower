@@ -44,7 +44,8 @@ const conforming: Reader = {
         : undefined
     ),
   privateReporting: () => Effect.succeed(true),
-  ruleset: (repo) => Effect.succeed(Rulesets.declared(managed.find((m) => m.name === repo)!))
+  ruleset: (repo) => Effect.succeed(Rulesets.declared(managed.find((m) => m.name === repo)!)),
+  dependabotSecret: () => Effect.succeed(true)
 }
 
 const run = (reader: Reader) => findings.pipe(Effect.provide(Layer.succeed(GitHub, reader)))
@@ -111,6 +112,31 @@ describe("check-live", () => {
       expect(found).toEqual([
         { repository: "finance-tools", problem: ".github/rulesets/main.json differs from what generate writes" }
       ])
+    }))
+
+  it.effect("reports a declared Dependabot secret that is not set, asking only for the declared ones", () =>
+    Effect.gen(function*() {
+      const found = yield* run({
+        ...conforming,
+        dependabotSecret: (repo, name) =>
+          repo === "cap-tools" && name === "DEPENDABOT_DOCS_TOKEN"
+            ? Effect.succeed(false)
+            : Effect.fail(new GitHubError({ message: `asked for ${repo}'s undeclared Dependabot secret ${name}` }))
+      })
+      expect(found).toEqual([
+        { repository: "cap-tools", problem: "Dependabot secret DEPENDABOT_DOCS_TOKEN is not set" }
+      ])
+    }))
+
+  it.effect("does not ask for the Dependabot secrets of a repository that does not exist", () =>
+    Effect.gen(function*() {
+      const found = yield* run({
+        ...conforming,
+        settings: (repo) => repo === "cap-tools" ? Effect.succeed(undefined) : conforming.settings(repo),
+        dependabotSecret: (repo, name) =>
+          Effect.fail(new GitHubError({ message: `asked for ${repo}'s Dependabot secret ${name}` }))
+      })
+      expect(found).toEqual([{ repository: "cap-tools", problem: "does not exist; a deploy would create it" }])
     }))
 })
 

@@ -6,7 +6,8 @@
  *   kept repository's ruleset file) under `DIR/<repository>/` (default `out`), to be copied
  *   into those repositories by pull requests there. Offline.
  * - `check-live` reads every managed repository's settings, `SECURITY.md` and private
- *   reporting flag, each repository's ruleset `main`, and every generated file, and lists
+ *   reporting flag, each repository's ruleset `main`, whether each declared Dependabot secret
+ *   exists, and every generated file, and lists
  *   where they differ from `Repos.ts` and the convention. Read-only; needs `GITHUB_TOKEN`. Exit 3 when it finds something.
  *   A settings difference is what the next `pnpm deploy` would change.
  * - `matrix [--config]` prints the managed repositories as rows and their settings as
@@ -102,12 +103,33 @@ const rulesetDrift = Effect.gen(function*() {
   return found.flat()
 })
 
+/**
+ * Each declared Dependabot secret that is not set. Only the declared names are asked for, and a
+ * repository that does not exist is skipped, as in `rulesetDrift`.
+ */
+const missingSecrets = Effect.gen(function*() {
+  const github = yield* GitHub
+  const found = yield* Effect.forEach(managed.filter((repo) => repo.dependabotSecrets !== undefined), (repo) =>
+    Effect.gen(function*() {
+      if ((yield* github.settings(repo.name)) === undefined) return []
+      const missing: Array<Security.Finding> = []
+      for (const name of repo.dependabotSecrets ?? []) {
+        if (!(yield* github.dependabotSecret(repo.name, name))) {
+          missing.push({ repository: repo.name, problem: `Dependabot secret ${name} is not set` })
+        }
+      }
+      return missing
+    }), { concurrency: 4 })
+  return found.flat()
+})
+
 /** The findings of `check-live`, without printing them. */
 export const findings = Effect.gen(function*() {
   const observed = yield* observe
   return [
     ...(yield* settingsDrift),
     ...(yield* rulesetDrift),
+    ...(yield* missingSecrets),
     ...observed.flatMap((repo) => Security.audit(OWNER, repo)),
     ...(yield* drift)
   ]

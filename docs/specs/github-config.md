@@ -33,6 +33,10 @@ default branch, and how a vulnerability is reported.
 - **The security convention:** a public repository takes reports through **Report a vulnerability** with private
   reporting on; a private one names @jan-ru or an issue and does not offer the button; no policy gives an email
   address.
+- **Dependabot secrets are declared, not managed.** A repository names the Dependabot secrets its workflows
+  expect (`dependabotSecrets`, by name only; cap-tools declares `DEPENDABOT_DOCS_TOKEN`) and `check-live` reports
+  one that is not set. Alchemy has no Dependabot secret resource, and a fine-grained token cannot be created through
+  the API, so the value is set by hand: `gh secret set NAME --app dependabot`.
 - **Nothing applies itself.** `check-live`, `plan` and `deploy` run on the maintainer's machine with their token;
   Alchemy's state stays in `.alchemy/`, ignored by git.
 
@@ -42,12 +46,13 @@ default branch, and how a vulnerability is reported.
 |---|---|---|
 | `pnpm check` | no | type-check with Effect's diagnostics (`effect-tsgo tsc`), then Vitest; what CI runs |
 | `pnpm generate [--out DIR]` | no | writes the generated files under `DIR/<repo>/` (default `out`) |
-| `pnpm check-live` | yes, read-only | each setting a deploy would change, ruleset differences, policy findings and generated files that drifted; exit 3 if any, 1 on an error |
+| `pnpm check-live` | yes, read-only | each setting a deploy would change, ruleset differences, declared Dependabot secrets that are not set, policy findings and generated files that drifted; exit 3 if any, 1 on an error |
 | `pnpm matrix [--config]` | yes, unless `--config` | repositories × settings, a `*` on each value a deploy would change |
 | `pnpm plan`, `pnpm run deploy` | yes | `alchemy plan --adopt`, `alchemy deploy --adopt` (asks first) |
 
 The reader takes `GITHUB_TOKEN` as a redacted value. A 404 is "no such repository" or "no such file"; a 404 or 422
-on private reporting is "cannot say" (a private repository).
+on private reporting is "cannot say" (a private repository); a 404 on a Dependabot secret is "not set". GitHub
+answers whether a Dependabot secret exists, never its value.
 
 ## Behaviour
 
@@ -61,6 +66,9 @@ GitHub replaced by a fake layer.
   `github-config/test/Settings.test.ts::the repository list::never manages an archived repository`
 - Every repository declares its required checks, and only finance-tools and cap-tools keep a `main.json`.
   `github-config/test/Rulesets.test.ts::the managed repositories::each declare their checks, and only finance-tools and cap-tools keep a main.json`
+- cap-tools declares, by name, the one Dependabot secret its docs workflow pushes with; no other repository declares
+  one.
+  `github-config/test/Settings.test.ts::the repository list::declares, by name, the Dependabot secret cap-tools' docs workflow pushes with, and no other`
 
 ### The ruleset (ADR-0020)
 
@@ -145,6 +153,10 @@ GitHub replaced by a fake layer.
   `github-config/test/Cli.test.ts::check-live::reports a repository whose ruleset differs, and one without it`
   `github-config/test/Cli.test.ts::check-live::reports a main.json that differs from what generate writes`
   `github-config/test/Cli.test.ts::check-live::reports a repository that does not exist once, without reading its ruleset`
+- `check-live` reports each declared Dependabot secret that is not set, asking only for the declared names, and
+  does not ask for the secrets of a repository that does not exist.
+  `github-config/test/Cli.test.ts::check-live::reports a declared Dependabot secret that is not set, asking only for the declared ones`
+  `github-config/test/Cli.test.ts::check-live::does not ask for the Dependabot secrets of a repository that does not exist`
 - `generate` writes jan-ru/.github's `SECURITY.md` and finance-tools' and cap-tools' `main.json`, from the same
   functions `check-live` compares with.
   `github-config/test/Cli.test.ts::generate::writes jan-ru/.github's SECURITY.md and each kept ruleset file, from the one template`
@@ -157,6 +169,8 @@ GitHub replaced by a fake layer.
   `github-config/test/GitHub.test.ts::the live reader::reads a 404 as no such repository, file or ruleset`
   `github-config/test/GitHub.test.ts::the live reader::fails on any other refusal rather than reading it as absent`
   `github-config/test/GitHub.test.ts::the live reader::reads a 404 or 422 on private reporting as cannot say`
+- The live reader reads a Dependabot secret as set on a 200 and not set on a 404, and fails on any other answer.
+  `github-config/test/GitHub.test.ts::the live reader::reads a Dependabot secret as set (200) or not set (404), and fails on any other answer`
 - The stack declares one repository and one ruleset per managed entry, with squash-only merge buttons, and never an
   archived repository.
   `github-config/test/Stack.test.ts::the stack::declares one repository and one ruleset per managed repository`
@@ -178,8 +192,8 @@ GitHub replaced by a fake layer.
 
 ## Out of scope
 
-- Settings Alchemy has no resource for, such as private vulnerability reporting: `check-live` reports it, nothing
-  sets it.
+- Settings Alchemy has no resource for, such as private vulnerability reporting and Dependabot secrets: `check-live`
+  reports them, nothing sets them. A Dependabot secret's value is never read or held here.
 - Each repository's own `SECURITY.md` beyond the reporting rule; only jan-ru/.github's is generated.
 - Applying anything from CI, or keeping Alchemy's state anywhere but the deploying machine.
 - Moving the repositories to an organization for rulesets that span them (ADR-0020).
