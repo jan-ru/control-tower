@@ -1,6 +1,6 @@
 # Procedure: weekly review
 
-- **Status:** Draft, version 0.1, 2026-12-09
+- **Status:** Draft, version 0.2, 2026-12-12
 - **Carries out:** [System Control Policy](../policies/system-control.md), §3 (Observable) and §7
 - **Related:** [Change](change.md), [Vision](../vision.md)
 
@@ -34,6 +34,19 @@ the tokens. And check retention (§8): delete students' and clients' data whose 
 ## Once a year
 
 In the first review of January, also review the [Vision](../vision.md), both policies and these procedures.
+
+## When the scope changed
+
+In the first review after a repository joined or left the system, also review both policies for the new scope
+([A repository joins or leaves the system](repository.md)).
+
+## After an absence
+
+While the owner is absent, everything stops (System Control Policy, §5): work in progress stays where it is, and no
+review is held. The first review after the owner returns covers every week missed: compare the view with the last
+review's record, read every incident issue and every D-2 action of the period, and check that nothing reached `main`
+or the infrastructure without the owner's approval. The review's issue is titled for the week it is held, and names
+the weeks it covers.
 
 ## The record
 
