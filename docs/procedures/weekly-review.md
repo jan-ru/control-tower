@@ -3,7 +3,9 @@
 - **Status:** Draft, version 0.4, 2026-12-12
 - **ITIL 4 practice:** continual improvement, with the reviews that monitoring, information security and service
   continuity management ask for ([ADR-0031](../adr/0031-itil-4-is-the-reference-for-the-practices.md))
-- **Carries out:** [System Control Policy](../policies/system-control.md), §3 (Observable) and §7
+- **Carries out:** [System Control Policy](../policies/system-control.md), §3 (Observable) and §7;
+  [Information Protection Policy](../policies/information-protection.md), §6 and §8 (twice a year);
+  [Service Continuity Policy](../policies/service-continuity.md), §5 (the backups)
 - **Related:** [Change](change.md), [Vision](../vision.md), [Engagement](engagement.md)
 
 Every **Sunday** the owner reviews the system's state and the board, and decides the next week's work. The review is
