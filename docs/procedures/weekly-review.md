@@ -1,10 +1,10 @@
 # Procedure: weekly review
 
-- **Status:** Draft, version 0.3, 2026-12-12
+- **Status:** Draft, version 0.4, 2026-12-12
 - **ITIL 4 practice:** continual improvement, with the reviews that monitoring, information security and service
   continuity management ask for ([ADR-0031](../adr/0031-itil-4-is-the-reference-for-the-practices.md))
 - **Carries out:** [System Control Policy](../policies/system-control.md), §3 (Observable) and §7
-- **Related:** [Change](change.md), [Vision](../vision.md)
+- **Related:** [Change](change.md), [Vision](../vision.md), [Engagement](engagement.md)
 
 Every **Sunday** the owner reviews the system's state and the board, and decides the next week's work. The review is
 recorded in an issue in control-tower titled `Weekly review YYYY-Www` (ISO week), opened at the start of the review and
@@ -21,7 +21,8 @@ closed at its end.
    back to Ready.
 4. **Non-conformances.** Check the counts in the view: `untested` statements, ratchet baselines, the list of
    [infrastructure not yet in code](../policies/infrastructure-not-in-code.md), recorded "not affected" analyses,
-   known test failures. A count that went up without a recorded reason is a fault, and gets an issue.
+   known test failures. A count that went up without a recorded reason is a fault, and gets an issue. And the
+   engagements whose `delete_after` has passed: delete them ([Engagement](engagement.md), §4).
 5. **Releases.** Decide which repositories release their merged changes this week (Change, §5).
 6. **Refill Ready.** Look at the Inbox. Classify the issues worth doing next, measured against the
    [Vision](../vision.md), and move them to Ready. Close what is no longer worth doing, saying why.
@@ -32,7 +33,9 @@ closed at its end.
 
 In the first review of January and of July, also review access, as the
 [Information Protection Policy](../policies/information-protection.md) (§6) asks: the allow-lists, the admin lists and
-the tokens. And check retention (§8): delete students' and clients' data whose period has ended.
+the tokens: every person with access belongs to a running engagement's `access` line, or to the owner's own work
+([Engagement](engagement.md)). And check retention (§8): every client and course directory has an `engagement.toml`,
+and none is past its `delete_after`.
 
 ## Once a year
 
@@ -58,4 +61,5 @@ the weeks it covers.
 ## The record
 
 The review's issue lists, in short: what the view showed, what was merged and released, what moved to Ready, the
-non-conformances found, and the improvement decided. It holds no Confidential or Secret information.
+non-conformances found, and the improvement decided. It holds no Confidential or Secret information: an engagement
+appears only as a count, never by name.

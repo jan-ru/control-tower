@@ -1,6 +1,8 @@
 # Procedure: incident
 
-- **Status:** Draft, version 0.1, 2026-12-09
+- **Status:** Draft, version 0.2, 2026-12-12
+- **ITIL 4 practice:** incident management and information security management
+  ([ADR-0031](../adr/0031-itil-4-is-the-reference-for-the-practices.md))
 - **Carries out:** [Information Protection Policy](../policies/information-protection.md), §9;
   [System Control Policy](../policies/system-control.md), §6; delegation D-2 in the
   [Delegation schedule](../policies/delegations.md)
@@ -39,8 +41,13 @@ For Confidential information, the owner assesses the harm and decides whether a 
   it, unless it is unlikely to result in a risk to the people concerned, and to those people when the risk is high;
 - under a client contract, as the contract requires.
 
+When the information belongs to an engagement, the client or the school decides about it (the GDPR controller). The
+owner then tells the controller without undue delay, and the controller decides about the reports above
+([Engagement](engagement.md), §2).
+
 ## 4. Prevent
 
 The issue stays open until the change that stops it from happening again is merged (a check, a test, a rule), or the
 owner records why no such change is needed. The next [weekly review](weekly-review.md) looks at every incident of the
-week.
+week. After an incident that touched information, the owner also reviews the
+[Information Protection Policy](../policies/information-protection.md) (§10).
