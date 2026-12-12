@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-12
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
@@ -7,6 +7,7 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 
 - **Proposed:** 2026-12-12, when the owner chose to follow ITIL for information security management and to base the
   system's processes on it.
+- **Accepted:** 2026-12-12, by the owner.
 - **Component:** the policies (`docs/policies/`) and the procedures (`docs/procedures/`)
 - **Related:** [System Control Policy](../policies/system-control.md) §4 (principle 4: new work conforms, existing work
   when it is touched), [Service Continuity Policy](../policies/service-continuity.md)
