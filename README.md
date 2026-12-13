@@ -2,7 +2,7 @@
 
 [![Validate](https://github.com/jan-ru/control-tower/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/jan-ru/control-tower/actions/workflows/validate.yml)
 [![Metrics format](https://img.shields.io/badge/metrics%20format-v1-blue)](schema/metrics.v1.schema.json)
-[![ADRs](https://img.shields.io/badge/ADRs-32-lightgrey)](docs/adr/README.md)
+[![ADRs](https://img.shields.io/badge/ADRs-33-lightgrey)](docs/adr/README.md)
 
 Cross-repo quality, security and performance indicators for the maintainer's repositories. Each repository keeps its
 own gates; this one defines a common metrics format, collects what the repositories publish, and shows it in one place
@@ -57,6 +57,7 @@ The collector and the history follow [ADR-0002](docs/adr/0002-pull-metrics-do-no
 | [`browser/`](browser/index.html) | The index in a static page: the views of `ct`, ported to JavaScript and tested against it, with links and red on what is missing; open `browser/index.html` from a checkout ([ADR-0021](docs/adr/0021-static-browser.md)); [spec](docs/specs/browser.md) |
 | [`docs/adr/`](docs/adr/README.md) | The design decisions |
 | [`docs/governance.md`](docs/governance.md) | How the vision, the policies and the procedures fit together, as a map |
+| [`docs/services.md`](docs/services.md) | Where the system runs: which service does which job, as a map |
 | [`github-config/`](github-config/README.md) | The repositories' settings and shared files as code: TypeScript, Effect and Alchemy, its own pnpm package ([ADR-0012](docs/adr/0012-github-config-as-code.md)) |
 
 ## Checking

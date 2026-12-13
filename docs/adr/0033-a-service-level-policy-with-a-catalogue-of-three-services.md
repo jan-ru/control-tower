@@ -3,7 +3,7 @@ status: Accepted
 date: 2026-12-12
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
-# ADR-0032: A Service Level Policy sets measured targets for a catalogue of three services, within what one owner can keep
+# ADR-0033: A Service Level Policy sets measured targets for a catalogue of three services, within what one owner can keep
 
 - **Proposed:** 2026-12-12, when the owner started the Service Level Policy that ADR-0031 named as the next practice.
 - **Accepted:** 2026-12-13, by the owner.

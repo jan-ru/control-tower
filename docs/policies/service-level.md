@@ -5,7 +5,7 @@
 - **Approved:** not yet
 - **ITIL 4 practice:** service level management and service catalogue management
   ([ADR-0031](../adr/0031-itil-4-is-the-reference-for-the-practices.md),
-  [ADR-0032](../adr/0032-a-service-level-policy-with-a-catalogue-of-three-services.md))
+  [ADR-0033](../adr/0033-a-service-level-policy-with-a-catalogue-of-three-services.md))
 - **Related:** [Vision](../vision.md), [System Control Policy](system-control.md),
   [Service Continuity Policy](service-continuity.md), procedures: [Weekly review](../procedures/weekly-review.md),
   [Incident](../procedures/incident.md), [Engagement](../procedures/engagement.md)
