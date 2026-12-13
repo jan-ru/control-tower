@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-13
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0034: The off-site backup reads its secrets from the owner's macOS login Keychain, and runs weekly or daily as its config sets
 
 - **Proposed:** 2026-12-13, while designing the off-site backup (finance-tools#2120).
+- **Accepted:** 2026-12-13, by the owner.
 - **Component:** the [Information Protection Policy](../policies/information-protection.md) (§5), the
   [Service Continuity Policy](../policies/service-continuity.md) (§4, §5) and the
   [weekly review](../procedures/weekly-review.md)
