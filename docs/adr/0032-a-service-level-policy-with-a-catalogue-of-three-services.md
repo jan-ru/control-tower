@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-12
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0032: A Service Level Policy sets measured targets for a catalogue of three services, within what one owner can keep
 
 - **Proposed:** 2026-12-12, when the owner started the Service Level Policy that ADR-0031 named as the next practice.
+- **Accepted:** 2026-12-13, by the owner.
 - **Component:** the policies (`docs/policies/`) and the procedures that carry them out (`docs/procedures/`)
 - **Related:** [ADR-0031](0031-itil-4-is-the-reference-for-the-practices.md) (point 4),
   [Service Level Policy](../policies/service-level.md), [Service Continuity Policy](../policies/service-continuity.md),
