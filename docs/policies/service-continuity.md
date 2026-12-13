@@ -1,6 +1,6 @@
 # Service Continuity Policy
 
-- **Status:** Draft, version 0.1, 2026-12-12
+- **Status:** Draft, version 0.2, 2026-12-13
 - **Owner:** the owner (see the [System Control Policy](system-control.md))
 - **Approved:** not yet
 - **ITIL 4 practice:** service continuity management ([ADR-0031](../adr/0031-itil-4-is-the-reference-for-the-practices.md))
@@ -47,7 +47,7 @@ objective) for each kind of asset. Times count working days of the owner.
 | Infrastructure in code | Public | The infrastructure code | Deploying from `main`; Alchemy's state is taken over again with `--adopt` | None | 2 working days |
 | Infrastructure not yet in code | Public | The providers' dashboards | Rebuilt by hand, from its row in the [list](infrastructure-not-in-code.md) | None | Not promised: one more reason the list only shrinks |
 | Secrets | Secret | The secret stores | Reissued at their issuer (principle 2) | Not applicable | 1 working day |
-| `finance-data`: the companies' data | Confidential | The owner's machine | Restored from the backup | 1 day | 2 working days |
+| `finance-data`: the companies' data | Confidential | The owner's machine | Restored from the backup | 1 day; a week when the machine and the local backup are lost together | 2 working days |
 | `finance-courses`: students' data | Confidential | The owner's machine | Restored from the backup | 1 day | 2 working days |
 | a-bos-effect's D1 database | Public: made-up data only | Cloudflare | Its migrations and seed, by deploying again | None | 1 working day |
 | The applications in production | Public | Their hosts (Vercel, Cloudflare) | Deploying the last release from its tag | None | 1 working day, as the [Service Level Policy](service-level.md) sets (§5, Restored) |
@@ -59,23 +59,27 @@ A new kind of asset is added to this table before it holds data.
 - **What.** The data stores; a copy of every repository with all its branches and history; and an export of every
   repository's issues and pull requests, which are the system's records. The loss of GitHub then takes neither the
   code nor the records with it.
-- **How often.** Daily, automatically, without the owner's action.
+- **How often.** Automatically, without the owner's action: the local backup daily, the off-site backup at least
+  weekly, at the frequency set in the backup's configuration ([ADR-0034](../adr/0034-the-offsite-backups-secrets-and-frequency.md)).
 - **Where.**
   - On a local disk, the second kind of media.
   - Off the machine, encrypted before it leaves, with a provider on the [approved list](third-parties.md), added
     before the first backup.
 - **The key.** The off-site backup's key is a Secret. It is kept in the owner's password manager and in one copy
-  offline, on paper, in a place apart from the machine; never in the backup, in a repository or in a photo. A lost key
-  is a lost backup.
-- **How long.** Every backup, local and off-site, is kept 30 days, then deleted. Information deleted at the end of its
+  offline, on paper, in a place apart from the machine; never in the backup, in a repository or in a photo. The
+  scheduled backup reads it from the owner's macOS login Keychain, a secret store for that purpose
+  ([Information Protection Policy](information-protection.md), §5). A lost key is a lost backup.
+- **How long.** Every backup, local and off-site, is deleted within 30 days of being made: the off-site one at the
+  fourth weekly backup after it, at the latest. Information deleted at the end of its
   retention period ([Information Protection Policy](information-protection.md), §8) has therefore left every backup
   within 30 days.
 - **Proved once a year.** In the first weekly review of January, the latest off-site backup of each data store is
   restored into a scratch directory, with the key read from its offline copy, and compared with the live store; the
   scratch copy is then deleted. That proves the backup and the offline key together. The result is recorded in the
   review's issue. A failed restore is a fault and gets an issue.
-- **Watched.** A backup that fails tells the owner at once, so a day's loss is not exceeded unseen. The weekly review
-  also checks the date of the last successful backup: one more than a day old is a fault and gets an issue.
+- **Watched.** A backup that fails tells the owner at once. A check outside the owner's machine opens an issue when
+  the last off-site backup is older than its frequency allows, so a machine that has stopped is noticed. The weekly
+  review checks the date of the last successful backup: older than its frequency allows is a fault and gets an issue.
 
 ## 6. Scenarios
 
@@ -86,14 +90,14 @@ A new kind of asset is added to this table before it holds data.
 | **A hosting provider** (Vercel, Cloudflare) | Deploy the applications to another host from their code; rebuild by hand what the [list of infrastructure not yet in code](infrastructure-not-in-code.md) names for that provider. |
 | **The backup's provider** | The data stores and the local backup are intact. Choose another approved provider and take a full backup within one week. |
 | **Data corrupted or deleted**, by a bug, an agent or a mistake | The owner decides to restore the last good version from the backup. The cause gets an issue, which stays open until the change that stops it from happening again is merged. |
-| **The owner**, absent | Everything stops ([System Control Policy](system-control.md), §5): the applications and the daily backups keep running, and nothing is restored or changed. |
+| **The owner**, absent | Everything stops ([System Control Policy](system-control.md), §5): the applications and the scheduled backups keep running, and nothing is restored or changed. |
 
 ## 7. Roles
 
 - **The owner** decides every restore into a data store or into production.
 - **An agent** may run a restore test into a scratch directory on the owner's instruction, and never restores into a
   data store or into production.
-- **The daily backup** runs without approval each time. Its setup and every change to it are changes to the system
+- **The scheduled backups** run without approval each time. Their setup and every change to them are changes to the system
   ([Change](../procedures/change.md)).
 
 ## 8. Non-conformance and review
