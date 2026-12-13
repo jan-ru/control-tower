@@ -15,10 +15,10 @@
   },
   {
     "repo": "jan-ru/control-tower",
-    "commit": "e427cb50ddbd8bf13b2deda92fc5df8dc051e7f6",
+    "commit": "158145564f5abedeeb2857a488658c7e11d5ad05",
     "ref": "refs/heads/main",
-    "measured_at": "2026-12-10T14:15:07Z",
-    "file": "jan-ru/control-tower/_repository/e427cb50ddbd8bf13b2deda92fc5df8dc051e7f6.json"
+    "measured_at": "2026-12-12T20:55:40Z",
+    "file": "jan-ru/control-tower/_repository/158145564f5abedeeb2857a488658c7e11d5ad05.json"
   },
   {
     "repo": "jan-ru/finance-tools",

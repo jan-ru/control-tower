@@ -1,32 +1,32 @@
 {
  "version": 2,
- "generated_at": "2026-12-12T06:48:33Z",
+ "generated_at": "2026-12-13T06:48:44Z",
  "metrics": {
   "features": 109,
   "features_with_spec": 64,
   "features_without_spec": 1,
   "features_first_cut": 44,
   "specs": 64,
-  "statements": 1175,
-  "statements_citing_tests": 1172,
+  "statements": 1178,
+  "statements_citing_tests": 1175,
   "statements_untested": 3,
-  "tests": 19003,
-  "tests_cited": 2360,
-  "tests_uncited": 16643,
-  "adrs": 199,
-  "adrs_unnamed": 176,
+  "tests": 19007,
+  "tests_cited": 2365,
+  "tests_uncited": 16642,
+  "adrs": 203,
+  "adrs_unnamed": 180,
   "adrs_by_status": {
    "": 1,
-   "Accepted": 149,
+   "Accepted": 153,
    "Proposed": 16,
    "Superseded": 33
   }
  },
  "repos": {
   "jan-ru/cap-tools": {
-   "checked_at": "2026-12-12T06:48:33Z",
+   "checked_at": "2026-12-13T06:48:44Z",
    "branch": "main",
-   "commit": "93b6b41c47693e4c4e42f96cd84b69834d85cee9",
+   "commit": "f64d63e57d2cb76aa1702717e865b34268be4148",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -2975,6 +2975,20 @@
      ]
     },
     {
+     "path": "cap_oclif_keycloack/test/fixtures/odata-stub.ts",
+     "package": "cap_oclif_keycloack",
+     "features": [
+      "cap-oclif-keycloak"
+     ]
+    },
+    {
+     "path": "cap_oclif_keycloack/test/global-setup.ts",
+     "package": "cap_oclif_keycloack",
+     "features": [
+      "cap-oclif-keycloak"
+     ]
+    },
+    {
      "path": "cap_oclif_keycloack/vitest.config.ts",
      "package": "cap_oclif_keycloack",
      "features": [
@@ -3921,7 +3935,7 @@
      "spec": "docs/specs/cap_oclif_keycloack/cap-oclif-keycloak.md",
      "first_cut": false,
      "adrs": [],
-     "files": 158,
+     "files": 160,
      "home": {
       "kind": "package",
       "path": "cap_oclif_keycloack"
@@ -4467,7 +4481,7 @@
      ],
      "statements": [
       {
-       "line": 218,
+       "line": 224,
        "text": "With `CORS_ALLOWED_ORIGINS` set, a request from another origin is refused: `cap_aas/src/config/cors.test.ts::CORS Configuration::should block requests from disallowed origins`",
        "tests": [
         "cap_aas/src/config/cors.test.ts::CORS Configuration::should block requests from disallowed origins"
@@ -4475,7 +4489,7 @@
        "untested": false
       },
       {
-       "line": 219,
+       "line": 225,
        "text": "An incoming correlation id is reused: `cap_aas/src/config/logger.test.ts::Logger Configuration::addCorrelationId middleware::should use existing correlation ID from header`",
        "tests": [
         "cap_aas/src/config/logger.test.ts::Logger Configuration::addCorrelationId middleware::should use existing correlation ID from header"
@@ -4483,7 +4497,7 @@
        "untested": false
       },
       {
-       "line": 220,
+       "line": 226,
        "text": "A second row with an existing id is refused, and the queue table has its status, retry and device indexes: `cap_aas/src/entities/entities.test.ts::Database Entities::AASInstance Entity::should enforce unique id constraint`, `cap_aas/src/entities/entities.test.ts::Database Entities::Index Verification::should have indexes on TransactionQueue`",
        "tests": [
         "cap_aas/src/entities/entities.test.ts::Database Entities::AASInstance Entity::should enforce unique id constraint",
@@ -4492,7 +4506,7 @@
        "untested": false
       },
       {
-       "line": 221,
+       "line": 227,
        "text": "Device registration sends a descriptor whose endpoint is `<DEVICE_ENDPOINT>/api/shells/<id>`: `cap_aas/src/services/device-registration.service.test.ts::DeviceRegistrationService::registerWithCentralRegistry::should include device endpoint in shell descriptor`",
        "tests": [
         "cap_aas/src/services/device-registration.service.test.ts::DeviceRegistrationService::registerWithCentralRegistry::should include device endpoint in shell descriptor"
@@ -4500,7 +4514,7 @@
        "untested": false
       },
       {
-       "line": 222,
+       "line": 228,
        "text": "A refused or failed registration returns `success: false` with the status or error, without throwing: `cap_aas/src/services/device-registration.service.test.ts::DeviceRegistrationService::registerWithCentralRegistry::should handle registration failure with error response`, `cap_aas/src/services/device-registration.service.test.ts::DeviceRegistrationService::registerWithCentralRegistry::should handle network errors during registration`",
        "tests": [
         "cap_aas/src/services/device-registration.service.test.ts::DeviceRegistrationService::registerWithCentralRegistry::should handle registration failure with error response",
@@ -4509,7 +4523,7 @@
        "untested": false
       },
       {
-       "line": 223,
+       "line": 229,
        "text": "Registration throws outside device mode: `cap_aas/src/services/device-registration.service.test.ts::DeviceRegistrationService::registerWithCentralRegistry::should throw error when not in device mode`",
        "tests": [
         "cap_aas/src/services/device-registration.service.test.ts::DeviceRegistrationService::registerWithCentralRegistry::should throw error when not in device mode"
@@ -4517,7 +4531,7 @@
        "untested": false
       },
       {
-       "line": 224,
+       "line": 230,
        "text": "Periodic registration calls the registry again after an hour: `cap_aas/src/services/device-registration.service.test.ts::DeviceRegistrationService::periodic registration::should start periodic re-registration`",
        "tests": [
         "cap_aas/src/services/device-registration.service.test.ts::DeviceRegistrationService::periodic registration::should start periodic re-registration"
@@ -4525,7 +4539,7 @@
        "untested": false
       },
       {
-       "line": 225,
+       "line": 231,
        "text": "A device-mode sync registers a local shell the registry does not know: `cap_aas/src/services/distributed-aas.integration.test.ts::Distributed AAS Integration Tests::AAS Synchronization::should sync device AAS with central registry at intervals (device mode)`",
        "tests": [
         "cap_aas/src/services/distributed-aas.integration.test.ts::Distributed AAS Integration Tests::AAS Synchronization::should sync device AAS with central registry at intervals (device mode)"
@@ -4533,7 +4547,7 @@
        "untested": false
       },
       {
-       "line": 226,
+       "line": 232,
        "text": "A central-mode sync updates a stored shell from its device: `cap_aas/src/services/distributed-aas.integration.test.ts::Distributed AAS Integration Tests::AAS Synchronization::should update central cache from device AAS during sync (central mode)`",
        "tests": [
         "cap_aas/src/services/distributed-aas.integration.test.ts::Distributed AAS Integration Tests::AAS Synchronization::should update central cache from device AAS during sync (central mode)"
@@ -4541,7 +4555,7 @@
        "untested": false
       },
       {
-       "line": 227,
+       "line": 233,
        "text": "A batch accounting query reports unknown devices as errors and still answers for the others: `cap_aas/src/services/batch-accounting-query.service.test.ts::BatchAccountingQueryService::getAccountingSummaries::should handle errors gracefully`",
        "tests": [
         "cap_aas/src/services/batch-accounting-query.service.test.ts::BatchAccountingQueryService::getAccountingSummaries::should handle errors gracefully"
@@ -4549,7 +4563,7 @@
        "untested": false
       },
       {
-       "line": 228,
+       "line": 234,
        "text": "The token bucket queues requests when empty and refuses them once the queue is full: `cap_aas/src/services/rate-limiter.service.test.ts::RateLimiterService::Token Acquisition::should queue operations when tokens are exhausted`, `cap_aas/src/services/rate-limiter.service.test.ts::RateLimiterService::Token Acquisition::should reject operations when queue is full (backpressure)`",
        "tests": [
         "cap_aas/src/services/rate-limiter.service.test.ts::RateLimiterService::Token Acquisition::should queue operations when tokens are exhausted",
@@ -4558,7 +4572,7 @@
        "untested": false
       },
       {
-       "line": 229,
+       "line": 235,
        "text": "Backpressure is reported once 80 % of the tokens are used: `cap_aas/src/services/rate-limiter.service.test.ts::RateLimiterService::Backpressure Detection::should detect backpressure when token utilization exceeds threshold`",
        "tests": [
         "cap_aas/src/services/rate-limiter.service.test.ts::RateLimiterService::Backpressure Detection::should detect backpressure when token utilization exceeds threshold"
@@ -4566,7 +4580,7 @@
        "untested": false
       },
       {
-       "line": 230,
+       "line": 236,
        "text": "`retryWithBackoff` waits longer each time and gives up with `MaxRetriesExceededError`: `cap_aas/src/services/retry.service.test.ts::RetryService::retryWithBackoff::should use exponential backoff delays`, `cap_aas/src/services/retry.service.test.ts::RetryService::retryWithBackoff::should throw MaxRetriesExceededError after max attempts`",
        "tests": [
         "cap_aas/src/services/retry.service.test.ts::RetryService::retryWithBackoff::should use exponential backoff delays",
@@ -4575,7 +4589,7 @@
        "untested": false
       },
       {
-       "line": 231,
+       "line": 237,
        "text": "A failed queued transaction goes back to `pending` with a retry time and the error, and still counts as processed: `cap_aas/src/services/transaction-queue.service.test.ts::TransactionQueueManager::processQueue::should handle transaction failures and schedule retry`",
        "tests": [
         "cap_aas/src/services/transaction-queue.service.test.ts::TransactionQueueManager::processQueue::should handle transaction failures and schedule retry"
@@ -4583,7 +4597,7 @@
        "untested": false
       },
       {
-       "line": 232,
+       "line": 238,
        "text": "At its retry limit a transaction is marked `failed` and an administrator notification is logged: `cap_aas/src/services/transaction-queue.service.test.ts::TransactionQueueManager::processQueue::should mark transaction as failed after max retries`, `cap_aas/src/services/maximum-retry-notification.property.test.ts::Feature: aas-system, Property 16: Maximum Retry Notification::should log error and notify administrators when depreciation transaction exceeds max retries`",
        "tests": [
         "cap_aas/src/services/transaction-queue.service.test.ts::TransactionQueueManager::processQueue::should mark transaction as failed after max retries",
@@ -4592,7 +4606,7 @@
        "untested": false
       },
       {
-       "line": 233,
+       "line": 239,
        "text": "A tracked hash is `success` once in the mock ledger and `failed` after its timeout: `cap_aas/src/services/transaction-status-checker.service.test.ts::TransactionStatusCheckerService::checkTransactionStatus::should return success status for confirmed transaction`, `cap_aas/src/services/transaction-status-checker.service.test.ts::TransactionStatusCheckerService::checkTransactionStatus::should return failed status for timed out transaction`",
        "tests": [
         "cap_aas/src/services/transaction-status-checker.service.test.ts::TransactionStatusCheckerService::checkTransactionStatus::should return success status for confirmed transaction",
@@ -4601,7 +4615,7 @@
        "untested": false
       },
       {
-       "line": 234,
+       "line": 240,
        "text": "The wallet monitor raises `low` and `critical` alerts by threshold: `cap_aas/src/services/wallet-monitor.service.test.ts::WalletMonitorService::checkBalances::should generate low balance alerts`, `cap_aas/src/services/wallet-monitor.service.test.ts::WalletMonitorService::checkBalances::should generate critical balance alerts`",
        "tests": [
         "cap_aas/src/services/wallet-monitor.service.test.ts::WalletMonitorService::checkBalances::should generate low balance alerts",
@@ -4610,7 +4624,7 @@
        "untested": false
       },
       {
-       "line": 235,
+       "line": 241,
        "text": "Metrics are served in Prometheus text format: `cap_aas/src/services/metrics.service.test.ts::MetricsService::Metrics Endpoint::should return metrics in Prometheus format`",
        "tests": [
         "cap_aas/src/services/metrics.service.test.ts::MetricsService::Metrics Endpoint::should return metrics in Prometheus format"
@@ -4618,7 +4632,7 @@
        "untested": false
       },
       {
-       "line": 236,
+       "line": 242,
        "text": "A 4xx or 5xx answer increments `http_request_errors_total`, and a 2xx does not: `cap_aas/src/services/metrics.service.test.ts::MetricsService::HTTP Metrics::should count a 4xx or 5xx answer, and only those, in http_request_errors_total`",
        "tests": [
         "cap_aas/src/services/metrics.service.test.ts::MetricsService::HTTP Metrics::should count a 4xx or 5xx answer, and only those, in http_request_errors_total"
@@ -4626,7 +4640,7 @@
        "untested": false
       },
       {
-       "line": 237,
+       "line": 243,
        "text": "The integrity service refuses deleting a referenced submodel and finds orphaned ones: `cap_aas/src/services/referential-integrity.service.test.ts::ReferentialIntegrityService::validateSubmodelDeletion::should prevent deletion of referenced submodel`, `cap_aas/src/services/referential-integrity.service.test.ts::ReferentialIntegrityService::findOrphanedSubmodels::should find submodels not referenced by any AAS`",
        "tests": [
         "cap_aas/src/services/referential-integrity.service.test.ts::ReferentialIntegrityService::validateSubmodelDeletion::should prevent deletion of referenced submodel",
@@ -4635,7 +4649,7 @@
        "untested": false
       },
       {
-       "line": 238,
+       "line": 244,
        "text": "`ValidationService` refuses a hyphen in an `idShort` and a language code that is not ISO-shaped: `cap_aas/src/services/validation.service.test.ts::ValidationService::validateIdShort::should reject idShort with special characters`, `cap_aas/src/services/validation.service.test.ts::ValidationService::validateLangStringArray::should reject invalid language code format`",
        "tests": [
         "cap_aas/src/services/validation.service.test.ts::ValidationService::validateIdShort::should reject idShort with special characters",
@@ -4644,7 +4658,7 @@
        "untested": false
       },
       {
-       "line": 239,
+       "line": 245,
        "text": "A shell survives an XML round-trip, every serialization carries version `3.0`, and XML without the root element is refused: `cap_aas/src/services/serialization-roundtrip.property.test.ts::Feature: aas-system, Property 26: Serialization Round-Trip Preservation::AAS XML Round-Trip::should preserve all AAS properties through XML serialization and deserialization`, `cap_aas/src/services/serialization-metadata.property.test.ts::Feature: aas-system, Property 28: Serialization Metadata Inclusion::Metadata Version Consistency::should always use version 3.0 for all serializations`, `cap_aas/src/services/serialization.service.test.ts::SerializationService - JSON::deserializeAASFromXML::should reject XML missing root element`",
        "tests": [
         "cap_aas/src/services/serialization-roundtrip.property.test.ts::Feature: aas-system, Property 26: Serialization Round-Trip Preservation::AAS XML Round-Trip::should preserve all AAS properties through XML serialization and deserialization",
@@ -4654,7 +4668,7 @@
        "untested": false
       },
       {
-       "line": 240,
+       "line": 246,
        "text": "The templates fill in their defaults, including the 85 dB OSHA maximum: `cap_aas/src/submodels/iot-device-templates.test.ts::Water Measurement Device Template::createWaterLevelSubmodel::should create water level submodel with default values`, `cap_aas/src/submodels/iot-device-templates.test.ts::Noise Monitoring Device Template::createSoundLevelSubmodel::should include OSHA threshold for maximum sound level`",
        "tests": [
         "cap_aas/src/submodels/iot-device-templates.test.ts::Water Measurement Device Template::createWaterLevelSubmodel::should create water level submodel with default values",
@@ -4663,7 +4677,7 @@
        "untested": false
       },
       {
-       "line": 241,
+       "line": 247,
        "text": "A missing or invalid required environment variable stops start-up: `cap_aas/src/config/env.test.ts::Environment Configuration::should throw for a missing required variable`, `cap_aas/src/config/env.test.ts::Environment Configuration::should throw for an invalid required variable`, `cap_aas/src/config/env.test.ts::Environment Configuration::should fail to load the module, and so stop start-up, without a required variable`",
        "tests": [
         "cap_aas/src/config/env.test.ts::Environment Configuration::should throw for a missing required variable",
@@ -4673,7 +4687,7 @@
        "untested": false
       },
       {
-       "line": 242,
+       "line": 248,
        "text": "In production `synchronize` is off and there are no migrations, so an empty database gets no tables: `cap_aas/src/config/database.test.ts::Database Configuration::should leave an empty database without tables in production: no synchronize, no migrations`",
        "tests": [
         "cap_aas/src/config/database.test.ts::Database Configuration::should leave an empty database without tables in production: no synchronize, no migrations"
@@ -4681,7 +4695,7 @@
        "untested": false
       },
       {
-       "line": 243,
+       "line": 249,
        "text": "Database start-up retries 5 times with doubling waits: `cap_aas/src/config/database.test.ts::Database Configuration::should try 5 times, waiting 1, 2, 4 and 8 seconds in between, then fail`",
        "tests": [
         "cap_aas/src/config/database.test.ts::Database Configuration::should try 5 times, waiting 1, 2, 4 and 8 seconds in between, then fail"
@@ -4689,7 +4703,7 @@
        "untested": false
       },
       {
-       "line": 244,
+       "line": 250,
        "text": "In production with HTTPS enabled, plain HTTP is redirected with a 301: `cap_aas/src/config/https.test.ts::HTTPS Configuration::enforceHttps::should redirect plain HTTP with a 301 in production with HTTPS enabled`, `cap_aas/src/config/https.test.ts::HTTPS Configuration::enforceHttps::should not redirect with HTTPS disabled or outside production`",
        "tests": [
         "cap_aas/src/config/https.test.ts::HTTPS Configuration::enforceHttps::should redirect plain HTTP with a 301 in production with HTTPS enabled",
@@ -4698,7 +4712,7 @@
        "untested": false
       },
       {
-       "line": 245,
+       "line": 251,
        "text": "Device registration sends no `Authorization` header: `cap_aas/src/services/device-registration.service.test.ts::DeviceRegistrationService::registerWithCentralRegistry::should send no Authorization header when registering, updating or deregistering`",
        "tests": [
         "cap_aas/src/services/device-registration.service.test.ts::DeviceRegistrationService::registerWithCentralRegistry::should send no Authorization header when registering, updating or deregistering"
@@ -4706,7 +4720,7 @@
        "untested": false
       },
       {
-       "line": 246,
+       "line": 252,
        "text": "A central-mode sync fails, rather than creates, a shell the central store lacks: `cap_aas/src/services/distributed-aas.integration.test.ts::Distributed AAS Integration Tests::AAS Synchronization::should fail, rather than create, a shell the central store lacks (central mode)`",
        "tests": [
         "cap_aas/src/services/distributed-aas.integration.test.ts::Distributed AAS Integration Tests::AAS Synchronization::should fail, rather than create, a shell the central store lacks (central mode)"
@@ -4714,7 +4728,7 @@
        "untested": false
       },
       {
-       "line": 247,
+       "line": 253,
        "text": "Nothing in the server starts synchronisation, the queue, the status checker or the wallet monitor: `cap_aas/src/index.test.ts::Server (index.ts)::should start nothing of synchronisation, the queue, the status checker or the wallet monitor`",
        "tests": [
         "cap_aas/src/index.test.ts::Server (index.ts)::should start nothing of synchronisation, the queue, the status checker or the wallet monitor"
@@ -5318,7 +5332,7 @@
      ],
      "statements": [
       {
-       "line": 199,
+       "line": 200,
        "text": "A YAML or JSON specification is parsed by extension, and any other extension, or none, is read as JSON: `cap_oclif_keycloack/test/services/configuration-yaml.test.ts::ConfigurationService YAML Support::YAML Parsing::should parse valid YAML specification file`, `cap_oclif_keycloack/test/services/configuration-yaml.test.ts::ConfigurationService YAML Support::YAML Parsing::should parse valid YML specification file`, `cap_oclif_keycloack/test/services/configuration-yaml.test.ts::ConfigurationService YAML Support::File Extension Detection::should default to JSON for unknown extensions`, `cap_oclif_keycloack/test/services/configuration-yaml.test.ts::ConfigurationService YAML Support::File Extension Detection::should handle files without extensions as JSON`",
        "tests": [
         "cap_oclif_keycloack/test/services/configuration-yaml.test.ts::ConfigurationService YAML Support::YAML Parsing::should parse valid YAML specification file",
@@ -5329,9 +5343,10 @@
        "untested": false
       },
       {
-       "line": 200,
-       "text": "Unparseable files give `INVALID_JSON` or `INVALID_YAML`, a `null` YAML document `EMPTY_SPECIFICATION`: `cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::parseSpecification::should throw error for invalid JSON`, `cap_oclif_keycloack/test/services/configuration-yaml.test.ts::ConfigurationService YAML Support::YAML Error Handling::should provide helpful error for invalid YAML syntax`, `cap_oclif_keycloack/test/services/configuration-yaml.test.ts::ConfigurationService YAML Support::YAML Error Handling::should handle null YAML document`",
+       "line": 201,
+       "text": "Unparseable files give `INVALID_JSON` or `INVALID_YAML`; a `null` YAML document, or one of nothing but comments, `EMPTY_SPECIFICATION`: `cap_oclif_keycloack/test/services/configuration-yaml.test.ts::ConfigurationService YAML Support::YAML Error Handling::should handle empty YAML file`, `cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::parseSpecification::should throw error for invalid JSON`, `cap_oclif_keycloack/test/services/configuration-yaml.test.ts::ConfigurationService YAML Support::YAML Error Handling::should provide helpful error for invalid YAML syntax`, `cap_oclif_keycloack/test/services/configuration-yaml.test.ts::ConfigurationService YAML Support::YAML Error Handling::should handle null YAML document`",
        "tests": [
+        "cap_oclif_keycloack/test/services/configuration-yaml.test.ts::ConfigurationService YAML Support::YAML Error Handling::should handle empty YAML file",
         "cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::parseSpecification::should throw error for invalid JSON",
         "cap_oclif_keycloack/test/services/configuration-yaml.test.ts::ConfigurationService YAML Support::YAML Error Handling::should provide helpful error for invalid YAML syntax",
         "cap_oclif_keycloack/test/services/configuration-yaml.test.ts::ConfigurationService YAML Support::YAML Error Handling::should handle null YAML document"
@@ -5339,7 +5354,7 @@
        "untested": false
       },
       {
-       "line": 201,
+       "line": 202,
        "text": "A missing file gives `FILE_NOT_FOUND` and a directory `PATH_IS_DIRECTORY`: `cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::parseSpecification::should throw error for non-existent file`, `cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::parseSpecification::should throw error when path is a directory`",
        "tests": [
         "cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::parseSpecification::should throw error for non-existent file",
@@ -5348,7 +5363,7 @@
        "untested": false
       },
       {
-       "line": 202,
+       "line": 203,
        "text": "An invalid specification gives `INVALID_SPECIFICATION`, listing every missing or wrong field: `cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::parseSpecification::should throw error for multiple missing fields`, `cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::parseSpecification::should throw error for invalid report type`, `cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::parseSpecification::should throw error for invalid destination configuration`, `cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::parseSpecification::should throw error for filter with invalid operator`",
        "tests": [
         "cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::parseSpecification::should throw error for multiple missing fields",
@@ -5359,7 +5374,7 @@
        "untested": false
       },
       {
-       "line": 203,
+       "line": 204,
        "text": "The period must be `YYYY-MM` with a month from 01 to 12: `cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::parseSpecification::should throw error for invalid period formats`, `cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::validateSpecification::should validate edge case periods`",
        "tests": [
         "cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::parseSpecification::should throw error for invalid period formats",
@@ -5368,7 +5383,7 @@
        "untested": false
       },
       {
-       "line": 204,
+       "line": 205,
        "text": "The OData filter is a datetime range for the month (rolling December into January) plus the escaped entity and custom filters: `cap_oclif_keycloack/test/services/query-builder-property.test.ts::QueryBuilder - Property-Based Tests::preserves escaped filter values, period rollover and pagination`",
        "tests": [
         "cap_oclif_keycloack/test/services/query-builder-property.test.ts::QueryBuilder - Property-Based Tests::preserves escaped filter values, period rollover and pagination"
@@ -5376,7 +5391,7 @@
        "untested": false
       },
       {
-       "line": 205,
+       "line": 206,
        "text": "A bad filter is reported as `INVALID_FILTER` with its index: `cap_oclif_keycloack/test/services/query-builder-property.test.ts::QueryBuilder - Property-Based Tests::retains the indexed filter error and query context`",
        "tests": [
         "cap_oclif_keycloack/test/services/query-builder-property.test.ts::QueryBuilder - Property-Based Tests::retains the indexed filter error and query context"
@@ -5384,7 +5399,7 @@
        "untested": false
       },
       {
-       "line": 206,
+       "line": 207,
        "text": "The query builder names each report type's entity sets (the client hard-codes the same names): `cap_oclif_keycloack/test/integration/core-services.test.ts::Core Services Integration::should generate queries with correct entity sets for different report types`",
        "tests": [
         "cap_oclif_keycloack/test/integration/core-services.test.ts::Core Services Integration::should generate queries with correct entity sets for different report types"
@@ -5392,7 +5407,7 @@
        "untested": false
       },
       {
-       "line": 207,
+       "line": 208,
        "text": "A report's metadata carries the entity, period, type and a record count equal to its line items: `cap_oclif_keycloack/test/integration/report-service-integration.test.ts::ReportService Integration Tests::Complete Workflow Integration::should generate BalanceSheet report successfully (Requirement 3.1)`",
        "tests": [
         "cap_oclif_keycloack/test/integration/report-service-integration.test.ts::ReportService Integration Tests::Complete Workflow Integration::should generate BalanceSheet report successfully (Requirement 3.1)"
@@ -5400,7 +5415,7 @@
        "untested": false
       },
       {
-       "line": 208,
+       "line": 209,
        "text": "When every line-item list is empty, the result is `data: []` with a record count of 0: `cap_oclif_keycloack/test/services/report-service-empty-result-property.test.ts::ReportService - Empty Result Handling Property Tests::Property 10: Empty Result Handling::should inform user when no matching records exist for any valid query criteria`",
        "tests": [
         "cap_oclif_keycloack/test/services/report-service-empty-result-property.test.ts::ReportService - Empty Result Handling Property Tests::Property 10: Empty Result Handling::should inform user when no matching records exist for any valid query criteria"
@@ -5408,7 +5423,7 @@
        "untested": false
       },
       {
-       "line": 209,
+       "line": 210,
        "text": "A failing OData query makes report generation throw: `cap_oclif_keycloack/test/integration/report-service-integration.test.ts::ReportService Integration Tests::Error Handling Integration::should handle OData service errors gracefully`",
        "tests": [
         "cap_oclif_keycloack/test/integration/report-service-integration.test.ts::ReportService Integration Tests::Error Handling Integration::should handle OData service errors gracefully"
@@ -5416,7 +5431,7 @@
        "untested": false
       },
       {
-       "line": 210,
+       "line": 211,
        "text": "JSON output holds `data` and `metadata`; CSV starts with commented metadata; the table shows a header and the rows; empty data still shows the metadata: `cap_oclif_keycloack/test/services/output-formatter.test.ts::OutputFormatter::formatAsJson::should format data as JSON with metadata`, `cap_oclif_keycloack/test/services/output-formatter.test.ts::OutputFormatter::formatAsCsv::should format data as CSV with metadata header`, `cap_oclif_keycloack/test/services/output-formatter.test.ts::OutputFormatter::formatAsTable::should format data as human-readable table`, `cap_oclif_keycloack/test/services/output-formatter.test.ts::OutputFormatter::formatAsCsv::should handle empty data gracefully`",
        "tests": [
         "cap_oclif_keycloack/test/services/output-formatter.test.ts::OutputFormatter::formatAsJson::should format data as JSON with metadata",
@@ -5427,7 +5442,7 @@
        "untested": false
       },
       {
-       "line": 211,
+       "line": 212,
        "text": "A 404 or DNS failure on an entity set yields an empty report and exit 0: `cap_oclif_keycloack/test/commands/report-command.test.ts::report command::should give an empty report and exit 0 on a 404 or DNS failure for an entity set`",
        "tests": [
         "cap_oclif_keycloack/test/commands/report-command.test.ts::report command::should give an empty report and exit 0 on a 404 or DNS failure for an entity set"
@@ -5435,7 +5450,7 @@
        "untested": false
       },
       {
-       "line": 212,
+       "line": 213,
        "text": "The `report` command maps errors to exit codes 1 to 5: `cap_oclif_keycloack/test/commands/report-command.test.ts::report command::should map errors to exit codes 1 to 5`",
        "tests": [
         "cap_oclif_keycloack/test/commands/report-command.test.ts::report command::should map errors to exit codes 1 to 5"
@@ -5443,7 +5458,7 @@
        "untested": false
       },
       {
-       "line": 213,
+       "line": 214,
        "text": "With empty results and `--destination`, no file is written: `cap_oclif_keycloack/test/commands/report-command.test.ts::report command::should write no file with empty results and --destination`",
        "tests": [
         "cap_oclif_keycloack/test/commands/report-command.test.ts::report command::should write no file with empty results and --destination"
@@ -5451,7 +5466,7 @@
        "untested": false
       },
       {
-       "line": 214,
+       "line": 215,
        "text": "A report request with a bad period or output format is refused with a field error: `cap_oclif_keycloack/test/api/report-api-service.test.ts::ReportApiService::validateCreateReportRequest::should return error for invalid period format`, `cap_oclif_keycloack/test/api/report-api-service.test.ts::ReportApiService::validateCreateReportRequest::should return error for invalid output format`",
        "tests": [
         "cap_oclif_keycloack/test/api/report-api-service.test.ts::ReportApiService::validateCreateReportRequest::should return error for invalid period format",
@@ -5460,7 +5475,7 @@
        "untested": false
       },
       {
-       "line": 215,
+       "line": 216,
        "text": "Unknown routes give 404 and every response carries an `X-Request-ID`: `cap_oclif_keycloack/test/api/request-id.test.ts::API server request handling::should answer unknown routes with 404 and put an X-Request-ID on every response`",
        "tests": [
         "cap_oclif_keycloack/test/api/request-id.test.ts::API server request handling::should answer unknown routes with 404 and put an X-Request-ID on every response"
@@ -5468,7 +5483,7 @@
        "untested": false
       },
       {
-       "line": 216,
+       "line": 217,
        "text": "A failed report generation is returned as a failed job, not thrown: `cap_oclif_keycloack/test/api/report-api-service.test.ts::ReportApiService::createReport::should handle report generation error`",
        "tests": [
         "cap_oclif_keycloack/test/api/report-api-service.test.ts::ReportApiService::createReport::should handle report generation error"
@@ -5476,7 +5491,7 @@
        "untested": false
       },
       {
-       "line": 217,
+       "line": 218,
        "text": "An OData health URL answering 401 counts as healthy and a network error as unhealthy: `cap_oclif_keycloack/test/api/health-service.test.ts::HealthService::OData service checks::should handle 401 unauthorized as healthy (service running)`, `cap_oclif_keycloack/test/api/health-service.test.ts::HealthService::OData service checks::should handle network errors as unhealthy`",
        "tests": [
         "cap_oclif_keycloack/test/api/health-service.test.ts::HealthService::OData service checks::should handle 401 unauthorized as healthy (service running)",
@@ -5485,7 +5500,7 @@
        "untested": false
       },
       {
-       "line": 218,
+       "line": 219,
        "text": "With authentication configured and the default routes, `/api/admin/reports`, `POST /api/reports` and `/api/reports/:id` answer 401 without a token: `cap_oclif_keycloack/test/api/route-protection.test.ts::Route protection with authentication enabled::GET /api/admin/reports without a token is refused with 401`, `cap_oclif_keycloack/test/api/route-protection.test.ts::Route protection with authentication enabled::POST /api/reports without a token is refused with 401`, `cap_oclif_keycloack/test/api/route-protection.test.ts::Route protection with authentication enabled::GET /api/reports/:id without a token is refused with 401`",
        "tests": [
         "cap_oclif_keycloack/test/api/route-protection.test.ts::Route protection with authentication enabled::GET /api/admin/reports without a token is refused with 401",
@@ -5495,7 +5510,7 @@
        "untested": false
       },
       {
-       "line": 219,
+       "line": 220,
        "text": "The `/api` info route and the health checks stay public: `cap_oclif_keycloack/test/api/route-protection.test.ts::Route protection with authentication enabled::GET /api, the API info route, stays public`, `cap_oclif_keycloack/test/api/route-protection.test.ts::Route protection with authentication enabled::GET /health/live stays public`",
        "tests": [
         "cap_oclif_keycloack/test/api/route-protection.test.ts::Route protection with authentication enabled::GET /api, the API info route, stays public",
@@ -5504,7 +5519,7 @@
        "untested": false
       },
       {
-       "line": 220,
+       "line": 221,
        "text": "The API refuses a destination whose origin is not in `ALLOWED_DESTINATIONS`, every destination when it is unset, and a URL that does not parse; it compares whole origins: `cap_oclif_keycloack/test/api/destination-allowlist.test.ts::API destination allowlist::refuses a destination whose origin is not listed`, `cap_oclif_keycloack/test/api/destination-allowlist.test.ts::API destination allowlist::refuses any destination when ALLOWED_DESTINATIONS is not set`, `cap_oclif_keycloack/test/api/destination-allowlist.test.ts::API destination allowlist::refuses a destination URL that does not parse`, `cap_oclif_keycloack/test/api/destination-allowlist.test.ts::API destination allowlist::compares whole origins, so a listed host on another port or scheme is refused`",
        "tests": [
         "cap_oclif_keycloack/test/api/destination-allowlist.test.ts::API destination allowlist::refuses a destination whose origin is not listed",
@@ -5515,7 +5530,7 @@
        "untested": false
       },
       {
-       "line": 221,
+       "line": 222,
        "text": "The API accepts a listed destination, and a request without one: `cap_oclif_keycloack/test/api/destination-allowlist.test.ts::API destination allowlist::accepts a destination whose origin is listed`, `cap_oclif_keycloack/test/api/destination-allowlist.test.ts::API destination allowlist::accepts a request without a destination, which uses the server default`",
        "tests": [
         "cap_oclif_keycloack/test/api/destination-allowlist.test.ts::API destination allowlist::accepts a destination whose origin is listed",
@@ -5524,7 +5539,7 @@
        "untested": false
       },
       {
-       "line": 222,
+       "line": 223,
        "text": "The Keycloak configuration requires `KEYCLOAK_URL`, `KEYCLOAK_REALM` and `JWT_ISSUER`, valid URLs and supported algorithms: `cap_oclif_keycloack/test/auth/config.test.ts::AuthConfigLoader::loadConfig::should throw error for missing required environment variables`, `cap_oclif_keycloack/test/auth/config.test.ts::AuthConfigLoader::loadConfig::should validate URL formats`, `cap_oclif_keycloack/test/auth/config.test.ts::AuthConfigLoader::loadConfig::should validate JWT algorithms`",
        "tests": [
         "cap_oclif_keycloack/test/auth/config.test.ts::AuthConfigLoader::loadConfig::should throw error for missing required environment variables",
@@ -5534,7 +5549,7 @@
        "untested": false
       },
       {
-       "line": 223,
+       "line": 224,
        "text": "Extra realms load from JSON or numbered variables, and an incomplete one is refused: `cap_oclif_keycloack/test/auth/config.test.ts::AuthConfigLoader::multi-realm support::should load multiple realms from JSON configuration`, `cap_oclif_keycloack/test/auth/config.test.ts::AuthConfigLoader::multi-realm support::should load multiple realms from individual environment variables`, `cap_oclif_keycloack/test/auth/config.test.ts::AuthConfigLoader::multi-realm support::should throw error for incomplete realm configuration`",
        "tests": [
         "cap_oclif_keycloack/test/auth/config.test.ts::AuthConfigLoader::multi-realm support::should load multiple realms from JSON configuration",
@@ -5544,7 +5559,7 @@
        "untested": false
       },
       {
-       "line": 224,
+       "line": 225,
        "text": "The JWKS URI and the token endpoint use Keycloak's `openid-connect` path: `cap_oclif_keycloack/test/auth/config.test.ts::AuthConfigLoader::getJwksUri::should generate JWKS URI for default realm`, `cap_oclif_keycloack/test/auth/client-credentials-service.test.ts::ClientCredentialsService - Service Account Token Handling::Token Acquisition::should acquire new token using client credentials flow`",
        "tests": [
         "cap_oclif_keycloack/test/auth/config.test.ts::AuthConfigLoader::getJwksUri::should generate JWKS URI for default realm",
@@ -5553,7 +5568,7 @@
        "untested": false
       },
       {
-       "line": 225,
+       "line": 226,
        "text": "A request without a Bearer token, or with an invalid or expired one, gets 401 and does not continue: `cap_oclif_keycloack/test/auth/middleware.test.ts::AuthenticationMiddleware::authenticate::should return 401 when no Authorization header is present`, `cap_oclif_keycloack/test/auth/middleware.test.ts::AuthenticationMiddleware::authenticate::should return 401 when Authorization header is not Bearer token`, `cap_oclif_keycloack/test/auth/middleware.test.ts::AuthenticationMiddleware::authenticate::should return 401 when JWT token is invalid`, `cap_oclif_keycloack/test/auth/middleware.test.ts::AuthenticationMiddleware::authenticate::should return 401 when JWT token is expired`",
        "tests": [
         "cap_oclif_keycloack/test/auth/middleware.test.ts::AuthenticationMiddleware::authenticate::should return 401 when no Authorization header is present",
@@ -5564,7 +5579,7 @@
        "untested": false
       },
       {
-       "line": 226,
+       "line": 227,
        "text": "A valid token attaches the user context and lets the request continue: `cap_oclif_keycloack/test/auth/middleware.test.ts::AuthenticationMiddleware::authenticate::should proceed when JWT token is valid`",
        "tests": [
         "cap_oclif_keycloack/test/auth/middleware.test.ts::AuthenticationMiddleware::authenticate::should proceed when JWT token is valid"
@@ -5572,7 +5587,7 @@
        "untested": false
       },
       {
-       "line": 227,
+       "line": 228,
        "text": "The validator rejects a token with the wrong number of parts, a `typ` other than `JWT`, missing claims or no `kid`: `cap_oclif_keycloack/test/auth/jwt-validator.test.ts::JWTValidatorService::Token Structure Validation::should reject token with wrong number of parts`, `cap_oclif_keycloack/test/auth/jwt-validator.test.ts::JWTValidatorService::Token Structure Validation::should reject token with wrong typ field`, `cap_oclif_keycloack/test/auth/jwt-validator.test.ts::JWTValidatorService::Token Structure Validation::should reject token with missing required payload claims`, `cap_oclif_keycloack/test/auth/jwt-validator.test.ts::JWTValidatorService::Error Handling::should handle missing key ID in token header`",
        "tests": [
         "cap_oclif_keycloack/test/auth/jwt-validator.test.ts::JWTValidatorService::Token Structure Validation::should reject token with wrong number of parts",
@@ -5583,7 +5598,7 @@
        "untested": false
       },
       {
-       "line": 228,
+       "line": 229,
        "text": "Authentication errors get a fixed client message, a correlation id, a status by type (401, 503, 429, 500) and no-cache headers: `cap_oclif_keycloack/test/auth/secure-error-handling-property.test.ts::AuthenticationErrorHandler - Property Tests::Property 12: Secure error handling::should return generic error messages to clients for any authentication error`, `cap_oclif_keycloack/test/auth/secure-error-handling-property.test.ts::AuthenticationErrorHandler - Property Tests::Property 12: Secure error handling::should return appropriate HTTP status codes for different error types`, `cap_oclif_keycloack/test/auth/secure-error-handling-property.test.ts::AuthenticationErrorHandler - Property Tests::Property 12: Secure error handling::should set security headers to prevent caching of error responses`",
        "tests": [
         "cap_oclif_keycloack/test/auth/secure-error-handling-property.test.ts::AuthenticationErrorHandler - Property Tests::Property 12: Secure error handling::should return generic error messages to clients for any authentication error",
@@ -5593,7 +5608,7 @@
        "untested": false
       },
       {
-       "line": 229,
+       "line": 230,
        "text": "The JWKS client serves cached keys when the endpoint fails, and throws when there is no cache: `cap_oclif_keycloack/test/auth/jwks-client-property.test.ts::JWKSClientService - Property Tests::Property 7: JWKS caching resilience::should use cached JWKS when endpoint is unavailable after successful initial fetch`, `cap_oclif_keycloack/test/auth/jwks-client-property.test.ts::JWKSClientService - Property Tests::Property 7: JWKS caching resilience::should throw error when endpoint fails and no cache is available`",
        "tests": [
         "cap_oclif_keycloack/test/auth/jwks-client-property.test.ts::JWKSClientService - Property Tests::Property 7: JWKS caching resilience::should use cached JWKS when endpoint is unavailable after successful initial fetch",
@@ -5602,7 +5617,7 @@
        "untested": false
       },
       {
-       "line": 230,
+       "line": 231,
        "text": "The user context takes id, username (falling back to `sub`), roles, client roles and the realm from the issuer path: `cap_oclif_keycloack/test/auth/user-context-extractor.test.ts::UserContextExtractorService::extractUserContext::should extract basic user context from JWT payload`, `cap_oclif_keycloack/test/auth/user-context-extractor.test.ts::UserContextExtractorService::extractUserContext::should fallback to sub for username when preferred_username is missing`, `cap_oclif_keycloack/test/auth/user-context-extractor.test.ts::UserContextExtractorService::realm extraction::should extract realm from standard Keycloak issuer URL`",
        "tests": [
         "cap_oclif_keycloack/test/auth/user-context-extractor.test.ts::UserContextExtractorService::extractUserContext::should extract basic user context from JWT payload",
@@ -5612,7 +5627,7 @@
        "untested": false
       },
       {
-       "line": 231,
+       "line": 232,
        "text": "Service accounts are recognised by claim, by username prefix or by `azp` without email: `cap_oclif_keycloack/test/auth/user-context-extractor.test.ts::UserContextExtractorService::isServiceAccount::should detect service account by explicit service_account claim`, `cap_oclif_keycloack/test/auth/user-context-extractor.test.ts::UserContextExtractorService::isServiceAccount::should detect service account by username pattern`, `cap_oclif_keycloack/test/auth/user-context-extractor.test.ts::UserContextExtractorService::isServiceAccount::should detect service account by azp claim without email`, `cap_oclif_keycloack/test/auth/user-context-extractor.test.ts::UserContextExtractorService::isServiceAccount::should return false for regular user accounts`",
        "tests": [
         "cap_oclif_keycloack/test/auth/user-context-extractor.test.ts::UserContextExtractorService::isServiceAccount::should detect service account by explicit service_account claim",
@@ -5623,7 +5638,7 @@
        "untested": false
       },
       {
-       "line": 232,
+       "line": 233,
        "text": "The rate limiter, used on its own, answers 429 past the limit and logs a `RATE_LIMIT_EXCEEDED` alert: `cap_oclif_keycloack/test/auth/rate-limiting-protection-property.test.ts::AuthenticationRateLimiter - Property Tests::Property 13: Rate limiting protection::should enforce rate limits and log security alerts when exceeded`",
        "tests": [
         "cap_oclif_keycloack/test/auth/rate-limiting-protection-property.test.ts::AuthenticationRateLimiter - Property Tests::Property 13: Rate limiting protection::should enforce rate limits and log security alerts when exceeded"
@@ -5631,7 +5646,7 @@
        "untested": false
       },
       {
-       "line": 233,
+       "line": 234,
        "text": "The client-credentials service posts to the token endpoint, reuses a valid cached token and falls back to a new grant when refreshing fails: `cap_oclif_keycloack/test/auth/client-credentials-service.test.ts::ClientCredentialsService - Service Account Token Handling::Token Acquisition::should acquire new token using client credentials flow`, `cap_oclif_keycloack/test/auth/client-credentials-service.test.ts::ClientCredentialsService - Service Account Token Handling::Token Caching::should return cached token if still valid`, `cap_oclif_keycloack/test/auth/client-credentials-service.test.ts::ClientCredentialsService - Service Account Token Handling::Token Refresh::should fall back to new token if refresh fails`",
        "tests": [
         "cap_oclif_keycloack/test/auth/client-credentials-service.test.ts::ClientCredentialsService - Service Account Token Handling::Token Acquisition::should acquire new token using client credentials flow",
@@ -5641,7 +5656,7 @@
        "untested": false
       },
       {
-       "line": 234,
+       "line": 235,
        "text": "A token signed by a real Keycloak is accepted end to end: `untested`",
        "tests": [],
        "untested": true
@@ -8419,7 +8434,6 @@
      "ConfigurationService YAML Support::File Extension Detection::should detect .yml extension",
      "ConfigurationService YAML Support::Validation Integration::should provide validation suggestions for YAML files",
      "ConfigurationService YAML Support::Validation Integration::should validate YAML specification same as JSON",
-     "ConfigurationService YAML Support::YAML Error Handling::should handle empty YAML file",
      "ConfigurationService YAML Support::YAML Error Handling::should provide YAML-specific error suggestions",
      "ConfigurationService YAML Support::YAML Parsing::should handle YAML with comments and multi-line strings",
      "ConfigurationService YAML Support::YAML Parsing::should maintain backward compatibility with JSON files"
@@ -8702,8 +8716,8 @@
     "statements_citing_tests": 280,
     "statements_untested": 2,
     "tests": 2168,
-    "tests_cited": 513,
-    "tests_uncited": 1655,
+    "tests_cited": 514,
+    "tests_uncited": 1654,
     "adrs": 7,
     "adrs_by_status": {
      "Accepted": 6,
@@ -8713,7 +8727,7 @@
    }
   },
   "jan-ru/finance-tools": {
-   "checked_at": "2026-12-12T06:48:33Z",
+   "checked_at": "2026-12-13T06:48:44Z",
    "branch": "main",
    "commit": "992350b92eda54a6975c6cb1a92cd0e74f509a30",
    "private": true,
@@ -37773,7 +37787,7 @@
    }
   },
   "jan-ru/my-svelte-app": {
-   "checked_at": "2026-12-12T06:48:33Z",
+   "checked_at": "2026-12-13T06:48:44Z",
    "branch": "main",
    "commit": "ee40cdde7dd7186ff799e620e2e682825cf4fd7a",
    "private": false,
@@ -44264,7 +44278,7 @@
    }
   },
   "jan-ru/businessglossary": {
-   "checked_at": "2026-12-12T06:48:33Z",
+   "checked_at": "2026-12-13T06:48:44Z",
    "branch": "main",
    "commit": "1434ff179979ce11a448337edbd54803a3f30a70",
    "private": false,
@@ -45184,9 +45198,9 @@
    }
   },
   "jan-ru/control-tower": {
-   "checked_at": "2026-12-12T06:48:33Z",
+   "checked_at": "2026-12-13T06:48:44Z",
    "branch": "main",
-   "commit": "e427cb50ddbd8bf13b2deda92fc5df8dc051e7f6",
+   "commit": "158145564f5abedeeb2857a488658c7e11d5ad05",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -47019,7 +47033,7 @@
      ],
      "statements": [
       {
-       "line": 59,
+       "line": 64,
        "text": "Each repository is named once, and no archived repository is managed. `github-config/test/Settings.test.ts::the repository list::names each repository once` `github-config/test/Settings.test.ts::the repository list::never manages an archived repository`",
        "tests": [
         "github-config/test/Settings.test.ts::the repository list::names each repository once",
@@ -47028,7 +47042,7 @@
        "untested": false
       },
       {
-       "line": 62,
+       "line": 67,
        "text": "Every repository declares its required checks, and only finance-tools and cap-tools keep a `main.json`. `github-config/test/Rulesets.test.ts::the managed repositories::each declare their checks, and only finance-tools and cap-tools keep a main.json`",
        "tests": [
         "github-config/test/Rulesets.test.ts::the managed repositories::each declare their checks, and only finance-tools and cap-tools keep a main.json"
@@ -47036,7 +47050,15 @@
        "untested": false
       },
       {
-       "line": 67,
+       "line": 69,
+       "text": "cap-tools declares, by name, the one Dependabot secret its docs workflow pushes with; no other repository declares one. `github-config/test/Settings.test.ts::the repository list::declares, by name, the Dependabot secret cap-tools' docs workflow pushes with, and no other`",
+       "tests": [
+        "github-config/test/Settings.test.ts::the repository list::declares, by name, the Dependabot secret cap-tools' docs workflow pushes with, and no other"
+       ],
+       "untested": false
+      },
+      {
+       "line": 75,
        "text": "The declared ruleset is `main` on the default branch, active, without bypass, forbidding deletion and force pushes, requiring a squash-merged pull request without approval and the repository's checks, strict and pinned to GitHub Actions. `github-config/test/Rulesets.test.ts::declared::is the ruleset ADR-0020 decides, with the repository's checks pinned to GitHub Actions`",
        "tests": [
         "github-config/test/Rulesets.test.ts::declared::is the ruleset ADR-0020 decides, with the repository's checks pinned to GitHub Actions"
@@ -47044,7 +47066,7 @@
        "untested": false
       },
       {
-       "line": 71,
+       "line": 79,
        "text": "A repository without checks gets no required-checks rule, in GitHub's shape and in Alchemy's. `github-config/test/Rulesets.test.ts::declared::has no required-checks rule for a repository without checks` `github-config/test/Rulesets.test.ts::alchemyProps::leaves out the required checks for a repository without them`",
        "tests": [
         "github-config/test/Rulesets.test.ts::declared::has no required-checks rule for a repository without checks",
@@ -47053,7 +47075,7 @@
        "untested": false
       },
       {
-       "line": 74,
+       "line": 82,
        "text": "Alchemy's props say what the GitHub shape says, the extra-approval flag set to false explicitly. `github-config/test/Rulesets.test.ts::alchemyProps::says what declared says, in Alchemy's names`",
        "tests": [
         "github-config/test/Rulesets.test.ts::alchemyProps::says what declared says, in Alchemy's names"
@@ -47061,7 +47083,7 @@
        "untested": false
       },
       {
-       "line": 76,
+       "line": 84,
        "text": "The live ruleset as GitHub returns it matches the declared one: fields and parameters ADR-0020 does not decide, and the order of the checks, are ignored. `github-config/test/Rulesets.test.ts::differences::is empty for the declared ruleset as GitHub returns it` `github-config/test/Rulesets.test.ts::differences::ignores the order of the required checks`",
        "tests": [
         "github-config/test/Rulesets.test.ts::differences::is empty for the declared ruleset as GitHub returns it",
@@ -47070,7 +47092,7 @@
        "untested": false
       },
       {
-       "line": 80,
+       "line": 88,
        "text": "A missing ruleset, each differing setting as `live \u2192 wanted`, a bypass list the token cannot see, a missing or undeclared rule, a differing parameter and an undeclared required check are each reported. `github-config/test/Rulesets.test.ts::differences::reports a missing ruleset` `github-config/test/Rulesets.test.ts::differences::names each setting that differs, with the live and the wanted value` `github-config/test/Rulesets.test.ts::differences::reports a bypass list the token cannot see, rather than reading it as empty` `github-config/test/Rulesets.test.ts::differences::names a rule parameter that differs, a missing rule and an undeclared one` `github-config/test/Rulesets.test.ts::differences::reports a required check that is not declared`",
        "tests": [
         "github-config/test/Rulesets.test.ts::differences::reports a missing ruleset",
@@ -47082,7 +47104,7 @@
        "untested": false
       },
       {
-       "line": 87,
+       "line": 95,
        "text": "`main.json` is the ruleset as GitHub imports it, two-space indented with a final newline. `github-config/test/Rulesets.test.ts::render::is the JSON GitHub imports, indented, with a final newline`",
        "tests": [
         "github-config/test/Rulesets.test.ts::render::is the JSON GitHub imports, indented, with a final newline"
@@ -47090,7 +47112,7 @@
        "untested": false
       },
       {
-       "line": 89,
+       "line": 97,
        "text": "The rulesets on a default branch are named once each, in the order of their first rule; one the listing does not name shows as `#<id>`, and a rule without a ruleset id is skipped. `github-config/test/GitHub.test.ts::rulesetNames::names each ruleset once, in the order of its first rule` `github-config/test/GitHub.test.ts::rulesetNames::is empty when no rule applies` `github-config/test/GitHub.test.ts::rulesetNames::shows a ruleset the list does not name by its id` `github-config/test/GitHub.test.ts::rulesetNames::skips a rule without a ruleset id`",
        "tests": [
         "github-config/test/GitHub.test.ts::rulesetNames::names each ruleset once, in the order of its first rule",
@@ -47101,7 +47123,7 @@
        "untested": false
       },
       {
-       "line": 98,
+       "line": 106,
        "text": "Declared settings against live ones name each one a deploy would change, as `name: live \u2192 declared`: an undeclared homepage or description is not managed, an archived repository is flagged, as are a merge button the config turns off and any ruleset on the default branch other than `main`. `github-config/test/Settings.test.ts::differences::is empty when the declared settings are live, and ignores an undeclared homepage` `github-config/test/Settings.test.ts::differences::names each setting a deploy would change, with the live and the declared value` `github-config/test/Settings.test.ts::differences::flags a managed repository that is archived on GitHub` `github-config/test/Settings.test.ts::differences::reports a merge button the config turns off` `github-config/test/Settings.test.ts::differences::reports a default branch protected by anything but the one ruleset` `github-config/test/Matrix.test.ts::fromLive::shows live values and marks only what the config would change`",
        "tests": [
         "github-config/test/Settings.test.ts::differences::is empty when the declared settings are live, and ignores an undeclared homepage",
@@ -47114,7 +47136,7 @@
        "untested": false
       },
       {
-       "line": 107,
+       "line": 115,
        "text": "The matrix from the config marks nothing; from GitHub it shows live values and marks what the config would change, a missing repository counting as one change. `github-config/test/Matrix.test.ts::fromConfig::has a row per repository and a cell per setting, none marked` `github-config/test/Matrix.test.ts::fromLive::shows live values and marks only what the config would change` `github-config/test/Matrix.test.ts::fromLive::marks a default branch protected by anything but the one ruleset` `github-config/test/Matrix.test.ts::fromLive::counts a missing repository as one change` `github-config/test/Matrix.test.ts::liveMatrix::reads every managed repository from GitHub`",
        "tests": [
         "github-config/test/Matrix.test.ts::fromConfig::has a row per repository and a cell per setting, none marked",
@@ -47126,7 +47148,7 @@
        "untested": false
       },
       {
-       "line": 114,
+       "line": 122,
        "text": "The matrix renders as aligned columns with a note per marked cell, booleans as yes/no and long values shortened. `github-config/test/Matrix.test.ts::render::aligns the columns and lists each marked cell under the table` `github-config/test/Matrix.test.ts::render::shortens long values`",
        "tests": [
         "github-config/test/Matrix.test.ts::render::aligns the columns and lists each marked cell under the table",
@@ -47135,7 +47157,7 @@
        "untested": false
       },
       {
-       "line": 120,
+       "line": 128,
        "text": "jan-ru/.github's `SECURITY.md` sends reporters to the button, names @jan-ru and gives no email address. `github-config/test/Security.test.ts::accountDefault::sends reporters to the button and gives no email address`",
        "tests": [
         "github-config/test/Security.test.ts::accountDefault::sends reporters to the button and gives no email address"
@@ -47143,7 +47165,7 @@
        "untested": false
       },
       {
-       "line": 122,
+       "line": 130,
        "text": "A public repository follows the convention with the button offered (in bold, across a line break too) and private reporting on; it is flagged when reporting is off, when its policy does not name the button, and for an email address. `github-config/test/Security.test.ts::a public repository::follows the convention with the account default and reporting on` `github-config/test/Security.test.ts::a public repository::accepts the button behind the Security tab, across a line break` `github-config/test/Security.test.ts::a public repository::is flagged when private reporting is off` `github-config/test/Security.test.ts::a public repository::is flagged when its own policy does not name the button` `github-config/test/Security.test.ts::a public repository::is flagged for an email address`",
        "tests": [
         "github-config/test/Security.test.ts::a public repository::follows the convention with the account default and reporting on",
@@ -47155,7 +47177,7 @@
        "untested": false
       },
       {
-       "line": 130,
+       "line": 138,
        "text": "A private repository follows it by naming @jan-ru or an issue, and may say the button is not available; it is flagged when it offers the button, names no way to report, or has no policy of its own. `github-config/test/Security.test.ts::a private repository::follows the convention when it points to the maintainer` `github-config/test/Security.test.ts::a private repository::may say the button is not available, and report a vulnerability by issue` `github-config/test/Security.test.ts::a private repository::is flagged when it offers the button` `github-config/test/Security.test.ts::a private repository::is flagged when it names no way to report` `github-config/test/Security.test.ts::a private repository::is flagged when it has no policy of its own`",
        "tests": [
         "github-config/test/Security.test.ts::a private repository::follows the convention when it points to the maintainer",
@@ -47167,7 +47189,7 @@
        "untested": false
       },
       {
-       "line": 140,
+       "line": 148,
        "text": "`check-live` finds nothing when GitHub matches the config; it reports a setting a deploy would change, a ruleset that differs or is missing, and a generated file that drifted; a repository that does not exist is reported once, without reading its ruleset. `github-config/test/Cli.test.ts::check-live::finds nothing when GitHub matches the config` `github-config/test/Cli.test.ts::check-live::reports a setting a deploy would change, and a drifted .github file` `github-config/test/Cli.test.ts::check-live::reports a repository whose ruleset differs, and one without it` `github-config/test/Cli.test.ts::check-live::reports a main.json that differs from what generate writes` `github-config/test/Cli.test.ts::check-live::reports a repository that does not exist once, without reading its ruleset`",
        "tests": [
         "github-config/test/Cli.test.ts::check-live::finds nothing when GitHub matches the config",
@@ -47179,7 +47201,16 @@
        "untested": false
       },
       {
-       "line": 148,
+       "line": 156,
+       "text": "`check-live` reports each declared Dependabot secret that is not set, asking only for the declared names, and does not ask for the secrets of a repository that does not exist. `github-config/test/Cli.test.ts::check-live::reports a declared Dependabot secret that is not set, asking only for the declared ones` `github-config/test/Cli.test.ts::check-live::does not ask for the Dependabot secrets of a repository that does not exist`",
+       "tests": [
+        "github-config/test/Cli.test.ts::check-live::reports a declared Dependabot secret that is not set, asking only for the declared ones",
+        "github-config/test/Cli.test.ts::check-live::does not ask for the Dependabot secrets of a repository that does not exist"
+       ],
+       "untested": false
+      },
+      {
+       "line": 160,
        "text": "`generate` writes jan-ru/.github's `SECURITY.md` and finance-tools' and cap-tools' `main.json`, from the same functions `check-live` compares with. `github-config/test/Cli.test.ts::generate::writes jan-ru/.github's SECURITY.md and each kept ruleset file, from the one template`",
        "tests": [
         "github-config/test/Cli.test.ts::generate::writes jan-ru/.github's SECURITY.md and each kept ruleset file, from the one template"
@@ -47187,7 +47218,7 @@
        "untested": false
       },
       {
-       "line": 151,
+       "line": 163,
        "text": "`check-live` exits 3 when it finds something; a GitHub error or a missing `GITHUB_TOKEN` is one line on stderr and exit 1. `github-config/test/Cli.test.ts::the check-live command::exits 3 when it finds something` `github-config/test/Cli.test.ts::the check-live command::reports a GitHub error in one line on stderr and exits 1` `github-config/test/Cli.test.ts::the check-live command::reports a missing GITHUB_TOKEN in one line on stderr and exits 1, without asking GitHub`",
        "tests": [
         "github-config/test/Cli.test.ts::the check-live command::exits 3 when it finds something",
@@ -47197,7 +47228,7 @@
        "untested": false
       },
       {
-       "line": 156,
+       "line": 168,
        "text": "The live reader reads a 404 as absent and a 404 or 422 on private reporting as \"cannot say\". `github-config/test/GitHub.test.ts::the live reader::reads a 404 as no such repository, file or ruleset` `github-config/test/GitHub.test.ts::the live reader::fails on any other refusal rather than reading it as absent` `github-config/test/GitHub.test.ts::the live reader::reads a 404 or 422 on private reporting as cannot say`",
        "tests": [
         "github-config/test/GitHub.test.ts::the live reader::reads a 404 as no such repository, file or ruleset",
@@ -47207,7 +47238,15 @@
        "untested": false
       },
       {
-       "line": 160,
+       "line": 172,
+       "text": "The live reader reads a Dependabot secret as set on a 200 and not set on a 404, and fails on any other answer. `github-config/test/GitHub.test.ts::the live reader::reads a Dependabot secret as set (200) or not set (404), and fails on any other answer`",
+       "tests": [
+        "github-config/test/GitHub.test.ts::the live reader::reads a Dependabot secret as set (200) or not set (404), and fails on any other answer"
+       ],
+       "untested": false
+      },
+      {
+       "line": 174,
        "text": "The stack declares one repository and one ruleset per managed entry, with squash-only merge buttons, and never an archived repository. `github-config/test/Stack.test.ts::the stack::declares one repository and one ruleset per managed repository` `github-config/test/Stack.test.ts::the stack::offers only the squash merge button on every repository` `github-config/test/Stack.test.ts::the stack::never declares an archived repository`",
        "tests": [
         "github-config/test/Stack.test.ts::the stack::declares one repository and one ruleset per managed repository",
@@ -48336,6 +48375,38 @@
      "date": "2026-12-10",
      "supersedes": [],
      "superseded_by": []
+    },
+    {
+     "path": "docs/adr/0029-company-data-is-confidential-and-lives-in-a-store-per-company.md",
+     "title": "ADR-0029: All company data is Confidential and lives outside the repositories, in a data store with one directory per company",
+     "status": "Accepted",
+     "date": "2026-12-12",
+     "supersedes": [],
+     "superseded_by": []
+    },
+    {
+     "path": "docs/adr/0030-several-views-of-one-model.md",
+     "title": "ADR-0030: The owner governs through several views of one model, each for one concern; information flows into a view only from its own class or a lower one",
+     "status": "Accepted",
+     "date": "2026-12-12",
+     "supersedes": [],
+     "superseded_by": []
+    },
+    {
+     "path": "docs/adr/0031-itil-4-is-the-reference-for-the-practices.md",
+     "title": "ADR-0031: ITIL 4 is the reference for the system's management practices, and service continuity is the first practice added",
+     "status": "Accepted",
+     "date": "2026-12-12",
+     "supersedes": [],
+     "superseded_by": []
+    },
+    {
+     "path": "docs/adr/0032-information-protection-policy-approved.md",
+     "title": "ADR-0032: The Information Protection Policy is approved as version 1.0",
+     "status": "Accepted",
+     "date": "2026-12-12",
+     "supersedes": [],
+     "superseded_by": []
     }
    ],
    "metrics": {
@@ -48344,23 +48415,23 @@
     "features_without_spec": 0,
     "features_first_cut": 0,
     "specs": 13,
-    "statements": 283,
-    "statements_citing_tests": 283,
+    "statements": 286,
+    "statements_citing_tests": 286,
     "statements_untested": 0,
-    "tests": 420,
-    "tests_cited": 417,
+    "tests": 424,
+    "tests_cited": 421,
     "tests_uncited": 3,
-    "adrs": 28,
+    "adrs": 32,
     "adrs_by_status": {
-     "Accepted": 26,
+     "Accepted": 30,
      "Proposed": 1,
      "Superseded": 1
     },
-    "adrs_unnamed": 5
+    "adrs_unnamed": 9
    }
   },
   "jan-ru/.github": {
-   "checked_at": "2026-12-12T06:48:33Z",
+   "checked_at": "2026-12-13T06:48:44Z",
    "branch": "main",
    "commit": "ccc472f8defcbd2d2c81b126529dea15da7f5317",
    "private": false,
@@ -48839,7 +48910,7 @@
    }
   },
   "jan-ru/a-bos-effect": {
-   "checked_at": "2026-12-12T06:48:33Z",
+   "checked_at": "2026-12-13T06:48:44Z",
    "branch": "main",
    "commit": "ed27208f2a245f2b1ce40898a607104b57ad4ed2",
    "private": false,
@@ -49355,9 +49426,9 @@
    }
   },
   "jan-ru/infra": {
-   "checked_at": "2026-12-12T06:48:33Z",
+   "checked_at": "2026-12-13T06:48:44Z",
    "branch": "main",
-   "commit": "058682762b2b8d2db4b13d521d962a180b8c4023",
+   "commit": "9b6482ecf4cb585aabc63d9d8b55dc82c50b78aa",
    "private": true,
    "registry": true,
    "check_errors": [],

@@ -1,48 +1,48 @@
 {
-  "started": "2026-12-12T06:47:41Z",
-  "finished": "2026-12-12T06:48:01Z",
-  "seconds": 20.18,
+  "started": "2026-12-13T06:47:41Z",
+  "finished": "2026-12-13T06:48:05Z",
+  "seconds": 23.6,
   "sources": [
     {
       "repo": "jan-ru/cap-tools",
-      "metrics": 1.01,
-      "status": 2.21
+      "metrics": 1.21,
+      "status": 2.56
     },
     {
       "repo": "jan-ru/finance-tools",
-      "metrics": 1.38,
-      "status": 15.58
+      "metrics": 1.73,
+      "status": 18.26
     },
     {
       "repo": "jan-ru/my-svelte-app",
-      "metrics": 1.01,
-      "status": 2.19
+      "metrics": 1.25,
+      "status": 2.09
     },
     {
       "repo": "jan-ru/businessglossary",
-      "metrics": 1.0,
-      "status": 1.58
+      "metrics": 1.42,
+      "status": 1.72
     },
     {
       "repo": "jan-ru/control-tower",
-      "metrics": 1.09,
-      "status": 0.4
+      "metrics": 1.46,
+      "status": 0.44
     },
     {
       "repo": "jan-ru/.github",
-      "metrics": 0.67,
-      "status": 0.45
+      "metrics": 0.73,
+      "status": 0.5
     },
     {
       "repo": "jan-ru/a-bos-effect",
-      "metrics": 0.65,
+      "metrics": 0.74,
       "status": 0.46
     },
     {
       "repo": "jan-ru/infra",
-      "metrics": 0.66,
-      "status": 0.49
+      "metrics": 0.76,
+      "status": 0.52
     }
   ],
-  "url": "https://github.com/jan-ru/control-tower/actions/runs/48943453791"
+  "url": "https://github.com/jan-ru/control-tower/actions/runs/49078434624"
 }
