@@ -1,11 +1,12 @@
 # Procedure: weekly review
 
-- **Status:** Draft, version 0.4, 2026-12-12
-- **ITIL 4 practice:** continual improvement, with the reviews that monitoring, information security and service
-  continuity management ask for ([ADR-0031](../adr/0031-itil-4-is-the-reference-for-the-practices.md))
+- **Status:** Draft, version 0.5, 2026-12-12
+- **ITIL 4 practice:** continual improvement, with the reviews that monitoring, information security, service
+  continuity and service level management ask for ([ADR-0031](../adr/0031-itil-4-is-the-reference-for-the-practices.md))
 - **Carries out:** [System Control Policy](../policies/system-control.md), §3 (Observable) and §7;
   [Information Protection Policy](../policies/information-protection.md), §6 and §8 (twice a year);
-  [Service Continuity Policy](../policies/service-continuity.md), §5 (the backups)
+  [Service Continuity Policy](../policies/service-continuity.md), §5 (the backups);
+  [Service Level Policy](../policies/service-level.md), §6 and §7
 - **Related:** [Change](change.md), [Vision](../vision.md), [Engagement](engagement.md)
 
 Every **Sunday** the owner reviews the system's state and the board, and decides the next week's work. The review is
@@ -21,14 +22,20 @@ closed at its end.
 2. **In review.** Merge or send back every pull request waiting for the owner. Finishing comes before starting.
 3. **The board, oldest first.** For each issue in progress: still moving? If not, say why on the issue, or move it
    back to Ready.
-4. **Non-conformances.** Check the counts in the view: `untested` statements, ratchet baselines, the list of
+4. **Service levels** ([Service Level Policy](../policies/service-level.md), §5 to §7). Count the week's misses of
+   each target: the days a web application failed its daily check, and how long each took to work again; the
+   questions from clients and students left unanswered for more than 2 working days; the incidents that affected a
+   client's work and were not told to the client the same working day; the deliverables and course feedback past
+   their agreed date. A web application that missed Available this month, every missed date, and the same target
+   missed two weeks running get an issue.
+5. **Non-conformances.** Check the counts in the view: `untested` statements, ratchet baselines, the list of
    [infrastructure not yet in code](../policies/infrastructure-not-in-code.md), recorded "not affected" analyses,
    known test failures. A count that went up without a recorded reason is a fault, and gets an issue. And the
    engagements whose `delete_after` has passed: delete them ([Engagement](engagement.md), §4).
-5. **Releases.** Decide which repositories release their merged changes this week (Change, §5).
-6. **Refill Ready.** Look at the Inbox. Classify the issues worth doing next, measured against the
+6. **Releases.** Decide which repositories release their merged changes this week (Change, §5).
+7. **Refill Ready.** Look at the Inbox. Classify the issues worth doing next, measured against the
    [Vision](../vision.md), and move them to Ready. Close what is no longer worth doing, saying why.
-7. **One improvement.** What is the one thing to do differently next week? It becomes an issue, or a change to a
+8. **One improvement.** What is the one thing to do differently next week? It becomes an issue, or a change to a
    procedure.
 
 ## Twice a year
@@ -41,7 +48,9 @@ and none is past its `delete_after`.
 
 ## Once a year
 
-In the first review of January, also review the [Vision](../vision.md), the policies and these procedures.
+In the first review of January, also review the [Vision](../vision.md), the policies and these procedures. And
+review the services' year ([Service Level Policy](../policies/service-level.md), §6): each target's misses, and
+whether the catalogue and the targets still fit.
 
 And prove the backups ([Service Continuity Policy](../policies/service-continuity.md), §5): restore the latest
 off-site backup of each data store into a scratch directory, using the key's offline copy, compare it with the live
@@ -63,5 +72,5 @@ the weeks it covers.
 ## The record
 
 The review's issue lists, in short: what the view showed, what was merged and released, what moved to Ready, the
-non-conformances found, and the improvement decided. It holds no Confidential or Secret information: an engagement
+service levels' misses, the non-conformances found, and the improvement decided. It holds no Confidential or Secret information: an engagement
 appears only as a count, never by name.

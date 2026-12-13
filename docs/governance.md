@@ -16,6 +16,7 @@ flowchart TB
         SCP["<b>System Control Policy</b><br/>scope, objectives, roles"]
         IPP["<b>Information Protection Policy</b><br/>classes, where, retention, GDPR"]
         SCont["<b>Service Continuity Policy</b><br/>backups, recovery"]
+        SLP["<b>Service Level Policy</b><br/>services, targets"]
         DEL["Delegation schedule<br/>D-1 release, D-2 incident"]
         INF["Infrastructure not yet in code"]
         TP["Approved third parties"]
@@ -41,6 +42,7 @@ flowchart TB
     V --> SCP
     V --> IPP
     V --> SCont
+    V --> SLP
 
     SCP -->|"§5, §6"| DEL
     SCP -->|"§3"| INF
@@ -56,6 +58,9 @@ flowchart TB
     SCP -->|"§3, §7"| WR
     IPP -->|"§6, §8"| WR
     SCont -->|"§5"| WR
+    SLP -->|"§6, §7"| WR
+    SLP -->|"§5"| INC
+    SLP -->|"§3, §6"| ENG
 
     CH --> RPR
     REPO --> RPR
@@ -78,6 +83,8 @@ reviewed.
   - The [System Control Policy](policies/system-control.md) covers the system itself.
   - The [Information Protection Policy](policies/information-protection.md) covers the information in it.
   - The [Service Continuity Policy](policies/service-continuity.md) covers getting it back after a loss.
+  - The [Service Level Policy](policies/service-level.md) covers what its users may count on: the catalogue of
+    services and their targets.
 
   Two of them keep lists: the [delegation schedule](policies/delegations.md), the
   [infrastructure not yet in code](policies/infrastructure-not-in-code.md) and the

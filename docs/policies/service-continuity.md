@@ -50,7 +50,7 @@ objective) for each kind of asset. Times count working days of the owner.
 | `finance-data`: the companies' data | Confidential | The owner's machine | Restored from the backup | 1 day | 2 working days |
 | `finance-courses`: students' data | Confidential | The owner's machine | Restored from the backup | 1 day | 2 working days |
 | a-bos-effect's D1 database | Public: made-up data only | Cloudflare | Its migrations and seed, by deploying again | None | 1 working day |
-| The applications in production | Public | Their hosts (Vercel, Cloudflare) | Deploying the last release from its tag | None | 1 working day, until the Service Level Policy sets a target per service |
+| The applications in production | Public | Their hosts (Vercel, Cloudflare) | Deploying the last release from its tag | None | 1 working day, as the [Service Level Policy](service-level.md) sets (§5, Restored) |
 
 A new kind of asset is added to this table before it holds data.
 

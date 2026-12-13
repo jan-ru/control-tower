@@ -1,10 +1,10 @@
 # Procedure: engagement (a client or a course)
 
-- **Status:** Draft, version 0.2, 2026-12-12
-- **ITIL 4 practice:** information security management ([ADR-0031](../adr/0031-itil-4-is-the-reference-for-the-practices.md))
+- **Status:** Draft, version 0.3, 2026-12-12
+- **ITIL 4 practice:** information security management and service level management ([ADR-0031](../adr/0031-itil-4-is-the-reference-for-the-practices.md))
 - **Carries out:** [Information Protection Policy](../policies/information-protection.md), §3 (GDPR and contracts), §4,
   §5, §6, §7 and §8; [ADR-0029](../adr/0029-company-data-is-confidential-and-lives-in-a-store-per-company.md) (the data
-  stores)
+  stores); [Service Level Policy](../policies/service-level.md), §3 and §6
 - **Related:** [Incident](incident.md), [Weekly review](weekly-review.md), [Change](change.md) §8 (adding a third
   party)
 
@@ -51,6 +51,9 @@ Nothing of the engagement's data arrives before these steps are done.
    - A client: the contract is signed. If its data holds personal data, a processing agreement is signed too (GDPR
      art. 28).
    - A course: the school's terms are known, and they allow the tools the course uses.
+   - **Service levels.** The terms promise no more than the
+     [Service Level Policy](../policies/service-level.md)'s targets (§3, principle 2). Agreed dates for deliverables
+     or feedback are kept with the engagement's own records.
    - **Sub-processors.** When the owner processes the data on the controller's behalf, every outside party the data
      will reach is a sub-processor, and the terms must allow it (GDPR art. 28(2)): by name, or by a general
      authorisation under which the controller is told of each new one and may object. Record them in
@@ -80,6 +83,8 @@ Nothing of the engagement's data arrives before these steps are done.
 1. **Dates.** Set `ended` and `delete_after` (the end plus three months) in `engagement.toml`.
 2. **Return.** Hand back what the terms say must be returned, in the agreed form.
 3. **Access.** Remove every person's access on the day of the end, and empty the `access` line.
+4. **Feedback.** Ask the client or the school how the service was ([Service Level Policy](../policies/service-level.md),
+   §6), and keep the answer with the engagement's own records.
 
 ## 4. Delete
 
