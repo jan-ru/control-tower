@@ -1,6 +1,6 @@
 # Procedure: weekly review
 
-- **Status:** Draft, version 0.5, 2026-12-12
+- **Status:** Draft, version 0.6, 2026-12-13
 - **ITIL 4 practice:** continual improvement, with the reviews that monitoring, information security, service
   continuity and service level management ask for ([ADR-0031](../adr/0031-itil-4-is-the-reference-for-the-practices.md))
 - **Carries out:** [System Control Policy](../policies/system-control.md), §3 (Observable) and §7;
@@ -17,8 +17,10 @@ closed at its end.
 
 1. **The view.** Read the week's report on control-tower's `history` branch. Note what changed since last week:
    anything red, any repository that published nothing, any change in the number of open issues or untested
-   statements. Check the date of the last successful backup of the data stores: more than a day old is a fault,
-   and gets an issue ([Service Continuity Policy](../policies/service-continuity.md), §5).
+   statements. Check the date of the last successful backup of the data stores: the local backup more than a day
+   old, or the off-site backup older than its frequency allows, is a fault and gets an issue
+   ([Service Continuity Policy](../policies/service-continuity.md), §5). The off-site backup's date is in the latest
+   run of finance-tools' `backup-freshness` workflow, and an open issue labelled `backup` there is the fault.
 2. **In review.** Merge or send back every pull request waiting for the owner. Finishing comes before starting.
 3. **The board, oldest first.** For each issue in progress: still moving? If not, say why on the issue, or move it
    back to Ready.
