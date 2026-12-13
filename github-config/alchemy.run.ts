@@ -13,8 +13,9 @@
  *
  * Each repository also gets the one ruleset of ADR-0020 (src/Rulesets.ts).
  *
- * Authentication: the GitHub provider takes `GITHUB_TOKEN` from the environment, or the
- * `gh` CLI's login. Never commit a token.
+ * Authentication: the GitHub provider reads the Alchemy auth profile (`default`, or
+ * `ALCHEMY_PROFILE`), connected once with `alchemy profile edit --add GitHub`; see the README.
+ * Never commit a token.
  */
 import * as GitHub from "@alchemy.run/github"
 import * as Alchemy from "alchemy"
