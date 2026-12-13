@@ -105,7 +105,7 @@ export const managed: ReadonlyArray<Settings> = [
       "SAP CAP/UI5 tools monorepo (cap_aas, cap9ui5_3apps, cap_data, cap_oclif_keycloack, cap_cds_fiori, duck_ui5)",
     defaultBranch: "main",
     deleteBranchOnMerge: true,
-    requiredChecks: ["Maintainability Index", "ESLint", "TypeScript build (duck_ui5)", "TypeScript build (archi_bpmn)", "TypeScript build (cap_aas)", "TypeScript build (cap_oclif_keycloack)", "Tests (cap_aas)", "Data checks (cap_cds_fiori)", "Features", "Quality docs", "Tests (confluence_structure)", "Tests (analytics-core)", "Tests (duck_ui5)", "wdi5 UI tests (cap_cds_fiori)", "Secrets (gitleaks)"],
+    requiredChecks: ["Maintainability Index", "ESLint", "TypeScript build (duck_ui5)", "TypeScript build (archi_bpmn)", "TypeScript build (cap_aas)", "TypeScript build (cap_oclif_keycloack)", "Tests (cap_aas)", "Data checks (cap_cds_fiori)", "Features", "Quality docs", "Tests (confluence_structure)", "Tests (analytics-core)", "Tests (duck_ui5)", "Tests (cap_oclif_keycloack)", "wdi5 UI tests (cap_cds_fiori)", "Secrets (gitleaks)"],
     rulesetFile: true,
     // dependabot-quality-docs.yml pushes the regenerated docs/quality with it (cap-tools#233): a
     // fine-grained token, Contents read and write on cap-tools only.
