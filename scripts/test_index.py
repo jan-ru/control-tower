@@ -179,6 +179,49 @@ test('alone', () => {})
             self.assertFalse(index.is_test_file(path), path)
 
 
+class Size(unittest.TestCase):
+    """Lines of code without tests (docs/adr/0035-size-is-lines-of-code-without-tests.md)."""
+
+    def test_a_line_counts_when_it_has_a_non_whitespace_character_comments_included(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            write(Path(tmp), {"a.py": "# a comment\n\n   \nx = 1\n\t\ny = 2"})
+            (Path(tmp) / "bad.py").write_bytes(b"x = '\xff'\n\n")
+            self.assertEqual(index.line_count(Path(tmp), "a.py"), 3)
+            self.assertEqual(index.line_count(Path(tmp), "bad.py"), 1)  # not UTF-8: read with replacements, counted
+            self.assertIsNone(index.line_count(Path(tmp), "missing.py"))  # e.g. a symlink, listed but not written
+
+    def test_test_support_is_a_test_name_a_test_directory_or_conftest(self):
+        for path in ("pkg/test_a.py", "pkg/a_test.py", "web/app.test.ts", "web/app.spec.js", "tests/_compat.ts",
+                     "pkg/test/helpers.py", "web/__tests__/setup.js", "e2e/login.ts", "pkg/fixtures/data.py",
+                     "a/b/tests/c/d.py", "conftest.py", "pkg/conftest.py"):
+            with self.subTest(path):
+                self.assertTrue(index.is_test_support(path))
+        for path in ("pkg/src/a.py", "pkg/testing.py", "pkg/contest.py", "latest/a.py", "tests.py"):
+            with self.subTest(path):
+                self.assertFalse(index.is_test_support(path))
+
+    def test_generated_or_vendored_is_a_build_directory_a_minified_file_or_a_linguist_attribute(self):
+        patterns = index.linguist_patterns(
+            "# comment\n*.pb.go linguist-generated\ngen/** linguist-generated=true\n/third/** linguist-vendored\n"
+            "kept.js -linguist-generated\nalso.js linguist-generated=false\nlib/ linguist-vendored\n*.md text\n")
+        self.assertEqual(patterns, ["*.pb.go", "gen/**", "/third/**", "lib/"])
+        for path in ("dist/a.js", "web/build/b.js", "vendor/c.py", "x/vendor/y/z.go", "web/app.min.js",
+                     "api/v1/x.pb.go", "gen/a/b.py", "third/lib.js"):
+            with self.subTest(path):
+                self.assertTrue(index.is_built(path, patterns))
+        for path in ("src/a.js", "kept.js", "also.js", "lib/a.js", "x/third/lib.js", "src/gen/a.py", "distance.py"):
+            with self.subTest(path):
+                self.assertFalse(index.is_built(path, patterns))
+
+    def test_a_pattern_without_a_slash_matches_the_name_at_any_depth_one_with_a_slash_from_the_root(self):
+        self.assertTrue(index.attribute_matches("a/b/c.pb.go", "*.pb.go"))
+        self.assertTrue(index.attribute_matches("gen/x/y.py", "gen/**"))
+        self.assertFalse(index.attribute_matches("src/gen/y.py", "gen/**"))
+        self.assertTrue(index.attribute_matches("third/a.js", "/third/**"))
+        self.assertFalse(index.attribute_matches("lib/a.js", "lib/"))  # git applies no attribute to a directory's files
+        self.assertFalse(index.attribute_matches("a/b.py", "a/*.js"))
+
+
 class Repo(unittest.TestCase):
     def entry(self) -> dict:
         with tempfile.TemporaryDirectory() as tmp:
@@ -197,7 +240,26 @@ class Repo(unittest.TestCase):
         modules = {m["path"]: m for m in self.entry()["modules"]}
         self.assertEqual(sorted(modules), ["pkgs/a/src/parse.py", "pkgs/b/b.py"])
         self.assertEqual(modules["pkgs/a/src/parse.py"], {"path": "pkgs/a/src/parse.py", "package": "pkgs/a",
-                                                          "features": ["parser", "everything"]})
+                                                          "features": ["parser", "everything"], "lines": 1})
+
+    def test_test_support_and_generated_code_are_not_modules_and_no_test_id_is_lost(self):
+        files = {**REPO, "pkgs/a/tests/helpers.py": "def make(): ...\n", "pkgs/a/conftest.py": "import pytest\n",
+                 "pkgs/a/dist/built.py": "x = 1\n", "pkgs/a/src/gen.py": "y = 2\n",
+                 ".gitattributes": "pkgs/a/src/gen.py linguist-generated\n"}
+        with tempfile.TemporaryDirectory() as tmp:
+            entry = index.index_repo(Path(tmp), write(Path(tmp), files))
+        self.assertEqual(sorted(m["path"] for m in entry["modules"]), ["pkgs/a/src/parse.py", "pkgs/b/b.py"])
+        self.assertEqual(entry["metrics"]["tests"], 2)
+
+    def test_lines_are_counted_per_module_summed_per_package_and_per_repository(self):
+        files = {**REPO, "pkgs/a/src/more.py": "a = 1\n\nb = 2\n", "tool.py": "print(1)\n"}
+        with tempfile.TemporaryDirectory() as tmp:
+            entry = index.index_repo(Path(tmp), write(Path(tmp), files))
+        lines = {m["path"]: m["lines"] for m in entry["modules"]}
+        self.assertEqual(lines, {"pkgs/a/src/more.py": 2, "pkgs/a/src/parse.py": 1, "pkgs/b/b.py": 0, "tool.py": 1})
+        self.assertEqual({p["path"]: p["lines"] for p in entry["packages"]}, {"pkgs/a": 3, "pkgs/b": 0})
+        # tool.py is in no package: it counts for the repository only
+        self.assertEqual((entry["metrics"]["loc"], entry["metrics"]["loc_files"]), (4, 4))
 
     def test_a_feature_lives_in_the_smallest_unit_that_holds_its_files(self):
         homes = {f["id"]: f["home"] for f in self.entry()["features"]}
@@ -212,7 +274,7 @@ class Repo(unittest.TestCase):
             "features": 2, "features_with_spec": 1, "features_without_spec": 1, "features_first_cut": 0, "specs": 1,
             "statements": 2,
             "statements_citing_tests": 1, "statements_untested": 1, "tests": 2, "tests_cited": 1, "tests_uncited": 1,
-            "adrs": 0, "adrs_by_status": {}, "adrs_unnamed": 0})
+            "adrs": 0, "adrs_by_status": {}, "adrs_unnamed": 0, "loc": 1, "loc_files": 2})
 
     def test_a_first_cut_is_marked_and_counted_apart_from_the_features_without_a_spec(self):
         files = {**REPO, "features.toml": REPO["features.toml"] + "first_cut = true\n"}
@@ -311,10 +373,19 @@ class Build(unittest.TestCase):
     def test_each_repository_is_indexed_at_its_default_branch_head_with_totals(self):
         with tempfile.TemporaryDirectory() as tmp:
             data = index.build(["jan-ru/a", "jan-ru/b"], Path(tmp), self.api(set()), NOW)
-        self.assertEqual((data["version"], data["generated_at"]), (2, "2026-12-08T06:30:00Z"))
+        self.assertEqual((data["version"], data["generated_at"]), (3, "2026-12-08T06:30:00Z"))
         a = data["repos"]["jan-ru/a"]
         self.assertEqual((a["branch"], a["commit"], a["checked_at"]), ("main", SHA, "2026-12-08T06:30:00Z"))
         self.assertEqual(data["metrics"]["tests"], 4)
+        self.assertEqual((data["metrics"]["loc"], data["metrics"]["loc_files"]), (2, 4))  # 1 line in 2 files, twice
+
+    def test_a_kept_entry_from_before_the_size_adds_nothing_to_the_totals(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old = {"repos": {"jan-ru/b": {"checked_at": "2026-12-07T06:30:00Z", "metrics": {"tests": 7}}}}
+            (Path(tmp) / index.OUTPUT).write_text(json.dumps(old))
+            data = index.build(["jan-ru/a", "jan-ru/b"], Path(tmp), self.api({"jan-ru/b"}), NOW)
+        self.assertNotIn("loc", data["repos"]["jan-ru/b"]["metrics"])
+        self.assertEqual(data["metrics"]["loc"], 1)
 
     def test_the_index_records_whether_each_repository_is_private(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -337,7 +408,7 @@ class Build(unittest.TestCase):
             (Path(tmp) / index.OUTPUT).write_text(json.dumps(old))
             data = index.build(["jan-ru/a", "jan-ru/b", "jan-ru/c"], Path(tmp), self.api({"jan-ru/b"}, DECIDED), NOW)
         m = data["metrics"]
-        self.assertEqual(data["version"], 2)
+        self.assertEqual(data["version"], 3)
         self.assertEqual((m["adrs"], m["adrs_unnamed"]), (8, 6))   # jan-ru/b's kept entry predates records: 0
         self.assertEqual(m["adrs_by_status"], {"": 2, "Accepted": 4, "Superseded": 2})
 

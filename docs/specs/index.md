@@ -4,7 +4,8 @@
 - **Status:** first layer of #42; the CLI and the GUI that read it come later
 - **Decision records:** [ADR-0017](../adr/0017-cross-repo-index.md), superseded by
   [ADR-0019](../adr/0019-index-lists-only-uncited-tests.md) (only uncited tests, by file);
-  [ADR-0022](../adr/0022-decisions-in-the-index.md) (decision records); [ADR-0024](../adr/0024-first-cut-features.md) (first cuts)
+  [ADR-0022](../adr/0022-decisions-in-the-index.md) (decision records); [ADR-0024](../adr/0024-first-cut-features.md) (first cuts);
+  [ADR-0035](../adr/0035-size-is-lines-of-code-without-tests.md) (size: lines of code without tests)
 - **Code:** [`scripts/index.py`](../../scripts/index.py), tests in [`scripts/test_index.py`](../../scripts/test_index.py);
   run in [`collect.yml`](../../.github/workflows/collect.yml) after `dependencies.py`
 
@@ -17,13 +18,13 @@ without a spec, statements without a test, tests no spec cites.
 ## The file: `index.json` on `history`
 
 ```json
-{"version": 2, "generated_at": "…", "metrics": {…totals…},
+{"version": 3, "generated_at": "…", "metrics": {…totals…},
  "repos": {"jan-ru/finance-tools": {
    "checked_at": "…", "branch": "main", "commit": "<sha>",
    "registry": true, "check_errors": [],
    "workspaces": [{"kind": "uv", "manifest": "pyproject.toml", "members": ["fintran", …]}],
-   "packages": [{"path": "fintran", "name": "fintran", "manifest": "pyproject.toml", "workspace": "uv"}],
-   "modules": [{"path": "fintran/src/fintran/readers/camt053.py", "package": "fintran", "features": ["camt053-reader", "fintran"]}],
+   "packages": [{"path": "fintran", "name": "fintran", "manifest": "pyproject.toml", "workspace": "uv", "lines": 5210}],
+   "modules": [{"path": "fintran/src/fintran/readers/camt053.py", "package": "fintran", "features": ["camt053-reader", "fintran"], "lines": 212}],
    "features": [{"id": "camt053-reader", "name": "…", "spec": "fintran/spec/camt053.md",
                  "adrs": ["docs/adr/fintran/0108-fintran-declared-public-surface.md"], "files": 4,
                  "home": {"kind": "package", "path": "fintran"}}],
@@ -36,8 +37,12 @@ without a spec, statements without a test, tests no spec cites.
    "metrics": {"features": 49, "features_with_spec": 5, "features_without_spec": 44, "specs": 5, "statements": 98,
                "statements_citing_tests": 98, "statements_untested": 0, "tests": 14572, "tests_cited": 322,
                "tests_uncited": 14250, "adrs": 145, "adrs_by_status": {"Accepted": 120, "Superseded": 20, "…": 5},
-               "adrs_unnamed": 140}}}}
+               "adrs_unnamed": 140, "loc": 38120, "loc_files": 410}}}}
 ```
+
+`lines` on a module is its non-blank lines and on a package the sum of its modules'; `loc` and `loc_files` in a
+repository's `metrics` are the lines and files of all its modules, and in the totals the sum over the repositories.
+The `version` is 3 since `lines`, `loc` and `loc_files` were added.
 
 ## Behaviour
 
@@ -65,7 +70,7 @@ without a spec, statements without a test, tests no spec cites.
   no workspace; a file belongs to the innermost package that holds it.
   `scripts/test_index.py::Workspaces::test_pnpm_globs_read_block_and_flow_lists_with_negation`
   `scripts/test_index.py::Workspaces::test_a_repository_without_a_workspace_is_one_package_at_the_root`
-- A module is a source file that is not a test, with its package and the features that own it.
+- A module is a source file that is code (see below), with its package and the features that own it.
   `scripts/test_index.py::Repo::test_modules_are_source_files_with_their_package_and_features_and_tests_are_not_modules`
 - A feature's `home` is the smallest unit holding all its files: the module when it owns one file, else the package,
   else the workspace, else the repository.
@@ -108,10 +113,32 @@ without a spec, statements without a test, tests no spec cites.
 - A record whose fields cannot be read is listed with them empty, not dropped and not failed.
   `scripts/test_index.py::Decisions::test_a_record_that_cannot_be_read_is_listed_with_empty_fields`
 - Each feature lists the records its `features.toml` entry names; the totals count every repository's records by
-  the first word of their status (`Superseded by ADR-N` as `Superseded`), and the index's `version` stays 2: a kept
-  entry from before has no records and adds none.
+  the first word of their status (`Superseded by ADR-N` as `Superseded`); a kept entry from before has no records and
+  adds none.
   `scripts/test_index.py::Decisions::test_a_feature_carries_the_records_it_names_and_the_metrics_count_them_by_status_and_unnamed`
   `scripts/test_index.py::Build::test_the_totals_count_the_records_of_every_repository_by_status`
+
+- A line counts when it has a non-whitespace character; comments count; a file that isn't UTF-8 is counted with
+  replacements, and a module that isn't a regular file has no `lines`.
+  `scripts/test_index.py::Size::test_a_line_counts_when_it_has_a_non_whitespace_character_comments_included`
+- Test support is a test-named file, a file under `test`, `tests`, `__tests__`, `e2e` or `fixtures`, or a `conftest.py`.
+  `scripts/test_index.py::Size::test_test_support_is_a_test_name_a_test_directory_or_conftest`
+- Generated or vendored code is under `dist`, `build` or `vendor`, a `*.min.js`, or a path the root `.gitattributes`
+  marks `linguist-generated` or `linguist-vendored`, matched as git matches patterns.
+  `scripts/test_index.py::Size::test_generated_or_vendored_is_a_build_directory_a_minified_file_or_a_linguist_attribute`
+  `scripts/test_index.py::Size::test_a_pattern_without_a_slash_matches_the_name_at_any_depth_one_with_a_slash_from_the_root`
+- Neither is a module, and test discovery is unchanged.
+  `scripts/test_index.py::Repo::test_test_support_and_generated_code_are_not_modules_and_no_test_id_is_lost`
+- Lines are summed per package and per repository; lines in no package count for the repository only.
+  `scripts/test_index.py::Repo::test_lines_are_counted_per_module_summed_per_package_and_per_repository`
+- The totals sum `loc` and `loc_files`; a kept entry from before v3 adds nothing.
+  `scripts/test_index.py::Build::test_each_repository_is_indexed_at_its_default_branch_head_with_totals`
+  `scripts/test_index.py::Build::test_a_kept_entry_from_before_the_size_adds_nothing_to_the_totals`
+
+## Known gaps
+
+- Only the root `.gitattributes` and its two `linguist-*` attributes are read; a directory named `build`, `dist` or
+  `vendor` is excluded at any depth, even if it holds source.
 
 ## Out of scope
 
