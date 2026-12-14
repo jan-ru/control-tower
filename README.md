@@ -66,6 +66,7 @@ The collector and the history follow [ADR-0002](docs/adr/0002-pull-metrics-do-no
 | [`docs/procedures/`](docs/procedures) | How: [change](docs/procedures/change.md), incident, weekly review, engagement, a repository joining or leaving |
 | [`docs/governance.md`](docs/governance.md) | How the vision, the policies and the procedures fit together, as a map |
 | [`docs/services.md`](docs/services.md) | Where the system runs: which service does which job, as a map |
+| [`docs/research/`](docs/research/README.md) | Research notes: assessments of tools, libraries and approaches, dated so they can be revisited |
 | [`github-config/`](github-config/README.md), [`github-config.yml`](.github/workflows/github-config.yml) | The repositories' settings and shared files as code: TypeScript, Effect and Alchemy, its own pnpm package ([ADR-0012](docs/adr/0012-github-config-as-code.md)), type-checked and tested offline on every pull request; [spec](docs/specs/github-config.md) |
 
 ## Checking
