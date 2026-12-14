@@ -59,8 +59,8 @@ root, and writes `HISTORY/REPORT.md`. Settings from `sources.toml`:
 3. **Overview**: one row per repository and artifact (date linked to its CI run, short commit, gates, coverage,
    tests, size, advisories, Scorecard, Lighthouse performance), and a row per silent source. Size (ADR-0035) is the
    non-blank lines of code without tests from `index.json`, on the default branch at the commit shown (not at the
-   release), with the branch and short commit beside it; for an artifact of a repository with several, the lines in the
-   packages its `metrics.json` lists. The note under the table explains this. Size is shown, never flagged or ranked.
+   release), with the branch and short commit beside it; for an artifact of a repository with several, the lines of the
+   modules in the paths its `metrics.json` lists. The note under the table explains this. Size is shown, never flagged or ranked.
 4. **Dependencies**, only when `dependencies.json` exists ([dependency graph](dependency-graph.md)).
 5. **Releases** (ADR-0007): per entry the tag, date, age and commits since with their basis (`in its packages` or
    `whole repository`, plus the package names with no path); one row per source with `missing_metrics`; `_no
@@ -115,9 +115,15 @@ The advisory cells and flags are in [advisory checks](advisory-checks.md), the D
 - The Size cell is the whole repository's lines on its default branch, with branch and short commit, and the note
   explains it.
   `scripts/test_report.py::Report::test_the_size_is_the_whole_repository_s_lines_on_its_default_branch`
-- For a repository with several artifacts, each artifact's cell sums the packages its metrics.json lists; a missing
-  path falls back to the whole repository and is named.
-  `scripts/test_report.py::Report::test_an_artifact_of_a_repository_with_several_counts_the_lines_in_its_packages`
+- For a repository with several artifacts, each artifact's cell sums the lines of the index's modules that lie in
+  the paths its metrics.json lists (a path need not be an index package), each module once.
+  `scripts/test_report.py::Report::test_an_artifact_of_a_repository_with_several_counts_the_lines_of_the_modules_in_its_paths`
+  `scripts/test_report.py::Report::test_a_module_counts_once_when_the_listed_paths_overlap_or_nest`
+- A listed path that holds no module is named and the rest is still summed; when none holds a module the whole
+  repository is shown, marked, with the names. An artifact that lists no paths shows the whole repository, marked.
+  `scripts/test_report.py::Report::test_a_listed_path_with_no_module_is_named_and_the_rest_is_still_summed`
+  `scripts/test_report.py::Report::test_when_no_listed_path_holds_a_module_the_whole_repository_is_shown_and_they_are_named`
+  `scripts/test_report.py::Report::test_an_artifact_that_lists_no_packages_in_a_repository_with_several_shows_the_whole_repository`
 - A repository that published nothing still has its size.
   `scripts/test_report.py::Report::test_a_repository_that_published_nothing_still_has_its_size`
 - Without an index or a count it is _not measured_, and Size raises nothing in "Needs attention".

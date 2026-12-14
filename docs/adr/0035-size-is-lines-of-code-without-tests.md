@@ -33,12 +33,12 @@ its source files as modules, so it can count lines with no new request and no ne
    ADR-0019. Test discovery doesn't change: test ids still come from the test-named files only.
 4. **The basis is the default branch,** the tree the index already reads, not the release the other report columns
    describe.
-5. **It is shown, never flagged or compared.**
+5. **It is shown, never flagged or ranked.**
    - `index.json` goes to version 3: `lines` on each module and package, and `loc` and `loc_files` on each
      repository's metrics and in the totals. An entry kept from an unreadable repository that predates version 3 has no
      `loc`, adds nothing to the totals and is shown as not measured, never 0.
    - The report's Overview gets a Size column. For an artifact of a repository with several, the cell is the sum over
-     the packages that artifact lists, marked "in its packages". A note under the Overview gives the rule.
+     the lines of the modules in the paths that artifact lists, marked "in its packages". A note under the Overview gives the rule.
    - The browser's and `ct`'s metrics line ends with `N lines of code`.
    - Size is not in "Needs attention", not in the trends and not in what got worse.
 

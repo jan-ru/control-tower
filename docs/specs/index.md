@@ -3,9 +3,9 @@
 - **Date:** 2026-12-08
 - **Status:** first layer of #42; the CLI and the GUI that read it come later
 - **Decision records:** [ADR-0017](../adr/0017-cross-repo-index.md), superseded by
-  [ADR-0019](../adr/0019-index-lists-only-uncited-tests.md) (only uncited tests, by file);
-  [ADR-0022](../adr/0022-decisions-in-the-index.md) (decision records); [ADR-0024](../adr/0024-first-cut-features.md) (first cuts);
-  [ADR-0035](../adr/0035-size-is-lines-of-code-without-tests.md) (size: lines of code without tests)
+  [ADR-0019](../adr/0019-index-lists-only-uncited-tests.md) (only uncited tests, by file), itself superseded by
+  [ADR-0035](../adr/0035-size-is-lines-of-code-without-tests.md) (size: lines of code without tests);
+  [ADR-0022](../adr/0022-decisions-in-the-index.md) (decision records); [ADR-0024](../adr/0024-first-cut-features.md) (first cuts)
 - **Code:** [`scripts/index.py`](../../scripts/index.py), tests in [`scripts/test_index.py`](../../scripts/test_index.py);
   run in [`collect.yml`](../../.github/workflows/collect.yml) after `dependencies.py`
 
@@ -117,7 +117,6 @@ The `version` is 3 since `lines`, `loc` and `loc_files` were added.
   adds none.
   `scripts/test_index.py::Decisions::test_a_feature_carries_the_records_it_names_and_the_metrics_count_them_by_status_and_unnamed`
   `scripts/test_index.py::Build::test_the_totals_count_the_records_of_every_repository_by_status`
-
 - A line counts when it has a non-whitespace character; comments count; a file that isn't UTF-8 is counted with
   replacements, and a module that isn't a regular file has no `lines`.
   `scripts/test_index.py::Size::test_a_line_counts_when_it_has_a_non_whitespace_character_comments_included`

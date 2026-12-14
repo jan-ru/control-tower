@@ -24,7 +24,7 @@ Scorecard version change between a repository's last two results is noted.
 
 "Overview" has a Size column: each repository's non-blank lines of code without tests, from the index.json that
 scripts/index.py stored (docs/adr/0035-size-is-lines-of-code-without-tests.md), on its default branch; for an artifact
-of a repository with several, the lines in the packages its metrics.json lists. It is never flagged.
+of a repository with several, the lines of the modules in the paths its metrics.json lists. It is never flagged.
 
 "Performance" shows each artifact's delivery figures, computed here from the deliveries.json the collector stored
 (docs/adr/0010-delivery-performance.md): its releases in the last `dora_window_days` (sources.toml, 90), the median lead
@@ -121,8 +121,8 @@ def read_index(history: Path) -> dict | None:
 
 def size_text(index: dict | None, repo: str, packages: Sequence[str] | None) -> str:
     """The Size cell: lines of code without tests on the default branch, for the whole repository or, given the
-    package paths of one of its artifacts, for those packages. A path the index does not hold falls back to the
-    whole repository and is named, as the Releases table does."""
+    paths of one of its artifacts, for the modules that lie in those paths (each counted once). A path holding no
+    module is named; when none does, the whole repository is shown, as the Releases table does."""
     entry = (index or {}).get("repos", {}).get(repo) or {}
     loc = entry.get("metrics", {}).get("loc")
     if loc is None:
@@ -130,11 +130,18 @@ def size_text(index: dict | None, repo: str, packages: Sequence[str] | None) -> 
     where = f"<sub>{cell(entry.get('branch', '?'))} · {cell(str(entry.get('commit', ''))[:7])}</sub>"
     if packages is None:
         return f"{num(loc)} lines {where}"
-    known = {p["path"]: p.get("lines", 0) for p in entry.get("packages", [])}
-    missing = [p for p in packages if p not in known]
-    if missing:
-        return f"{num(loc)} lines {where} <sub>whole repository</sub> <sub>no path for: {cell(', '.join(missing))}</sub>"
-    return f"{num(sum(known[p] for p in packages))} lines {where} <sub>in its packages</sub>"
+    modules = entry.get("modules", [])
+
+    def inside(path: str, p: str) -> bool:
+        return p == "." or path == p or path.startswith(p + "/")
+
+    held = [p for p in packages if any(inside(m["path"], p) for m in modules)]
+    missing = [p for p in packages if p not in held]
+    named = f" <sub>no path for: {cell(', '.join(missing))}</sub>" if missing else ""
+    if not held:
+        return f"{num(loc)} lines {where} <sub>whole repository</sub>{named}"
+    lines = sum(m.get("lines", 0) for m in modules if any(inside(m["path"], p) for p in held))
+    return f"{num(lines)} lines {where} <sub>in its packages</sub>{named}"
 
 
 def count_text(quality: dict, key: str) -> str:
@@ -703,8 +710,11 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
         measured = f"[{day}]({run})" if run else day
         c = current.get((d["repo"], d.get("artifact")))
         advisories = current_short(c, now) if c else advisories_short(s)
-        names = [p["name"] for p in d.get("packages", [])] if artifacts[d["repo"]] > 1 and d.get("packages") else None
+        several = artifacts[d["repo"]] > 1
+        names = [p["name"] for p in d.get("packages", [])] if several and d.get("packages") else None
         size = size_text(index, d["repo"], names)
+        if several and names is None and "<sub>" in size:
+            size += " <sub>whole repository</sub>"
         out.append(f"| **{label(d)}** | {measured} · `{d['commit'][:7]}` | {gates_text(d.get('gates'))} | "
                    f"{coverage_text(q)} | {tests_text(q)} | {size} | {advisories} | {scorecard_short(s)} | {lighthouse_short(p)} |")
     for repo in silent:

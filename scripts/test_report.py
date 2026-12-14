@@ -71,15 +71,43 @@ class Report(unittest.TestCase):
         self.assertIn("| 48,210 lines <sub>main · bbbbbbb</sub> |", overview)
         self.assertIn("Size: non-blank lines of code without tests", overview)
 
-    def test_an_artifact_of_a_repository_with_several_counts_the_lines_in_its_packages(self):
-        self.store(measurement("jan-ru/finance-tools", artifact="finance", packages=[{"name": "a"}, {"name": "b"}]),
-                   measurement("jan-ru/finance-tools", artifact="education", packages=[{"name": "b"}, {"name": "c"}]))
-        self.write_index({"jan-ru/finance-tools": {"branch": "main", "commit": "c" * 40, "metrics": {"loc": 100},
-                                                   "packages": [{"path": "a", "lines": 10}, {"path": "b", "lines": 20}]}})
+    def several(self, finance, education, modules, loc=1000):
+        self.store(measurement("jan-ru/finance-tools", artifact="finance", packages=[{"name": n} for n in finance]),
+                   measurement("jan-ru/finance-tools", artifact="education", packages=[{"name": n} for n in education]))
+        self.write_index({"jan-ru/finance-tools": {"branch": "main", "commit": "c" * 40, "metrics": {"loc": loc},
+                                                   "packages": [], "modules": [{"path": p, "lines": n} for p, n in modules]}})
+        return self.overview(self.render())
+
+    def test_an_artifact_of_a_repository_with_several_counts_the_lines_of_the_modules_in_its_paths(self):
+        # courses/x is not an index package, but its files are modules.
+        overview = self.several(["a", "courses/x"], ["b"],
+                                [("a/m.py", 10), ("b/m.py", 20), ("courses/x/s.py", 5), ("courses/xy/t.py", 99)])
+        self.assertIn("| 15 lines <sub>main · ccccccc</sub> <sub>in its packages</sub> |", overview)
+        self.assertIn("| 20 lines <sub>main · ccccccc</sub> <sub>in its packages</sub> |", overview)
+
+    def test_a_module_counts_once_when_the_listed_paths_overlap_or_nest(self):
+        overview = self.several(["a", "a/sub", "a"], ["."], [("a/m.py", 10), ("a/sub/n.py", 4), ("b/o.py", 1)])
+        self.assertIn("| 14 lines <sub>main · ccccccc</sub> <sub>in its packages</sub> |", overview)
+        self.assertIn("| 15 lines <sub>main · ccccccc</sub> <sub>in its packages</sub> |", overview)
+
+    def test_a_listed_path_with_no_module_is_named_and_the_rest_is_still_summed(self):
+        overview = self.several(["a", "gone", "nor"], ["b"], [("a/m.py", 10), ("b/m.py", 20)])
+        self.assertIn("| 10 lines <sub>main · ccccccc</sub> <sub>in its packages</sub> "
+                      "<sub>no path for: gone, nor</sub> |", overview)
+
+    def test_when_no_listed_path_holds_a_module_the_whole_repository_is_shown_and_they_are_named(self):
+        overview = self.several(["gone"], ["a"], [("a/m.py", 10)], loc=77)
+        self.assertIn("| 77 lines <sub>main · ccccccc</sub> <sub>whole repository</sub> "
+                      "<sub>no path for: gone</sub> |", overview)
+
+    def test_an_artifact_that_lists_no_packages_in_a_repository_with_several_shows_the_whole_repository(self):
+        self.store(measurement("jan-ru/finance-tools", artifact="finance"),
+                   measurement("jan-ru/finance-tools", artifact="education", packages=[{"name": "a"}]))
+        self.write_index({"jan-ru/finance-tools": {"branch": "main", "commit": "c" * 40, "metrics": {"loc": 50},
+                                                   "modules": [{"path": "a/m.py", "lines": 10}]}})
         overview = self.overview(self.render())
-        self.assertIn("| 30 lines <sub>main · ccccccc</sub> <sub>in its packages</sub> |", overview)  # finance: a + b
-        self.assertIn("| 100 lines <sub>main · ccccccc</sub> <sub>whole repository</sub> <sub>no path for: c</sub> |",
-                      overview)  # education: c is not in the index
+        self.assertIn("| 50 lines <sub>main · ccccccc</sub> <sub>whole repository</sub> |", overview)
+        self.assertIn("| 10 lines <sub>main · ccccccc</sub> <sub>in its packages</sub> |", overview)
 
     def test_a_repository_that_published_nothing_still_has_its_size(self):
         self.store(measurement())
