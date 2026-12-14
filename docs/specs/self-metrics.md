@@ -51,7 +51,7 @@ after writing the file, and 2 on bad usage.
 
 ## The run (`metrics.yml`)
 
-On every pull request and push to `main`, 10-minute timeout, Python 3.14 and Node 22:
+On every pull request and push to `main`, 10-minute timeout, Python 3.14 and Node 24:
 
 1. `schema`: `scripts/validate.sh` (continue on error).
 2. `tests`: `unittest_json.py` under coverage.py 7.18.0 (`--source=scripts`, `scripts/test_*.py` omitted), with
