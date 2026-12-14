@@ -1,8 +1,9 @@
 # Information Protection Policy
 
-- **Status:** Approved, version 1.0, 2026-12-12
+- **Status:** Approved, version 1.1, 2026-12-13
 - **Owner:** the owner (see the [System Control Policy](system-control.md))
-- **Approved:** 2026-12-12, by the owner ([ADR-0032](../adr/0032-information-protection-policy-approved.md))
+- **Approved:** 2026-12-12, by the owner ([ADR-0032](../adr/0032-information-protection-policy-approved.md)); version 1.1
+  with [ADR-0034](../adr/0034-the-offsite-backups-secrets-and-frequency.md)
 - **Related:** [Vision](../vision.md), [System Control Policy](system-control.md), [Approved third parties](third-parties.md),
   [Delegation schedule](delegations.md), [ADR-0029](../adr/0029-company-data-is-confidential-and-lives-in-a-store-per-company.md)
   (company data)
@@ -54,7 +55,9 @@ When in doubt, use the higher class.
 - **Secrets live only in a secret store:**
   - the hosting provider's environment variables;
   - GitHub's repository secrets;
-  - the infrastructure code's remote state.
+  - the infrastructure code's remote state;
+  - the owner's macOS login Keychain, for the secrets a scheduled job on the owner's machine needs
+    ([ADR-0034](../adr/0034-the-offsite-backups-secrets-and-frequency.md)).
 
   A secret is never printed, logged, committed, or pasted into a conversation with an agent.
 - **Logs and metrics hold no Confidential or Secret information.** A person appears only as a keyed hash. An error

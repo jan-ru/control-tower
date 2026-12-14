@@ -39,9 +39,22 @@ pnpm run deploy          # alchemy deploy --adopt: asks before it changes anythi
 
 `deploy` needs `run`: `pnpm deploy` is pnpm's own command (it copies a workspace package), not this script.
 
-`check-live`, `matrix`, `plan` and `deploy` need a token in `GITHUB_TOKEN` (or, for Alchemy, the `gh` CLI's login). A
-fine-grained token on the managed repositories with **Administration: read and write**, **Contents: read**,
-**Dependabot secrets: read** and **Metadata: read** covers them all; `check-live` and `matrix` alone needs only the read
+Run it on a Node LTS (CI uses 24). Node 25 and later no longer ship Corepack, so with a newer Node as the machine's
+default, put the LTS first on `PATH` before `corepack enable`.
+
+The commands find their GitHub credentials in two different places:
+
+- **`check-live` and `matrix`** read `GITHUB_TOKEN` from the environment and nothing else. With the `gh` CLI logged in,
+  `GITHUB_TOKEN=$(gh auth token) pnpm check-live` passes its token for that one command without showing it.
+- **`plan` and `deploy`** (Alchemy) read the GitHub provider of an Alchemy auth profile, `default` unless
+  `ALCHEMY_PROFILE` names another; without one they stop with "Provider 'GitHub' is not configured in profile
+  'default'". Connect it once with `pnpm exec alchemy profile edit --add GitHub`: choose **GitHub CLI**, which asks
+  `gh auth token` on every run and stores no token, and leave the host blank for github.com. `pnpm exec alchemy
+  profile list` shows what a profile has. (`--method gh-cli` is refused: that method is interactive only.)
+
+A token used instead of the `gh` login (in `GITHUB_TOKEN`, or stored in the profile with the **Personal Access Token**
+method) needs, as a fine-grained token on the managed repositories, **Administration: read and write**, **Contents:
+read**, **Dependabot secrets: read** and **Metadata: read**; `check-live` and `matrix` alone need only the read
 permissions. Keep it in your shell or in a `.env` file, which git ignores. Never commit it.
 
 `check-live` also reports a Dependabot secret that a repository declares (`dependabotSecrets` in `Repos.ts`) but does not

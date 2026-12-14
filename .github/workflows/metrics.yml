@@ -44,14 +44,17 @@ jobs:
           exit "$status"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22
+          node-version: 24
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
         working-directory: github-config
       - id: github-config
         continue-on-error: true
         working-directory: github-config
-        run: pnpm typecheck && pnpm exec vitest run --reporter=default --reporter=json --outputFile.json=../reports/vitest.json
+        # Vitest's counts in vitest.json, and @vitest/coverage-v8's line coverage of src/ in vitest-coverage/.
+        run: >-
+          pnpm typecheck && pnpm exec vitest run --reporter=default --reporter=json --outputFile.json=../reports/vitest.json
+          --coverage.enabled --coverage.reporter=json-summary --coverage.reportsDirectory=../reports/vitest-coverage
       - name: Audit github-config's dependencies
         working-directory: github-config
         run: pnpm audit --json > ../reports/pnpm-audit.json || true
