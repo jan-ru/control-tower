@@ -1,5 +1,5 @@
 ---
-status: Accepted
+status: Superseded by ADR-0035
 date: 2026-12-08
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
@@ -9,6 +9,7 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 - **Accepted:** 2026-12-09, by the maintainer, after the change merged in #49.
 - **Component:** [`scripts/index.py`](../../scripts/index.py), `index.json` on `history`; spec: [index](../specs/index.md)
 - **Supersedes:** [ADR-0017](0017-cross-repo-index.md); everything in it stands except point 4's test list.
+- **Superseded by:** [ADR-0035](0035-size-is-lines-of-code-without-tests.md) on 2026-12-14: a module is a source file that is code, not test support and not generated or vendored; the rest of this decision stands there.
 
 ## Context
 

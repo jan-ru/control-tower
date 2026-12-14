@@ -24,7 +24,7 @@ lists every ADR with the same status as its file.
 | ADR-0016 | Each repository lists its features in `features.toml`, owning every file, and each spec statement cites its test by a language-agnostic id | Accepted | [0016-feature-registry.md](0016-feature-registry.md) |
 | ADR-0017 | Index every repository's workspaces, packages, modules, features, specs and tests in one JSON file | Superseded by ADR-0019 | [0017-cross-repo-index.md](0017-cross-repo-index.md) |
 | ADR-0018 | Read the index with `ct`, a Python command line with `--json` on every command | Accepted | [0018-ct-cli.md](0018-ct-cli.md) |
-| ADR-0019 | The index lists only the tests no spec cites, grouped by file | Accepted | [0019-index-lists-only-uncited-tests.md](0019-index-lists-only-uncited-tests.md) |
+| ADR-0019 | The index lists only the tests no spec cites, grouped by file | Superseded by ADR-0035 | [0019-index-lists-only-uncited-tests.md](0019-index-lists-only-uncited-tests.md) |
 | ADR-0020 | One ruleset, declared in github-config, protects every repository's default branch | Accepted | [0020-one-ruleset-on-every-default-branch.md](0020-one-ruleset-on-every-default-branch.md) |
 | ADR-0021 | Browse the index in a static page that ports `ct`'s views to JavaScript and reads `index.json` as it is | Proposed | [0021-static-browser.md](0021-static-browser.md) |
 | ADR-0022 | The index lists each repository's decision records, and a feature names the ones that shaped it | Accepted | [0022-decisions-in-the-index.md](0022-decisions-in-the-index.md) |
@@ -40,3 +40,4 @@ lists every ADR with the same status as its file.
 | ADR-0032 | The Information Protection Policy is approved as version 1.0 | Accepted | [0032-information-protection-policy-approved.md](0032-information-protection-policy-approved.md) |
 | ADR-0033 | A Service Level Policy sets measured targets for a catalogue of three services, within what one owner can keep | Accepted | [0033-a-service-level-policy-with-a-catalogue-of-three-services.md](0033-a-service-level-policy-with-a-catalogue-of-three-services.md) |
 | ADR-0034 | The off-site backup reads its secrets from the owner's macOS login Keychain, and runs weekly or daily as its config sets | Accepted | [0034-the-offsite-backups-secrets-and-frequency.md](0034-the-offsite-backups-secrets-and-frequency.md) |
+| ADR-0035 | The index counts each repository's size as non-blank lines of code without tests | Proposed | [0035-size-is-lines-of-code-without-tests.md](0035-size-is-lines-of-code-without-tests.md) |
