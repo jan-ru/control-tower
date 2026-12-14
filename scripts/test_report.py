@@ -55,6 +55,47 @@ class Report(unittest.TestCase):
     def header(self, text):
         return text.split("## Needs attention")[0]
 
+    def write_index(self, repos: dict):
+        (self.history / "index.json").write_text(json.dumps({"version": 3, "repos": repos}), encoding="utf-8")
+
+    def overview(self, text):
+        return text.split("## Overview")[1].split("\n## ")[0]
+
+    def test_the_size_is_the_whole_repository_s_lines_on_its_default_branch(self):
+        self.store(measurement())
+        self.write_index({"jan-ru/cap-tools": {"branch": "main", "commit": "b" * 40, "metrics": {"loc": 48210},
+                                               "packages": []}})
+        overview = self.overview(self.render())
+        self.assertIn("| Repository | Measured | Gates | Coverage | Tests | Size | Advisories | Scorecard | Lighthouse |",
+                      overview)
+        self.assertIn("| 48,210 lines <sub>main · bbbbbbb</sub> |", overview)
+        self.assertIn("Size: non-blank lines of code without tests", overview)
+
+    def test_an_artifact_of_a_repository_with_several_counts_the_lines_in_its_packages(self):
+        self.store(measurement("jan-ru/finance-tools", artifact="finance", packages=[{"name": "a"}, {"name": "b"}]),
+                   measurement("jan-ru/finance-tools", artifact="education", packages=[{"name": "b"}, {"name": "c"}]))
+        self.write_index({"jan-ru/finance-tools": {"branch": "main", "commit": "c" * 40, "metrics": {"loc": 100},
+                                                   "packages": [{"path": "a", "lines": 10}, {"path": "b", "lines": 20}]}})
+        overview = self.overview(self.render())
+        self.assertIn("| 30 lines <sub>main · ccccccc</sub> <sub>in its packages</sub> |", overview)  # finance: a + b
+        self.assertIn("| 100 lines <sub>main · ccccccc</sub> <sub>whole repository</sub> <sub>no path for: c</sub> |",
+                      overview)  # education: c is not in the index
+
+    def test_a_repository_that_published_nothing_still_has_its_size(self):
+        self.store(measurement())
+        self.write_index({"jan-ru/finance-tools": {"branch": "main", "commit": "d" * 40, "metrics": {"loc": 7}}})
+        self.assertIn("| finance-tools | _nothing published yet_ | | | | 7 lines <sub>main · ddddddd</sub> | | | |",
+                      self.overview(self.render()))
+
+    def test_without_an_index_or_a_count_the_size_is_not_measured_and_raises_nothing(self):
+        self.store(measurement())
+        row = next(line for line in self.overview(self.render()).splitlines() if line.startswith("| **cap-tools**"))
+        self.assertEqual(row.split(" | ")[5], report.NM)
+        self.write_index({"jan-ru/cap-tools": {"checked_at": None, "error": "cannot read"}})
+        row = next(line for line in self.overview(self.render()).splitlines() if line.startswith("| **cap-tools**"))
+        self.assertEqual(row.split(" | ")[5], report.NM)
+        self.assertNotIn("lines", self.attention(self.render()))
+
     def test_the_header_says_when_the_collection_ran_and_how_long_it_took(self):
         self.store(measurement())
         self.write_run()

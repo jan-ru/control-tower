@@ -22,6 +22,10 @@ stored file for the trends. It fetches nothing and judges nothing beyond the rul
 overall score is shown and never ranked, the checks that reward a second reviewer are marked not actionable, and a
 Scorecard version change between a repository's last two results is noted.
 
+"Overview" has a Size column: each repository's non-blank lines of code without tests, from the index.json that
+scripts/index.py stored (docs/adr/0035-size-is-lines-of-code-without-tests.md), on its default branch; for an artifact
+of a repository with several, the lines in the packages its metrics.json lists. It is never flagged.
+
 "Performance" shows each artifact's delivery figures, computed here from the deliveries.json the collector stored
 (docs/adr/0010-delivery-performance.md): its releases in the last `dora_window_days` (sources.toml, 90), the median lead
 time of their commits, and how many settled releases were followed by a fix release within `fix_release_days` (2), next
@@ -56,6 +60,8 @@ import statistics
 import sys
 import tomllib
 import urllib.parse
+from collections import Counter
+from collections.abc import Sequence
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -105,6 +111,30 @@ def tests_text(quality: dict) -> str:
 
 def coverage_text(quality: dict) -> str:
     return NM if "coverage_pct" not in quality else f"{quality['coverage_pct']:.1f} %"
+
+
+def read_index(history: Path) -> dict | None:
+    """index.json from the history directory (docs/adr/0035-size-is-lines-of-code-without-tests.md), or None."""
+    path = history / "index.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def size_text(index: dict | None, repo: str, packages: Sequence[str] | None) -> str:
+    """The Size cell: lines of code without tests on the default branch, for the whole repository or, given the
+    package paths of one of its artifacts, for those packages. A path the index does not hold falls back to the
+    whole repository and is named, as the Releases table does."""
+    entry = (index or {}).get("repos", {}).get(repo) or {}
+    loc = entry.get("metrics", {}).get("loc")
+    if loc is None:
+        return NM
+    where = f"<sub>{cell(entry.get('branch', '?'))} · {cell(str(entry.get('commit', ''))[:7])}</sub>"
+    if packages is None:
+        return f"{num(loc)} lines {where}"
+    known = {p["path"]: p.get("lines", 0) for p in entry.get("packages", [])}
+    missing = [p for p in packages if p not in known]
+    if missing:
+        return f"{num(loc)} lines {where} <sub>whole repository</sub> <sub>no path for: {cell(', '.join(missing))}</sub>"
+    return f"{num(sum(known[p] for p in packages))} lines {where} <sub>in its packages</sub>"
 
 
 def count_text(quality: dict, key: str) -> str:
@@ -661,9 +691,11 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
     flags = attention(docs, silent, now, released, overdue_days, without_metrics, current, without_sbom, grace_days)
     out += ["## Needs attention", "", *([f"- {f}" for f in flags] or ["Nothing."]), ""]
 
+    index = read_index(history)
+    artifacts = Counter(d["repo"] for d in docs)
     out += ["## Overview", "",
-            "| Repository | Measured | Gates | Coverage | Tests | Advisories | Scorecard | Lighthouse |",
-            "|---|---|---|---|---|---|---|---|"]
+            "| Repository | Measured | Gates | Coverage | Tests | Size | Advisories | Scorecard | Lighthouse |",
+            "|---|---|---|---|---|---|---|---|---|"]
     for d in docs:
         q, s, p = d.get("quality", {}), d.get("security", {}), d.get("performance", {})
         day = f"{instant(d['measured_at']):%Y-%m-%d}"
@@ -671,10 +703,12 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
         measured = f"[{day}]({run})" if run else day
         c = current.get((d["repo"], d.get("artifact")))
         advisories = current_short(c, now) if c else advisories_short(s)
+        names = [p["name"] for p in d.get("packages", [])] if artifacts[d["repo"]] > 1 and d.get("packages") else None
+        size = size_text(index, d["repo"], names)
         out.append(f"| **{label(d)}** | {measured} · `{d['commit'][:7]}` | {gates_text(d.get('gates'))} | "
-                   f"{coverage_text(q)} | {tests_text(q)} | {advisories} | {scorecard_short(s)} | {lighthouse_short(p)} |")
+                   f"{coverage_text(q)} | {tests_text(q)} | {size} | {advisories} | {scorecard_short(s)} | {lighthouse_short(p)} |")
     for repo in silent:
-        out.append(f"| {repo.split('/')[1]} | _nothing published yet_ | | | | | | |")
+        out.append(f"| {repo.split('/')[1]} | _nothing published yet_ | | | | {size_text(index, repo, None)} | | | |")
     tag_time = any((d["repo"], d.get("artifact")) not in current and "vulnerabilities" in d.get("security", {}) for d in docs)
     note = []
     if current:
@@ -684,7 +718,9 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
                     " as measured, comparable only between files from the same scanner.")
     out += ["", "<sub>Coverage of the whole repository or artifact; per-package figures are in its section. "
             "Scorecard: OpenSSF Scorecard's overall score, 0 to 10, compared check by check below. "
-            "Lighthouse: performance score of the measured page, 0 to 1." + "".join(f" {n}" for n in note) + "</sub>", ""]
+            "Lighthouse: performance score of the measured page, 0 to 1. "
+            "Size: non-blank lines of code without tests, counted on the default branch at the commit shown, not at the "
+            "release like the other columns (docs/adr/0035-size-is-lines-of-code-without-tests.md)." + "".join(f" {n}" for n in note) + "</sub>", ""]
 
     out += dependencies_section(history)
 

@@ -5,7 +5,7 @@
 - **Decision records:** [ADR-0006](../adr/0006-markdown-report.md) (the report),
   [ADR-0007](../adr/0007-release-status.md) (Releases, overdue and missing metrics),
   [ADR-0010](../adr/0010-delivery-performance.md) (Performance), [ADR-0011](../adr/0011-secret-scanning.md)
-  (secrets flag)
+  (secrets flag), [ADR-0035](../adr/0035-size-is-lines-of-code-without-tests.md) (Size)
 - **Code:** [`scripts/report.py`](../../scripts/report.py); tests in [`scripts/test_report.py`](../../scripts/test_report.py)
 - **Related:** [collector](collector.md) (writes what this reads), [metrics format](metrics-format.md),
   [advisory checks](advisory-checks.md) (the advisory cells and flags), [dependency graph](dependency-graph.md) (the
@@ -57,7 +57,10 @@ root, and writes `HISTORY/REPORT.md`. Settings from `sources.toml`:
    | ⚪ | a release in `missing_metrics`; a source in `sources.toml` that has published nothing |
 
 3. **Overview**: one row per repository and artifact (date linked to its CI run, short commit, gates, coverage,
-   tests, advisories, Scorecard, Lighthouse performance), and a row per silent source.
+   tests, size, advisories, Scorecard, Lighthouse performance), and a row per silent source. Size (ADR-0035) is the
+   non-blank lines of code without tests from `index.json`, on the default branch at the commit shown (not at the
+   release), with the branch and short commit beside it; for an artifact of a repository with several, the lines in the
+   packages its `metrics.json` lists. The note under the table explains this. Size is shown, never flagged or ranked.
 4. **Dependencies**, only when `dependencies.json` exists ([dependency graph](dependency-graph.md)).
 5. **Releases** (ADR-0007): per entry the tag, date, age and commits since with their basis (`in its packages` or
    `whole repository`, plus the package names with no path); one row per source with `missing_metrics`; `_no
@@ -109,6 +112,16 @@ The advisory cells and flags are in [advisory checks](advisory-checks.md), the D
   `scripts/test_report.py::Report::test_the_releases_section_comes_after_the_overview_and_before_the_sections`
 - The Overview's date links to the measurement's CI run when it names one.
   `scripts/test_report.py::Report::test_the_overview_date_links_to_the_run_that_measured_it_when_it_names_one`
+- The Size cell is the whole repository's lines on its default branch, with branch and short commit, and the note
+  explains it.
+  `scripts/test_report.py::Report::test_the_size_is_the_whole_repository_s_lines_on_its_default_branch`
+- For a repository with several artifacts, each artifact's cell sums the packages its metrics.json lists; a missing
+  path falls back to the whole repository and is named.
+  `scripts/test_report.py::Report::test_an_artifact_of_a_repository_with_several_counts_the_lines_in_its_packages`
+- A repository that published nothing still has its size.
+  `scripts/test_report.py::Report::test_a_repository_that_published_nothing_still_has_its_size`
+- Without an index or a count it is _not measured_, and Size raises nothing in "Needs attention".
+  `scripts/test_report.py::Report::test_without_an_index_or_a_count_the_size_is_not_measured_and_raises_nothing`
 
 ### Needs attention
 
