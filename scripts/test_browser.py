@@ -255,6 +255,15 @@ class Page(unittest.TestCase):
         self.assertIn("Features without a spec (2)", gaps)
         self.assertIn("Statements without a test (1)", gaps)
 
+    def test_the_metrics_line_adds_the_lines_of_code_when_the_index_counts_them(self):
+        counted = json.loads(json.dumps(INDEX))
+        counted["metrics"]["loc"] = 1234
+        counted["repos"]["jan-ru/demo"].setdefault("metrics", {})["loc"] = 1200
+        repos, demo = node(counted, [["page", "#/"], ["page", "#/show/jan-ru%2Fdemo"]])
+        self.assertIn("1234 lines of code", json.dumps(repos))
+        self.assertIn("1200 lines of code", json.dumps(demo))
+        self.assertNotIn("lines of code", json.dumps(node(INDEX, [["page", "#/"]])))
+
     def test_a_first_cut_is_not_marked_red_and_not_listed_as_a_gap(self):
         gaps, features, everything = node(FIRST_CUT, [["page", "#/gaps"], ["page", "#/features"],
                                                       ["page", "#/show/jan-ru%2Fdemo%23everything"]])

@@ -64,6 +64,8 @@ ct ... --json                                  # the same answer as JSON
   `scripts/test_ct.py::Show::test_the_answers_are_the_same_from_an_index_listing_every_test_or_only_the_uncited_ones_by_file`
 - `repos` lists every repository with its metrics and any read error.
   `scripts/test_ct.py::Lists::test_repos_lists_every_repository_with_its_metrics_and_any_read_error`
+- The metrics line ends with `N lines of code` when the index counts them, and says nothing about lines otherwise.
+  `scripts/test_ct.py::Lists::test_the_metrics_line_adds_the_lines_of_code_when_the_index_counts_them`
 - `features` filters by repository and by whether a feature has a spec.
   `scripts/test_ct.py::Lists::test_features_filters_by_repository_and_by_whether_a_spec_exists`
 - `gaps` lists the features without a spec, the statements without a test, and the uncited tests per repository.

@@ -247,6 +247,10 @@ class Lists(unittest.TestCase):
         self.assertEqual(view["repos"][1]["error"], "HTTP 403")
         self.assertEqual(view["repos"][0]["metrics"]["tests_uncited"], 1)
 
+    def test_the_metrics_line_adds_the_lines_of_code_when_the_index_counts_them(self):
+        self.assertTrue(ct._metrics_line({"features": 1, "loc": 1200}).endswith(", 1200 lines of code"))
+        self.assertNotIn("lines of code", ct._metrics_line({"features": 1}))
+
     def test_features_filters_by_repository_and_by_whether_a_spec_exists(self):
         ids = lambda view: [f["id"] for f in view["features"]]  # noqa: E731
         self.assertEqual(ids(ct.features_view(INDEX, "jan-ru/demo", without_spec=True)), ["writer", "everything"])
