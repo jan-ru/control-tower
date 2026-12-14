@@ -1,6 +1,6 @@
 # Self-metrics: control-tower's own metrics.json
 
-- **Date:** 2026-12-09
+- **Date:** 2026-12-09, repository coverage 2026-12-14 (#122)
 - **Status:** implemented. `metrics.yml` builds the file on every pull request and push to `main`; the collector
   pulls it from the `metrics` artifact on `main` (`sources.toml`, kind `artifact`)
 - **Decision records:** [ADR-0003](../adr/0003-metrics-format-v1.md) (the format it follows; the packages are
@@ -23,7 +23,9 @@ the schema, published where the collector already looks.
   `metrics.yml` says the required checks stay in `validate.yml` and `github-config.yml`; the ruleset requires only
   `validate` (see [github-config](github-config.md)'s gaps).
 - **A missing report leaves its figure out** (ADR-0003), never 0.
-- **No repository coverage.** Only `scripts` measures any, so a repository figure would claim more than was measured.
+- **Repository coverage over every measured line.** Covered lines of both packages over all their lines, never an
+  average of the two percentages (ADR-0004). It is written only when both packages measured coverage: a figure over
+  one package would claim more than was measured.
 - **Standard library only, Python 3.14+.**
 
 ## What is measured
@@ -33,6 +35,8 @@ the schema, published where the collector already looks.
 | tests | `unittest.json` (`unittest_json.py`) | `packages[scripts].quality.tests`, and summed into `quality.tests` |
 | line coverage | `coverage.json` (coverage.py, test files omitted), rounded to 0.1 | `packages[scripts].quality.coverage_pct` |
 | tests | `vitest.json` (Vitest's JSON reporter; skipped = pending + todo) | `packages[github-config].quality.tests`, and summed into `quality.tests` |
+| line coverage | `vitest-coverage/coverage-summary.json` (@vitest/coverage-v8's `json-summary`, every file under `src/`), covered over total lines, rounded to 0.1 | `packages[github-config].quality.coverage_pct` |
+| line coverage | both coverage reports: coverage.py's `covered_lines` and `num_statements` with Vitest's `lines.covered` and `lines.total`, rounded to 0.1 | `quality.coverage_pct` |
 | advisories | `pnpm-audit.json` (`pnpm audit --json`; `moderate` as `medium`), scanner `pnpm-audit` | `security.vulnerabilities` and `packages[github-config].security` |
 | gates | `--gate NAME=OUTCOME`; passed only on `success` | `gates` |
 
@@ -52,7 +56,9 @@ On every pull request and push to `main`, 10-minute timeout, Python 3.14 and Nod
 1. `schema`: `scripts/validate.sh` (continue on error).
 2. `tests`: `unittest_json.py` under coverage.py 7.18.0 (`--source=scripts`, `scripts/test_*.py` omitted), with
    `CHECK_REAL=1`; then `coverage json` (continue on error).
-3. `github-config`: `pnpm typecheck` and Vitest with the JSON reporter (continue on error).
+3. `github-config`: `pnpm typecheck` and Vitest with the JSON reporter and coverage on (`json-summary` into
+   `reports/vitest-coverage/`; the provider and `src/**/*.ts` are set in `github-config/vitest.config.ts`) (continue
+   on error).
 4. `pnpm audit --json > pnpm-audit.json || true`.
 5. `self_metrics.py reports --gate "schema examples=…" --gate "tests=…" --gate "github-config=…"`, then
    `check-jsonschema` over the result.
@@ -66,9 +72,14 @@ Each statement cites the tests that prove it (ADR-0016): `python3 -m unittest di
   tests summed at the top, pnpm's advisories at the top and on `github-config` (`moderate` as `medium`), the gates,
   and Vitest's pending and todo counted as skipped.
   `scripts/test_self_metrics.py::Compose::test_every_report_present`
-- The repository has no coverage figure; `scripts` has its own, rounded to one decimal.
-  `scripts/test_self_metrics.py::Compose::test_the_repository_has_no_coverage_figure`
+- Each package has its own coverage, rounded to one decimal; the repository's is covered lines over all lines of both
+  packages, not the average of their percentages.
   `scripts/test_self_metrics.py::Compose::test_every_report_present`
+  `scripts/test_self_metrics.py::Compose::test_the_repository_coverage_is_over_every_measured_line_not_an_average`
+- Without both coverage reports the repository has no coverage figure; a package keeps its own. A coverage report
+  with no lines measures nothing.
+  `scripts/test_self_metrics.py::Compose::test_without_both_coverage_reports_the_repository_has_no_coverage_figure`
+  `scripts/test_self_metrics.py::Compose::test_a_coverage_report_with_no_lines_measures_nothing`
 - A missing report leaves its figure out: its package is listed by name only, and without an audit or gates there is
   no `security` or `gates`.
   `scripts/test_self_metrics.py::Compose::test_a_missing_report_leaves_its_figure_out`
@@ -87,14 +98,17 @@ Each statement cites the tests that prove it (ADR-0016): `python3 -m unittest di
   `scripts/test_self_metrics.py::UnittestJson::test_counts`
 - `unittest_json` exits 1 when the suite fails, after writing its file, and 2 on bad usage.
   `scripts/test_self_metrics.py::UnittestJson::test_exits_1_when_the_suite_fails_after_writing_its_file_and_2_on_bad_usage`
-- `metrics.yml` writes the file whatever the outcomes of its three steps marked continue-on-error, checks it against
-  the schema, and uploads it only on a push.
+- `metrics.yml` runs Vitest with coverage on, writes the file whatever the outcomes of its three steps marked
+  continue-on-error, checks it against the schema, and uploads it only on a push.
   `scripts/test_self_metrics.py::Workflow::test_metrics_yml_writes_the_file_whatever_its_steps_did_checks_it_and_uploads_it_only_on_a_push`
 
 ## Known gaps (as found on 2026-12-09)
 
 - **The top-level tests are whatever reports exist.** Without `vitest.json`, `quality.tests` is `scripts`' alone, and
-  reads as the repository's; coverage is left out for exactly that reason. The test asserts it as intended.
+  reads as the repository's; coverage, by contrast, is left out unless both packages measured it. The test asserts it
+  as intended.
+- **The two coverage tools count lines differently.** coverage.py counts executable statements, V8 source lines; the
+  repository figure adds them as they are.
 - **A bad audit report stops the file.** `read()` handles only a missing file, but `pnpm audit --json > … || true`
   always creates one. An empty or non-JSON report, or JSON without `metadata.vulnerabilities`, makes
   `self_metrics.py` raise; that step has no `continue-on-error`, so no `metrics.json` is built or uploaded.
