@@ -2,7 +2,7 @@
 
 [![Validate](https://github.com/jan-ru/control-tower/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/jan-ru/control-tower/actions/workflows/validate.yml)
 [![Metrics format](https://img.shields.io/badge/metrics%20format-v1-blue)](schema/metrics.v1.schema.json)
-[![ADRs](https://img.shields.io/badge/ADRs-34-lightgrey)](docs/adr/README.md)
+[![ADRs](https://img.shields.io/badge/ADRs-35-lightgrey)](docs/adr/README.md)
 
 Cross-repo quality, security and performance indicators for the maintainer's repositories. Each repository keeps its
 own gates; this one defines a common metrics format, collects what the repositories publish, and shows it in one place
@@ -21,9 +21,11 @@ flowchart LR
         SV["my-svelte-app"]
         BG["businessglossary"]
         CTW["control-tower itself"]
+        NEW[".github, a-bos-effect, infra:<br/>nothing published yet"]
     end
     FT & CT & SV & BG -- "release assets:<br/>metrics.json, sbom.cdx.json" --> PUB[("Published files")]
     CTW -- "workflow artifact:<br/>metrics.json" --> PUB
+    NEW -. "workflow artifact,<br/>once there is one" .-> PUB
     PUB -- "daily pull,<br/>read-only token" --> COL["Collector"]
     SCH["schema/metrics.v1.schema.json"] -. validates .-> COL
     OSV["OSV"] -. "advisories for<br/>each SBOM" .-> COL
@@ -31,10 +33,11 @@ flowchart LR
     COL -- "invalid: report" --> REP["Failed run<br/>(GitHub emails it)"]
     HIST --> IDX["dependencies.json,<br/>index.json"]
     HIST & IDX --> PAGE["REPORT.md"]
+    IDX -- "compared with<br/>the previous one" --> WORSE["What-got-worse issue"]
 ```
 
 The collector and the history follow [ADR-0002](docs/adr/0002-pull-metrics-do-not-push.md), the page
-[ADR-0006](docs/adr/0006-markdown-report.md).
+[ADR-0006](docs/adr/0006-markdown-report.md), the issue [ADR-0028](docs/adr/0028-the-quality-loop.md).
 
 **[Open the report](../../blob/history/REPORT.md)**, rewritten after every collection.
 
@@ -49,21 +52,27 @@ The collector and the history follow [ADR-0002](docs/adr/0002-pull-metrics-do-no
 | [`scripts/collect.py`](scripts/collect.py) | The collector: fetches, validates and stores each `metrics.json` ([ADR-0002](docs/adr/0002-pull-metrics-do-not-push.md)), each repository's release status in `releases.json` ([ADR-0007](docs/adr/0007-release-status.md)), and the current advisories of each latest release's SBOM, looked up in OSV, in `advisories.json` ([ADR-0008](docs/adr/0008-current-advisories.md)), and each artifact's releases with the lead time of each commit they shipped, in `deliveries.json` ([ADR-0010](docs/adr/0010-delivery-performance.md)); and the run itself, when it started and how long it took per source, in `run.json`; specs: [collector](docs/specs/collector.md), [advisory checks](docs/specs/advisory-checks.md), [SBOM ingestion](docs/specs/sbom-ingestion.md) |
 | [`dependencies.toml`](dependencies.toml), [`scripts/dependencies.py`](scripts/dependencies.py) | How the repositories depend on each other ([ADR-0015](docs/adr/0015-dependency-graph.md)): edges found in their workflows and manifests, what the collector reads, and declared edges no file states, stored as `dependencies.json` and drawn as a graph in the report; [spec](docs/specs/dependency-graph.md) |
 | [`scripts/report.py`](scripts/report.py) | The page: renders what is stored into `REPORT.md` ([ADR-0006](docs/adr/0006-markdown-report.md)) |
-| [`scripts/self_metrics.py`](scripts/self_metrics.py), [`metrics.yml`](.github/workflows/metrics.yml) | control-tower's own `metrics.json`, built on every push to main and collected like any other source's: the tests and coverage of `scripts/`, github-config's tests and advisories, and the outcomes of the schema, test and github-config steps |
+| [`scripts/self_metrics.py`](scripts/self_metrics.py), [`metrics.yml`](.github/workflows/metrics.yml) | control-tower's own `metrics.json`, built on every push to main and collected like any other source's: the tests and line coverage of `scripts/` and of github-config, github-config's advisories, a coverage figure for the whole repository over the lines of both, and the outcomes of the schema, test and github-config steps; [spec](docs/specs/self-metrics.md) |
 | [`history` branch](../../tree/history) | What was collected: `<owner>/<repo>/<artifact>/<commit>.json` (`_repository` when the file names no artifact), `latest.json`, the newest per repository and artifact, `<owner>/<repo>/releases.json`, each repository's release status (latest release per artifact and the commits since it, plus `missing_metrics`: releases after the first one with a `metrics.json` that published none, [ADR-0007](docs/adr/0007-release-status.md)), `<owner>/<repo>/advisories.json`, the current advisories of each latest release with an SBOM ([ADR-0008](docs/adr/0008-current-advisories.md)), with the repository's own "not affected" analyses from the SBOM's VEX ([ADR-0013](docs/adr/0013-recorded-not-affected-analyses.md)), `<owner>/<repo>/deliveries.json`, each artifact's releases since its first with a `metrics.json` and the lead time of each commit in them ([ADR-0010](docs/adr/0010-delivery-performance.md)), `run.json`, the last collection's start, finish and seconds, overall and per source and phase, with its Actions run, and `REPORT.md`. Written by [`collect.yml`](.github/workflows/collect.yml) daily; on its own branch because main takes changes only through pull requests |
 | [`features.toml`](features.toml), [`scripts/features.py`](scripts/features.py) | The features: each owns its files, and its spec's statements cite the tests that prove them; a file no feature owns fails CI ([ADR-0016](docs/adr/0016-feature-registry.md)); [spec](docs/specs/feature-registry.md) |
-| [`scripts/index.py`](scripts/index.py) | One index of every repository read for the dependency graph: workspaces, packages, modules, features, spec statements and tests, with metrics such as features without a spec and tests no spec cites, stored as `index.json` on `history` ([ADR-0017](docs/adr/0017-cross-repo-index.md)); [spec](docs/specs/index.md) |
+| [`scripts/index.py`](scripts/index.py) | One index of every repository read for the dependency graph: workspaces, packages, modules, features, spec statements and tests, with metrics such as features without a spec and tests no spec cites, and each repository's size in non-blank lines of code without tests, stored as `index.json` (version 3) on `history` ([ADR-0017](docs/adr/0017-cross-repo-index.md), as changed by [ADR-0019](docs/adr/0019-index-lists-only-uncited-tests.md) and [ADR-0035](docs/adr/0035-size-is-lines-of-code-without-tests.md)); [spec](docs/specs/index.md) |
+| [`scripts/worse.py`](scripts/worse.py), [`scripts/worse_issue.sh`](scripts/worse_issue.sh) | What got worse between the index before a collection and the one it writes: one issue labelled `what-got-worse`, opened, updated or closed by [`collect.yml`](.github/workflows/collect.yml) after each collection ([ADR-0028](docs/adr/0028-the-quality-loop.md)); [spec](docs/specs/what-got-worse.md) |
 | [`scripts/ct.py`](scripts/ct.py) | `ct`, the index from the command line, as text or `--json` for agents: `ct show finance-tools/fintran --specs`, `ct gaps`, `ct find camt053` ([ADR-0018](docs/adr/0018-ct-cli.md)); [spec](docs/specs/ct.md) |
 | [`browser/`](browser/index.html) | The index in a static page: the views of `ct`, ported to JavaScript and tested against it, with links and red on what is missing; open `browser/index.html` from a checkout ([ADR-0021](docs/adr/0021-static-browser.md)); [spec](docs/specs/browser.md) |
 | [`docs/adr/`](docs/adr/README.md) | The design decisions |
+| [`docs/specs/`](docs/specs) | The as-built specs, one per feature, each statement citing its tests |
+| [`docs/vision.md`](docs/vision.md) | What the system is for |
+| [`docs/policies/`](docs/policies) | What must hold: the System Control, [Information Protection](docs/policies/information-protection.md) (approved, [ADR-0032](docs/adr/0032-information-protection-policy-approved.md)), Service Continuity and Service Level policies, and the lists they keep: [delegations](docs/policies/delegations.md), approved third parties, infrastructure not yet in code |
+| [`docs/procedures/`](docs/procedures) | How: [change](docs/procedures/change.md), incident, weekly review, engagement, a repository joining or leaving |
 | [`docs/governance.md`](docs/governance.md) | How the vision, the policies and the procedures fit together, as a map |
 | [`docs/services.md`](docs/services.md) | Where the system runs: which service does which job, as a map |
 | [`docs/research/`](docs/research/README.md) | Research notes: assessments of tools, libraries and approaches, dated so they can be revisited |
-| [`github-config/`](github-config/README.md) | The repositories' settings and shared files as code: TypeScript, Effect and Alchemy, its own pnpm package ([ADR-0012](docs/adr/0012-github-config-as-code.md)) |
+| [`github-config/`](github-config/README.md), [`github-config.yml`](.github/workflows/github-config.yml) | The repositories' settings and shared files as code: TypeScript, Effect and Alchemy, its own pnpm package ([ADR-0012](docs/adr/0012-github-config-as-code.md)), type-checked and tested offline on every pull request; [spec](docs/specs/github-config.md) |
 
 ## Checking
 
-The scripts need Python 3.14 or newer and the standard library only; CI sets up 3.14.
+The scripts need Python 3.14 or newer and the standard library only; CI sets up 3.14, and a job that is not required,
+`Python 3.15`, runs the feature check and the tests on 3.15 ahead of moving the floor ([`validate.yml`](.github/workflows/validate.yml)).
 
 ```sh
 scripts/validate.sh                              # needs uv; CI uses CHECK="pipx run check-jsonschema==0.40.0"
@@ -82,8 +91,9 @@ python3 -m http.server -d browser                # the browser at localhost:8000
 The decisions, the format, the collector and the report are in place. cap-tools, finance-tools (both trains),
 my-svelte-app and businessglossary publish a `metrics.json` and an SBOM (`sbom.cdx.json`) with each release; cap-tools
 attaches the SBOM from 2026.12.08. control-tower measures itself on every push to main (`metrics.yml`) and is a source like
-the others.
+the others. jan-ru/.github, a-bos-effect and infra are sources too, and publish nothing yet; the report shows them as
+"nothing published".
 
-my-svelte-app, businessglossary and control-tower itself are the public sources. my-svelte-app's development moved
-back there from the private my-svelte-app-dev, archived on 2026-11-19, which ADR-0001 and ADR-0002 still name as of
-their date.
+my-svelte-app, businessglossary, control-tower itself, jan-ru/.github and a-bos-effect are the public sources.
+my-svelte-app's development moved back there from the private my-svelte-app-dev, archived on 2026-11-19, which
+ADR-0001 and ADR-0002 still name as of their date.
