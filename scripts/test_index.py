@@ -201,10 +201,12 @@ class Size(unittest.TestCase):
                 self.assertFalse(index.is_test_support(path))
 
     def test_generated_or_vendored_is_a_build_directory_a_minified_file_or_a_linguist_attribute(self):
-        patterns = index.linguist_patterns(
+        patterns = index.linguist_rules(
             "# comment\n*.pb.go linguist-generated\ngen/** linguist-generated=true\n/third/** linguist-vendored\n"
             "kept.js -linguist-generated\nalso.js linguist-generated=false\nlib/ linguist-vendored\n*.md text\n")
-        self.assertEqual(patterns, ["*.pb.go", "gen/**", "/third/**", "lib/"])
+        self.assertEqual(patterns, [("*.pb.go", "linguist-generated", True), ("gen/**", "linguist-generated", True),
+                                    ("/third/**", "linguist-vendored", True), ("kept.js", "linguist-generated", False),
+                                    ("also.js", "linguist-generated", False), ("lib/", "linguist-vendored", True)])
         for path in ("dist/a.js", "web/build/b.js", "vendor/c.py", "x/vendor/y/z.go", "web/app.min.js",
                      "api/v1/x.pb.go", "gen/a/b.py", "third/lib.js"):
             with self.subTest(path):
@@ -212,6 +214,18 @@ class Size(unittest.TestCase):
         for path in ("src/a.js", "kept.js", "also.js", "lib/a.js", "x/third/lib.js", "src/gen/a.py", "distance.py"):
             with self.subTest(path):
                 self.assertFalse(index.is_built(path, patterns))
+
+    def test_the_last_line_that_matches_a_path_decides_each_linguist_attribute(self):
+        rules = index.linguist_rules(
+            "*.js linguist-vendored\nsrc/** -linguist-vendored\nsrc/old/** linguist-vendored\n"
+            "gen/** linguist-generated\ngen/keep.py linguist-generated=false\ngen/mine.py !linguist-generated\n"
+            "both.py linguist-vendored linguist-generated\nboth.py -linguist-generated\n")
+        for path in ("lib/a.js", "src/old/a.js", "gen/x.py", "both.py"):  # both.py: still vendored
+            with self.subTest(path):
+                self.assertTrue(index.is_built(path, rules))
+        for path in ("src/a.js", "src/b/c.js", "gen/keep.py", "gen/mine.py"):
+            with self.subTest(path):
+                self.assertFalse(index.is_built(path, rules))
 
     def test_a_pattern_without_a_slash_matches_the_name_at_any_depth_one_with_a_slash_from_the_root(self):
         self.assertTrue(index.attribute_matches("a/b/c.pb.go", "*.pb.go"))
