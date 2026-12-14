@@ -202,7 +202,8 @@ def is_test_file(path: str) -> bool:
 TEST_DIRS = frozenset({"test", "tests", "__tests__", "e2e", "fixtures"})
 #: A directory, anywhere in a path, that holds generated or vendored code: its files are not modules.
 BUILT_DIRS = frozenset({"dist", "build", "vendor"})
-_LINGUIST = frozenset({"linguist-generated", "linguist-generated=true", "linguist-vendored", "linguist-vendored=true"})
+#: The two .gitattributes attributes that mark a path generated or vendored.
+LINGUIST = ("linguist-generated", "linguist-vendored")
 
 
 def is_test_support(path: str) -> bool:
@@ -211,13 +212,18 @@ def is_test_support(path: str) -> bool:
     return is_test_file(path) or p.name == "conftest.py" or any(d in TEST_DIRS for d in p.parts[:-1])
 
 
-def linguist_patterns(text: str | None) -> list[str]:
-    """The patterns a .gitattributes marks linguist-generated or linguist-vendored, set or `=true`."""
+def linguist_rules(text: str | None) -> list[tuple[str, str, bool]]:
+    """The .gitattributes lines that name linguist-generated or linguist-vendored, in order, as (pattern, attribute,
+    on): set or `=true` is on; unset (`-attr`), unspecified (`!attr`) and any other value are off."""
     found = []
     for line in (text or "").splitlines():
         fields = line.split()
-        if len(fields) > 1 and not fields[0].startswith("#") and _LINGUIST.intersection(fields[1:]):
-            found.append(fields[0])
+        if len(fields) < 2 or fields[0].startswith("#"):
+            continue
+        for field in fields[1:]:
+            name, _, value = field.lstrip("-!").partition("=")
+            if name in LINGUIST:
+                found.append((fields[0], name, field[0] not in "-!" and value in ("", "true")))
     return found
 
 
@@ -235,11 +241,17 @@ def attribute_matches(path: str, pattern: str) -> bool:
     return PurePosixPath(PurePosixPath(path).name).full_match(pattern)
 
 
-def is_built(path: str, patterns: Sequence[str]) -> bool:
-    """Generated or vendored code: under a build directory, minified, or marked so by a linguist pattern."""
+def is_built(path: str, rules: Sequence[tuple[str, str, bool]]) -> bool:
+    """Generated or vendored code: under a build directory, minified, or marked so by .gitattributes, where, as in
+    git, the last line that names an attribute and matches the path decides it."""
     p = PurePosixPath(path)
-    return (p.name.endswith(".min.js") or any(d in BUILT_DIRS for d in p.parts[:-1])
-            or any(attribute_matches(path, pattern) for pattern in patterns))
+    if p.name.endswith(".min.js") or any(d in BUILT_DIRS for d in p.parts[:-1]):
+        return True
+    state = {name: False for name in LINGUIST}
+    for pattern, name, on in rules:
+        if attribute_matches(path, pattern):
+            state[name] = on
+    return any(state.values())
 
 
 def line_count(root: Path, path: str) -> int | None:
@@ -473,7 +485,7 @@ def index_repo(root: Path, files: Sequence[str]) -> dict:
     specs = spec_entries(root, registry)
     cited = {normalize(t) for spec in specs for s in spec["statements"] for t in s["tests"]}
     found = tests(root, files)
-    built = linguist_patterns(_text(root, ".gitattributes"))
+    built = linguist_rules(_text(root, ".gitattributes"))
     modules = []
     for p in files:
         if PurePosixPath(p).suffix not in SOURCE or is_test_support(p) or is_built(p, built):

@@ -123,8 +123,11 @@ The `version` is 3 since `lines`, `loc` and `loc_files` were added.
 - Test support is a test-named file, a file under `test`, `tests`, `__tests__`, `e2e` or `fixtures`, or a `conftest.py`.
   `scripts/test_index.py::Size::test_test_support_is_a_test_name_a_test_directory_or_conftest`
 - Generated or vendored code is under `dist`, `build` or `vendor`, a `*.min.js`, or a path the root `.gitattributes`
-  marks `linguist-generated` or `linguist-vendored`, matched as git matches patterns.
+  marks `linguist-generated` or `linguist-vendored`, matched as git matches patterns. As in git, the last line that
+  names an attribute and matches the path decides it: set or `=true` is on; `-attr`, `!attr` and any other value are
+  off.
   `scripts/test_index.py::Size::test_generated_or_vendored_is_a_build_directory_a_minified_file_or_a_linguist_attribute`
+  `scripts/test_index.py::Size::test_the_last_line_that_matches_a_path_decides_each_linguist_attribute`
   `scripts/test_index.py::Size::test_a_pattern_without_a_slash_matches_the_name_at_any_depth_one_with_a_slash_from_the_root`
 - Neither is a module, and test discovery is unchanged.
   `scripts/test_index.py::Repo::test_test_support_and_generated_code_are_not_modules_and_no_test_id_is_lost`
