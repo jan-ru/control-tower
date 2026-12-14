@@ -39,6 +39,9 @@ The repositories page says how many changes there are since the version this bro
   `scripts/test_browser.py::Views::test_show_answers_as_ct_does_for_every_reference_and_flag_from_either_index_version`
 - `repos`, `features`, `gaps` and `find` answer as `ct.py` does.
   `scripts/test_browser.py::Views::test_repos_features_gaps_and_find_answer_as_ct_does`
+- The metrics line, on the repositories page and a repository's page, ends with `N lines of code` when the index counts
+  them, and says nothing about lines otherwise.
+  `scripts/test_browser.py::Page::test_the_metrics_line_adds_the_lines_of_code_when_the_index_counts_them`
 - `adrs` answers as `ct.py` does, from an index with decision records or without, for every filter.
   `scripts/test_browser.py::Views::test_adrs_answers_as_ct_does_from_an_index_with_decision_records_or_without`
 - `changes` answers as `ct.py` does for every pair of indexes: alike, one with decision records and one without, a

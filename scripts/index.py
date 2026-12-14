@@ -10,7 +10,8 @@ dependencies.toml and the `collector`. Each is read at the head of its default b
 - **workspaces**: uv (`[tool.uv.workspace]` in the root pyproject.toml), pnpm (`pnpm-workspace.yaml`) and npm/yarn
   (`workspaces` in the root package.json), each with its member packages;
 - **packages**: the workspace members, plus the root when it is a package itself (or the only one);
-- **modules**: the source files, each with its package and the features that own it;
+- **modules**: the source files that are code (not test support, not generated or vendored), each with its package, the
+  features that own it and its lines (docs/adr/0035-size-is-lines-of-code-without-tests.md);
 - **features**: from `features.toml` (ADR-0016), checked by scripts/features.py, each with the smallest unit that
   holds all its files (`home`);
 - **specs**: each feature's spec, its statements and the test ids each cites;
@@ -20,7 +21,8 @@ dependencies.toml and the `collector`. Each is read at the head of its default b
   a README, with its title, status, date and the records it supersedes and is superseded by; each feature lists the
   records its `features.toml` entry names (`adrs`);
 - **metrics** per repository and in total: features with and without a spec, statements, statements citing tests,
-  tests, tests no spec cites, decision records (by status) and records no feature names.
+  tests, tests no spec cites, decision records (by status), records no feature names, and the lines of code (`loc`)
+  in how many files (`loc_files`).
 
 A repository that cannot be read keeps the entry of the last run that could, with that run's date and the error, and
 the run exits 1 after writing everything else, as dependencies.py does.
@@ -50,7 +52,7 @@ from collect import gh
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = "index.json"
-VERSION = 2
+VERSION = 3
 
 #: Files that are source code, so modules. Tests are listed as tests, not modules.
 SOURCE = {".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts", ".svelte", ".vue", ".rs", ".go",
@@ -192,6 +194,60 @@ def package_of(path: str, dirs: Sequence[str]) -> str | None:
 def is_test_file(path: str) -> bool:
     name = PurePosixPath(path).name
     return bool(_PYTHON_TEST.fullmatch(name) or _JS_TEST.fullmatch(name))
+
+
+# --- size (docs/adr/0035-size-is-lines-of-code-without-tests.md) ----------------------------------------------------
+
+#: A directory, anywhere in a path, that holds tests' helpers and data: its files are not modules.
+TEST_DIRS = frozenset({"test", "tests", "__tests__", "e2e", "fixtures"})
+#: A directory, anywhere in a path, that holds generated or vendored code: its files are not modules.
+BUILT_DIRS = frozenset({"dist", "build", "vendor"})
+_LINGUIST = frozenset({"linguist-generated", "linguist-generated=true", "linguist-vendored", "linguist-vendored=true"})
+
+
+def is_test_support(path: str) -> bool:
+    """A test file, a file under a test directory, or a conftest.py: part of the tests, so not code."""
+    p = PurePosixPath(path)
+    return is_test_file(path) or p.name == "conftest.py" or any(d in TEST_DIRS for d in p.parts[:-1])
+
+
+def linguist_patterns(text: str | None) -> list[str]:
+    """The patterns a .gitattributes marks linguist-generated or linguist-vendored, set or `=true`."""
+    found = []
+    for line in (text or "").splitlines():
+        fields = line.split()
+        if len(fields) > 1 and not fields[0].startswith("#") and _LINGUIST.intersection(fields[1:]):
+            found.append(fields[0])
+    return found
+
+
+def attribute_matches(path: str, pattern: str) -> bool:
+    """Whether a .gitattributes *pattern* applies to *path*, as git matches it.
+
+    A pattern without a slash matches the file name at any depth; one with a slash matches the path from the root
+    (a leading slash is dropped); `**` spans directories. A pattern ending in a slash names a directory, and git
+    applies no attribute to the files in it.
+    """
+    if pattern.endswith("/"):
+        return False
+    if "/" in pattern:
+        return PurePosixPath(path).full_match(pattern.lstrip("/"))
+    return PurePosixPath(PurePosixPath(path).name).full_match(pattern)
+
+
+def is_built(path: str, patterns: Sequence[str]) -> bool:
+    """Generated or vendored code: under a build directory, minified, or marked so by a linguist pattern."""
+    p = PurePosixPath(path)
+    return (p.name.endswith(".min.js") or any(d in BUILT_DIRS for d in p.parts[:-1])
+            or any(attribute_matches(path, pattern) for pattern in patterns))
+
+
+def line_count(root: Path, path: str) -> int | None:
+    """The lines of *path* with a non-whitespace character; None when it is not a regular file (a symlink)."""
+    file = root / path
+    if not file.is_file() or file.is_symlink():
+        return None
+    return sum(1 for line in file.read_text(encoding="utf-8", errors="replace").splitlines() if line.strip())
 
 
 def python_tests(path: str, source: str) -> list[str]:
@@ -393,6 +449,8 @@ def metrics(entry: dict, found: Sequence[str]) -> dict:
         "adrs": len(entry["adrs"]),
         "adrs_by_status": dict(sorted(Counter(status_kind(r["status"]) for r in entry["adrs"]).items())),
         "adrs_unnamed": sum(1 for r in entry["adrs"] if r["path"] not in named),
+        "loc": sum(m.get("lines", 0) for m in entry["modules"]),
+        "loc_files": sum(1 for m in entry["modules"] if "lines" in m),
     }
 
 
@@ -415,13 +473,23 @@ def index_repo(root: Path, files: Sequence[str]) -> dict:
     specs = spec_entries(root, registry)
     cited = {normalize(t) for spec in specs for s in spec["statements"] for t in s["tests"]}
     found = tests(root, files)
+    built = linguist_patterns(_text(root, ".gitattributes"))
+    modules = []
+    for p in files:
+        if PurePosixPath(p).suffix not in SOURCE or is_test_support(p) or is_built(p, built):
+            continue
+        module = {"path": p, "package": package_of(p, dirs), "features": owners.get(p, [])}
+        if (count := line_count(root, p)) is not None:
+            module["lines"] = count
+        modules.append(module)
+    for pkg in pkgs:  # the root can be listed twice (pyproject.toml and package.json): both get its sum
+        pkg["lines"] = sum(m.get("lines", 0) for m in modules if m["package"] == pkg["path"])
     entry = {
         "registry": text is not None,
         "check_errors": checked.errors,
         "workspaces": spaces,
         "packages": pkgs,
-        "modules": [{"path": p, "package": package_of(p, dirs), "features": owners.get(p, [])}
-                    for p in files if PurePosixPath(p).suffix in SOURCE and not is_test_file(p)],
+        "modules": modules,
         "features": feature_entries,
         "specs": specs,
         "uncited_tests": uncited_tests(found, cited),
@@ -452,7 +520,7 @@ def scan(repos: Sequence[str], api: Callable[..., bytes], previous: dict, now: d
 
 TOTALS = ("features", "features_with_spec", "features_without_spec", "features_first_cut", "specs", "statements",
           "statements_citing_tests", "statements_untested", "tests", "tests_cited", "tests_uncited", "adrs",
-          "adrs_unnamed")
+          "adrs_unnamed", "loc", "loc_files")
 
 
 def build(repos: Sequence[str], history: Path, api: Callable[..., bytes], now: datetime) -> dict:

@@ -151,7 +151,8 @@ counts (a first cut is not a gap; a cited test must run in CI). It <em>changes w
     `${m.features ?? 0} features (<span class="${m.features_without_spec ? "gap" : ""}">${m.features_without_spec ?? 0}` +
     ` without spec</span>), ${m.statements_citing_tests ?? 0}/${m.statements ?? 0} statements tested, ` +
     `${m.tests_cited ?? 0}/${m.tests ?? 0} tests cited` +
-    (m.adrs === undefined ? "" : `, ${escape(m.adrs)} decisions (${escape(m.adrs_unnamed ?? 0)} named by no feature)`);
+    (m.adrs === undefined ? "" : `, ${escape(m.adrs)} decisions (${escape(m.adrs_unnamed ?? 0)} named by no feature)`) +
+    (m.loc === undefined ? "" : `, ${escape(m.loc)} lines of code`);
 
   /** A feature's spec, else "no spec" in red; a first cut has none by design and is not a gap (ADR-0024). */
   const specCell = (repo, f) => f.spec ? show(`${repo}/${f.spec}`, f.spec)

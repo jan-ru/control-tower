@@ -481,6 +481,8 @@ def _metrics_line(m: Mapping) -> str:
             f"{m.get('tests_cited', 0)}/{m.get('tests', 0)} tests cited")
     if "adrs" in m:
         line += f", {m['adrs']} decisions ({m.get('adrs_unnamed', 0)} named by no feature)"
+    if "loc" in m:
+        line += f", {m['loc']} lines of code"
     return line
 
 

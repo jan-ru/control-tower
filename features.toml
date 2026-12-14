@@ -58,7 +58,7 @@ id = "report"
 name = "REPORT.md, rendered from what is stored"
 spec = "docs/specs/report.md"
 adrs = ["docs/adr/0006-markdown-report.md", "docs/adr/0007-release-status.md", "docs/adr/0010-delivery-performance.md",
-        "docs/adr/0011-secret-scanning.md"]
+        "docs/adr/0011-secret-scanning.md", "docs/adr/0035-size-is-lines-of-code-without-tests.md"]
 code = ["scripts/report.py", "scripts/test_report.py"]
 
 [[feature]]
@@ -88,7 +88,8 @@ id = "index"
 name = "One index of every repository's structure, features, specs, tests and decision records"   # #42
 spec = "docs/specs/index.md"
 adrs = ["docs/adr/0017-cross-repo-index.md", "docs/adr/0019-index-lists-only-uncited-tests.md",
-        "docs/adr/0022-decisions-in-the-index.md", "docs/adr/0024-first-cut-features.md"]
+        "docs/adr/0022-decisions-in-the-index.md", "docs/adr/0024-first-cut-features.md",
+        "docs/adr/0035-size-is-lines-of-code-without-tests.md"]
 code = ["scripts/index.py", "scripts/test_index.py", "scripts/features.py", ".github/workflows/collect.yml"]
 
 [[feature]]

@@ -24,7 +24,8 @@ name: Collect metrics
 # read on jan-ru/.github, jan-ru/businessglossary and jan-ru/control-tower.
 #
 # The index (docs/adr/0017-cross-repo-index.md) reads the same repositories as the dependency graph, each as one tarball
-# of its default branch's head, with the same token. Newly needed: none.
+# of its default branch's head, with the same token. It also counts each repository's lines of code without tests
+# (docs/adr/0035-size-is-lines-of-code-without-tests.md). Newly needed: none.
 #
 # What got worse (docs/adr/0028-the-quality-loop.md): the index before this run is kept, compared with the new one, and
 # one issue labelled what-got-worse is opened, updated or closed here, with GITHUB_TOKEN. Newly needed: issues: write.
