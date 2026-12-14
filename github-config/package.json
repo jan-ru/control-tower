@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=22.18"
+    "node": ">=24.11"
   },
   "scripts": {
     "typecheck": "effect-tsgo tsc --noEmit",
@@ -28,7 +28,7 @@
   "devDependencies": {
     "@effect/tsgo": "0.74.2",
     "@effect/vitest": "4.2.0",
-    "@types/node": "^22.20.7",
+    "@types/node": "^24.19.5",
     "@vitest/coverage-v8": "5.1.2",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

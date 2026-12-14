@@ -39,7 +39,7 @@ pnpm run deploy          # alchemy deploy --adopt: asks before it changes anythi
 
 `deploy` needs `run`: `pnpm deploy` is pnpm's own command (it copies a workspace package), not this script.
 
-Run it on a Node LTS (CI uses 22). Node 25 and later no longer ship Corepack, so with a newer Node as the machine's
+Run it on a Node LTS (CI uses 24). Node 25 and later no longer ship Corepack, so with a newer Node as the machine's
 default, put the LTS first on `PATH` before `corepack enable`.
 
 The commands find their GitHub credentials in two different places:
