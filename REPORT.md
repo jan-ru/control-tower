@@ -1,21 +1,21 @@
 # System health
 
-Generated 2026-12-13 06:49 UTC · 5 of 8 sources reporting · format [v1](https://github.com/jan-ru/control-tower/blob/main/schema/metrics.v1.schema.json)
+Generated 2026-12-14 07:04 UTC · 5 of 8 sources reporting · format [v1](https://github.com/jan-ru/control-tower/blob/main/schema/metrics.v1.schema.json)
 
-Collected 2026-12-13 06:47:41 UTC in 23.6 s ([run](https://github.com/jan-ru/control-tower/actions/runs/49078434624))
+Collected 2026-12-14 07:02:20 UTC in 24.0 s ([run](https://github.com/jan-ru/control-tower/actions/runs/49231843978))
 
 <details><summary>Collection time per source</summary>
 
 | Source | Metrics | Releases and advisories | Total |
 |---|---|---|---|
-| cap-tools | 1.2 s | 2.6 s | 3.8 s |
-| finance-tools | 1.7 s | 18.3 s | 20.0 s |
-| my-svelte-app | 1.2 s | 2.1 s | 3.3 s |
-| businessglossary | 1.4 s | 1.7 s | 3.1 s |
-| control-tower | 1.5 s | 0.4 s | 1.9 s |
-| .github | 0.7 s | 0.5 s | 1.2 s |
-| a-bos-effect | 0.7 s | 0.5 s | 1.2 s |
-| infra | 0.8 s | 0.5 s | 1.3 s |
+| cap-tools | 1.9 s | 2.5 s | 4.5 s |
+| finance-tools | 1.6 s | 18.1 s | 19.8 s |
+| my-svelte-app | 1.6 s | 2.5 s | 4.1 s |
+| businessglossary | 1.5 s | 2.1 s | 3.6 s |
+| control-tower | 1.5 s | 0.5 s | 2.0 s |
+| .github | 0.8 s | 0.5 s | 1.4 s |
+| a-bos-effect | 0.8 s | 0.6 s | 1.4 s |
+| infra | 0.8 s | 0.6 s | 1.3 s |
 
 </details>
 
@@ -32,7 +32,7 @@ Collected 2026-12-13 06:47:41 UTC in 23.6 s ([run](https://github.com/jan-ru/con
 |---|---|---|---|---|---|---|---|
 | **businessglossary** | [2026-12-07](https://github.com/jan-ru/businessglossary/actions/runs/47857036199) · `d49de6d` | ✅ 4 of 4 passed | 95.2 % | ✅ 92 passed, 0 failed | ✅ 0 critical, 0 high <sub>osv · v0.1.3</sub> | 5.4 <sub>v5.7.0</sub> | _not measured_ |
 | **cap-tools** | [2026-12-09](https://github.com/jan-ru/cap-tools/actions/runs/48244943481) · `f633bee` | ✅ 12 of 12 passed | _not measured_ | ✅ 1,023 passed, 0 failed, 27 skipped | 🟠 0 critical, 1 high, 1 not affected <sub>osv · 2026.12.08</sub> | 5.4 <sub>v5.7.0</sub> | _not measured_ |
-| **control-tower** | [2026-12-12](https://github.com/jan-ru/control-tower/actions/runs/49025122474) · `1581455` | ✅ 3 of 3 passed | _not measured_ | ✅ 424 passed, 0 failed | ✅ 0 critical, 0 high <sub>pnpm-audit</sub> | _not measured_ | _not measured_ |
+| **control-tower** | [2026-12-13](https://github.com/jan-ru/control-tower/actions/runs/49169395435) · `82a98a9` | ✅ 3 of 3 passed | _not measured_ | ✅ 424 passed, 0 failed | ✅ 0 critical, 0 high <sub>pnpm-audit</sub> | _not measured_ | _not measured_ |
 | **finance-tools · education** | [2026-12-06](https://github.com/jan-ru/finance-tools/actions/runs/47694009838) · `874a411` | ✅ 1 of 1 passed | 96.3 % | ✅ 8,363 passed, 0 failed, 1 skipped | ✅ 0 critical, 0 high <sub>osv · edu-2026.12.06</sub> | 5.5 <sub>v5.7.0</sub> | _not measured_ |
 | **finance-tools · finance** | [2026-12-06](https://github.com/jan-ru/finance-tools/actions/runs/47691515713) · `5ee1974` | ✅ 1 of 1 passed | 92.9 % | ✅ 17,422 passed, 0 failed, 28 skipped | 🟠 0 critical, 3 high <sub>osv · 2026.12.06</sub> | 5.5 <sub>v5.7.0</sub> | _not measured_ |
 | **my-svelte-app** | [2026-12-09](https://github.com/jan-ru/my-svelte-app/actions/runs/48262367566) · `a19d505` | ✅ 1 of 1 passed | 99.4 % | ✅ 1,632 passed, 0 failed | ✅ 0 critical, 0 high <sub>osv · 2026.12.09</sub> | 6.8 <sub>v5.7.0</sub> | 0.97 |
@@ -101,11 +101,11 @@ flowchart LR
 
 | Repository | Release | Published | Age | Commits since |
 |---|---|---|---|---|
-| cap-tools | [2026.12.08](https://github.com/jan-ru/cap-tools/releases/tag/2026.12.08) | 2026-12-09 | 4 days | 19 <sub>whole repository</sub> |
-| finance-tools · education | [edu-2026.12.06](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.12.06) | 2026-12-06 | 6 days | 4 <sub>in its packages</sub> |
-| finance-tools · finance | [2026.12.06](https://github.com/jan-ru/finance-tools/releases/tag/2026.12.06) | 2026-12-06 | 6 days | 12 <sub>in its packages</sub> |
-| my-svelte-app | [2026.12.09](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.12.09) | 2026-12-09 | 3 days | 4 <sub>whole repository</sub> |
-| businessglossary | [v0.1.3](https://github.com/jan-ru/businessglossary/releases/tag/v0.1.3) | 2026-12-07 | 5 days | 20 <sub>whole repository</sub> |
+| cap-tools | [2026.12.08](https://github.com/jan-ru/cap-tools/releases/tag/2026.12.08) | 2026-12-09 | 5 days | 29 <sub>whole repository</sub> |
+| finance-tools · education | [edu-2026.12.06](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.12.06) | 2026-12-06 | 7 days | 4 <sub>in its packages</sub> |
+| finance-tools · finance | [2026.12.06](https://github.com/jan-ru/finance-tools/releases/tag/2026.12.06) | 2026-12-06 | 7 days | 12 <sub>in its packages</sub> |
+| my-svelte-app | [2026.12.09](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.12.09) | 2026-12-09 | 4 days | 4 <sub>whole repository</sub> |
+| businessglossary | [v0.1.3](https://github.com/jan-ru/businessglossary/releases/tag/v0.1.3) | 2026-12-07 | 6 days | 20 <sub>whole repository</sub> |
 | control-tower | _no release_ | | | |
 | .github | _no release_ | | | |
 | a-bos-effect | _no release_ | | | |
@@ -194,11 +194,11 @@ flowchart LR
 
 | Severity | Advisory | Package | Published | Not affected |
 |---|---|---|---|---|
-| high 8.1 | [GHSA-2756-j7rr-9464](https://osv.dev/vulnerability/GHSA-2756-j7rr-9464) <sub>CVE-2026-59972</sub> | unzipper 0.10.14 | 2026-12-07, 5 days ago | |
-| high 7.5 | [GHSA-w5hq-g745-h8pq](https://osv.dev/vulnerability/GHSA-w5hq-g745-h8pq) <sub>CVE-2026-41907, CVE-2026-41988</sub> | uuid 8.3.2 | 2026-04-22, 234 days ago | code_not_reachable: uuid 8.3.2 comes in only through exceljs 4.4.0, which calls only v4() with no buffer (lib/xlsx/xform/sheet/cf-ext/cf-rule-ext-xform.js); the bounds bug is in v3/v5/v6 with a buf argument, and no first-party code imports uuid (jan-ru/cap-tools#250) |
-| medium 5.4 | [GHSA-c859-jr93-m5j4](https://osv.dev/vulnerability/GHSA-c859-jr93-m5j4) <sub>CVE-2026-140006</sub> | minimatch 10.2.6 | 2026-12-01, 11 days ago | |
-| unscored | [GHSA-c6wh-w8c3-cv3g](https://osv.dev/vulnerability/GHSA-c6wh-w8c3-cv3g) <sub>CVE-2026-144291</sub> | glob 7.2.3 | 2026-12-04, 8 days ago | |
-| unscored | [GHSA-g3hv-75wg-m249](https://osv.dev/vulnerability/GHSA-g3hv-75wg-m249) <sub>CVE-2026-118764</sub> | minimatch 10.2.6 | 2026-10-30, 43 days ago | |
+| high 8.1 | [GHSA-2756-j7rr-9464](https://osv.dev/vulnerability/GHSA-2756-j7rr-9464) <sub>CVE-2026-59972</sub> | unzipper 0.10.14 | 2026-12-07, 6 days ago | |
+| high 7.5 | [GHSA-w5hq-g745-h8pq](https://osv.dev/vulnerability/GHSA-w5hq-g745-h8pq) <sub>CVE-2026-41907, CVE-2026-41988</sub> | uuid 8.3.2 | 2026-04-22, 235 days ago | code_not_reachable: uuid 8.3.2 comes in only through exceljs 4.4.0, which calls only v4() with no buffer (lib/xlsx/xform/sheet/cf-ext/cf-rule-ext-xform.js); the bounds bug is in v3/v5/v6 with a buf argument, and no first-party code imports uuid (jan-ru/cap-tools#250) |
+| medium 5.4 | [GHSA-c859-jr93-m5j4](https://osv.dev/vulnerability/GHSA-c859-jr93-m5j4) <sub>CVE-2026-140006</sub> | minimatch 10.2.6 | 2026-12-01, 12 days ago | |
+| unscored | [GHSA-c6wh-w8c3-cv3g](https://osv.dev/vulnerability/GHSA-c6wh-w8c3-cv3g) <sub>CVE-2026-144291</sub> | glob 7.2.3 | 2026-12-04, 9 days ago | |
+| unscored | [GHSA-g3hv-75wg-m249](https://osv.dev/vulnerability/GHSA-g3hv-75wg-m249) <sub>CVE-2026-118764</sub> | minimatch 10.2.6 | 2026-10-30, 44 days ago | |
 
 <sub>An advisory counts once per affected package version. Unscored: no CVSS v3 vector to score; 2 of 2 have only a CVSS v4 one. Not affected: the repository's own analysis, from the VEX in its SBOM; counted apart and not flagged (docs/adr/0013-recorded-not-affected-analyses.md). (docs/adr/0008-current-advisories.md)</sub>
 
@@ -241,7 +241,7 @@ flowchart LR
 
 ## control-tower
 
-`refs/heads/main` at `1581455`, measured 2026-12-12 20:55 UTC
+`refs/heads/main` at `82a98a9`, measured 2026-12-13 21:59 UTC
 
 | | |
 |---|---|
@@ -331,16 +331,16 @@ flowchart LR
 
 | Severity | Advisory | Package | Published |
 |---|---|---|---|
-| high 8.8 | [GHSA-27vj-qcqg-25rc](https://osv.dev/vulnerability/GHSA-27vj-qcqg-25rc) <sub>CVE-2026-104851, PYSEC-2026-4217</sub> | fsspec 2026.2.0 | 2026-10-05, 68 days ago |
-| high 8.1 | [GHSA-2756-j7rr-9464](https://osv.dev/vulnerability/GHSA-2756-j7rr-9464) <sub>CVE-2026-59972</sub> | unzipper 0.10.14 | 2026-12-07, 5 days ago |
-| high 7.5 | [GHSA-w5hq-g745-h8pq](https://osv.dev/vulnerability/GHSA-w5hq-g745-h8pq) <sub>CVE-2026-41907, CVE-2026-41988</sub> | uuid 8.3.2 | 2026-04-22, 234 days ago |
-| medium 6.1 | [GHSA-qm7q-q8h9-jg8q](https://osv.dev/vulnerability/GHSA-qm7q-q8h9-jg8q) <sub>CVE-2026-140391</sub> | dompurify 3.4.17 | 2026-12-03, 9 days ago |
-| unscored | [GHSA-c6wh-w8c3-cv3g](https://osv.dev/vulnerability/GHSA-c6wh-w8c3-cv3g) <sub>CVE-2026-144291</sub> | glob 7.2.3 | 2026-12-04, 8 days ago |
-| unscored | [GHSA-hrxw-jjj6-2g2j](https://osv.dev/vulnerability/GHSA-hrxw-jjj6-2g2j) <sub>CVE-2026-144292</sub> | dompurify 3.4.17 | 2026-12-03, 9 days ago |
-| unscored | [GHSA-w8v5-vhqr-4h9v](https://osv.dev/vulnerability/GHSA-w8v5-vhqr-4h9v) <sub>CVE-2025-69872, PYSEC-2026-2447</sub> | diskcache 5.6.3 | 2026-02-11, 304 days ago |
-| unscored | [PYSEC-2026-4403](https://osv.dev/vulnerability/PYSEC-2026-4403) <sub>CVE-2026-111182, GHSA-8w9h-qcf8-jg86</sub> | orjson 3.11.9 | 2026-12-10, 2 days ago |
-| unscored | [PYSEC-2026-4405](https://osv.dev/vulnerability/PYSEC-2026-4405) <sub>CVE-2026-111189, GHSA-xx49-6mph-j9xm</sub> | orjson 3.11.9 | 2026-12-10, 2 days ago |
-| unscored | [PYSEC-2026-4406](https://osv.dev/vulnerability/PYSEC-2026-4406) <sub>CVE-2026-120506, GHSA-x24x-6cph-g679</sub> | orjson 3.11.9 | 2026-12-08, 4 days ago |
+| high 8.8 | [GHSA-27vj-qcqg-25rc](https://osv.dev/vulnerability/GHSA-27vj-qcqg-25rc) <sub>CVE-2026-104851, PYSEC-2026-4217</sub> | fsspec 2026.2.0 | 2026-10-05, 69 days ago |
+| high 8.1 | [GHSA-2756-j7rr-9464](https://osv.dev/vulnerability/GHSA-2756-j7rr-9464) <sub>CVE-2026-59972</sub> | unzipper 0.10.14 | 2026-12-07, 6 days ago |
+| high 7.5 | [GHSA-w5hq-g745-h8pq](https://osv.dev/vulnerability/GHSA-w5hq-g745-h8pq) <sub>CVE-2026-41907, CVE-2026-41988</sub> | uuid 8.3.2 | 2026-04-22, 235 days ago |
+| medium 6.1 | [GHSA-qm7q-q8h9-jg8q](https://osv.dev/vulnerability/GHSA-qm7q-q8h9-jg8q) <sub>CVE-2026-140391</sub> | dompurify 3.4.17 | 2026-12-03, 10 days ago |
+| unscored | [GHSA-c6wh-w8c3-cv3g](https://osv.dev/vulnerability/GHSA-c6wh-w8c3-cv3g) <sub>CVE-2026-144291</sub> | glob 7.2.3 | 2026-12-04, 9 days ago |
+| unscored | [GHSA-hrxw-jjj6-2g2j](https://osv.dev/vulnerability/GHSA-hrxw-jjj6-2g2j) <sub>CVE-2026-144292</sub> | dompurify 3.4.17 | 2026-12-03, 10 days ago |
+| unscored | [GHSA-w8v5-vhqr-4h9v](https://osv.dev/vulnerability/GHSA-w8v5-vhqr-4h9v) <sub>CVE-2025-69872, PYSEC-2026-2447</sub> | diskcache 5.6.3 | 2026-02-11, 305 days ago |
+| unscored | [PYSEC-2026-4403](https://osv.dev/vulnerability/PYSEC-2026-4403) <sub>CVE-2026-111182, GHSA-8w9h-qcf8-jg86</sub> | orjson 3.11.9 | 2026-12-10, 3 days ago |
+| unscored | [PYSEC-2026-4405](https://osv.dev/vulnerability/PYSEC-2026-4405) <sub>CVE-2026-111189, GHSA-xx49-6mph-j9xm</sub> | orjson 3.11.9 | 2026-12-10, 3 days ago |
+| unscored | [PYSEC-2026-4406](https://osv.dev/vulnerability/PYSEC-2026-4406) <sub>CVE-2026-120506, GHSA-x24x-6cph-g679</sub> | orjson 3.11.9 | 2026-12-08, 5 days ago |
 
 <sub>An advisory counts once per affected package version. Unscored: no CVSS v3 vector to score; 3 of 6 have only a CVSS v4 one. (docs/adr/0008-current-advisories.md)</sub>
 
@@ -414,8 +414,8 @@ flowchart LR
 
 | Severity | Advisory | Package | Published |
 |---|---|---|---|
-| medium 5.4 | [GHSA-c859-jr93-m5j4](https://osv.dev/vulnerability/GHSA-c859-jr93-m5j4) <sub>CVE-2026-140006</sub> | minimatch 10.2.6 | 2026-12-01, 11 days ago |
-| unscored | [GHSA-g3hv-75wg-m249](https://osv.dev/vulnerability/GHSA-g3hv-75wg-m249) <sub>CVE-2026-118764</sub> | minimatch 10.2.6 | 2026-10-30, 43 days ago |
+| medium 5.4 | [GHSA-c859-jr93-m5j4](https://osv.dev/vulnerability/GHSA-c859-jr93-m5j4) <sub>CVE-2026-140006</sub> | minimatch 10.2.6 | 2026-12-01, 12 days ago |
+| unscored | [GHSA-g3hv-75wg-m249](https://osv.dev/vulnerability/GHSA-g3hv-75wg-m249) <sub>CVE-2026-118764</sub> | minimatch 10.2.6 | 2026-10-30, 44 days ago |
 
 <sub>An advisory counts once per affected package version. Unscored: no CVSS v3 vector to score; 1 of 1 have only a CVSS v4 one. (docs/adr/0008-current-advisories.md)</sub>
 

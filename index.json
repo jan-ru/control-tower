@@ -1,32 +1,32 @@
 {
  "version": 2,
- "generated_at": "2026-12-13T06:48:44Z",
+ "generated_at": "2026-12-14T07:03:25Z",
  "metrics": {
-  "features": 109,
-  "features_with_spec": 64,
+  "features": 110,
+  "features_with_spec": 65,
   "features_without_spec": 1,
   "features_first_cut": 44,
-  "specs": 64,
-  "statements": 1178,
-  "statements_citing_tests": 1175,
-  "statements_untested": 3,
+  "specs": 65,
+  "statements": 1219,
+  "statements_citing_tests": 1214,
+  "statements_untested": 5,
   "tests": 19007,
   "tests_cited": 2365,
   "tests_uncited": 16642,
-  "adrs": 203,
-  "adrs_unnamed": 180,
+  "adrs": 206,
+  "adrs_unnamed": 183,
   "adrs_by_status": {
    "": 1,
-   "Accepted": 153,
+   "Accepted": 156,
    "Proposed": 16,
    "Superseded": 33
   }
  },
  "repos": {
   "jan-ru/cap-tools": {
-   "checked_at": "2026-12-13T06:48:44Z",
+   "checked_at": "2026-12-14T07:03:25Z",
    "branch": "main",
-   "commit": "f64d63e57d2cb76aa1702717e865b34268be4148",
+   "commit": "44827846fe7f4426c8f3c6d3220f0598f8857de1",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -3935,7 +3935,7 @@
      "spec": "docs/specs/cap_oclif_keycloack/cap-oclif-keycloak.md",
      "first_cut": false,
      "adrs": [],
-     "files": 160,
+     "files": 159,
      "home": {
       "kind": "package",
       "path": "cap_oclif_keycloack"
@@ -4481,7 +4481,7 @@
      ],
      "statements": [
       {
-       "line": 224,
+       "line": 229,
        "text": "With `CORS_ALLOWED_ORIGINS` set, a request from another origin is refused: `cap_aas/src/config/cors.test.ts::CORS Configuration::should block requests from disallowed origins`",
        "tests": [
         "cap_aas/src/config/cors.test.ts::CORS Configuration::should block requests from disallowed origins"
@@ -4489,7 +4489,7 @@
        "untested": false
       },
       {
-       "line": 225,
+       "line": 230,
        "text": "An incoming correlation id is reused: `cap_aas/src/config/logger.test.ts::Logger Configuration::addCorrelationId middleware::should use existing correlation ID from header`",
        "tests": [
         "cap_aas/src/config/logger.test.ts::Logger Configuration::addCorrelationId middleware::should use existing correlation ID from header"
@@ -4497,7 +4497,7 @@
        "untested": false
       },
       {
-       "line": 226,
+       "line": 231,
        "text": "A second row with an existing id is refused, and the queue table has its status, retry and device indexes: `cap_aas/src/entities/entities.test.ts::Database Entities::AASInstance Entity::should enforce unique id constraint`, `cap_aas/src/entities/entities.test.ts::Database Entities::Index Verification::should have indexes on TransactionQueue`",
        "tests": [
         "cap_aas/src/entities/entities.test.ts::Database Entities::AASInstance Entity::should enforce unique id constraint",
@@ -4506,7 +4506,7 @@
        "untested": false
       },
       {
-       "line": 227,
+       "line": 232,
        "text": "Device registration sends a descriptor whose endpoint is `<DEVICE_ENDPOINT>/api/shells/<id>`: `cap_aas/src/services/device-registration.service.test.ts::DeviceRegistrationService::registerWithCentralRegistry::should include device endpoint in shell descriptor`",
        "tests": [
         "cap_aas/src/services/device-registration.service.test.ts::DeviceRegistrationService::registerWithCentralRegistry::should include device endpoint in shell descriptor"
@@ -4514,7 +4514,7 @@
        "untested": false
       },
       {
-       "line": 228,
+       "line": 233,
        "text": "A refused or failed registration returns `success: false` with the status or error, without throwing: `cap_aas/src/services/device-registration.service.test.ts::DeviceRegistrationService::registerWithCentralRegistry::should handle registration failure with error response`, `cap_aas/src/services/device-registration.service.test.ts::DeviceRegistrationService::registerWithCentralRegistry::should handle network errors during registration`",
        "tests": [
         "cap_aas/src/services/device-registration.service.test.ts::DeviceRegistrationService::registerWithCentralRegistry::should handle registration failure with error response",
@@ -4523,7 +4523,7 @@
        "untested": false
       },
       {
-       "line": 229,
+       "line": 234,
        "text": "Registration throws outside device mode: `cap_aas/src/services/device-registration.service.test.ts::DeviceRegistrationService::registerWithCentralRegistry::should throw error when not in device mode`",
        "tests": [
         "cap_aas/src/services/device-registration.service.test.ts::DeviceRegistrationService::registerWithCentralRegistry::should throw error when not in device mode"
@@ -4531,7 +4531,7 @@
        "untested": false
       },
       {
-       "line": 230,
+       "line": 235,
        "text": "Periodic registration calls the registry again after an hour: `cap_aas/src/services/device-registration.service.test.ts::DeviceRegistrationService::periodic registration::should start periodic re-registration`",
        "tests": [
         "cap_aas/src/services/device-registration.service.test.ts::DeviceRegistrationService::periodic registration::should start periodic re-registration"
@@ -4539,7 +4539,7 @@
        "untested": false
       },
       {
-       "line": 231,
+       "line": 236,
        "text": "A device-mode sync registers a local shell the registry does not know: `cap_aas/src/services/distributed-aas.integration.test.ts::Distributed AAS Integration Tests::AAS Synchronization::should sync device AAS with central registry at intervals (device mode)`",
        "tests": [
         "cap_aas/src/services/distributed-aas.integration.test.ts::Distributed AAS Integration Tests::AAS Synchronization::should sync device AAS with central registry at intervals (device mode)"
@@ -4547,7 +4547,7 @@
        "untested": false
       },
       {
-       "line": 232,
+       "line": 237,
        "text": "A central-mode sync updates a stored shell from its device: `cap_aas/src/services/distributed-aas.integration.test.ts::Distributed AAS Integration Tests::AAS Synchronization::should update central cache from device AAS during sync (central mode)`",
        "tests": [
         "cap_aas/src/services/distributed-aas.integration.test.ts::Distributed AAS Integration Tests::AAS Synchronization::should update central cache from device AAS during sync (central mode)"
@@ -4555,7 +4555,7 @@
        "untested": false
       },
       {
-       "line": 233,
+       "line": 238,
        "text": "A batch accounting query reports unknown devices as errors and still answers for the others: `cap_aas/src/services/batch-accounting-query.service.test.ts::BatchAccountingQueryService::getAccountingSummaries::should handle errors gracefully`",
        "tests": [
         "cap_aas/src/services/batch-accounting-query.service.test.ts::BatchAccountingQueryService::getAccountingSummaries::should handle errors gracefully"
@@ -4563,7 +4563,7 @@
        "untested": false
       },
       {
-       "line": 234,
+       "line": 239,
        "text": "The token bucket queues requests when empty and refuses them once the queue is full: `cap_aas/src/services/rate-limiter.service.test.ts::RateLimiterService::Token Acquisition::should queue operations when tokens are exhausted`, `cap_aas/src/services/rate-limiter.service.test.ts::RateLimiterService::Token Acquisition::should reject operations when queue is full (backpressure)`",
        "tests": [
         "cap_aas/src/services/rate-limiter.service.test.ts::RateLimiterService::Token Acquisition::should queue operations when tokens are exhausted",
@@ -4572,7 +4572,7 @@
        "untested": false
       },
       {
-       "line": 235,
+       "line": 240,
        "text": "Backpressure is reported once 80 % of the tokens are used: `cap_aas/src/services/rate-limiter.service.test.ts::RateLimiterService::Backpressure Detection::should detect backpressure when token utilization exceeds threshold`",
        "tests": [
         "cap_aas/src/services/rate-limiter.service.test.ts::RateLimiterService::Backpressure Detection::should detect backpressure when token utilization exceeds threshold"
@@ -4580,7 +4580,7 @@
        "untested": false
       },
       {
-       "line": 236,
+       "line": 241,
        "text": "`retryWithBackoff` waits longer each time and gives up with `MaxRetriesExceededError`: `cap_aas/src/services/retry.service.test.ts::RetryService::retryWithBackoff::should use exponential backoff delays`, `cap_aas/src/services/retry.service.test.ts::RetryService::retryWithBackoff::should throw MaxRetriesExceededError after max attempts`",
        "tests": [
         "cap_aas/src/services/retry.service.test.ts::RetryService::retryWithBackoff::should use exponential backoff delays",
@@ -4589,7 +4589,7 @@
        "untested": false
       },
       {
-       "line": 237,
+       "line": 242,
        "text": "A failed queued transaction goes back to `pending` with a retry time and the error, and still counts as processed: `cap_aas/src/services/transaction-queue.service.test.ts::TransactionQueueManager::processQueue::should handle transaction failures and schedule retry`",
        "tests": [
         "cap_aas/src/services/transaction-queue.service.test.ts::TransactionQueueManager::processQueue::should handle transaction failures and schedule retry"
@@ -4597,7 +4597,7 @@
        "untested": false
       },
       {
-       "line": 238,
+       "line": 243,
        "text": "At its retry limit a transaction is marked `failed` and an administrator notification is logged: `cap_aas/src/services/transaction-queue.service.test.ts::TransactionQueueManager::processQueue::should mark transaction as failed after max retries`, `cap_aas/src/services/maximum-retry-notification.property.test.ts::Feature: aas-system, Property 16: Maximum Retry Notification::should log error and notify administrators when depreciation transaction exceeds max retries`",
        "tests": [
         "cap_aas/src/services/transaction-queue.service.test.ts::TransactionQueueManager::processQueue::should mark transaction as failed after max retries",
@@ -4606,7 +4606,7 @@
        "untested": false
       },
       {
-       "line": 239,
+       "line": 244,
        "text": "A tracked hash is `success` once in the mock ledger and `failed` after its timeout: `cap_aas/src/services/transaction-status-checker.service.test.ts::TransactionStatusCheckerService::checkTransactionStatus::should return success status for confirmed transaction`, `cap_aas/src/services/transaction-status-checker.service.test.ts::TransactionStatusCheckerService::checkTransactionStatus::should return failed status for timed out transaction`",
        "tests": [
         "cap_aas/src/services/transaction-status-checker.service.test.ts::TransactionStatusCheckerService::checkTransactionStatus::should return success status for confirmed transaction",
@@ -4615,7 +4615,7 @@
        "untested": false
       },
       {
-       "line": 240,
+       "line": 245,
        "text": "The wallet monitor raises `low` and `critical` alerts by threshold: `cap_aas/src/services/wallet-monitor.service.test.ts::WalletMonitorService::checkBalances::should generate low balance alerts`, `cap_aas/src/services/wallet-monitor.service.test.ts::WalletMonitorService::checkBalances::should generate critical balance alerts`",
        "tests": [
         "cap_aas/src/services/wallet-monitor.service.test.ts::WalletMonitorService::checkBalances::should generate low balance alerts",
@@ -4624,7 +4624,7 @@
        "untested": false
       },
       {
-       "line": 241,
+       "line": 246,
        "text": "Metrics are served in Prometheus text format: `cap_aas/src/services/metrics.service.test.ts::MetricsService::Metrics Endpoint::should return metrics in Prometheus format`",
        "tests": [
         "cap_aas/src/services/metrics.service.test.ts::MetricsService::Metrics Endpoint::should return metrics in Prometheus format"
@@ -4632,7 +4632,7 @@
        "untested": false
       },
       {
-       "line": 242,
+       "line": 247,
        "text": "A 4xx or 5xx answer increments `http_request_errors_total`, and a 2xx does not: `cap_aas/src/services/metrics.service.test.ts::MetricsService::HTTP Metrics::should count a 4xx or 5xx answer, and only those, in http_request_errors_total`",
        "tests": [
         "cap_aas/src/services/metrics.service.test.ts::MetricsService::HTTP Metrics::should count a 4xx or 5xx answer, and only those, in http_request_errors_total"
@@ -4640,7 +4640,7 @@
        "untested": false
       },
       {
-       "line": 243,
+       "line": 248,
        "text": "The integrity service refuses deleting a referenced submodel and finds orphaned ones: `cap_aas/src/services/referential-integrity.service.test.ts::ReferentialIntegrityService::validateSubmodelDeletion::should prevent deletion of referenced submodel`, `cap_aas/src/services/referential-integrity.service.test.ts::ReferentialIntegrityService::findOrphanedSubmodels::should find submodels not referenced by any AAS`",
        "tests": [
         "cap_aas/src/services/referential-integrity.service.test.ts::ReferentialIntegrityService::validateSubmodelDeletion::should prevent deletion of referenced submodel",
@@ -4649,7 +4649,7 @@
        "untested": false
       },
       {
-       "line": 244,
+       "line": 249,
        "text": "`ValidationService` refuses a hyphen in an `idShort` and a language code that is not ISO-shaped: `cap_aas/src/services/validation.service.test.ts::ValidationService::validateIdShort::should reject idShort with special characters`, `cap_aas/src/services/validation.service.test.ts::ValidationService::validateLangStringArray::should reject invalid language code format`",
        "tests": [
         "cap_aas/src/services/validation.service.test.ts::ValidationService::validateIdShort::should reject idShort with special characters",
@@ -4658,7 +4658,7 @@
        "untested": false
       },
       {
-       "line": 245,
+       "line": 250,
        "text": "A shell survives an XML round-trip, every serialization carries version `3.0`, and XML without the root element is refused: `cap_aas/src/services/serialization-roundtrip.property.test.ts::Feature: aas-system, Property 26: Serialization Round-Trip Preservation::AAS XML Round-Trip::should preserve all AAS properties through XML serialization and deserialization`, `cap_aas/src/services/serialization-metadata.property.test.ts::Feature: aas-system, Property 28: Serialization Metadata Inclusion::Metadata Version Consistency::should always use version 3.0 for all serializations`, `cap_aas/src/services/serialization.service.test.ts::SerializationService - JSON::deserializeAASFromXML::should reject XML missing root element`",
        "tests": [
         "cap_aas/src/services/serialization-roundtrip.property.test.ts::Feature: aas-system, Property 26: Serialization Round-Trip Preservation::AAS XML Round-Trip::should preserve all AAS properties through XML serialization and deserialization",
@@ -4668,7 +4668,7 @@
        "untested": false
       },
       {
-       "line": 246,
+       "line": 251,
        "text": "The templates fill in their defaults, including the 85 dB OSHA maximum: `cap_aas/src/submodels/iot-device-templates.test.ts::Water Measurement Device Template::createWaterLevelSubmodel::should create water level submodel with default values`, `cap_aas/src/submodels/iot-device-templates.test.ts::Noise Monitoring Device Template::createSoundLevelSubmodel::should include OSHA threshold for maximum sound level`",
        "tests": [
         "cap_aas/src/submodels/iot-device-templates.test.ts::Water Measurement Device Template::createWaterLevelSubmodel::should create water level submodel with default values",
@@ -4677,7 +4677,7 @@
        "untested": false
       },
       {
-       "line": 247,
+       "line": 252,
        "text": "A missing or invalid required environment variable stops start-up: `cap_aas/src/config/env.test.ts::Environment Configuration::should throw for a missing required variable`, `cap_aas/src/config/env.test.ts::Environment Configuration::should throw for an invalid required variable`, `cap_aas/src/config/env.test.ts::Environment Configuration::should fail to load the module, and so stop start-up, without a required variable`",
        "tests": [
         "cap_aas/src/config/env.test.ts::Environment Configuration::should throw for a missing required variable",
@@ -4687,7 +4687,7 @@
        "untested": false
       },
       {
-       "line": 248,
+       "line": 253,
        "text": "In production `synchronize` is off and there are no migrations, so an empty database gets no tables: `cap_aas/src/config/database.test.ts::Database Configuration::should leave an empty database without tables in production: no synchronize, no migrations`",
        "tests": [
         "cap_aas/src/config/database.test.ts::Database Configuration::should leave an empty database without tables in production: no synchronize, no migrations"
@@ -4695,7 +4695,7 @@
        "untested": false
       },
       {
-       "line": 249,
+       "line": 254,
        "text": "Database start-up retries 5 times with doubling waits: `cap_aas/src/config/database.test.ts::Database Configuration::should try 5 times, waiting 1, 2, 4 and 8 seconds in between, then fail`",
        "tests": [
         "cap_aas/src/config/database.test.ts::Database Configuration::should try 5 times, waiting 1, 2, 4 and 8 seconds in between, then fail"
@@ -4703,7 +4703,7 @@
        "untested": false
       },
       {
-       "line": 250,
+       "line": 255,
        "text": "In production with HTTPS enabled, plain HTTP is redirected with a 301: `cap_aas/src/config/https.test.ts::HTTPS Configuration::enforceHttps::should redirect plain HTTP with a 301 in production with HTTPS enabled`, `cap_aas/src/config/https.test.ts::HTTPS Configuration::enforceHttps::should not redirect with HTTPS disabled or outside production`",
        "tests": [
         "cap_aas/src/config/https.test.ts::HTTPS Configuration::enforceHttps::should redirect plain HTTP with a 301 in production with HTTPS enabled",
@@ -4712,7 +4712,7 @@
        "untested": false
       },
       {
-       "line": 251,
+       "line": 256,
        "text": "Device registration sends no `Authorization` header: `cap_aas/src/services/device-registration.service.test.ts::DeviceRegistrationService::registerWithCentralRegistry::should send no Authorization header when registering, updating or deregistering`",
        "tests": [
         "cap_aas/src/services/device-registration.service.test.ts::DeviceRegistrationService::registerWithCentralRegistry::should send no Authorization header when registering, updating or deregistering"
@@ -4720,7 +4720,7 @@
        "untested": false
       },
       {
-       "line": 252,
+       "line": 257,
        "text": "A central-mode sync fails, rather than creates, a shell the central store lacks: `cap_aas/src/services/distributed-aas.integration.test.ts::Distributed AAS Integration Tests::AAS Synchronization::should fail, rather than create, a shell the central store lacks (central mode)`",
        "tests": [
         "cap_aas/src/services/distributed-aas.integration.test.ts::Distributed AAS Integration Tests::AAS Synchronization::should fail, rather than create, a shell the central store lacks (central mode)"
@@ -4728,7 +4728,7 @@
        "untested": false
       },
       {
-       "line": 253,
+       "line": 258,
        "text": "Nothing in the server starts synchronisation, the queue, the status checker or the wallet monitor: `cap_aas/src/index.test.ts::Server (index.ts)::should start nothing of synchronisation, the queue, the status checker or the wallet monitor`",
        "tests": [
         "cap_aas/src/index.test.ts::Server (index.ts)::should start nothing of synchronisation, the queue, the status checker or the wallet monitor"
@@ -5332,7 +5332,7 @@
      ],
      "statements": [
       {
-       "line": 200,
+       "line": 204,
        "text": "A YAML or JSON specification is parsed by extension, and any other extension, or none, is read as JSON: `cap_oclif_keycloack/test/services/configuration-yaml.test.ts::ConfigurationService YAML Support::YAML Parsing::should parse valid YAML specification file`, `cap_oclif_keycloack/test/services/configuration-yaml.test.ts::ConfigurationService YAML Support::YAML Parsing::should parse valid YML specification file`, `cap_oclif_keycloack/test/services/configuration-yaml.test.ts::ConfigurationService YAML Support::File Extension Detection::should default to JSON for unknown extensions`, `cap_oclif_keycloack/test/services/configuration-yaml.test.ts::ConfigurationService YAML Support::File Extension Detection::should handle files without extensions as JSON`",
        "tests": [
         "cap_oclif_keycloack/test/services/configuration-yaml.test.ts::ConfigurationService YAML Support::YAML Parsing::should parse valid YAML specification file",
@@ -5343,7 +5343,7 @@
        "untested": false
       },
       {
-       "line": 201,
+       "line": 205,
        "text": "Unparseable files give `INVALID_JSON` or `INVALID_YAML`; a `null` YAML document, or one of nothing but comments, `EMPTY_SPECIFICATION`: `cap_oclif_keycloack/test/services/configuration-yaml.test.ts::ConfigurationService YAML Support::YAML Error Handling::should handle empty YAML file`, `cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::parseSpecification::should throw error for invalid JSON`, `cap_oclif_keycloack/test/services/configuration-yaml.test.ts::ConfigurationService YAML Support::YAML Error Handling::should provide helpful error for invalid YAML syntax`, `cap_oclif_keycloack/test/services/configuration-yaml.test.ts::ConfigurationService YAML Support::YAML Error Handling::should handle null YAML document`",
        "tests": [
         "cap_oclif_keycloack/test/services/configuration-yaml.test.ts::ConfigurationService YAML Support::YAML Error Handling::should handle empty YAML file",
@@ -5354,7 +5354,7 @@
        "untested": false
       },
       {
-       "line": 202,
+       "line": 206,
        "text": "A missing file gives `FILE_NOT_FOUND` and a directory `PATH_IS_DIRECTORY`: `cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::parseSpecification::should throw error for non-existent file`, `cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::parseSpecification::should throw error when path is a directory`",
        "tests": [
         "cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::parseSpecification::should throw error for non-existent file",
@@ -5363,7 +5363,7 @@
        "untested": false
       },
       {
-       "line": 203,
+       "line": 207,
        "text": "An invalid specification gives `INVALID_SPECIFICATION`, listing every missing or wrong field: `cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::parseSpecification::should throw error for multiple missing fields`, `cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::parseSpecification::should throw error for invalid report type`, `cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::parseSpecification::should throw error for invalid destination configuration`, `cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::parseSpecification::should throw error for filter with invalid operator`",
        "tests": [
         "cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::parseSpecification::should throw error for multiple missing fields",
@@ -5374,7 +5374,7 @@
        "untested": false
       },
       {
-       "line": 204,
+       "line": 208,
        "text": "The period must be `YYYY-MM` with a month from 01 to 12: `cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::parseSpecification::should throw error for invalid period formats`, `cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::validateSpecification::should validate edge case periods`",
        "tests": [
         "cap_oclif_keycloack/test/services/configuration.test.ts::ConfigurationService::parseSpecification::should throw error for invalid period formats",
@@ -5383,7 +5383,7 @@
        "untested": false
       },
       {
-       "line": 205,
+       "line": 209,
        "text": "The OData filter is a datetime range for the month (rolling December into January) plus the escaped entity and custom filters: `cap_oclif_keycloack/test/services/query-builder-property.test.ts::QueryBuilder - Property-Based Tests::preserves escaped filter values, period rollover and pagination`",
        "tests": [
         "cap_oclif_keycloack/test/services/query-builder-property.test.ts::QueryBuilder - Property-Based Tests::preserves escaped filter values, period rollover and pagination"
@@ -5391,7 +5391,7 @@
        "untested": false
       },
       {
-       "line": 206,
+       "line": 210,
        "text": "A bad filter is reported as `INVALID_FILTER` with its index: `cap_oclif_keycloack/test/services/query-builder-property.test.ts::QueryBuilder - Property-Based Tests::retains the indexed filter error and query context`",
        "tests": [
         "cap_oclif_keycloack/test/services/query-builder-property.test.ts::QueryBuilder - Property-Based Tests::retains the indexed filter error and query context"
@@ -5399,7 +5399,7 @@
        "untested": false
       },
       {
-       "line": 207,
+       "line": 211,
        "text": "The query builder names each report type's entity sets (the client hard-codes the same names): `cap_oclif_keycloack/test/integration/core-services.test.ts::Core Services Integration::should generate queries with correct entity sets for different report types`",
        "tests": [
         "cap_oclif_keycloack/test/integration/core-services.test.ts::Core Services Integration::should generate queries with correct entity sets for different report types"
@@ -5407,7 +5407,7 @@
        "untested": false
       },
       {
-       "line": 208,
+       "line": 212,
        "text": "A report's metadata carries the entity, period, type and a record count equal to its line items: `cap_oclif_keycloack/test/integration/report-service-integration.test.ts::ReportService Integration Tests::Complete Workflow Integration::should generate BalanceSheet report successfully (Requirement 3.1)`",
        "tests": [
         "cap_oclif_keycloack/test/integration/report-service-integration.test.ts::ReportService Integration Tests::Complete Workflow Integration::should generate BalanceSheet report successfully (Requirement 3.1)"
@@ -5415,7 +5415,7 @@
        "untested": false
       },
       {
-       "line": 209,
+       "line": 213,
        "text": "When every line-item list is empty, the result is `data: []` with a record count of 0: `cap_oclif_keycloack/test/services/report-service-empty-result-property.test.ts::ReportService - Empty Result Handling Property Tests::Property 10: Empty Result Handling::should inform user when no matching records exist for any valid query criteria`",
        "tests": [
         "cap_oclif_keycloack/test/services/report-service-empty-result-property.test.ts::ReportService - Empty Result Handling Property Tests::Property 10: Empty Result Handling::should inform user when no matching records exist for any valid query criteria"
@@ -5423,7 +5423,7 @@
        "untested": false
       },
       {
-       "line": 210,
+       "line": 214,
        "text": "A failing OData query makes report generation throw: `cap_oclif_keycloack/test/integration/report-service-integration.test.ts::ReportService Integration Tests::Error Handling Integration::should handle OData service errors gracefully`",
        "tests": [
         "cap_oclif_keycloack/test/integration/report-service-integration.test.ts::ReportService Integration Tests::Error Handling Integration::should handle OData service errors gracefully"
@@ -5431,7 +5431,7 @@
        "untested": false
       },
       {
-       "line": 211,
+       "line": 215,
        "text": "JSON output holds `data` and `metadata`; CSV starts with commented metadata; the table shows a header and the rows; empty data still shows the metadata: `cap_oclif_keycloack/test/services/output-formatter.test.ts::OutputFormatter::formatAsJson::should format data as JSON with metadata`, `cap_oclif_keycloack/test/services/output-formatter.test.ts::OutputFormatter::formatAsCsv::should format data as CSV with metadata header`, `cap_oclif_keycloack/test/services/output-formatter.test.ts::OutputFormatter::formatAsTable::should format data as human-readable table`, `cap_oclif_keycloack/test/services/output-formatter.test.ts::OutputFormatter::formatAsCsv::should handle empty data gracefully`",
        "tests": [
         "cap_oclif_keycloack/test/services/output-formatter.test.ts::OutputFormatter::formatAsJson::should format data as JSON with metadata",
@@ -5442,7 +5442,7 @@
        "untested": false
       },
       {
-       "line": 212,
+       "line": 216,
        "text": "A 404 or DNS failure on an entity set yields an empty report and exit 0: `cap_oclif_keycloack/test/commands/report-command.test.ts::report command::should give an empty report and exit 0 on a 404 or DNS failure for an entity set`",
        "tests": [
         "cap_oclif_keycloack/test/commands/report-command.test.ts::report command::should give an empty report and exit 0 on a 404 or DNS failure for an entity set"
@@ -5450,7 +5450,7 @@
        "untested": false
       },
       {
-       "line": 213,
+       "line": 217,
        "text": "The `report` command maps errors to exit codes 1 to 5: `cap_oclif_keycloack/test/commands/report-command.test.ts::report command::should map errors to exit codes 1 to 5`",
        "tests": [
         "cap_oclif_keycloack/test/commands/report-command.test.ts::report command::should map errors to exit codes 1 to 5"
@@ -5458,7 +5458,7 @@
        "untested": false
       },
       {
-       "line": 214,
+       "line": 218,
        "text": "With empty results and `--destination`, no file is written: `cap_oclif_keycloack/test/commands/report-command.test.ts::report command::should write no file with empty results and --destination`",
        "tests": [
         "cap_oclif_keycloack/test/commands/report-command.test.ts::report command::should write no file with empty results and --destination"
@@ -5466,7 +5466,7 @@
        "untested": false
       },
       {
-       "line": 215,
+       "line": 219,
        "text": "A report request with a bad period or output format is refused with a field error: `cap_oclif_keycloack/test/api/report-api-service.test.ts::ReportApiService::validateCreateReportRequest::should return error for invalid period format`, `cap_oclif_keycloack/test/api/report-api-service.test.ts::ReportApiService::validateCreateReportRequest::should return error for invalid output format`",
        "tests": [
         "cap_oclif_keycloack/test/api/report-api-service.test.ts::ReportApiService::validateCreateReportRequest::should return error for invalid period format",
@@ -5475,7 +5475,7 @@
        "untested": false
       },
       {
-       "line": 216,
+       "line": 220,
        "text": "Unknown routes give 404 and every response carries an `X-Request-ID`: `cap_oclif_keycloack/test/api/request-id.test.ts::API server request handling::should answer unknown routes with 404 and put an X-Request-ID on every response`",
        "tests": [
         "cap_oclif_keycloack/test/api/request-id.test.ts::API server request handling::should answer unknown routes with 404 and put an X-Request-ID on every response"
@@ -5483,7 +5483,7 @@
        "untested": false
       },
       {
-       "line": 217,
+       "line": 221,
        "text": "A failed report generation is returned as a failed job, not thrown: `cap_oclif_keycloack/test/api/report-api-service.test.ts::ReportApiService::createReport::should handle report generation error`",
        "tests": [
         "cap_oclif_keycloack/test/api/report-api-service.test.ts::ReportApiService::createReport::should handle report generation error"
@@ -5491,7 +5491,7 @@
        "untested": false
       },
       {
-       "line": 218,
+       "line": 222,
        "text": "An OData health URL answering 401 counts as healthy and a network error as unhealthy: `cap_oclif_keycloack/test/api/health-service.test.ts::HealthService::OData service checks::should handle 401 unauthorized as healthy (service running)`, `cap_oclif_keycloack/test/api/health-service.test.ts::HealthService::OData service checks::should handle network errors as unhealthy`",
        "tests": [
         "cap_oclif_keycloack/test/api/health-service.test.ts::HealthService::OData service checks::should handle 401 unauthorized as healthy (service running)",
@@ -5500,7 +5500,7 @@
        "untested": false
       },
       {
-       "line": 219,
+       "line": 223,
        "text": "With authentication configured and the default routes, `/api/admin/reports`, `POST /api/reports` and `/api/reports/:id` answer 401 without a token: `cap_oclif_keycloack/test/api/route-protection.test.ts::Route protection with authentication enabled::GET /api/admin/reports without a token is refused with 401`, `cap_oclif_keycloack/test/api/route-protection.test.ts::Route protection with authentication enabled::POST /api/reports without a token is refused with 401`, `cap_oclif_keycloack/test/api/route-protection.test.ts::Route protection with authentication enabled::GET /api/reports/:id without a token is refused with 401`",
        "tests": [
         "cap_oclif_keycloack/test/api/route-protection.test.ts::Route protection with authentication enabled::GET /api/admin/reports without a token is refused with 401",
@@ -5510,7 +5510,7 @@
        "untested": false
       },
       {
-       "line": 220,
+       "line": 224,
        "text": "The `/api` info route and the health checks stay public: `cap_oclif_keycloack/test/api/route-protection.test.ts::Route protection with authentication enabled::GET /api, the API info route, stays public`, `cap_oclif_keycloack/test/api/route-protection.test.ts::Route protection with authentication enabled::GET /health/live stays public`",
        "tests": [
         "cap_oclif_keycloack/test/api/route-protection.test.ts::Route protection with authentication enabled::GET /api, the API info route, stays public",
@@ -5519,7 +5519,7 @@
        "untested": false
       },
       {
-       "line": 221,
+       "line": 225,
        "text": "The API refuses a destination whose origin is not in `ALLOWED_DESTINATIONS`, every destination when it is unset, and a URL that does not parse; it compares whole origins: `cap_oclif_keycloack/test/api/destination-allowlist.test.ts::API destination allowlist::refuses a destination whose origin is not listed`, `cap_oclif_keycloack/test/api/destination-allowlist.test.ts::API destination allowlist::refuses any destination when ALLOWED_DESTINATIONS is not set`, `cap_oclif_keycloack/test/api/destination-allowlist.test.ts::API destination allowlist::refuses a destination URL that does not parse`, `cap_oclif_keycloack/test/api/destination-allowlist.test.ts::API destination allowlist::compares whole origins, so a listed host on another port or scheme is refused`",
        "tests": [
         "cap_oclif_keycloack/test/api/destination-allowlist.test.ts::API destination allowlist::refuses a destination whose origin is not listed",
@@ -5530,7 +5530,7 @@
        "untested": false
       },
       {
-       "line": 222,
+       "line": 226,
        "text": "The API accepts a listed destination, and a request without one: `cap_oclif_keycloack/test/api/destination-allowlist.test.ts::API destination allowlist::accepts a destination whose origin is listed`, `cap_oclif_keycloack/test/api/destination-allowlist.test.ts::API destination allowlist::accepts a request without a destination, which uses the server default`",
        "tests": [
         "cap_oclif_keycloack/test/api/destination-allowlist.test.ts::API destination allowlist::accepts a destination whose origin is listed",
@@ -5539,7 +5539,7 @@
        "untested": false
       },
       {
-       "line": 223,
+       "line": 227,
        "text": "The Keycloak configuration requires `KEYCLOAK_URL`, `KEYCLOAK_REALM` and `JWT_ISSUER`, valid URLs and supported algorithms: `cap_oclif_keycloack/test/auth/config.test.ts::AuthConfigLoader::loadConfig::should throw error for missing required environment variables`, `cap_oclif_keycloack/test/auth/config.test.ts::AuthConfigLoader::loadConfig::should validate URL formats`, `cap_oclif_keycloack/test/auth/config.test.ts::AuthConfigLoader::loadConfig::should validate JWT algorithms`",
        "tests": [
         "cap_oclif_keycloack/test/auth/config.test.ts::AuthConfigLoader::loadConfig::should throw error for missing required environment variables",
@@ -5549,7 +5549,7 @@
        "untested": false
       },
       {
-       "line": 224,
+       "line": 228,
        "text": "Extra realms load from JSON or numbered variables, and an incomplete one is refused: `cap_oclif_keycloack/test/auth/config.test.ts::AuthConfigLoader::multi-realm support::should load multiple realms from JSON configuration`, `cap_oclif_keycloack/test/auth/config.test.ts::AuthConfigLoader::multi-realm support::should load multiple realms from individual environment variables`, `cap_oclif_keycloack/test/auth/config.test.ts::AuthConfigLoader::multi-realm support::should throw error for incomplete realm configuration`",
        "tests": [
         "cap_oclif_keycloack/test/auth/config.test.ts::AuthConfigLoader::multi-realm support::should load multiple realms from JSON configuration",
@@ -5559,7 +5559,7 @@
        "untested": false
       },
       {
-       "line": 225,
+       "line": 229,
        "text": "The JWKS URI and the token endpoint use Keycloak's `openid-connect` path: `cap_oclif_keycloack/test/auth/config.test.ts::AuthConfigLoader::getJwksUri::should generate JWKS URI for default realm`, `cap_oclif_keycloack/test/auth/client-credentials-service.test.ts::ClientCredentialsService - Service Account Token Handling::Token Acquisition::should acquire new token using client credentials flow`",
        "tests": [
         "cap_oclif_keycloack/test/auth/config.test.ts::AuthConfigLoader::getJwksUri::should generate JWKS URI for default realm",
@@ -5568,7 +5568,7 @@
        "untested": false
       },
       {
-       "line": 226,
+       "line": 230,
        "text": "A request without a Bearer token, or with an invalid or expired one, gets 401 and does not continue: `cap_oclif_keycloack/test/auth/middleware.test.ts::AuthenticationMiddleware::authenticate::should return 401 when no Authorization header is present`, `cap_oclif_keycloack/test/auth/middleware.test.ts::AuthenticationMiddleware::authenticate::should return 401 when Authorization header is not Bearer token`, `cap_oclif_keycloack/test/auth/middleware.test.ts::AuthenticationMiddleware::authenticate::should return 401 when JWT token is invalid`, `cap_oclif_keycloack/test/auth/middleware.test.ts::AuthenticationMiddleware::authenticate::should return 401 when JWT token is expired`",
        "tests": [
         "cap_oclif_keycloack/test/auth/middleware.test.ts::AuthenticationMiddleware::authenticate::should return 401 when no Authorization header is present",
@@ -5579,7 +5579,7 @@
        "untested": false
       },
       {
-       "line": 227,
+       "line": 231,
        "text": "A valid token attaches the user context and lets the request continue: `cap_oclif_keycloack/test/auth/middleware.test.ts::AuthenticationMiddleware::authenticate::should proceed when JWT token is valid`",
        "tests": [
         "cap_oclif_keycloack/test/auth/middleware.test.ts::AuthenticationMiddleware::authenticate::should proceed when JWT token is valid"
@@ -5587,7 +5587,7 @@
        "untested": false
       },
       {
-       "line": 228,
+       "line": 232,
        "text": "The validator rejects a token with the wrong number of parts, a `typ` other than `JWT`, missing claims or no `kid`: `cap_oclif_keycloack/test/auth/jwt-validator.test.ts::JWTValidatorService::Token Structure Validation::should reject token with wrong number of parts`, `cap_oclif_keycloack/test/auth/jwt-validator.test.ts::JWTValidatorService::Token Structure Validation::should reject token with wrong typ field`, `cap_oclif_keycloack/test/auth/jwt-validator.test.ts::JWTValidatorService::Token Structure Validation::should reject token with missing required payload claims`, `cap_oclif_keycloack/test/auth/jwt-validator.test.ts::JWTValidatorService::Error Handling::should handle missing key ID in token header`",
        "tests": [
         "cap_oclif_keycloack/test/auth/jwt-validator.test.ts::JWTValidatorService::Token Structure Validation::should reject token with wrong number of parts",
@@ -5598,7 +5598,7 @@
        "untested": false
       },
       {
-       "line": 229,
+       "line": 233,
        "text": "Authentication errors get a fixed client message, a correlation id, a status by type (401, 503, 429, 500) and no-cache headers: `cap_oclif_keycloack/test/auth/secure-error-handling-property.test.ts::AuthenticationErrorHandler - Property Tests::Property 12: Secure error handling::should return generic error messages to clients for any authentication error`, `cap_oclif_keycloack/test/auth/secure-error-handling-property.test.ts::AuthenticationErrorHandler - Property Tests::Property 12: Secure error handling::should return appropriate HTTP status codes for different error types`, `cap_oclif_keycloack/test/auth/secure-error-handling-property.test.ts::AuthenticationErrorHandler - Property Tests::Property 12: Secure error handling::should set security headers to prevent caching of error responses`",
        "tests": [
         "cap_oclif_keycloack/test/auth/secure-error-handling-property.test.ts::AuthenticationErrorHandler - Property Tests::Property 12: Secure error handling::should return generic error messages to clients for any authentication error",
@@ -5608,7 +5608,7 @@
        "untested": false
       },
       {
-       "line": 230,
+       "line": 234,
        "text": "The JWKS client serves cached keys when the endpoint fails, and throws when there is no cache: `cap_oclif_keycloack/test/auth/jwks-client-property.test.ts::JWKSClientService - Property Tests::Property 7: JWKS caching resilience::should use cached JWKS when endpoint is unavailable after successful initial fetch`, `cap_oclif_keycloack/test/auth/jwks-client-property.test.ts::JWKSClientService - Property Tests::Property 7: JWKS caching resilience::should throw error when endpoint fails and no cache is available`",
        "tests": [
         "cap_oclif_keycloack/test/auth/jwks-client-property.test.ts::JWKSClientService - Property Tests::Property 7: JWKS caching resilience::should use cached JWKS when endpoint is unavailable after successful initial fetch",
@@ -5617,7 +5617,7 @@
        "untested": false
       },
       {
-       "line": 231,
+       "line": 235,
        "text": "The user context takes id, username (falling back to `sub`), roles, client roles and the realm from the issuer path: `cap_oclif_keycloack/test/auth/user-context-extractor.test.ts::UserContextExtractorService::extractUserContext::should extract basic user context from JWT payload`, `cap_oclif_keycloack/test/auth/user-context-extractor.test.ts::UserContextExtractorService::extractUserContext::should fallback to sub for username when preferred_username is missing`, `cap_oclif_keycloack/test/auth/user-context-extractor.test.ts::UserContextExtractorService::realm extraction::should extract realm from standard Keycloak issuer URL`",
        "tests": [
         "cap_oclif_keycloack/test/auth/user-context-extractor.test.ts::UserContextExtractorService::extractUserContext::should extract basic user context from JWT payload",
@@ -5627,7 +5627,7 @@
        "untested": false
       },
       {
-       "line": 232,
+       "line": 236,
        "text": "Service accounts are recognised by claim, by username prefix or by `azp` without email: `cap_oclif_keycloack/test/auth/user-context-extractor.test.ts::UserContextExtractorService::isServiceAccount::should detect service account by explicit service_account claim`, `cap_oclif_keycloack/test/auth/user-context-extractor.test.ts::UserContextExtractorService::isServiceAccount::should detect service account by username pattern`, `cap_oclif_keycloack/test/auth/user-context-extractor.test.ts::UserContextExtractorService::isServiceAccount::should detect service account by azp claim without email`, `cap_oclif_keycloack/test/auth/user-context-extractor.test.ts::UserContextExtractorService::isServiceAccount::should return false for regular user accounts`",
        "tests": [
         "cap_oclif_keycloack/test/auth/user-context-extractor.test.ts::UserContextExtractorService::isServiceAccount::should detect service account by explicit service_account claim",
@@ -5638,7 +5638,7 @@
        "untested": false
       },
       {
-       "line": 233,
+       "line": 237,
        "text": "The rate limiter, used on its own, answers 429 past the limit and logs a `RATE_LIMIT_EXCEEDED` alert: `cap_oclif_keycloack/test/auth/rate-limiting-protection-property.test.ts::AuthenticationRateLimiter - Property Tests::Property 13: Rate limiting protection::should enforce rate limits and log security alerts when exceeded`",
        "tests": [
         "cap_oclif_keycloack/test/auth/rate-limiting-protection-property.test.ts::AuthenticationRateLimiter - Property Tests::Property 13: Rate limiting protection::should enforce rate limits and log security alerts when exceeded"
@@ -5646,7 +5646,7 @@
        "untested": false
       },
       {
-       "line": 234,
+       "line": 238,
        "text": "The client-credentials service posts to the token endpoint, reuses a valid cached token and falls back to a new grant when refreshing fails: `cap_oclif_keycloack/test/auth/client-credentials-service.test.ts::ClientCredentialsService - Service Account Token Handling::Token Acquisition::should acquire new token using client credentials flow`, `cap_oclif_keycloack/test/auth/client-credentials-service.test.ts::ClientCredentialsService - Service Account Token Handling::Token Caching::should return cached token if still valid`, `cap_oclif_keycloack/test/auth/client-credentials-service.test.ts::ClientCredentialsService - Service Account Token Handling::Token Refresh::should fall back to new token if refresh fails`",
        "tests": [
         "cap_oclif_keycloack/test/auth/client-credentials-service.test.ts::ClientCredentialsService - Service Account Token Handling::Token Acquisition::should acquire new token using client credentials flow",
@@ -5656,7 +5656,7 @@
        "untested": false
       },
       {
-       "line": 235,
+       "line": 239,
        "text": "A token signed by a real Keycloak is accepted end to end: `untested`",
        "tests": [],
        "untested": true
@@ -8727,9 +8727,9 @@
    }
   },
   "jan-ru/finance-tools": {
-   "checked_at": "2026-12-13T06:48:44Z",
+   "checked_at": "2026-12-14T07:03:25Z",
    "branch": "main",
-   "commit": "992350b92eda54a6975c6cb1a92cd0e74f509a30",
+   "commit": "34455cf7c9022816972b27d7536f3a42c33e82eb",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -16787,6 +16787,94 @@
      ]
     },
     {
+     "path": "scripts/backup/backup.py",
+     "package": ".",
+     "features": [
+      "repo-checks",
+      "offsite-backup"
+     ]
+    },
+    {
+     "path": "scripts/backup/backup_compare.py",
+     "package": ".",
+     "features": [
+      "repo-checks",
+      "offsite-backup"
+     ]
+    },
+    {
+     "path": "scripts/backup/backup_plan.py",
+     "package": ".",
+     "features": [
+      "repo-checks",
+      "offsite-backup"
+     ]
+    },
+    {
+     "path": "scripts/backup/backup_selftest.py",
+     "package": ".",
+     "features": [
+      "repo-checks",
+      "offsite-backup"
+     ]
+    },
+    {
+     "path": "scripts/backup/backup_selftest_freshness.py",
+     "package": ".",
+     "features": [
+      "repo-checks",
+      "offsite-backup"
+     ]
+    },
+    {
+     "path": "scripts/backup/backup_selftest_job.py",
+     "package": ".",
+     "features": [
+      "repo-checks",
+      "offsite-backup"
+     ]
+    },
+    {
+     "path": "scripts/backup/backup_selftest_plan.py",
+     "package": ".",
+     "features": [
+      "repo-checks",
+      "offsite-backup"
+     ]
+    },
+    {
+     "path": "scripts/backup/backup_selftest_setup.py",
+     "package": ".",
+     "features": [
+      "repo-checks",
+      "offsite-backup"
+     ]
+    },
+    {
+     "path": "scripts/backup/freshness.py",
+     "package": ".",
+     "features": [
+      "repo-checks",
+      "offsite-backup"
+     ]
+    },
+    {
+     "path": "scripts/backup/install.sh",
+     "package": ".",
+     "features": [
+      "repo-checks",
+      "offsite-backup"
+     ]
+    },
+    {
+     "path": "scripts/backup/restic_trial.py",
+     "package": ".",
+     "features": [
+      "repo-checks",
+      "offsite-backup"
+     ]
+    },
+    {
      "path": "scripts/build_architecture_site.py",
      "package": ".",
      "features": [
@@ -19031,7 +19119,19 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 231,
+     "files": 245,
+     "home": {
+      "kind": "repo",
+      "path": "."
+     }
+    },
+    {
+     "id": "offsite-backup",
+     "name": "The off-site backup of the data stores to the Hetzner Storage Box",
+     "spec": "scripts/backup/spec.md",
+     "first_cut": false,
+     "adrs": [],
+     "files": 15,
      "home": {
       "kind": "repo",
       "path": "."
@@ -19043,7 +19143,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 15,
+     "files": 16,
      "home": {
       "kind": "repo",
       "path": "."
@@ -20069,6 +20169,368 @@
         "fintran/tests/cli/test_writer_spec.py::test_check_pair_accepts_a_consumed_grain_and_names_the_refusal"
        ],
        "untested": false
+      }
+     ]
+    },
+    {
+     "path": "scripts/backup/spec.md",
+     "features": [
+      "offsite-backup"
+     ],
+     "statements": [
+      {
+       "line": 10,
+       "text": "A source never backed up is due. `scripts/backup/backup_selftest_plan.py::TestDue::test_never_backed_up_is_due`",
+       "tests": [
+        "scripts/backup/backup_selftest_plan.py::TestDue::test_never_backed_up_is_due"
+       ],
+       "untested": false
+      },
+      {
+       "line": 11,
+       "text": "A weekly backup is due when the current ISO week has no success yet, across the turn of a year. `scripts/backup/backup_selftest_plan.py::TestDue::test_weekly_follows_the_iso_week`",
+       "tests": [
+        "scripts/backup/backup_selftest_plan.py::TestDue::test_weekly_follows_the_iso_week"
+       ],
+       "untested": false
+      },
+      {
+       "line": 12,
+       "text": "A daily backup is due when the calendar day has none. `scripts/backup/backup_selftest_plan.py::TestDue::test_daily_is_due_on_a_new_day`",
+       "tests": [
+        "scripts/backup/backup_selftest_plan.py::TestDue::test_daily_is_due_on_a_new_day"
+       ],
+       "untested": false
+      },
+      {
+       "line": 13,
+       "text": "The last success is read in the local time zone, not UTC. `scripts/backup/backup_selftest_plan.py::TestDue::test_the_last_success_is_read_in_the_local_zone`",
+       "tests": [
+        "scripts/backup/backup_selftest_plan.py::TestDue::test_the_last_success_is_read_in_the_local_zone"
+       ],
+       "untested": false
+      },
+      {
+       "line": 14,
+       "text": "Monthly is not a frequency. `scripts/backup/backup_selftest_plan.py::TestDue::test_monthly_is_not_a_frequency`",
+       "tests": [
+        "scripts/backup/backup_selftest_plan.py::TestDue::test_monthly_is_not_a_frequency"
+       ],
+       "untested": false
+      },
+      {
+       "line": 15,
+       "text": "When nothing is due the job runs nothing and writes no log line; `--now` runs it anyway. `scripts/backup/backup_selftest_job.py::TestDue::test_nothing_due_runs_nothing`, `scripts/backup/backup_selftest_job.py::TestDue::test_force_runs_even_when_not_due`",
+       "tests": [
+        "scripts/backup/backup_selftest_job.py::TestDue::test_nothing_due_runs_nothing",
+        "scripts/backup/backup_selftest_job.py::TestDue::test_force_runs_even_when_not_due"
+       ],
+       "untested": false
+      },
+      {
+       "line": 16,
+       "text": "A state file that is unreadable, not an object, has a bad time or a time without a zone reads as empty, as does a state file the job cannot read, which only means one extra backup; state round-trips. `scripts/backup/backup_selftest_job.py::TestReadState::test_an_unreadable_state_file_reads_as_empty`, `scripts/backup/backup_selftest_plan.py::TestState::test_state_round_trips`, `scripts/backup/backup_selftest_plan.py::TestState::test_unreadable_state_is_empty`",
+       "tests": [
+        "scripts/backup/backup_selftest_job.py::TestReadState::test_an_unreadable_state_file_reads_as_empty",
+        "scripts/backup/backup_selftest_plan.py::TestState::test_state_round_trips",
+        "scripts/backup/backup_selftest_plan.py::TestState::test_unreadable_state_is_empty"
+       ],
+       "untested": false
+      },
+      {
+       "line": 20,
+       "text": "The committed `backup.toml` loads: restic 0.20.0, weekly, the two sources, `finance-data` watched. `scripts/backup/backup_selftest_plan.py::TestConfig::test_the_committed_config_loads`",
+       "tests": [
+        "scripts/backup/backup_selftest_plan.py::TestConfig::test_the_committed_config_loads"
+       ],
+       "untested": false
+      },
+      {
+       "line": 21,
+       "text": "An unknown frequency (`monthly` included), a watched source that is not a source, an empty `watch`, a repeated source name and invalid TOML are refused. `scripts/backup/backup_selftest_plan.py::TestConfig::test_an_unknown_frequency_is_refused`, `scripts/backup/backup_selftest_plan.py::TestConfig::test_a_watched_source_must_exist`, `scripts/backup/backup_selftest_plan.py::TestConfig::test_an_empty_watch_is_refused`, `scripts/backup/backup_selftest_plan.py::TestConfig::test_two_sources_may_not_share_a_name`, `scripts/backup/backup_selftest_plan.py::TestConfig::test_invalid_toml_is_a_config_error`",
+       "tests": [
+        "scripts/backup/backup_selftest_plan.py::TestConfig::test_an_unknown_frequency_is_refused",
+        "scripts/backup/backup_selftest_plan.py::TestConfig::test_a_watched_source_must_exist",
+        "scripts/backup/backup_selftest_plan.py::TestConfig::test_an_empty_watch_is_refused",
+        "scripts/backup/backup_selftest_plan.py::TestConfig::test_two_sources_may_not_share_a_name",
+        "scripts/backup/backup_selftest_plan.py::TestConfig::test_invalid_toml_is_a_config_error"
+       ],
+       "untested": false
+      },
+      {
+       "line": 25,
+       "text": "The backup is `restic -r <repository> backup --json --exclude-if-present .no-offsite <directory>`, with the repository `sftp:offsite:<source>`. `scripts/backup/backup_selftest_plan.py::TestCommands::test_backup_command`",
+       "tests": [
+        "scripts/backup/backup_selftest_plan.py::TestCommands::test_backup_command"
+       ],
+       "untested": false
+      },
+      {
+       "line": 26,
+       "text": "Retention is `forget --group-by '' --keep-within 27d --prune`, counted over the whole repository rather than per host and path, and after each backup `check --read-data-subset=10%` reads a tenth back. `scripts/backup/backup_selftest_plan.py::TestCommands::test_forget_keeps_twenty_seven_days_and_prunes`, `scripts/backup/backup_selftest_plan.py::TestCommands::test_forget_groups_the_whole_repository`, `scripts/backup/backup_selftest_plan.py::TestCommands::test_check_reads_a_tenth_back`",
+       "tests": [
+        "scripts/backup/backup_selftest_plan.py::TestCommands::test_forget_keeps_twenty_seven_days_and_prunes",
+        "scripts/backup/backup_selftest_plan.py::TestCommands::test_forget_groups_the_whole_repository",
+        "scripts/backup/backup_selftest_plan.py::TestCommands::test_check_reads_a_tenth_back"
+       ],
+       "untested": false
+      },
+      {
+       "line": 27,
+       "text": "No command uses `--skip-if-unchanged`, so every due backup makes a snapshot. `scripts/backup/backup_selftest_plan.py::TestCommands::test_no_command_skips_an_unchanged_snapshot`",
+       "tests": [
+        "scripts/backup/backup_selftest_plan.py::TestCommands::test_no_command_skips_an_unchanged_snapshot"
+       ],
+       "untested": false
+      },
+      {
+       "line": 28,
+       "text": "restic reads its key through `RESTIC_PASSWORD_COMMAND`, the Keychain's `security find-generic-password` for the item `finance-backup-restic`; the job never reads the value. `scripts/backup/backup_selftest_job.py::TestBackup::test_restic_reads_its_key_from_the_keychain`",
+       "tests": [
+        "scripts/backup/backup_selftest_job.py::TestBackup::test_restic_reads_its_key_from_the_keychain"
+       ],
+       "untested": false
+      },
+      {
+       "line": 29,
+       "text": "The job refuses to run on any restic version but 0.20.0, and calls no backup. `scripts/backup/backup_selftest_plan.py::TestCommands::test_parse_version`, `scripts/backup/backup_selftest_job.py::TestPreChecks::test_another_restic_version_fails`",
+       "tests": [
+        "scripts/backup/backup_selftest_plan.py::TestCommands::test_parse_version",
+        "scripts/backup/backup_selftest_job.py::TestPreChecks::test_another_restic_version_fails"
+       ],
+       "untested": false
+      },
+      {
+       "line": 33,
+       "text": "restic's exit code becomes a named reason: 3 is a warning (`some files unreadable`), 10 `repository missing`, 11 `locked`, 12 `wrong key`, and any other code, a lost network included, is `failed`; every reason is in the fixed vocabulary. `scripts/backup/backup_selftest_plan.py::TestOutcome::test_exit_codes_map_to_named_reasons`, `scripts/backup/backup_selftest_plan.py::TestOutcome::test_an_unknown_code_is_a_failure`, `scripts/backup/backup_selftest_plan.py::TestOutcome::test_every_reason_is_in_the_vocabulary`",
+       "tests": [
+        "scripts/backup/backup_selftest_plan.py::TestOutcome::test_exit_codes_map_to_named_reasons",
+        "scripts/backup/backup_selftest_plan.py::TestOutcome::test_an_unknown_code_is_a_failure",
+        "scripts/backup/backup_selftest_plan.py::TestOutcome::test_every_reason_is_in_the_vocabulary"
+       ],
+       "untested": false
+      },
+      {
+       "line": 34,
+       "text": "The summary is read from restic's final JSON message, and a snapshot id that is not hex is dropped. `scripts/backup/backup_selftest_plan.py::TestSummary::test_the_final_summary_is_read`, `scripts/backup/backup_selftest_plan.py::TestSummary::test_no_summary_is_none`, `scripts/backup/backup_selftest_plan.py::TestSummary::test_a_snapshot_id_that_is_not_hex_is_dropped`",
+       "tests": [
+        "scripts/backup/backup_selftest_plan.py::TestSummary::test_the_final_summary_is_read",
+        "scripts/backup/backup_selftest_plan.py::TestSummary::test_no_summary_is_none",
+        "scripts/backup/backup_selftest_plan.py::TestSummary::test_a_snapshot_id_that_is_not_hex_is_dropped"
+       ],
+       "untested": false
+      },
+      {
+       "line": 35,
+       "text": "The log line is the time, the source, the status, the counts of new, changed and unchanged files, the bytes added, the duration and the short snapshot id; a skipped source reads `skipped (marked)`. `scripts/backup/backup_selftest_plan.py::TestWords::test_log_line_with_a_summary`, `scripts/backup/backup_selftest_plan.py::TestWords::test_log_line_without_a_summary`, `scripts/backup/backup_selftest_plan.py::TestWords::test_human_bytes`",
+       "tests": [
+        "scripts/backup/backup_selftest_plan.py::TestWords::test_log_line_with_a_summary",
+        "scripts/backup/backup_selftest_plan.py::TestWords::test_log_line_without_a_summary",
+        "scripts/backup/backup_selftest_plan.py::TestWords::test_human_bytes"
+       ],
+       "untested": false
+      },
+      {
+       "line": 36,
+       "text": "A warning or a failure is notified as \"<source> <status> (<reason>)\", and the job exits 1. `scripts/backup/backup_selftest_plan.py::TestWords::test_notification_text`, `scripts/backup/backup_selftest_job.py::TestBackup::test_unreadable_files_warn_and_are_not_reported`, `scripts/backup/backup_selftest_job.py::TestBackup::test_a_wrong_key_fails_and_tells`",
+       "tests": [
+        "scripts/backup/backup_selftest_plan.py::TestWords::test_notification_text",
+        "scripts/backup/backup_selftest_job.py::TestBackup::test_unreadable_files_warn_and_are_not_reported",
+        "scripts/backup/backup_selftest_job.py::TestBackup::test_a_wrong_key_fails_and_tells"
+       ],
+       "untested": false
+      },
+      {
+       "line": 37,
+       "text": "A notification text with a quote is refused before `osascript` runs. `scripts/backup/backup_selftest_job.py::TestNotify::test_text_with_quotes_is_refused_before_osascript`",
+       "tests": [
+        "scripts/backup/backup_selftest_job.py::TestNotify::test_text_with_quotes_is_refused_before_osascript"
+       ],
+       "untested": false
+      },
+      {
+       "line": 38,
+       "text": "A failed `forget` or `check` fails the source, and it is not recorded as done. `scripts/backup/backup_selftest_job.py::TestBackup::test_a_failed_forget_or_check_fails`",
+       "tests": [
+        "scripts/backup/backup_selftest_job.py::TestBackup::test_a_failed_forget_or_check_fails"
+       ],
+       "untested": false
+      },
+      {
+       "line": 39,
+       "text": "A missing, empty or unreadable source reads `source missing`; an empty `finance-data` is never backed up as an empty repository. `scripts/backup/backup_selftest_job.py::TestPreChecks::test_a_missing_source_fails`, `scripts/backup/backup_selftest_job.py::TestPreChecks::test_an_empty_source_fails`, `scripts/backup/backup_selftest_job.py::TestUnreadableSource::test_a_source_the_job_cannot_list_reads_as_missing`",
+       "tests": [
+        "scripts/backup/backup_selftest_job.py::TestPreChecks::test_a_missing_source_fails",
+        "scripts/backup/backup_selftest_job.py::TestPreChecks::test_an_empty_source_fails",
+        "scripts/backup/backup_selftest_job.py::TestUnreadableSource::test_a_source_the_job_cannot_list_reads_as_missing"
+       ],
+       "untested": false
+      },
+      {
+       "line": 40,
+       "text": "A source whose top directory holds `.no-offsite` is skipped without backing it up (`restic version` still runs), and counts as done for the period, so it is logged once a period. `scripts/backup/backup_selftest_job.py::TestBackup::test_a_marked_source_is_skipped_and_counts_as_done`",
+       "tests": [
+        "scripts/backup/backup_selftest_job.py::TestBackup::test_a_marked_source_is_skipped_and_counts_as_done"
+       ],
+       "untested": false
+      },
+      {
+       "line": 41,
+       "text": "A good backup runs the version check, the backup, `forget` and `check` in that order, records the time in the state, and reports it with `gh variable set OFFSITE_LAST_SUCCESS_<SOURCE>` in UTC. `scripts/backup/backup_selftest_job.py::TestBackup::test_a_good_backup_is_recorded_reported_and_retained`, `scripts/backup/backup_selftest_plan.py::TestWords::test_variable_name`",
+       "tests": [
+        "scripts/backup/backup_selftest_job.py::TestBackup::test_a_good_backup_is_recorded_reported_and_retained",
+        "scripts/backup/backup_selftest_plan.py::TestWords::test_variable_name"
+       ],
+       "untested": false
+      },
+      {
+       "line": 42,
+       "text": "A warning is not reported, because its snapshot is incomplete. `scripts/backup/backup_selftest_job.py::TestBackup::test_unreadable_files_warn_and_are_not_reported`",
+       "tests": [
+        "scripts/backup/backup_selftest_job.py::TestBackup::test_unreadable_files_warn_and_are_not_reported"
+       ],
+       "untested": false
+      },
+      {
+       "line": 43,
+       "text": "A failed report keeps the recorded success, is notified as `report failed` and exits 1, never with `gh`'s own text. `scripts/backup/backup_selftest_job.py::TestBackup::test_a_failed_report_warns_but_keeps_the_backup`",
+       "tests": [
+        "scripts/backup/backup_selftest_job.py::TestBackup::test_a_failed_report_warns_but_keeps_the_backup"
+       ],
+       "untested": false
+      },
+      {
+       "line": 44,
+       "text": "The state is written before the log, each write guarded; the lines are printed, and the job exits 1 when either write fails, with the state kept. `scripts/backup/backup_selftest_job.py::TestPersist::test_state_and_log_are_written`, `scripts/backup/backup_selftest_job.py::TestPersist::test_a_failed_log_write_still_keeps_the_state_and_reports_failure`",
+       "tests": [
+        "scripts/backup/backup_selftest_job.py::TestPersist::test_state_and_log_are_written",
+        "scripts/backup/backup_selftest_job.py::TestPersist::test_a_failed_log_write_still_keeps_the_state_and_reports_failure"
+       ],
+       "untested": false
+      },
+      {
+       "line": 45,
+       "text": "A command that cannot be started for any reason (not found, not permitted) reads as exit 127, a failure. `scripts/backup/backup_selftest_job.py::TestRunProcess::test_any_exec_error_reads_as_127`",
+       "tests": [
+        "scripts/backup/backup_selftest_job.py::TestRunProcess::test_any_exec_error_reads_as_127"
+       ],
+       "untested": false
+      },
+      {
+       "line": 46,
+       "text": "No path, file name or restic error text reaches a log line or a notification. `scripts/backup/backup_selftest_job.py::TestNoLeak::test_no_path_or_file_name_reaches_a_line_or_a_note`",
+       "tests": [
+        "scripts/backup/backup_selftest_job.py::TestNoLeak::test_no_path_or_file_name_reaches_a_line_or_a_note"
+       ],
+       "untested": false
+      },
+      {
+       "line": 50,
+       "text": "A source is stale when its last success is older than 26 hours (`daily`) or 9 days (`weekly`), or lies more than an hour in the future (\"backup time in the future\"). `scripts/backup/backup_selftest_freshness.py::TestAssess::test_limits_per_frequency`, `scripts/backup/backup_selftest_freshness.py::TestAssess::test_a_time_in_the_future_is_stale`",
+       "tests": [
+        "scripts/backup/backup_selftest_freshness.py::TestAssess::test_limits_per_frequency",
+        "scripts/backup/backup_selftest_freshness.py::TestAssess::test_a_time_in_the_future_is_stale"
+       ],
+       "untested": false
+      },
+      {
+       "line": 51,
+       "text": "The result is a line such as \"finance-data: last backup 12 days ago (weekly)\", or \"finance-data: no backup reported\" when it was never reported. `scripts/backup/backup_selftest_freshness.py::TestAssess::test_lines`, `scripts/backup/backup_selftest_freshness.py::TestAssess::test_never_reported_is_stale`",
+       "tests": [
+        "scripts/backup/backup_selftest_freshness.py::TestAssess::test_lines",
+        "scripts/backup/backup_selftest_freshness.py::TestAssess::test_never_reported_is_stale"
+       ],
+       "untested": false
+      },
+      {
+       "line": 52,
+       "text": "The last success is read from the `vars` JSON; a missing variable, bad JSON, a bad time or a time without a zone reads as never reported. `scripts/backup/backup_selftest_freshness.py::TestVariables::test_the_variable_is_read`, `scripts/backup/backup_selftest_freshness.py::TestVariables::test_missing_or_bad_values_are_none`",
+       "tests": [
+        "scripts/backup/backup_selftest_freshness.py::TestVariables::test_the_variable_is_read",
+        "scripts/backup/backup_selftest_freshness.py::TestVariables::test_missing_or_bad_values_are_none"
+       ],
+       "untested": false
+      },
+      {
+       "line": 53,
+       "text": "The issue \"Off-site backup is stale\" (label `backup`) is opened when stale and none is open, commented on when one is open, and closed when fresh; fresh with none open does nothing. `scripts/backup/backup_selftest_freshness.py::TestIssueAction::test_actions`",
+       "tests": [
+        "scripts/backup/backup_selftest_freshness.py::TestIssueAction::test_actions"
+       ],
+       "untested": false
+      },
+      {
+       "line": 54,
+       "text": "The workflow runs daily at 18:00 UTC and by hand, asks only for `contents: read` and `issues: write`, and gives the check the token and the variables, no other secret. `scripts/backup/backup_selftest_freshness.py::TestWorkflow::test_it_runs_daily_at_18_utc_and_by_hand`, `scripts/backup/backup_selftest_freshness.py::TestWorkflow::test_it_asks_only_for_contents_read_and_issues_write`, `scripts/backup/backup_selftest_freshness.py::TestWorkflow::test_it_runs_the_check_with_the_token_and_the_variables_only`",
+       "tests": [
+        "scripts/backup/backup_selftest_freshness.py::TestWorkflow::test_it_runs_daily_at_18_utc_and_by_hand",
+        "scripts/backup/backup_selftest_freshness.py::TestWorkflow::test_it_asks_only_for_contents_read_and_issues_write",
+        "scripts/backup/backup_selftest_freshness.py::TestWorkflow::test_it_runs_the_check_with_the_token_and_the_variables_only"
+       ],
+       "untested": false
+      },
+      {
+       "line": 58,
+       "text": "`backup_compare` counts files, different, missing and extra, skips a directory holding the marker, and prints counts only. `scripts/backup/backup_selftest_plan.py::TestCompare::test_counts_and_the_marked_directory`, `scripts/backup/backup_selftest_plan.py::TestCompare::test_a_missing_restored_file_fails_main_and_prints_counts_only`",
+       "tests": [
+        "scripts/backup/backup_selftest_plan.py::TestCompare::test_counts_and_the_marked_directory",
+        "scripts/backup/backup_selftest_plan.py::TestCompare::test_a_missing_restored_file_fails_main_and_prints_counts_only"
+       ],
+       "untested": false
+      },
+      {
+       "line": 59,
+       "text": "A restored tree sits under restic's absolute layout: the live path, as given and unresolved, appended to the target. `scripts/backup/backup_selftest_plan.py::TestCompare::test_restored_root_follows_restics_absolute_layout`",
+       "tests": [
+        "scripts/backup/backup_selftest_plan.py::TestCompare::test_restored_root_follows_restics_absolute_layout"
+       ],
+       "untested": false
+      },
+      {
+       "line": 60,
+       "text": "Symbolic links are compared as links by their target (`os.readlink`) and never opened. `scripts/backup/backup_selftest_plan.py::TestCompare::test_links_are_compared_as_links_and_never_followed`",
+       "tests": [
+        "scripts/backup/backup_selftest_plan.py::TestCompare::test_links_are_compared_as_links_and_never_followed"
+       ],
+       "untested": false
+      },
+      {
+       "line": 64,
+       "text": "The launchd agent `local.finance-backup` starts the job daily at 12:30 local time, whatever the frequency, with no key material in its text. `scripts/backup/backup_selftest_setup.py::TestLaunchdAgent::test_the_agent_is_labelled_and_runs_daily_at_12_30`, `scripts/backup/backup_selftest_setup.py::TestLaunchdAgent::test_the_agent_carries_no_key_material`",
+       "tests": [
+        "scripts/backup/backup_selftest_setup.py::TestLaunchdAgent::test_the_agent_is_labelled_and_runs_daily_at_12_30",
+        "scripts/backup/backup_selftest_setup.py::TestLaunchdAgent::test_the_agent_carries_no_key_material"
+       ],
+       "untested": false
+      },
+      {
+       "line": 65,
+       "text": "`install.sh` refuses a restic that is not at the pinned version with one fixed line, before it touches the home folder. `scripts/backup/backup_selftest_setup.py::TestInstallRefusal::test_another_restic_version_is_refused_before_anything_is_touched`",
+       "tests": [
+        "scripts/backup/backup_selftest_setup.py::TestInstallRefusal::test_another_restic_version_is_refused_before_anything_is_touched"
+       ],
+       "untested": false
+      },
+      {
+       "line": 66,
+       "text": "`install.sh` also checks the pin, the restic Keychain item (the ssh passphrase is proved by the `BatchMode` login to the host entry), `gh`, and writes the real path of `python3.14` into the agent; copies the job, and waits for launchd before it bootstraps again; those run only on the Mac, and nothing it prints is a secret. `untested`",
+       "tests": [],
+       "untested": true
+      },
+      {
+       "line": 67,
+       "text": "`restic_trial.py` reports a missing restic with one fixed line and exits 1; its environment (`trial_env`) drops `RESTIC_PASSWORD_COMMAND`, `RESTIC_PASSWORD_FILE`, `RESTIC_REPOSITORY` and `RESTIC_REPOSITORY_FILE`, and sets a throwaway password and cache. `scripts/backup/backup_selftest_setup.py::TestTrialWithoutRestic::test_a_missing_restic_is_one_fixed_line`, `scripts/backup/backup_selftest_setup.py::TestTrialEnvironment::test_restic_settings_from_the_caller_are_dropped`",
+       "tests": [
+        "scripts/backup/backup_selftest_setup.py::TestTrialWithoutRestic::test_a_missing_restic_is_one_fixed_line",
+        "scripts/backup/backup_selftest_setup.py::TestTrialEnvironment::test_restic_settings_from_the_caller_are_dropped"
+       ],
+       "untested": false
+      },
+      {
+       "line": 68,
+       "text": "`restic_trial.py` runs a real backup, a marked directory, forget, check and a restore against a local repository of made-up files, by hand and by `install.sh`, never in CI, which has no restic. `untested`",
+       "tests": [],
+       "untested": true
       }
      ]
     },
@@ -37762,32 +38224,40 @@
      "date": "2026-12-09",
      "supersedes": [],
      "superseded_by": []
+    },
+    {
+     "path": "docs/adr/workspace/0135-offsite-backup-with-restic-from-the-owners-mac.md",
+     "title": "ADR-135: The off-site backup runs restic from the owner's Mac, at a configurable frequency, watched from GitHub",
+     "status": "Accepted",
+     "date": "2026-12-13",
+     "supersedes": [],
+     "superseded_by": []
     }
    ],
    "metrics": {
-    "features": 49,
-    "features_with_spec": 5,
+    "features": 50,
+    "features_with_spec": 6,
     "features_without_spec": 0,
     "features_first_cut": 44,
-    "specs": 5,
-    "statements": 98,
-    "statements_citing_tests": 98,
-    "statements_untested": 0,
+    "specs": 6,
+    "statements": 139,
+    "statements_citing_tests": 137,
+    "statements_untested": 2,
     "tests": 14572,
     "tests_cited": 322,
     "tests_uncited": 14250,
-    "adrs": 143,
+    "adrs": 144,
     "adrs_by_status": {
      "": 1,
-     "Accepted": 98,
+     "Accepted": 99,
      "Proposed": 14,
      "Superseded": 30
     },
-    "adrs_unnamed": 143
+    "adrs_unnamed": 144
    }
   },
   "jan-ru/my-svelte-app": {
-   "checked_at": "2026-12-13T06:48:44Z",
+   "checked_at": "2026-12-14T07:03:25Z",
    "branch": "main",
    "commit": "ee40cdde7dd7186ff799e620e2e682825cf4fd7a",
    "private": false,
@@ -44278,7 +44748,7 @@
    }
   },
   "jan-ru/businessglossary": {
-   "checked_at": "2026-12-13T06:48:44Z",
+   "checked_at": "2026-12-14T07:03:25Z",
    "branch": "main",
    "commit": "1434ff179979ce11a448337edbd54803a3f30a70",
    "private": false,
@@ -45198,9 +45668,9 @@
    }
   },
   "jan-ru/control-tower": {
-   "checked_at": "2026-12-13T06:48:44Z",
+   "checked_at": "2026-12-14T07:03:25Z",
    "branch": "main",
-   "commit": "158145564f5abedeeb2857a488658c7e11d5ad05",
+   "commit": "82a98a9f96b74b5779ac592ae5f9ab85948efa4d",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -48407,6 +48877,22 @@
      "date": "2026-12-12",
      "supersedes": [],
      "superseded_by": []
+    },
+    {
+     "path": "docs/adr/0033-a-service-level-policy-with-a-catalogue-of-three-services.md",
+     "title": "ADR-0033: A Service Level Policy sets measured targets for a catalogue of three services, within what one owner can keep",
+     "status": "Accepted",
+     "date": "2026-12-12",
+     "supersedes": [],
+     "superseded_by": []
+    },
+    {
+     "path": "docs/adr/0034-the-offsite-backups-secrets-and-frequency.md",
+     "title": "ADR-0034: The off-site backup reads its secrets from the owner's macOS login Keychain, and runs weekly or daily as its config sets",
+     "status": "Accepted",
+     "date": "2026-12-13",
+     "supersedes": [],
+     "superseded_by": []
     }
    ],
    "metrics": {
@@ -48421,17 +48907,17 @@
     "tests": 424,
     "tests_cited": 421,
     "tests_uncited": 3,
-    "adrs": 32,
+    "adrs": 34,
     "adrs_by_status": {
-     "Accepted": 30,
+     "Accepted": 32,
      "Proposed": 1,
      "Superseded": 1
     },
-    "adrs_unnamed": 9
+    "adrs_unnamed": 11
    }
   },
   "jan-ru/.github": {
-   "checked_at": "2026-12-13T06:48:44Z",
+   "checked_at": "2026-12-14T07:03:25Z",
    "branch": "main",
    "commit": "ccc472f8defcbd2d2c81b126529dea15da7f5317",
    "private": false,
@@ -48910,7 +49396,7 @@
    }
   },
   "jan-ru/a-bos-effect": {
-   "checked_at": "2026-12-13T06:48:44Z",
+   "checked_at": "2026-12-14T07:03:25Z",
    "branch": "main",
    "commit": "ed27208f2a245f2b1ce40898a607104b57ad4ed2",
    "private": false,
@@ -49426,7 +49912,7 @@
    }
   },
   "jan-ru/infra": {
-   "checked_at": "2026-12-13T06:48:44Z",
+   "checked_at": "2026-12-14T07:03:25Z",
    "branch": "main",
    "commit": "9b6482ecf4cb585aabc63d9d8b55dc82c50b78aa",
    "private": true,
