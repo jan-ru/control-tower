@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-14
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0035: The index counts each repository's size as non-blank lines of code without tests
 
 - **Proposed:** 2026-12-14, for #126.
+- **Accepted:** 2026-12-14, by the owner's merge of #127.
 - **Component:** [`scripts/index.py`](../../scripts/index.py), [`scripts/report.py`](../../scripts/report.py),
   `browser/render.js`, `scripts/ct.py`; specs: [index](../specs/index.md), [report](../specs/report.md),
   [browser](../specs/browser.md), [ct](../specs/ct.md)

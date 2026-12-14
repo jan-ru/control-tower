@@ -40,4 +40,4 @@ lists every ADR with the same status as its file.
 | ADR-0032 | The Information Protection Policy is approved as version 1.0 | Accepted | [0032-information-protection-policy-approved.md](0032-information-protection-policy-approved.md) |
 | ADR-0033 | A Service Level Policy sets measured targets for a catalogue of three services, within what one owner can keep | Accepted | [0033-a-service-level-policy-with-a-catalogue-of-three-services.md](0033-a-service-level-policy-with-a-catalogue-of-three-services.md) |
 | ADR-0034 | The off-site backup reads its secrets from the owner's macOS login Keychain, and runs weekly or daily as its config sets | Accepted | [0034-the-offsite-backups-secrets-and-frequency.md](0034-the-offsite-backups-secrets-and-frequency.md) |
-| ADR-0035 | The index counts each repository's size as non-blank lines of code without tests | Proposed | [0035-size-is-lines-of-code-without-tests.md](0035-size-is-lines-of-code-without-tests.md) |
+| ADR-0035 | The index counts each repository's size as non-blank lines of code without tests | Accepted | [0035-size-is-lines-of-code-without-tests.md](0035-size-is-lines-of-code-without-tests.md) |
