@@ -22,10 +22,12 @@ ENV = {"GITHUB_REPOSITORY": "jan-ru/control-tower", "GITHUB_SHA": "a" * 40, "GIT
        "GITHUB_SERVER_URL": "https://github.com", "GITHUB_RUN_ID": "42"}
 NOW = datetime(2026, 12, 7, 12, 0, tzinfo=timezone.utc)
 UNITTEST = {"passed": 150, "failed": 1, "skipped": 2}
-COVERAGE = {"totals": {"percent_covered": 90.94}}
+COVERAGE = {"totals": {"percent_covered": 90.94, "covered_lines": 1819, "num_statements": 2000}}
+VITEST_COVERAGE = {"total": {"lines": {"total": 250, "covered": 200, "skipped": 0, "pct": 80}}}
 VITEST = {"numPassedTests": 25, "numFailedTests": 0, "numPendingTests": 1, "numTodoTests": 1}
 AUDIT = {"metadata": {"vulnerabilities": {"info": 3, "low": 1, "moderate": 2, "high": 0, "critical": 0}}}
-ALL = {"unittest.json": UNITTEST, "coverage.json": COVERAGE, "vitest.json": VITEST, "pnpm-audit.json": AUDIT}
+ALL = {"unittest.json": UNITTEST, "coverage.json": COVERAGE, "vitest.json": VITEST,
+       "vitest-coverage/coverage-summary.json": VITEST_COVERAGE, "pnpm-audit.json": AUDIT}
 
 
 class Compose(unittest.TestCase):
@@ -35,18 +37,34 @@ class Compose(unittest.TestCase):
             "schema_version": 1, "repo": "jan-ru/control-tower", "commit": "a" * 40, "ref": "refs/heads/main",
             "measured_at": "2026-12-07T12:00:00Z",
             "source": {"run_url": "https://github.com/jan-ru/control-tower/actions/runs/42"},
-            "quality": {"tests": {"passed": 175, "failed": 1, "skipped": 4}},
+            "quality": {"tests": {"passed": 175, "failed": 1, "skipped": 4}, "coverage_pct": 89.7},
             "security": {"vulnerabilities": {"scanner": "pnpm-audit", "critical": 0, "high": 0, "medium": 2, "low": 1}},
             "gates": [{"name": "tests", "passed": True}, {"name": "github-config", "passed": False}],
             "packages": [
                 {"name": "scripts", "quality": {"tests": UNITTEST, "coverage_pct": 90.9}},
-                {"name": "github-config", "quality": {"tests": {"passed": 25, "failed": 0, "skipped": 2}},
+                {"name": "github-config", "quality": {"tests": {"passed": 25, "failed": 0, "skipped": 2}, "coverage_pct": 80.0},
                  "security": {"vulnerabilities": {"scanner": "pnpm-audit", "critical": 0, "high": 0, "medium": 2, "low": 1}}},
             ],
         })
 
-    def test_the_repository_has_no_coverage_figure(self):
-        self.assertNotIn("coverage_pct", self_metrics.compose(ALL, [], ENV, NOW)["quality"])
+    def test_the_repository_coverage_is_over_every_measured_line_not_an_average(self):
+        # (1819 + 200) / (2000 + 250) = 89.7 %; the average of 90.9 and 80.0 would be 85.5
+        doc = self_metrics.compose(ALL, [], ENV, NOW)
+        self.assertEqual(doc["quality"]["coverage_pct"], 89.7)
+
+    def test_without_both_coverage_reports_the_repository_has_no_coverage_figure(self):
+        for missing in ("coverage.json", "vitest-coverage/coverage-summary.json"):
+            with self.subTest(missing):
+                doc = self_metrics.compose({k: v for k, v in ALL.items() if k != missing}, [], ENV, NOW)
+                self.assertNotIn("coverage_pct", doc["quality"])
+        doc = self_metrics.compose({k: v for k, v in ALL.items() if k != "coverage.json"}, [], ENV, NOW)
+        self.assertEqual(doc["packages"][1]["quality"]["coverage_pct"], 80.0)  # the package keeps its own
+
+    def test_a_coverage_report_with_no_lines_measures_nothing(self):
+        empty = {"total": {"lines": {"total": 0, "covered": 0, "skipped": 0, "pct": "Unknown"}}}
+        doc = self_metrics.compose({**ALL, "vitest-coverage/coverage-summary.json": empty}, [], ENV, NOW)
+        self.assertNotIn("coverage_pct", doc["quality"])
+        self.assertNotIn("coverage_pct", doc["packages"][1]["quality"])
 
     def test_a_missing_report_leaves_its_figure_out(self):
         doc = self_metrics.compose({"unittest.json": UNITTEST}, [], ENV, NOW)
@@ -83,11 +101,13 @@ class Main(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             reports = Path(tmp)
             for name, content in ALL.items():
+                (reports / name).parent.mkdir(exist_ok=True)
                 (reports / name).write_text(json.dumps(content), encoding="utf-8")
             out = subprocess.run([sys.executable, str(Path(__file__).with_name("self_metrics.py")), str(reports), "--gate", "tests=success"],
                                  capture_output=True, text=True, env={**os.environ, **ENV}, check=True)
             doc = json.loads(out.stdout)
             self.assertEqual(doc["packages"][0]["quality"]["coverage_pct"], 90.9)
+            self.assertEqual(doc["quality"]["coverage_pct"], 89.7)
             check = os.environ.get("CHECK")
             if os.environ.get("CHECK_REAL") and check:
                 path = reports / "metrics.json"
@@ -144,6 +164,8 @@ class Workflow(unittest.TestCase):
         steps = self.steps()
         for gate in ("schema", "tests", "github-config"):
             self.assertIn("continue-on-error: true", steps[gate], gate)
+        self.assertIn("--coverage.enabled --coverage.reporter=json-summary "
+                      "--coverage.reportsDirectory=../reports/vitest-coverage", steps["github-config"])
         write = steps["metrics.json"]
         self.assertNotIn("if:", write)  # runs whatever the three gates did; they cannot stop the job
         self.assertIn("${{ steps.schema.outcome }}", write)

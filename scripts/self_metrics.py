@@ -7,11 +7,14 @@ the figure out (not measured, never 0):
 
 - `scripts`, the collector and the report: tests from unittest.json (scripts/unittest_json.py), line coverage from
   coverage.json (coverage.py's JSON report, test files omitted).
-- `github-config` (docs/adr/0012-github-config-as-code.md): tests from vitest.json (Vitest's JSON reporter), advisories
-  from pnpm-audit.json (`pnpm audit --json`, scanner `pnpm-audit`; pnpm's `moderate` is the format's `medium`).
+- `github-config` (docs/adr/0012-github-config-as-code.md): tests from vitest.json (Vitest's JSON reporter), line
+  coverage from vitest-coverage/coverage-summary.json (@vitest/coverage-v8's json-summary report, every file under
+  src/), advisories from pnpm-audit.json (`pnpm audit --json`, scanner `pnpm-audit`; pnpm's `moderate` is the format's
+  `medium`).
 
-The repository's tests are the two packages' together. Its coverage is left out: only `scripts` measures any, so a
-repository figure would claim more than was measured. Its advisories are github-config's, the one package with
+The repository's tests are the two packages' together. Its coverage is computed over every measured line of both
+packages, covered lines over all lines, never an average of the two percentages (ADR-0004); with either coverage
+report missing it is left out, as a figure over one package would claim more than was measured. Its advisories are github-config's, the one package with
 dependencies (the scripts are standard library only). The gates are given as --gate NAME=OUTCOME, a step's outcome;
 `success` passed, anything else did not.
 
@@ -33,6 +36,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
+VITEST_COVERAGE = "vitest-coverage/coverage-summary.json"
+
+
 def read(reports: Path, name: str) -> dict | None:
     path = reports / name
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
@@ -41,6 +47,11 @@ def read(reports: Path, name: str) -> dict | None:
 def vitest_tests(report: dict) -> dict[str, int]:
     return {"passed": report["numPassedTests"], "failed": report["numFailedTests"],
             "skipped": report.get("numPendingTests", 0) + report.get("numTodoTests", 0)}
+
+
+def lines(covered: int, total: int) -> tuple[int, int] | None:
+    """(covered, total) lines, or None when nothing was measured."""
+    return (covered, total) if total > 0 else None
 
 
 def pnpm_vulnerabilities(report: dict) -> dict:
@@ -63,12 +74,20 @@ def ref(env: Mapping[str, str]) -> str:
 def compose(reports: Mapping[str, dict | None], gates: list[tuple[str, str]], env: Mapping[str, str], now: datetime) -> dict:
     """metrics.json from the reports by file name (None: missing), the gates as (name, outcome) and the CI environment."""
     scripts, config = {}, {}
+    scripts_lines = config_lines = None
     if reports.get("unittest.json") is not None:
         scripts["tests"] = reports["unittest.json"]
     if reports.get("coverage.json") is not None:
-        scripts["coverage_pct"] = round(reports["coverage.json"]["totals"]["percent_covered"], 1)
+        totals = reports["coverage.json"]["totals"]
+        scripts["coverage_pct"] = round(totals["percent_covered"], 1)
+        scripts_lines = lines(totals["covered_lines"], totals["num_statements"])
     if reports.get("vitest.json") is not None:
         config["tests"] = vitest_tests(reports["vitest.json"])
+    if reports.get(VITEST_COVERAGE) is not None:
+        total = reports[VITEST_COVERAGE]["total"]["lines"]
+        config_lines = lines(total["covered"], total["total"])
+        if config_lines:
+            config["coverage_pct"] = round(100 * config_lines[0] / config_lines[1], 1)
     packages = [{"name": "scripts", **({"quality": scripts} if scripts else {})},
                 {"name": "github-config", **({"quality": config} if config else {})}]
     doc: dict = {
@@ -84,6 +103,9 @@ def compose(reports: Mapping[str, dict | None], gates: list[tuple[str, str]], en
     measured = [q["tests"] for q in (scripts, config) if "tests" in q]
     if measured:
         doc["quality"] = {"tests": {k: sum(t.get(k, 0) for t in measured) for k in ("passed", "failed", "skipped")}}
+    if scripts_lines and config_lines:
+        covered, total = scripts_lines[0] + config_lines[0], scripts_lines[1] + config_lines[1]
+        doc.setdefault("quality", {})["coverage_pct"] = round(100 * covered / total, 1)
     if reports.get("pnpm-audit.json") is not None:
         vulnerabilities = pnpm_vulnerabilities(reports["pnpm-audit.json"])
         doc["security"] = {"vulnerabilities": vulnerabilities}
@@ -106,7 +128,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("reports", type=Path)
     parser.add_argument("--gate", type=gate, action="append", default=[])
     args = parser.parse_args(argv[1:])
-    names = ("unittest.json", "coverage.json", "vitest.json", "pnpm-audit.json")
+    names = ("unittest.json", "coverage.json", "vitest.json", VITEST_COVERAGE, "pnpm-audit.json")
     doc = compose({n: read(args.reports, n) for n in names}, args.gate, os.environ, datetime.now(timezone.utc))
     print(json.dumps(doc, indent=2))
     return 0
