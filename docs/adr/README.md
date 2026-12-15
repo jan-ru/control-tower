@@ -42,3 +42,4 @@ lists every ADR with the same status as its file.
 | ADR-0034 | The off-site backup reads its secrets from the owner's macOS login Keychain, and runs weekly or daily as its config sets | Accepted | [0034-the-offsite-backups-secrets-and-frequency.md](0034-the-offsite-backups-secrets-and-frequency.md) |
 | ADR-0035 | The index counts each repository's size as non-blank lines of code without tests | Accepted | [0035-size-is-lines-of-code-without-tests.md](0035-size-is-lines-of-code-without-tests.md) |
 | ADR-0036 | The history branch keeps at least a year, not exactly a year | Accepted | [0036-history-kept-at-least-a-year.md](0036-history-kept-at-least-a-year.md) |
+| ADR-0037 | The direct dependencies and their footprint come from each release SBOM's dependency graph, and a list of its components is stored | Proposed | [0037-direct-dependencies-from-the-sboms-graph.md](0037-direct-dependencies-from-the-sboms-graph.md) |
