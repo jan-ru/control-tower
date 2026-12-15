@@ -19,7 +19,7 @@ one's latest figures, releases, delivery and trends, from nothing but what the c
 ## Decisions
 
 - **Reads, never fetches** (ADR-0006). Inputs: `latest.json` and the stored measurements, `releases.json`,
-  `deliveries.json`, `advisories.json`, `dependencies.json`, `run.json`, and `sources.toml` for the sources and the
+  `deliveries.json`, `advisories.json`, `components.json`, `dependencies.json`, `run.json`, and `sources.toml` for the sources and the
   settings. It cannot show what the collector did not validate.
 - **Not measured is written out** as _not measured_; `0` stays `0` (ADR-0003).
 - **Rewritten every run**, so day-dependent flags (stale, overdue, frozen) stay true.
@@ -65,7 +65,8 @@ root, and writes `HISTORY/REPORT.md`. Settings from `sources.toml`:
    column over the repositories that measure it, with a note that explains each total and names what was left out.
    The Overview keeps separate Advisories, Scorecard and Lighthouse columns rather than one Security and one Performance
    cell (#13): a column per figure shows more at a glance, and the detail is in the Security and Performance sections.
-4. **Dependencies**, only when `dependencies.json` exists ([dependency graph](dependency-graph.md)).
+4. **Dependencies**, only when `dependencies.json` exists ([dependency graph](dependency-graph.md)); after it, a line
+   linking `DEPENDENCIES.md` when any `components.json` is stored ([third-party dependencies](third-party-dependencies.md)).
 5. **Releases** (ADR-0007): per entry the tag, date, age and commits since with their basis (`in its packages` or
    `whole repository`, plus the package names with no path); one row per source with `missing_metrics`; `_no
    release_` and `_not collected yet_` rows; "checked N days ago" on a status over a day old.
@@ -258,6 +259,11 @@ The advisory cells and flags are in [advisory checks](advisory-checks.md), the D
 - A Scorecard version change between a repository's last two results is noted; the same version is not.
   `scripts/test_report.py::Report::test_a_version_change_between_the_last_two_results_is_noted`
   `scripts/test_report.py::Report::test_the_same_version_is_not_noted`
+
+### Third-party dependencies
+
+- After the Dependencies section, a line links `DEPENDENCIES.md` when any `components.json` is stored.
+  `scripts/test_third_party.py::ReportLink::test_report_links_the_page_only_when_a_components_file_exists`
 
 ### Trends
 
