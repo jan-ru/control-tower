@@ -102,6 +102,7 @@ class Page(unittest.TestCase):
     def test_shown_never_flagged(self):
         self.fill()
         self.assertIn("shown, never flagged", self.page())
+        self.assertIn("A footprint of 0 means another direct dependency also brings it in.", self.page())
 
 
 class ReportLink(unittest.TestCase):

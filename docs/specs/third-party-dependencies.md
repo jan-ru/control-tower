@@ -52,7 +52,7 @@ The `sbom.cdx.json` of each latest release per artifact ([SBOM ingestion](sbom-i
 ## Stored: `history/<owner>/<repo>/components.json`
 
 Written by `collect.py` next to `advisories.json`, from the same downloaded bytes, for the same releases. Rewritten
-every run.
+every run, except that a source whose releases cannot be listed, or whose GitHub or OSV calls fail, keeps its old file.
 
 ```json
 {
@@ -61,8 +61,8 @@ every run.
   "releases": [
     {"tag": "2026.12.09", "graph": true,
      "totals": {"direct": 33, "transitive": 460, "all": 493},
-     "direct": [{"name": "@sveltejs/kit", "version": "3.5.0", "ecosystem": "npm", "scope": "dev", "footprint": 41}],
-     "components": ["pkg:npm/%40sveltejs/kit@3.5.0", "..."]}
+     "direct": [{"name": "mermaid", "version": "12.3.0", "ecosystem": "npm", "scope": "dev", "footprint": 114}],
+     "components": ["pkg:npm/mermaid@12.3.0", "..."]}
   ],
   "totals": [{"tag": "2026.12.09", "published_at": "...", "direct": 33, "transitive": 460, "all": 493}]
 }
@@ -78,15 +78,15 @@ every run.
 - An SBOM that could not be read has no entry here; `advisories.json` carries the error.
 - A failure in reading the graph of a release is an error of the run, `<repo>: components of <tag>: <error>`; that
   release has no entry, and its advisories are unaffected.
-- A previous `components.json` that cannot be read, or has a totals row without a tag or date, is treated as absent: its
+- A previous `components.json` that cannot be read, or has a totals row without a string tag or date (or an `artifact` that is not a string), is treated as absent: its
   totals start again, and the run records `<repo>: components.json could not be read, its totals start again: ...`.
 - No release with an SBOM: no file, and an old one is deleted.
 
 ## The page: `DEPENDENCIES.md`
 
 Written by `scripts/third_party.py` on the `history` branch, in `collect.yml` after `report.py`. It reads only the
-`components.json` files and `sources.toml` (for the order of the repositories) and fetches nothing. A note at the top says
-what footprint is and that the page is shown, never flagged.
+`components.json` files and `sources.toml` (for the order of the repositories, and for which repositories are shown: only those it lists) and fetches nothing. A note at the top says
+what footprint is (a footprint of 0 means another direct dependency also brings it in) and that the page is shown, never flagged.
 
 1. **Direct dependencies.** Per repository and artifact, a heading `repo · artifact @ tag` and a table of Package,
    Version, Ecosystem, Scope and Footprint, in the order `tree` stored them (largest footprint first, then name). A release without a graph has one line: "No dependency
@@ -156,6 +156,8 @@ the real `pnpm sbom` and `uv export` output.
 - A previous `components.json` that cannot be read is treated as absent: its totals start again and the run records an
   error.
   `scripts/test_collect.py::Advisories::test_an_unreadable_components_file_restarts_its_totals_and_is_an_error`
+- So is one with a totals row whose tag or date is not a string (a `null` date, for one), instead of failing the run.
+  `scripts/test_collect.py::Advisories::test_a_mistyped_components_file_restarts_its_totals_and_is_an_error`
 - A failure in reading the graph of a release is an error of the run and leaves that release out; its advisories stand.
   `scripts/test_collect.py::Advisories::test_a_components_failure_is_an_error_and_the_advisories_stand`
 
@@ -177,15 +179,14 @@ the real `pnpm sbom` and `uv export` output.
   `scripts/test_third_party.py::Page::test_repositories_follow_sources_toml`
 - With nothing stored, the page says so.
   `scripts/test_third_party.py::Page::test_nothing_stored_says_so`
-- The page says it is shown, never flagged.
+- The page says it is shown, never flagged, and that a footprint of 0 means another direct dependency also brings it in.
   `scripts/test_third_party.py::Page::test_shown_never_flagged`
 - `REPORT.md` links the page only when a `components.json` exists.
   `scripts/test_third_party.py::ReportLink::test_report_links_the_page_only_when_a_components_file_exists`
 
 ### The run
 
-- A failure of `third_party.py` fails the run after the commit and push of what was collected, not before. Untested:
-  `collect.yml` is not run by the tests.
+- A failure of `third_party.py` fails the run after the commit and push of what was collected, not before. `untested`: `collect.yml` is not run by the tests.
 
 ## Out of scope
 

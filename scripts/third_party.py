@@ -112,8 +112,9 @@ def render(history: Path, sources: list[dict], now: datetime) -> str:
     out = ["# Third-party dependencies", "", f"Generated {now:%Y-%m-%d %H:%M} UTC", "",
            "<sub>Read from each latest release's `sbom.cdx.json` and its dependency graph "
            "(docs/adr/0037-direct-dependencies-from-the-sboms-graph.md). Footprint: the components a direct dependency "
-           "alone brings in, itself included, which leave the artifact with it. This page is shown, never flagged: drift "
-           "and size are input for decisions, not failures.</sub>", ""]
+           "alone brings in, itself included, which leave the artifact with it. "
+           "A footprint of 0 means another direct dependency also brings it in. "
+           "This page is shown, never flagged: drift and size are input for decisions, not failures.</sub>", ""]
     releases = [(_label(repo, r.get("artifact")), r) for repo, doc in stored for r in doc.get("releases", [])]
     if not stored:
         return "\n".join([*out, "Nothing stored yet: no release carries an SBOM."]) + "\n"

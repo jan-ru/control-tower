@@ -1004,7 +1004,9 @@ def check_source(source: dict, history: Path, api, osv, vulns: dict, now: dateti
             try:
                 previous = json.loads(tree_path.read_text(encoding="utf-8"))
                 for row in previous["totals"]:
-                    row["tag"], row["published_at"]  # noqa: B018 - a row without them is no row
+                    if not (isinstance(row["tag"], str) and isinstance(row["published_at"], str)
+                            and isinstance(row.get("artifact", ""), str)):
+                        raise ValueError("a totals row without a string tag, date or artifact")
             except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
                 previous = None
                 report.errors.append(f"{repo}: components.json could not be read, its totals start again: {error!r}")
