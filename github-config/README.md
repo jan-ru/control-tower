@@ -26,7 +26,8 @@ package; the Python next to it does not use it.
 ```sh
 corepack enable          # once: runs the pnpm that package.json pins (else prefix each line with `corepack`)
 pnpm install
-pnpm check               # type-check (with Effect's diagnostics) and tests; what CI runs, offline
+pnpm check               # type-check (with Effect's diagnostics), dependency check and tests; what CI runs, offline
+pnpm deps                # knip: unused or undeclared dependencies (exceptions in knip.jsonc, each with a reason)
 
 pnpm generate            # writes out/<repo>/…: jan-ru/.github's SECURITY.md and each kept .github/rulesets/main.json
 pnpm check-live          # read-only: what differs between GitHub and the config (exit 3 if anything)

@@ -1,0 +1,9 @@
+{
+  // `pnpm deps`, part of `pnpm check` (CI: github-config.yml): only dependency issues are checked
+  // (--dependencies), unused files and exports are not this gate's concern (#142). Every exception
+  // below says why.
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // tsconfig.json's `plugins` entry is the key effect-tsgo reads its Effect diagnostics settings
+  // from (its README, "Plugin Options"), not a package to install: @effect/tsgo provides it.
+  "ignoreDependencies": ["@effect/language-service"]
+}

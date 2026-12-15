@@ -44,7 +44,8 @@ default branch, and how a vulnerability is reported.
 
 | Command | Reads GitHub | Does |
 |---|---|---|
-| `pnpm check` | no | type-check with Effect's diagnostics (`effect-tsgo tsc`), then Vitest; what CI runs |
+| `pnpm check` | no | type-check with Effect's diagnostics (`effect-tsgo tsc`), then the dependency check (`pnpm deps`), then Vitest; what CI runs |
+| `pnpm deps` | no | `knip --dependencies`: fails on a declared dependency nothing uses, or a used one not declared; its exceptions, each with a reason, are in `knip.jsonc` (#142) |
 | `pnpm generate [--out DIR]` | no | writes the generated files under `DIR/<repo>/` (default `out`) |
 | `pnpm check-live` | yes, read-only | each setting a deploy would change, ruleset differences, declared Dependabot secrets that are not set, policy findings and generated files that drifted; exit 3 if any, 1 on an error |
 | `pnpm matrix [--config]` | yes, unless `--config` | repositories × settings, a `*` on each value a deploy would change |
