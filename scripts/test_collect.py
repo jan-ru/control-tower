@@ -1306,3 +1306,23 @@ class RealSchema(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DailyRun(unittest.TestCase):
+    """The step in collect.yml that runs the scripts, commits and pushes (docs/specs/collector.md, the daily run)."""
+
+    def test_every_script_s_failure_is_remembered_so_the_commit_and_push_still_happen(self):
+        # The step is `bash -e`: an unguarded failing script stops it before the commit, and the day's data is lost
+        # (#145). Each script records its status instead, and the step exits with it after the push.
+        text = (collect.ROOT / ".github/workflows/collect.yml").read_text(encoding="utf-8")
+        runs = [line.strip() for line in text.splitlines() if line.strip().startswith("python3 scripts/")]
+        self.assertEqual([r.split()[1] for r in runs], ["scripts/collect.py", "scripts/dependencies.py",
+                         "scripts/index.py", "scripts/report.py", "scripts/third_party.py"])
+        for run in runs:
+            self.assertTrue(run.endswith("|| status=$?"), run)
+        self.assertIn('exit "$status"', text.split("git push origin history", 1)[1])
+
+    def test_the_summary_is_appended_only_when_the_report_was_written(self):
+        text = (collect.ROOT / ".github/workflows/collect.yml").read_text(encoding="utf-8")
+        line = next(l.strip() for l in text.splitlines() if "GITHUB_STEP_SUMMARY" in l and "REPORT.md" in l)
+        self.assertTrue(line.startswith("if [ -f history/REPORT.md ]; then"), line)

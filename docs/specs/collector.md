@@ -108,10 +108,14 @@ history/
 
 06:30 UTC and by hand; one run at a time (`concurrency: collect`), 20-minute timeout. It checks out `history` as a
 worktree (creating it orphaned the first time), then runs `collect.py`, `dependencies.py`, `index.py`, `report.py` and
-`third_party.py` in that order, keeping the first failing exit status so the report is written either way; a failure of
-`third_party.py` (`|| status=$?`) fails the run after the commit and push of what was collected, not before
-([third-party dependencies](third-party-dependencies.md)). `untested`: `collect.yml` is not run by the tests. It appends `REPORT.md` to the
-step summary, commits as `github-actions[bot]` (`collect: N new measurement(s)` or `report: refreshed`) and pushes. A
+`third_party.py` in that order. Each one's failure is remembered (`|| status=$?`, the last failing status kept) rather
+than stopping the step, so the later scripts still run and a failure fails the run only after the commit and push of
+what was written ([third-party dependencies](third-party-dependencies.md); #145;
+`scripts/test_collect.py::DailyRun::test_every_script_s_failure_is_remembered_so_the_commit_and_push_still_happen`). It
+appends `REPORT.md` to the step summary when there is one
+(`scripts/test_collect.py::DailyRun::test_the_summary_is_appended_only_when_the_report_was_written`). `untested`: the
+rest of `collect.yml` is not run by the tests. It commits as `github-actions[bot]` (`collect: N new measurement(s)` or
+`report: refreshed`) and pushes. A
 missing `METRICS_READ_TOKEN` fails at once. It keeps the index from before `index.py` and, as its last step, reports
 what got worse ([what got worse](what-got-worse.md), ADR-0028), with `issues: write`.
 
