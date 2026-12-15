@@ -2,8 +2,8 @@
 """The third-party components of a release, read from its CycloneDX SBOM (docs/adr/0037-direct-dependencies-from-the-sboms-graph.md).
 
 Pure functions, no I/O. scripts/collect.py calls `tree` on each latest release's sbom.cdx.json, the bytes it already
-downloads for the advisories (ADR-0008), and stores `document` as history/<owner>/<repo>/components.json;
-scripts/third_party.py renders DEPENDENCIES.md from it.
+downloads for the advisories (ADR-0008); what `tree` returns is what collect.py stores as history/<owner>/<repo>/components.json,
+and scripts/third_party.py renders DEPENDENCIES.md from that file.
 
 The root is `metadata.component`; its `dependsOn` in `dependencies` lists the direct dependencies. A direct dependency's
 footprint is the number of components reachable from it, itself included, that no other direct dependency reaches:
@@ -73,10 +73,16 @@ def tree(content: bytes) -> dict:
     bom = _bom(content)
     found = _all(bom)
     purls = sorted({p for c in found if (p := _versioned(c.get("purl")))})
-    root = ((bom.get("metadata") or {}).get("component") or {}).get("bom-ref")
-    graph = {d["ref"]: list(d.get("dependsOn") or []) for d in bom.get("dependencies") or []
-             if isinstance(d, dict) and isinstance(d.get("ref"), str)}
-    if root is None or root not in graph:
+    metadata = bom.get("metadata")
+    root_component = metadata.get("component") if isinstance(metadata, dict) else None
+    root = root_component.get("bom-ref") if isinstance(root_component, dict) else None
+    dependencies = bom.get("dependencies")
+    graph = {}
+    for d in dependencies if isinstance(dependencies, list) else []:
+        if isinstance(d, dict) and isinstance(d.get("ref"), str):
+            depends_on = d.get("dependsOn")
+            graph[d["ref"]] = [r for r in depends_on if isinstance(r, str)] if isinstance(depends_on, list) else []
+    if not isinstance(root, str) or root not in graph:
         return {"graph": False, "totals": {"all": len(found)}, "components": purls}
     by_ref = {c["bom-ref"]: c for c in found if isinstance(c.get("bom-ref"), str)}
     direct = [r for r in dict.fromkeys(graph[root]) if r in by_ref]

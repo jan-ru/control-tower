@@ -80,6 +80,23 @@ class Tree(unittest.TestCase):
         self.assertEqual(got["components"], [A, B, X])
         self.assertEqual(got["totals"], {"all": 5})  # nested and unversioned components still count
 
+    def test_a_malformed_graph_is_no_graph_and_never_an_error(self):
+        head = {"bomFormat": "CycloneDX", "components": [comp(A)]}
+        root = {"metadata": {"component": {"bom-ref": "app"}}, "dependencies": [{"ref": "app", "dependsOn": [A]}]}
+        for doc in ({**head, "metadata": "x", "dependencies": root["dependencies"]},
+                    {**head, "metadata": {"component": "x"}, "dependencies": root["dependencies"]},
+                    {**head, "metadata": {"component": {"bom-ref": 5}}, "dependencies": root["dependencies"]},
+                    {**head, "metadata": root["metadata"], "dependencies": 5}):
+            got = components.tree(json.dumps(doc).encode())
+            self.assertFalse(got["graph"])
+            self.assertEqual(got["totals"], {"all": 1})
+        bad_edge = {**head, "metadata": root["metadata"],
+                    "dependencies": [{"ref": "app", "dependsOn": [{"x": 1}, A]}]}
+        got = components.tree(json.dumps(bad_edge).encode())
+        self.assertTrue(got["graph"])
+        self.assertEqual([d["name"] for d in got["direct"]], ["a"])
+        self.assertEqual(got["totals"], {"direct": 1, "transitive": 0, "all": 1})
+
     def test_what_is_not_a_cyclonedx_sbom_is_refused(self):
         for content in (b"{broken", b'{"bomFormat": "SPDX"}', b'{"bomFormat": "CycloneDX", "components": [1]}'):
             with self.assertRaises(ValueError):
