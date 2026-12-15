@@ -4,7 +4,7 @@
 - **Status:** implemented in #141
 - **Decision record:** [ADR-0037](../adr/0037-direct-dependencies-from-the-sboms-graph.md)
 - **Code:** [`scripts/components.py`](../../scripts/components.py), [`scripts/third_party.py`](../../scripts/third_party.py),
-  `advisories_status` and `collect_source` in [`scripts/collect.py`](../../scripts/collect.py), `third_party_line` in
+  `advisories_status` (the trees) and `check_source` (writes `components.json`) in [`scripts/collect.py`](../../scripts/collect.py), `third_party_line` in
   [`scripts/report.py`](../../scripts/report.py), the step in [`collect.yml`](../../.github/workflows/collect.yml); tests in
   [`scripts/test_components.py`](../../scripts/test_components.py), [`scripts/test_third_party.py`](../../scripts/test_third_party.py)
   and [`scripts/test_collect.py`](../../scripts/test_collect.py)
@@ -89,13 +89,16 @@ Written by `scripts/third_party.py` on the `history` branch, in `collect.yml` af
 what footprint is and that the page is shown, never flagged.
 
 1. **Direct dependencies.** Per repository and artifact, a heading `repo · artifact @ tag` and a table of Package,
-   Version, Ecosystem, Scope and Footprint, in footprint order. A release without a graph has one line: "No dependency
+   Version, Ecosystem, Scope and Footprint, in the order `tree` stored them (largest footprint first, then name). A release without a graph has one line: "No dependency
    graph in its SBOM: N components in all."
 2. **Version drift.** A table of each package that is a direct dependency in two or more artifacts, with one column per
    artifact holding its version, blank where absent, and a warning mark in the first column when the versions differ,
    those rows first. Then, per artifact, the packages present at several versions among all its components.
 3. **Totals.** A table per artifact of Tag, Published, Direct, Transitive and All for every row in `totals`, newest
    first; _not measured_ where absent.
+
+`collect.yml` runs `third_party.py` after `report.py` with `|| status=$?`: a failure of the page fails the run, but
+does not stop the commit and push of what was collected.
 
 `REPORT.md` links the page, after its Dependencies section, when any `components.json` is stored.
 
@@ -158,7 +161,8 @@ the real `pnpm sbom` and `uv export` output.
 
 ### The page
 
-- Each artifact's direct dependencies are listed with version, ecosystem, scope and footprint, the largest footprint first.
+- Each artifact's direct dependencies are listed with version, ecosystem, scope and footprint, in the order `tree` stored
+  them: largest footprint first, then name.
   `scripts/test_third_party.py::Page::test_direct_dependencies_per_artifact_in_footprint_order`
 - A release whose SBOM has no graph shows its total of components.
   `scripts/test_third_party.py::Page::test_an_sbom_without_a_graph_shows_its_total`
@@ -177,6 +181,11 @@ the real `pnpm sbom` and `uv export` output.
   `scripts/test_third_party.py::Page::test_shown_never_flagged`
 - `REPORT.md` links the page only when a `components.json` exists.
   `scripts/test_third_party.py::ReportLink::test_report_links_the_page_only_when_a_components_file_exists`
+
+### The run
+
+- A failure of `third_party.py` fails the run after the commit and push of what was collected, not before. Untested:
+  `collect.yml` is not run by the tests.
 
 ## Out of scope
 

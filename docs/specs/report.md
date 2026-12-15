@@ -19,8 +19,8 @@ one's latest figures, releases, delivery and trends, from nothing but what the c
 ## Decisions
 
 - **Reads, never fetches** (ADR-0006). Inputs: `latest.json` and the stored measurements, `releases.json`,
-  `deliveries.json`, `advisories.json`, `components.json`, `dependencies.json`, `run.json`, and `sources.toml` for the sources and the
-  settings. It cannot show what the collector did not validate.
+  `deliveries.json`, `advisories.json`, `components.json`, `dependencies.json`, `run.json`, and `sources.toml` for the
+  sources and the settings. It cannot show what the collector did not validate.
 - **Not measured is written out** as _not measured_; `0` stays `0` (ADR-0003).
 - **Rewritten every run**, so day-dependent flags (stale, overdue, frozen) stay true.
 - **Shown, never ranked:** Scorecard's overall scores (ADR-0005) and the delivery figures (ADR-0010) are not compared
