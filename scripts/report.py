@@ -18,7 +18,9 @@ stored file for the trends. It fetches nothing and judges nothing beyond the rul
 - and flags each release listed in `missing_metrics`: one that came after the first release with a metrics.json and
   published none (docs/adr/0007-release-status.md).
 
-"Scorecard" compares OpenSSF Scorecard results check by check (docs/adr/0005-openssf-scorecard.md): each repository's
+"Security" (#13) puts exposure (current advisories and secrets found per artifact, with each artifact's advisory list)
+before practices. Its "Practices: OpenSSF Scorecard" part compares Scorecard results check by check
+(docs/adr/0005-openssf-scorecard.md): each repository's
 overall score is shown and never ranked, the checks that reward a second reviewer are marked not actionable, and a
 Scorecard version change between a repository's last two results is noted.
 
