@@ -15,12 +15,14 @@ from __future__ import annotations
 
 import json
 import urllib.parse
+from collections import Counter
 from datetime import datetime, timezone
 
 DEV_PROPERTY = "cdx:npm:package:development"
 
 
-def _bom(content: bytes) -> dict:
+def bom(content: bytes) -> dict:
+    """The SBOM as a dict. ValueError when it is no CycloneDX JSON (collect.py's advisories read it the same way)."""
     try:
         bom = json.loads(content)
     except ValueError as error:
@@ -30,9 +32,9 @@ def _bom(content: bytes) -> dict:
     return bom
 
 
-def _all(bom: dict) -> list[dict]:
-    """Every component, nested ones included."""
-    found, pending = [], list(bom.get("components") or [])
+def all_components(sbom: dict) -> list[dict]:
+    """Every component, nested ones included. ValueError for a component that is no JSON object."""
+    found, pending = [], list(sbom.get("components") or [])
     while pending:
         component = pending.pop()
         if not isinstance(component, dict):
@@ -42,8 +44,11 @@ def _all(bom: dict) -> list[dict]:
     return found
 
 
-def _versioned(purl: object) -> str | None:
-    """The purl without qualifiers and subpath, or None when it has no version (an npm scope's `@` is no version)."""
+def versioned(purl: object) -> str | None:
+    """The purl without qualifiers and subpath, or None when it has no version (an npm scope's `@` is no version).
+
+    The same purl collect.py sends to OSV, so advisories.json and components.json agree on what has a version.
+    """
     if not isinstance(purl, str) or not purl.startswith("pkg:"):
         return None
     bare = purl.split("#")[0].split("?")[0]
@@ -72,13 +77,13 @@ def _scope(component: dict) -> str:
 
 def tree(content: bytes) -> dict:
     """What is stored for one release's SBOM (see the module docstring). ValueError when it is no CycloneDX JSON."""
-    bom = _bom(content)
-    found = _all(bom)
-    purls = sorted({p for c in found if (p := _versioned(c.get("purl")))})
-    metadata = bom.get("metadata")
+    sbom = bom(content)
+    found = all_components(sbom)
+    purls = sorted({p for c in found if (p := versioned(c.get("purl")))})
+    metadata = sbom.get("metadata")
     root_component = metadata.get("component") if isinstance(metadata, dict) else None
     root = root_component.get("bom-ref") if isinstance(root_component, dict) else None
-    dependencies = bom.get("dependencies")
+    dependencies = sbom.get("dependencies")
     graph = {}
     for d in dependencies if isinstance(dependencies, list) else []:
         if isinstance(d, dict) and isinstance(d.get("ref"), str):
@@ -87,26 +92,29 @@ def tree(content: bytes) -> dict:
     if not isinstance(root, str) or root not in graph:
         return {"graph": False, "totals": {"all": len(found)}, "components": purls}
     by_ref = {c["bom-ref"]: c for c in found if isinstance(c.get("bom-ref"), str)}
-    direct = [r for r in dict.fromkeys(graph[root]) if r in by_ref]
+    children = list(dict.fromkeys(graph[root]))  # components, and any graph node that is not one (a workspace member)
 
     def reach(start: str) -> set[str]:
+        """Every ref reachable from `start`, itself included, walking through nodes that are not components too."""
         seen, stack = {start}, [start]
         while stack:
             for ref in graph.get(stack.pop(), []):
-                if ref in by_ref and ref not in seen:
+                if ref not in seen:
                     seen.add(ref)
                     stack.append(ref)
         return seen
 
-    reaches = {d: reach(d) for d in direct}
+    reaches = {c: reach(c) for c in children}
+    held = Counter(ref for r in reaches.values() for ref in r)  # how many of the root's children keep each ref
+    direct = [c for c in children if c in by_ref]
     rows = []
     for d in direct:
-        others = set().union(*(reaches[o] for o in direct if o != d))
         component = by_ref[d]
         purl = component.get("purl")
         rows.append({"name": _name(component), "version": component.get("version", ""),
                      "ecosystem": split_purl(purl)[0] if isinstance(purl, str) and purl.startswith("pkg:") else "unknown",
-                     "scope": _scope(component), "footprint": len(reaches[d] - others)})
+                     "scope": _scope(component),
+                     "footprint": sum(1 for ref in reaches[d] if ref in by_ref and held[ref] == 1)})
     rows.sort(key=lambda r: (-r["footprint"], r["name"].lower()))
     return {"graph": True, "totals": {"direct": len(direct), "transitive": len(found) - len(direct), "all": len(found)},
             "direct": rows, "components": purls}

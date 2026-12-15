@@ -635,35 +635,14 @@ def severity_of(vuln: dict) -> tuple[str, float | None, str | None]:
 
 def checkable(purl: object) -> str | None:
     """The purl as sent to OSV, without qualifiers or subpath; None when it is not a purl with a version."""
-    if not isinstance(purl, str) or not purl.startswith("pkg:"):
-        return None
-    bare = purl.split("#")[0].split("?")[0]
-    version = bare.rsplit("/", 1)[-1].partition("@")[2]  # after the last `/`: an npm scope's `@` is no version
-    return bare if version else None
+    return components.versioned(purl)
 
 
 def sbom_purls(content: bytes) -> tuple[int, list[str], int]:
     """(components, the distinct purls to check, components not checked). ValueError when it is no CycloneDX JSON."""
-    try:
-        bom = json.loads(content)
-    except ValueError as error:
-        raise ValueError(f"not JSON: {error}") from None
-    if not isinstance(bom, dict) or bom.get("bomFormat") != "CycloneDX":
-        raise ValueError("not a CycloneDX SBOM (bomFormat is not CycloneDX)")
-    components, purls, not_checked = 0, set(), 0
-    pending = list(bom.get("components") or [])
-    while pending:
-        component = pending.pop()
-        if not isinstance(component, dict):
-            raise ValueError("a component is not a JSON object")
-        components += 1
-        pending += component.get("components") or []
-        purl = checkable(component.get("purl"))
-        if purl is None:
-            not_checked += 1
-        else:
-            purls.add(purl)
-    return components, sorted(purls), not_checked
+    found = components.all_components(components.bom(content))
+    purls = {p for c in found if (p := checkable(c.get("purl")))}
+    return len(found), sorted(purls), sum(1 for c in found if checkable(c.get("purl")) is None)
 
 
 # CycloneDX's `analysis.justification` values (docs/adr/0013-recorded-not-affected-analyses.md).
@@ -1005,8 +984,9 @@ def check_source(source: dict, history: Path, api, osv, vulns: dict, now: dateti
                 previous = json.loads(tree_path.read_text(encoding="utf-8"))
                 for row in previous["totals"]:
                     if not (isinstance(row["tag"], str) and isinstance(row["published_at"], str)
-                            and isinstance(row.get("artifact", ""), str)):
-                        raise ValueError("a totals row without a string tag, date or artifact")
+                            and isinstance(row.get("artifact", ""), str) and isinstance(row["all"], int)
+                            and all(isinstance(row.get(k, 0), int) for k in ("direct", "transitive"))):
+                        raise ValueError("a totals row without a string tag, date or artifact, or a whole count")
             except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
                 previous = None
                 report.errors.append(f"{repo}: components.json could not be read, its totals start again: {error!r}")

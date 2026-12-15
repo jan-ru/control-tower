@@ -113,6 +113,9 @@ the real `pnpm sbom` and `uv export` output.
   `scripts/test_components.py::Tree::test_the_roots_dependson_are_the_direct_dependencies_with_exclusive_footprints`
 - A direct dependency that another direct one also pulls in has footprint 0.
   `scripts/test_components.py::Tree::test_a_direct_dependency_another_pulls_in_has_footprint_0`
+- A graph node that is not a component (a workspace member the root depends on) is walked through: what it needs is not
+  counted in any direct dependency's footprint.
+  `scripts/test_components.py::Tree::test_a_graph_node_that_is_no_component_still_keeps_what_it_needs`
 - A cycle in the graph ends.
   `scripts/test_components.py::Tree::test_a_cycle_ends`
 - Direct dependencies are sorted by footprint, then by name.
@@ -158,6 +161,9 @@ the real `pnpm sbom` and `uv export` output.
   `scripts/test_collect.py::Advisories::test_an_unreadable_components_file_restarts_its_totals_and_is_an_error`
 - So is one with a totals row whose tag or date is not a string (a `null` date, for one), instead of failing the run.
   `scripts/test_collect.py::Advisories::test_a_mistyped_components_file_restarts_its_totals_and_is_an_error`
+- So is one with a totals row without a whole `all` count, or with a `direct` or `transitive` that is not one, which the
+  page could not show.
+  `scripts/test_collect.py::Advisories::test_a_totals_row_without_a_count_restarts_its_totals_and_is_an_error`
 - A failure in reading the graph of a release is an error of the run and leaves that release out; its advisories stand.
   `scripts/test_collect.py::Advisories::test_a_components_failure_is_an_error_and_the_advisories_stand`
 

@@ -863,6 +863,16 @@ class Advisories(unittest.TestCase):
         self.assertEqual(len(report.errors), 1)
         self.assertTrue(report.errors[0].startswith("jan-ru/cap-tools: components.json could not be read"), report.errors)
 
+    def test_a_totals_row_without_a_count_restarts_its_totals_and_is_an_error(self):
+        (self.history / "jan-ru/cap-tools").mkdir(parents=True)
+        (self.history / "jan-ru/cap-tools/components.json").write_text(
+            json.dumps({"totals": [{"tag": "v0", "published_at": "2026-11-01T00:00:00Z"}]}), encoding="utf-8")
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: graph_sbom("pkg:pypi/a@1.0")})
+        report = self.collect(api, FakeOsv(), self.at_tag("v1"), expect_errors=True)
+        self.assertEqual([t["tag"] for t in self.components()["totals"]], ["v1"])
+        self.assertEqual(len(report.errors), 1)
+        self.assertTrue(report.errors[0].startswith("jan-ru/cap-tools: components.json could not be read"), report.errors)
+
     def test_a_components_failure_is_an_error_and_the_advisories_stand(self):
         api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: graph_sbom("pkg:pypi/a@1.0")})
         with mock.patch.object(collect.components, "tree", side_effect=TypeError("boom")):

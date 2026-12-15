@@ -42,6 +42,13 @@ class Tree(unittest.TestCase):
         got = components.tree(bom({"app": [A, B], A: [B]}, [comp(A), comp(B)]))
         self.assertEqual({d["name"]: d["footprint"] for d in got["direct"]}, {"a": 1, "b": 0})
 
+    def test_a_graph_node_that_is_no_component_still_keeps_what_it_needs(self):
+        # A workspace member the root depends on, in the graph but not listed as a component: what it needs stays
+        # in the artifact when a direct dependency is dropped, so that dependency's footprint does not count it.
+        got = components.tree(bom({"app": ["ws-a", A], "ws-a": [X, B], A: [X], B: [Y]},
+                                  [comp(p) for p in (A, B, X, Y)]))
+        self.assertEqual({d["name"]: d["footprint"] for d in got["direct"]}, {"a": 1})
+
     def test_a_cycle_ends(self):
         got = components.tree(bom({"app": [A], A: [X], X: [A]}, [comp(A), comp(X)]))
         self.assertEqual(got["direct"][0]["footprint"], 2)
