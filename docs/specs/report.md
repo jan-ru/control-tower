@@ -4,8 +4,8 @@
 - **Status:** implemented. `scripts/report.py`, run daily by `collect.yml` after the collector and `dependencies.py`
 - **Decision records:** [ADR-0006](../adr/0006-markdown-report.md) (the report),
   [ADR-0007](../adr/0007-release-status.md) (Releases, overdue and missing metrics),
-  [ADR-0010](../adr/0010-delivery-performance.md) (Performance), [ADR-0011](../adr/0011-secret-scanning.md)
-  (secrets flag), [ADR-0035](../adr/0035-size-is-lines-of-code-without-tests.md) (Size)
+  [ADR-0010](../adr/0010-delivery-performance.md) (Performance), [ADR-0005](../adr/0005-openssf-scorecard.md),
+  [ADR-0008](../adr/0008-current-advisories.md) and [ADR-0011](../adr/0011-secret-scanning.md) (Security), [ADR-0035](../adr/0035-size-is-lines-of-code-without-tests.md) (Size)
 - **Code:** [`scripts/report.py`](../../scripts/report.py); tests in [`scripts/test_report.py`](../../scripts/test_report.py)
 - **Related:** [collector](collector.md) (writes what this reads), [metrics format](metrics-format.md),
   [advisory checks](advisory-checks.md) (the advisory cells and flags), [dependency graph](dependency-graph.md) (the
@@ -63,6 +63,8 @@ root, and writes `HISTORY/REPORT.md`. Settings from `sources.toml`:
    modules in the paths its `metrics.json` lists. The note under the table explains this. Size is shown, never flagged or ranked.
    A **Total** row ends the table (#138): coverage, tests, size and Scorecard, each repository counted once, each
    column over the repositories that measure it, with a note that explains each total and names what was left out.
+   The Overview keeps separate Advisories, Scorecard and Lighthouse columns rather than one Security and one Performance
+   cell (#13): a column per figure shows more at a glance, and the detail is in the Security and Performance sections.
 4. **Dependencies**, only when `dependencies.json` exists ([dependency graph](dependency-graph.md)).
 5. **Releases** (ADR-0007): per entry the tag, date, age and commits since with their basis (`in its packages` or
    `whole repository`, plus the package names with no path); one row per source with `missing_metrics`; `_no
@@ -70,11 +72,16 @@ root, and writes `HISTORY/REPORT.md`. Settings from `sources.toml`:
 6. **Performance** (ADR-0010): per artifact, releases in the window, median lead time (hours under 48, else days)
    with its commit count, fix releases as "f of s settled" with a percentage, the window ("last N days", or "since"
    the first counted release), Lighthouse.
-7. **Scorecard** (ADR-0005): checks as rows and repositories as columns, "—" for a check not decided, the overall
-   score in italics, `Code-Review`, `Contributors` and `CII-Best-Practices` marked not actionable, and a note when a
-   repository's last two results came from different Scorecard versions.
+7. **Security** (#13): a note separating exposure from practices, then
+   - **Exposure** (ADR-0008, ADR-0011): one row per repository and artifact with its advisories (the current OSV count,
+     or the count at measurement with its scanner) and secrets found (🔴 above 0); under it, per artifact with a current
+     count, its advisories collapsed (id, package, severity, age and analysis) and those outside GitHub's stated range,
+     each named with the artifact ([advisory checks](advisory-checks.md)).
+   - **Practices: OpenSSF Scorecard** (ADR-0005): checks as rows and repositories as columns, "—" for a check not
+     decided, the overall score in italics, `Code-Review`, `Contributors` and `CII-Best-Practices` marked not
+     actionable, and a note when a repository's last two results came from different Scorecard versions.
 8. **One section per repository and artifact**: ref, commit and time; a table of coverage, tests, type and lint
-   errors, advisories, secrets found, Scorecard and Lighthouse; the gates, collapsed, when there are more than one;
+   errors, advisories (counts only; the list is under Security), secrets found, Scorecard and Lighthouse; the gates, collapsed, when there are more than one;
    the packages, with an advisories column only when a package has some; `extra` in small print.
 9. **Trends**: a Mermaid `xychart-beta` line of coverage per repository and artifact, over its newest 30 stored
    measurements that have coverage.
@@ -222,7 +229,23 @@ The advisory cells and flags are in [advisory checks](advisory-checks.md), the D
 - `main` reads `dora_window_days` and `fix_release_days` from `sources.toml`.
   `scripts/test_report.py::Report::test_main_reads_the_delivery_window_and_the_fix_release_days_from_sources_toml`
 
-### Scorecard (ADR-0005)
+### Security (#13)
+
+- The Security section comes after Performance and before the repository sections, with Exposure before Practices;
+  its note says a high Scorecard is not the absence of exposure; each artifact's row shows its advisories and secrets
+  found.
+  `scripts/test_report.py::Report::test_the_security_section_separates_exposure_from_practices`
+- Secrets found above 0 are marked 🔴 in the Exposure table; not counted is _not measured_.
+  `scripts/test_report.py::Report::test_secrets_found_above_zero_are_marked_in_the_exposure_table`
+  `scripts/test_report.py::Report::test_the_security_section_separates_exposure_from_practices`
+- The list of advisories is under Security, named with its artifact, and the repository section keeps only the counts.
+  `scripts/test_report.py::Report::test_the_advisory_list_is_in_the_security_section_not_the_repository_section`
+- Advisories outside GitHub's stated range name their artifact.
+  `scripts/test_report.py::Report::test_advisories_outside_the_stated_range_name_their_repository_in_the_security_section`
+- The "only a CVSS v4 one" note counts only advisories without an analysis, as the unscored count does.
+  `scripts/test_report.py::Report::test_the_unscored_note_counts_only_advisories_without_an_analysis`
+
+### Practices: OpenSSF Scorecard (ADR-0005)
 
 - Without any result the section says so, and the cell is _not measured_.
   `scripts/test_report.py::Report::test_without_results_the_section_says_so_and_the_cell_is_not_measured`
@@ -253,8 +276,6 @@ The advisory cells and flags are in [advisory checks](advisory-checks.md), the D
 - **The title is still `# System health`**, the repository's name before it became control-tower.
 - **A single gate is shown nowhere but the Overview count.** A section lists the gates only when there are more than
   one; ADR-0006 says they are collapsed when there is more than one, not that one is hidden.
-- `features.toml` names ADR-0006, 0007, 0010 and 0011 for this feature, not ADR-0005, which the Scorecard section
-  implements.
 - Untested: the Overview's run link, the trend's 30-point cap, and `main` reading the two delivery settings.
 
 ## Out of scope

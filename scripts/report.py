@@ -18,7 +18,9 @@ stored file for the trends. It fetches nothing and judges nothing beyond the rul
 - and flags each release listed in `missing_metrics`: one that came after the first release with a metrics.json and
   published none (docs/adr/0007-release-status.md).
 
-"Scorecard" compares OpenSSF Scorecard results check by check (docs/adr/0005-openssf-scorecard.md): each repository's
+"Security" (#13) puts exposure (current advisories and secrets found per artifact, with each artifact's advisory list)
+before practices. Its "Practices: OpenSSF Scorecard" part compares Scorecard results check by check
+(docs/adr/0005-openssf-scorecard.md): each repository's
 overall score is shown and never ranked, the checks that reward a second reviewer are marked not actionable, and a
 Scorecard version change between a repository's last two results is noted.
 
@@ -317,22 +319,24 @@ def package_of(purl: str) -> str:
     return f"{name} {urllib.parse.unquote(version)}"
 
 
-def outside_range_lines(c: Current) -> list[str]:
+def outside_range_lines(c: Current, name: str | None = None) -> list[str]:
     """The advisories OSV lists but GitHub's stated range excludes (docs/adr/0014-github-stated-range.md), if any."""
     excluded = c.get("outside_stated_range") or []
     if not excluded:
         return []
     items = "; ".join(f"{osv_cell(e['id'])} ({osv_cell(package_of(e['purl']))}, affected {osv_cell(e['range'])})" for e in excluded)
-    return [f"<sub>Not counted, outside the range GitHub states although OSV lists them: {items} "
+    lead = f"{name}: not counted" if name else "Not counted"
+    return [f"<sub>{lead}, outside the range GitHub states although OSV lists them: {items} "
             "(docs/adr/0014-github-stated-range.md)</sub>", ""]
 
 
-def advisories_table(c: Current, now: datetime) -> list[str]:
+def advisories_table(c: Current, now: datetime, name: str | None = None) -> list[str]:
     found = c.get("advisories") or []
     if not found:
-        return outside_range_lines(c)
+        return outside_range_lines(c, name)
     analysed = any("analysis" in a for a in found)
-    out = [f"<details><summary>Advisories against {cell(c['tag'])}: {len(found)}</summary>", "",
+    title = f"{name}: advisories" if name else "Advisories"
+    out = [f"<details><summary>{title} against {cell(c['tag'])}: {len(found)}</summary>", "",
            "| Severity | Advisory | Package | Published |" + (" Not affected |" if analysed else ""),
            "|---|---|---|---|" + ("---|" if analysed else "")]
     for a in found:
@@ -345,7 +349,8 @@ def advisories_table(c: Current, now: datetime) -> list[str]:
             x = a.get("analysis")
             why = f" {cell(x['justification'])}: {cell(x['detail'])} |" if x else " |"
         out.append(f"| {a['severity']}{score} | {link}{aliases} | {osv_cell(package_of(a['purl']))} | {published} |{why}")
-    v4 = sum(1 for a in found if a.get("unscored") == "cvss_v4_only")
+    # Over the counted advisories only: `counts` leaves out those with an analysis (docs/adr/0013).
+    v4 = sum(1 for a in found if a.get("unscored") == "cvss_v4_only" and "analysis" not in a)
     notes = ["An advisory counts once per affected package version."]
     if c["counts"]["unscored"]:
         notes.append(f"Unscored: no CVSS v3 vector to score; {v4} of {c['counts']['unscored']} have only a CVSS v4 one.")
@@ -355,7 +360,7 @@ def advisories_table(c: Current, now: datetime) -> list[str]:
         notes.append("Not affected: the repository's own analysis, from the VEX in its SBOM; counted apart and not flagged "
                      "(docs/adr/0013-recorded-not-affected-analyses.md).")
     out += ["", f"<sub>{' '.join(notes)} (docs/adr/0008-current-advisories.md)</sub>"]
-    return [*out, "", "</details>", "", *outside_range_lines(c)]
+    return [*out, "", "</details>", "", *outside_range_lines(c, name)]
 
 
 # Checks that reward a second person's review: with one maintainer they stay low whatever is done (ADR-0005).
@@ -389,7 +394,7 @@ def scorecard_versions(history: Path, key: str) -> list[tuple[datetime, str]]:
 def scorecard_section(history: Path, docs: list[dict], keys: list[str]) -> list[str]:
     """Check by check across repositories, never ranked by the overall score (ADR-0005)."""
     with_result = [(d, k) for d, k in zip(docs, keys) if "scorecard" in d.get("security", {})]
-    out = ["## Scorecard", ""]
+    out = ["### Practices: OpenSSF Scorecard", ""]
     if not with_result:
         return [*out, "No repository publishes an OpenSSF Scorecard result yet (docs/adr/0005-openssf-scorecard.md).", ""]
     checks = sorted({c for d, _ in with_result for c in d["security"]["scorecard"].get("checks", {})})
@@ -409,6 +414,37 @@ def scorecard_section(history: Path, docs: list[dict], keys: list[str]) -> list[
             notes.append(f"{label(d)}: Scorecard changed from {cell(versions[-2][1])} to {cell(versions[-1][1])} at its latest "
                          "measurement, so its scores can move without a change in the repository.")
     return [*out, "", *[f"<sub>{n}</sub>" for n in notes], ""]
+
+
+def secrets_cell(security: dict) -> str:
+    if "secrets_found" not in security:
+        return NM
+    n = security["secrets_found"]
+    return f"🔴 {num(n)}" if n else "0"
+
+
+def security_section(history: Path, docs: list[dict], keys: list[str], current: dict[tuple[str, str | None], Current],
+                     now: datetime) -> list[str]:
+    """Exposure (current advisories, secrets found) apart from practices (Scorecard), per repository and artifact (#13)."""
+    out = ["## Security", "",
+           "<sub>Two kinds of figure. Exposure: what is known to be wrong now, the advisories against each latest "
+           "release and the secrets found in its files (docs/adr/0008-current-advisories.md, "
+           "docs/adr/0011-secret-scanning.md). Practices: OpenSSF Scorecard's checks of the safeguards that make a bad "
+           "change or a tampered release harder (docs/adr/0005-openssf-scorecard.md); a high score is not the absence "
+           "of exposure.</sub>", "",
+           "### Exposure", ""]
+    if not docs:
+        out += ["Nothing measured yet.", ""]
+    else:
+        out += ["| Repository | Advisories | Secrets found |", "|---|---|---|"]
+        details = []
+        for d in docs:
+            s, c = d.get("security", {}), current.get((d["repo"], d.get("artifact")))
+            out.append(f"| **{label(d)}** | {current_short(c, now) if c else advisories_short(s)} | {secrets_cell(s)} |")
+            if c:
+                details += advisories_table(c, now, label(d))
+        out += ["", *details]
+    return [*out, *scorecard_section(history, docs, keys)]
 
 
 def gates_text(gates: list | None) -> str:
@@ -661,8 +697,6 @@ def section(d: dict, current: Current | None = None, now: datetime | None = None
         ("Lighthouse", lighthouse_long(p)),
     ]
     out += ["| | |", "|---|---|", *[f"| {k} | {v} |" for k, v in rows], ""]
-    if current:
-        out += advisories_table(current, now)
     gates = d.get("gates", [])
     if len(gates) > 1:
         out += [f"<details><summary>Gates: {gates_text(gates)}</summary>", ""]
@@ -838,7 +872,7 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
         note.append(("The other advisory counts are" if current else "Advisory counts are") +
                     " as measured, comparable only between files from the same scanner.")
     out += ["", "<sub>Coverage of the whole repository or artifact; per-package figures are in its section. "
-            "Scorecard: OpenSSF Scorecard's overall score, 0 to 10, compared check by check below. "
+            "Scorecard: OpenSSF Scorecard's overall score, 0 to 10, compared check by check under Security. "
             "Lighthouse: performance score of the measured page, 0 to 1. "
             "Size: non-blank lines of code without tests, counted on the default branch at the commit shown, not at the "
             "release like the other columns (docs/adr/0035-size-is-lines-of-code-without-tests.md)." + "".join(f" {n}" for n in note) + "</sub>", "", f"<sub>{total_note}</sub>", ""]
@@ -847,7 +881,7 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
 
     out += releases_section(releases, now)
     out += performance_section(read_deliveries(history, listed), docs, now, window_days, fix_days)
-    out += scorecard_section(history, docs, [Path(e["file"]).parent.as_posix() for e in entries])
+    out += security_section(history, docs, [Path(e["file"]).parent.as_posix() for e in entries], current, now)
 
     for d in docs:
         out += section(d, current.get((d["repo"], d.get("artifact"))), now)

@@ -123,8 +123,9 @@ by severity, then score (high first), id, purl. Rewritten every run; not a measu
 ## Report
 
 - **Overview:** the Advisories cell shows the current count labelled `osv`, with "N not affected" beside it.
-- **Repository section:** every advisory with id, package, severity, age and analysis; the advisories outside
-  GitHub's stated range named under the table; the tag-time count from `metrics.json` beside it as history.
+- **Security section, Exposure** (#13): every advisory with id, package, severity, age and analysis, collapsed per
+  artifact and named with it; the advisories outside GitHub's stated range named under the table.
+- **Repository section:** the current count, with the tag-time count from `metrics.json` beside it as history.
 - **Needs attention:**
   - 🔴 a critical advisory without an analysis;
   - 🟠 a high advisory without an analysis, `published` in OSV more than `advisory_grace_days` ago (`sources.toml`,
@@ -217,7 +218,8 @@ Each statement cites the tests that prove it (ADR-0016). They run with no networ
 - The Overview shows the current count labelled `osv`; a row without an SBOM keeps its scanner and a footnote.
   `scripts/test_report.py::Report::test_the_overview_shows_the_current_count_labelled_osv`
   `scripts/test_report.py::Report::test_a_row_without_an_sbom_keeps_its_scanner_and_the_footnote`
-- The repository section lists the advisories, with the count at measurement beside them.
+- The Security section lists the advisories; the repository section shows the count, with the count at measurement
+  beside it.
   `scripts/test_report.py::Report::test_the_section_lists_the_advisories_and_the_count_at_measurement`
 - A critical advisory is flagged 🔴 and replaces the tag-time flag.
   `scripts/test_report.py::Report::test_a_critical_is_flagged_and_replaces_the_tag_time_flag`
