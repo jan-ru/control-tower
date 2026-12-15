@@ -44,7 +44,7 @@ id = "sbom-ingestion"
 name = "How each release's SBOM reaches control-tower"
 spec = "docs/specs/sbom-ingestion.md"
 adrs = ["docs/adr/0008-current-advisories.md", "docs/adr/0013-recorded-not-affected-analyses.md"]
-code = ["scripts/collect.py", "scripts/test_collect.py"]
+code = ["scripts/collect.py", "scripts/test_collect.py", "scripts/components.py", "scripts/test_components.py"]
 
 [[feature]]
 id = "dependency-graph"
