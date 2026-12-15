@@ -1,11 +1,12 @@
 ---
-status: Accepted
+status: Superseded by ADR-0037
 date: 2026-11-23
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0008: Keep each release's advisories current: the collector looks up the release's SBOM in OSV on every run
 
 - **Accepted:** 2026-11-23, in #17.
+- **Superseded by:** [ADR-0037](0037-direct-dependencies-from-the-sboms-graph.md) on 2026-12-15: a list derived from the SBOM (its direct dependencies, their footprint and its versioned purls) is now stored; the SBOM itself still is not, and the rest of this decision stands.
 - **Component:** [`scripts/collect.py`](../../scripts/collect.py), [`scripts/report.py`](../../scripts/report.py),
   [`sources.toml`](../../sources.toml), `<owner>/<repo>/advisories.json` on the `history` branch, each repository's
   release workflow

@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-15
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0037: The direct dependencies and their footprint come from each release SBOM's dependency graph, and a list of its components is stored
 
 - **Proposed:** 2026-12-15, for #141.
+- **Accepted:** 2026-12-15, by the owner's merge of #144.
 - **Component:** `scripts/components.py`, [`scripts/collect.py`](../../scripts/collect.py), `scripts/third_party.py`,
   `<owner>/<repo>/components.json` and `DEPENDENCIES.md` on the `history` branch; specs:
   [SBOM ingestion](../specs/sbom-ingestion.md), third-party dependencies

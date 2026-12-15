@@ -13,7 +13,7 @@ lists every ADR with the same status as its file.
 | ADR-0005 | Record how each repository is run: OpenSSF Scorecard results in `security.scorecard` | Accepted | [0005-openssf-scorecard.md](0005-openssf-scorecard.md) |
 | ADR-0006 | Show the results as one Markdown page, written by the collector to the history branch | Accepted | [0006-markdown-report.md](0006-markdown-report.md) |
 | ADR-0007 | Show each repository's release status: the latest release per artifact, its age and the commits since | Accepted | [0007-release-status.md](0007-release-status.md) |
-| ADR-0008 | Keep each release's advisories current: the collector looks up the release's SBOM in OSV on every run | Accepted | [0008-current-advisories.md](0008-current-advisories.md) |
+| ADR-0008 | Keep each release's advisories current: the collector looks up the release's SBOM in OSV on every run | Superseded by ADR-0037 | [0008-current-advisories.md](0008-current-advisories.md) |
 | ADR-0009 | Run Scorecard's command-line tool in each release run, against the repository as it is then | Accepted | [0009-scorecard-cli-in-the-release-run.md](0009-scorecard-cli-in-the-release-run.md) |
 | ADR-0010 | Show delivery performance per artifact, computed from its releases: frequency, lead time and fix releases | Accepted | [0010-delivery-performance.md](0010-delivery-performance.md) |
 | ADR-0011 | Scan for secrets with gitleaks: a gate on each pull request's commits, and a count over the tag's tree | Accepted | [0011-secret-scanning.md](0011-secret-scanning.md) |
@@ -42,4 +42,4 @@ lists every ADR with the same status as its file.
 | ADR-0034 | The off-site backup reads its secrets from the owner's macOS login Keychain, and runs weekly or daily as its config sets | Accepted | [0034-the-offsite-backups-secrets-and-frequency.md](0034-the-offsite-backups-secrets-and-frequency.md) |
 | ADR-0035 | The index counts each repository's size as non-blank lines of code without tests | Accepted | [0035-size-is-lines-of-code-without-tests.md](0035-size-is-lines-of-code-without-tests.md) |
 | ADR-0036 | The history branch keeps at least a year, not exactly a year | Accepted | [0036-history-kept-at-least-a-year.md](0036-history-kept-at-least-a-year.md) |
-| ADR-0037 | The direct dependencies and their footprint come from each release SBOM's dependency graph, and a list of its components is stored | Proposed | [0037-direct-dependencies-from-the-sboms-graph.md](0037-direct-dependencies-from-the-sboms-graph.md) |
+| ADR-0037 | The direct dependencies and their footprint come from each release SBOM's dependency graph, and a list of its components is stored | Accepted | [0037-direct-dependencies-from-the-sboms-graph.md](0037-direct-dependencies-from-the-sboms-graph.md) |
