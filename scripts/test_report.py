@@ -115,6 +115,108 @@ class Report(unittest.TestCase):
         self.assertIn("| finance-tools | _nothing published yet_ | | | | 7 lines <sub>main · ddddddd</sub> | | | |",
                       self.overview(self.render()))
 
+    # --- The Total row (#138) ---
+
+    def total(self, text):
+        """The Total row's cells: 0 the name, 3 coverage, 4 tests, 5 size, 7 Scorecard."""
+        row = next(line for line in self.overview(text).splitlines() if line.startswith("| **Total**"))
+        return [c.strip() for c in row.strip("|").split("|")]
+
+    @staticmethod
+    def q(passed, failed=0, skipped=0, coverage=None):
+        quality = {"tests": {"passed": passed, "failed": failed, "skipped": skipped}}
+        return quality | ({"coverage_pct": coverage} if coverage is not None else {})
+
+    def index_loc(self, **loc):
+        self.write_index({f"jan-ru/{r.replace('_', '-')}": {"branch": "main", "commit": "e" * 40, "metrics": {"loc": n}}
+                          for r, n in loc.items()})
+
+    def test_the_total_coverage_is_weighted_by_each_repository_s_size_and_labelled(self):
+        self.store(measurement(quality=self.q(10, coverage=90.0)),
+                   measurement("jan-ru/my-svelte-app", quality=self.q(5, coverage=60.0)))
+        self.index_loc(cap_tools=3000, my_svelte_app=1000)
+        row = self.total(self.render())
+        # (90 * 3000 + 60 * 1000) / 4000 = 82.5; the plain mean of the two would be 75.
+        self.assertEqual(row[3], "82.5 % <sub>size-weighted, over 2 of 3</sub>")
+        self.assertIn("coverage weighted by its Size", self.overview(self.render()))
+
+    def test_the_total_counts_a_repository_with_several_artifacts_once(self):
+        finance = [{"name": n} for n in ("shared/a", "apps/b", "fintran")]
+        education = [{"name": n} for n in ("shared/a", "apps/b")]
+        self.store(measurement("jan-ru/finance-tools", artifact="finance", packages=finance,
+                               quality=self.q(17000, skipped=28, coverage=92.0)),
+                   measurement("jan-ru/finance-tools", artifact="education", packages=education,
+                               quality=self.q(8000, skipped=1, coverage=96.0)),
+                   measurement(quality=self.q(1000, coverage=80.0)))
+        self.index_loc(finance_tools=9000, cap_tools=1000)
+        text = self.render()
+        row = self.total(text)
+        self.assertEqual(row[4], "✅ 18,000 passed, 0 failed, 28 skipped <sub>over 2 of 3</sub>")
+        self.assertEqual(row[3], "90.8 % <sub>size-weighted, over 2 of 3</sub>")  # (92 * 9000 + 80 * 1000) / 10000
+        self.assertEqual(row[5], "10,000 lines <sub>over 2 of 3</sub>")
+        self.assertIn("finance-tools: its finance artifact, whose packages include the others'", self.overview(text))
+
+    def test_an_artifact_standing_in_for_its_repository_weighs_its_coverage_by_the_lines_in_its_packages(self):
+        self.store(measurement("jan-ru/finance-tools", artifact="finance", packages=[{"name": "a"}, {"name": "b"}],
+                               quality=self.q(1, coverage=90.0)),
+                   measurement("jan-ru/finance-tools", artifact="education", packages=[{"name": "a"}],
+                               quality=self.q(1, coverage=10.0)),
+                   measurement(quality=self.q(1, coverage=60.0)))
+        modules = [{"path": "a/m.py", "lines": 600}, {"path": "b/m.py", "lines": 400}, {"path": "c/m.py", "lines": 8000}]
+        self.write_index({"jan-ru/finance-tools": {"branch": "main", "commit": "c" * 40, "metrics": {"loc": 9000},
+                                                   "modules": modules},
+                          "jan-ru/cap-tools": {"branch": "main", "commit": "c" * 40, "metrics": {"loc": 1000}}})
+        row = self.total(self.render())
+        # finance's 1,000 lines in its packages weigh, not the repository's 9,000: (90 * 1000 + 60 * 1000) / 2000.
+        self.assertEqual(row[3], "75.0 % <sub>size-weighted, over 2 of 3</sub>")
+        self.assertEqual(row[5], "10,000 lines <sub>over 2 of 3</sub>")  # Size still counts the repository once
+
+    def test_a_repository_whose_artifacts_do_not_nest_is_left_out_of_tests_and_coverage_and_named(self):
+        self.store(measurement("jan-ru/finance-tools", artifact="finance", packages=[{"name": "a"}],
+                               quality=self.q(7, coverage=50.0)),
+                   measurement("jan-ru/finance-tools", artifact="education", packages=[{"name": "b"}],
+                               quality=self.q(3, coverage=70.0)),
+                   measurement(quality=self.q(1, coverage=80.0)))
+        self.index_loc(finance_tools=9000, cap_tools=1000)
+        text = self.render()
+        row = self.total(text)
+        self.assertEqual(row[4], "✅ 1 passed, 0 failed <sub>over 1 of 3</sub>")
+        self.assertEqual(row[3], "80.0 % <sub>size-weighted, over 1 of 3</sub>")
+        self.assertIn("finance-tools: no artifact's packages include the others', so its tests and coverage are left out",
+                      self.overview(text))
+
+    def test_an_unmeasured_column_leaves_the_repository_out_not_zero_and_names_it(self):
+        self.store(measurement(quality={"tests": {"passed": 4, "failed": 1, "skipped": 0}}),
+                   measurement("jan-ru/my-svelte-app", quality=self.q(6, coverage=70.0)))
+        self.index_loc(cap_tools=500, my_svelte_app=100)
+        text = self.render()
+        row = self.total(text)
+        self.assertEqual(row[3], "70.0 % <sub>size-weighted, over 1 of 3</sub>")  # cap-tools left out, not 0 %
+        self.assertEqual(row[4], "❌ 10 passed, 1 failed <sub>over 2 of 3</sub>")
+        self.assertIn("Coverage leaves out cap-tools, finance-tools", self.overview(text))
+        self.assertIn("Tests leave out finance-tools", self.overview(text))
+
+    def test_a_repository_with_coverage_but_no_size_is_left_out_of_the_coverage_total(self):
+        self.store(measurement(quality=self.q(1, coverage=10.0)),
+                   measurement("jan-ru/my-svelte-app", quality=self.q(1, coverage=70.0)))
+        self.index_loc(my_svelte_app=100)
+        self.assertEqual(self.total(self.render())[3], "70.0 % <sub>size-weighted, over 1 of 3</sub>")
+
+    def test_the_total_scorecard_is_the_mean_once_per_repository_and_labelled(self):
+        sc = lambda score: {"scorecard": {"version": "v5.7.0", "score": score}}
+        self.store(measurement("jan-ru/finance-tools", artifact="finance", security=sc(5.0)),
+                   measurement("jan-ru/finance-tools", artifact="education", security=sc(5.0)),
+                   measurement(security=sc(8.0)))
+        text = self.render()
+        # Once per repository: (5 + 8) / 2 = 6.5, not (5 + 5 + 8) / 3.
+        self.assertEqual(self.total(text)[7], "6.5 <sub>mean, not a ranking, over 2 of 3</sub>")
+        self.assertIn("each repository's score is computed over a different set of checks", self.overview(text))
+
+    def test_with_nothing_measured_the_total_reads_not_measured(self):
+        self.store(measurement())
+        row = self.total(self.render())
+        self.assertEqual([row[3], row[4], row[5], row[7]], [report.NM] * 4)
+
     def test_without_an_index_or_a_count_the_size_is_not_measured_and_raises_nothing(self):
         self.store(measurement())
         row = next(line for line in self.overview(self.render()).splitlines() if line.startswith("| **cap-tools**"))
