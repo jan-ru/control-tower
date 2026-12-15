@@ -1,6 +1,6 @@
 # System Control Policy
 
-- **Status:** Draft, version 0.5, 2026-12-09
+- **Status:** Draft, version 0.6, 2026-12-15
 - **Owner:** the maintainer of the repositories in scope (the owner)
 - **Approved:** not yet
 - **Related:**
