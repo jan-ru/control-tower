@@ -67,7 +67,6 @@ everything else, so one broken repository does not hold back the others.
 
 from __future__ import annotations
 
-import components
 import http.client
 import io
 import json
@@ -89,6 +88,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Mapping
+
+import components
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = ROOT / "schema" / "metrics.v1.schema.json"
@@ -998,7 +999,15 @@ def check_source(source: dict, history: Path, api, osv, vulns: dict, now: dateti
         report.advisories[repo] = doc
         entries = [{**({"artifact": e["artifact"]} if "artifact" in e else {}), "tag": e["tag"], **trees[e["tag"]]}
                    for e in status["releases"] if e["tag"] in trees]
-        previous = json.loads(tree_path.read_text(encoding="utf-8")) if tree_path.exists() else None
+        previous = None
+        if tree_path.exists():
+            try:
+                previous = json.loads(tree_path.read_text(encoding="utf-8"))
+                for row in previous["totals"]:
+                    row["tag"], row["published_at"]  # noqa: B018 - a row without them is no row
+            except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+                previous = None
+                report.errors.append(f"{repo}: components.json could not be read, its totals start again: {error!r}")
         published = {r["tag_name"]: r["published_at"] for r in releases}
         tree_path.write_text(json.dumps(components.document(repo, entries, previous, published, now), indent=2) + "\n",
                              encoding="utf-8")
