@@ -675,7 +675,7 @@ class Report(unittest.TestCase):
             with self.subTest(found=found):
                 self.store_advisories("jan-ru/finance-tools", {**self.current(advisories=found), "outside_stated_range": excluded})
                 text = self.render()
-                self.assertIn("Not counted, outside the range GitHub states although OSV lists them: GHSA-4r6h-8v6p-xvw6 "
+                self.assertIn("not counted, outside the range GitHub states although OSV lists them: GHSA-4r6h-8v6p-xvw6 "
                               "(xlsx 0.20.3, affected &lt; 0.19.3)", text)
                 if not found:
                     self.assertNotIn("high advisory against", self.attention(text))
@@ -775,7 +775,7 @@ class Report(unittest.TestCase):
         return {"scorecard": {"version": version, "score": score, **({"checks": checks} if checks else {})}}
 
     def scorecard_part(self, text):
-        return text.split("## Scorecard")[1].split("\n## ")[0]
+        return text.split("### Practices: OpenSSF Scorecard")[1].split("\n## ")[0]
 
     def test_without_results_the_section_says_so_and_the_cell_is_not_measured(self):
         self.store(measurement())
@@ -816,6 +816,58 @@ class Report(unittest.TestCase):
         self.store(measurement(commit="a" * 40, measured_at="2026-11-18T10:00:00Z", security=self.scorecard(SAST=0)),
                    measurement(commit="b" * 40, security=self.scorecard(SAST=0)))
         self.assertNotIn("Scorecard changed", self.render())
+
+    # --- The Security section (#13) ---
+
+    @staticmethod
+    def security_part(text):
+        return text.split("\n## Security\n")[1].split("\n## ")[0]
+
+    def test_the_security_section_separates_exposure_from_practices(self):
+        self.store(measurement(security={"secrets_found": 0, **self.scorecard(SAST=10)}),
+                   self.finance(security={"vulnerabilities": {"scanner": "pip-audit", "critical": 0, "high": 0}}))
+        self.store_advisories("jan-ru/finance-tools", self.current(advisories=[self.advisory()]))
+        text = self.render()
+        part = self.security_part(text)
+        self.assertNotIn("\n## Scorecard", text)
+        self.assertLess(text.index("## Performance"), text.index("## Security"))
+        self.assertLess(text.index("## Security"), text.index("## cap-tools"))
+        self.assertLess(part.index("### Exposure"), part.index("### Practices: OpenSSF Scorecard"))
+        self.assertIn("| Repository | Advisories | Secrets found |", part)
+        self.assertIn("| **cap-tools** | _not measured_ | 0 |", part)
+        self.assertIn("| **finance-tools · finance** | 🟠 0 critical, 1 high <sub>osv · 2026.11.29</sub> | _not measured_ |", part)
+        self.assertIn("| SAST | 10 |", part)
+        self.assertIn("a high score is not the absence of exposure", part)
+
+    def test_secrets_found_above_zero_are_marked_in_the_exposure_table(self):
+        self.store(measurement(security={"secrets_found": 2}))
+        self.assertIn("| **cap-tools** | _not measured_ | 🔴 2 |", self.security_part(self.render()))
+
+    def test_the_advisory_list_is_in_the_security_section_not_the_repository_section(self):
+        self.store(self.finance())
+        self.store_advisories("jan-ru/finance-tools", self.current(advisories=[self.advisory("GHSA-moved")]))
+        text = self.render()
+        part = self.security_part(text)
+        self.assertIn("<details><summary>finance-tools · finance: advisories against 2026.11.29: 1</summary>", part)
+        self.assertIn("[GHSA-moved]", part)
+        repo_section = text.split("\n## finance-tools · finance\n")[1].split("\n## ")[0]
+        self.assertNotIn("GHSA-moved", repo_section)
+        self.assertIn("| Advisories | 0 critical · 1 high", repo_section)
+
+    def test_the_unscored_note_counts_only_advisories_without_an_analysis(self):
+        self.store(self.finance())
+        v4 = {"severity": "unscored", "score": None, "unscored": "cvss_v4_only"}
+        self.store_advisories("jan-ru/finance-tools", self.current(
+            advisories=[self.advisory("GHSA-a", **v4), self.advisory("GHSA-b", **v4, analysis=self.NOT_AFFECTED)],
+            unscored=1, not_affected=1))
+        self.assertIn("1 of 1 have only a CVSS v4 one", self.render())
+
+    def test_advisories_outside_the_stated_range_name_their_repository_in_the_security_section(self):
+        self.store(self.finance())
+        excluded = [{"id": "GHSA-4r6h-8v6p-xvw6", "purl": "pkg:npm/xlsx@0.20.3", "range": "< 0.19.3"}]
+        self.store_advisories("jan-ru/finance-tools", {**self.current(), "outside_stated_range": excluded})
+        self.assertIn("<sub>finance-tools · finance: not counted, outside the range GitHub states although OSV lists them: "
+                      "GHSA-4r6h-8v6p-xvw6", self.security_part(self.render()))
 
     def test_the_real_examples_render(self):
         for path in sorted((collect.ROOT / "examples" / "valid").glob("*.json")):
