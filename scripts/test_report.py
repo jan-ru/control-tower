@@ -306,10 +306,12 @@ class Report(unittest.TestCase):
 
     # --- release status (docs/adr/0007-release-status.md) ---
 
-    def store_releases(self, repo="jan-ru/cap-tools", *releases, branch="main", checked_at="2026-11-20T06:30:00Z", missing=()):
+    def store_releases(self, repo="jan-ru/cap-tools", *releases, branch="main", checked_at="2026-11-20T06:30:00Z", missing=(),
+                       last_change="2026-11-18T08:30:00Z"):
         path = self.history / repo / "releases.json"
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({"repo": repo, "branch": branch, "checked_at": checked_at, "releases": list(releases),
+        path.write_text(json.dumps({"repo": repo, "branch": branch, "checked_at": checked_at,
+                                    **({"last_change": last_change} if last_change else {}), "releases": list(releases),
                                     **({"missing_metrics": list(missing)} if missing else {})}),
                         encoding="utf-8")
 
@@ -332,6 +334,17 @@ class Report(unittest.TestCase):
                       "68 <sub>whole repository</sub> |", section)
         self.assertIn("| finance-tools · education | [edu-2026.11.12](https://github.com/jan-ru/cap-tools/releases/tag/edu-2026.11.12) | "
                       "2026-11-12 | 8 days | 12 <sub>in its packages</sub> |", section)
+
+    def test_the_last_change_of_the_default_branch_is_shown_on_every_row_of_a_repository_that_has_one(self):
+        self.store_releases("jan-ru/finance-tools", self.release(), self.release(tag="edu", artifact="education"),
+                            last_change="2026-11-18T08:30:00Z")
+        self.store_releases("jan-ru/cap-tools", last_change="2026-10-02T23:59:00Z")
+        self.store_releases("jan-ru/my-svelte-app", self.release(), last_change=None)  # stored before the date was kept
+        section = self.releases_section(self.render())
+        self.assertIn("| Commits since | Last change |", section)
+        self.assertEqual([r.rsplit("|", 2)[1] for r in section.splitlines() if r.startswith("| finance-tools")], [" 2026-11-18 "] * 2)
+        self.assertTrue(any(r.startswith("| cap-tools | _no release_") and r.endswith("| 2026-10-02 |") for r in section.splitlines()))
+        self.assertTrue(any(r.startswith("| my-svelte-app") and r.endswith("| — |") for r in section.splitlines()))
 
     def test_an_age_of_one_day_is_singular(self):
         self.store_releases("jan-ru/cap-tools", self.release("2026-11-19T12:00:00Z"))
@@ -406,7 +419,7 @@ class Report(unittest.TestCase):
         rows = [r for r in self.releases_section(text).splitlines() if "no metrics.json" in r]
         self.assertEqual(rows, ["| finance-tools | _no metrics.json_: "
                                 "[edu-2026.11.16](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.11.16), "
-                                "[edu-2026.11.15](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.11.15) | | | |"])
+                                "[edu-2026.11.15](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.11.15) | | | | |"])
 
     def test_a_source_with_only_missing_releases_is_not_also_no_release(self):
         self.store_releases("jan-ru/finance-tools", missing=[self.missing("edu-1")])

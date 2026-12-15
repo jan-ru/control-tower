@@ -26,7 +26,8 @@ fetched from, and its package names are unique (ADR-0004). An invalid file is re
 
 After the metrics it reads each source's release status (docs/adr/0007-release-status.md), whatever its kind, and
 stores it as history/<owner>/<name>/releases.json, rewritten every run: the newest release per artifact and the commits
-on the default branch since it. A release's artifact is the one of the stored file whose `ref` is the release's tag,
+on the default branch since it, and the date of the branch's last commit (`last_change`). A release's artifact is the
+one of the stored file whose `ref` is the release's tag,
 never of an unvalidated asset.
 Before the first release that has a stored file, the newest release is the repository's single entry. From it onwards a
 release without a stored file gives no entry, while a stored file that names no artifact still counts for the repository;
@@ -429,6 +430,8 @@ def release_status(source: dict, history: Path, api: Callable[..., bytes], now: 
     """`releases`: the repository's published releases, newest first, when the caller has listed them already."""
     repo = source["repo"]
     branch = json.loads(api(f"repos/{repo}"))["default_branch"]
+    head = json.loads(api(f"repos/{repo}/branches/{urllib.parse.quote(branch, safe='')}"))
+    last_change = instant(head["commit"]["commit"]["committer"]["date"]).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     releases = published_releases(api, repo) if releases is None else releases
     at_tags = stored_at_tags(history, repo)
     newest: dict[str, tuple[dict, list[str] | None]] = {}  # key -> (release, package names)
@@ -472,7 +475,8 @@ def release_status(source: dict, history: Path, api: Callable[..., bytes], now: 
             entry["counted"] = "paths"
             entry["commits_since"] = sum(1 for c in shas if lookups.touches(c, names))
         entries.append(entry)
-    status = {"repo": repo, "branch": branch, "checked_at": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "releases": entries}
+    status = {"repo": repo, "branch": branch, "checked_at": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "last_change": last_change, "releases": entries}
     if without_metrics:
         status["missing_metrics"] = sorted(without_metrics, key=lambda m: instant(m["published_at"]), reverse=True)
     return status

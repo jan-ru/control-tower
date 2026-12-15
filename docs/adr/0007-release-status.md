@@ -52,6 +52,9 @@ The collector stores each source's release status, and the report shows it.
   not change. A repository whose releases cannot be read keeps its previous file, fails the run like a source that
   cannot be fetched, and the other sources go on. The failure carries gh's own message. A status whose
   `checked_at` is over a day old is marked "checked N days ago" on the page, so a frozen file does not look current.
+- **Last change:** `releases.json` also keeps `last_change`, the committer date of the default branch's head
+  (`branches/<branch>`, one call per source), and the Releases table shows its date on each row of the repository
+  (System Control Policy §3, Observable). A file stored before this field existed shows "—" until the next run.
 - **Read-only:** the token already reads releases, branches, compare, contents and commits. Nothing new is granted.
 
 ## Alternatives ruled out
