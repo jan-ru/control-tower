@@ -60,7 +60,7 @@ spec = "docs/specs/report.md"
 adrs = ["docs/adr/0005-openssf-scorecard.md", "docs/adr/0006-markdown-report.md", "docs/adr/0007-release-status.md",
         "docs/adr/0008-current-advisories.md", "docs/adr/0010-delivery-performance.md",
         "docs/adr/0011-secret-scanning.md", "docs/adr/0035-size-is-lines-of-code-without-tests.md"]
-code = ["scripts/report.py", "scripts/test_report.py"]
+code = ["scripts/report.py", "scripts/test_report.py", "scripts/third_party.py", "scripts/test_third_party.py"]
 
 [[feature]]
 id = "self-metrics"

@@ -23,6 +23,10 @@ name: Collect metrics
 # the sources, of the `repos` in dependencies.toml and of this repository. Newly needed: Contents: read and Metadata:
 # read on jan-ru/.github, jan-ru/businessglossary and jan-ru/control-tower.
 #
+# The third-party dependencies (docs/adr/0037-direct-dependencies-from-the-sboms-graph.md) are read from the same
+# sbom.cdx.json the advisories download, stored as <owner>/<repo>/components.json and rendered as DEPENDENCIES.md by
+# scripts/third_party.py. Newly needed: none.
+#
 # The index (docs/adr/0017-cross-repo-index.md) reads the same repositories as the dependency graph, each as one tarball
 # of its default branch's head, with the same token. It also counts each repository's lines of code without tests
 # (docs/adr/0035-size-is-lines-of-code-without-tests.md). Newly needed: none.
@@ -77,6 +81,7 @@ jobs:
           if [ -f history/index.json ]; then cp history/index.json "$RUNNER_TEMP/previous-index.json"; fi
           python3 scripts/index.py history || status=$?
           python3 scripts/report.py history
+          python3 scripts/third_party.py history
           cat history/REPORT.md >> "$GITHUB_STEP_SUMMARY"
           cd history
           git add -A
