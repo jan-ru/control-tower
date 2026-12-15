@@ -98,15 +98,19 @@ history/
   <owner>/<name>/releases.json                 rewritten every run
   <owner>/<name>/deliveries.json               rewritten every run
   <owner>/<name>/advisories.json               rewritten every run; absent without any SBOM
+  <owner>/<name>/components.json               rewritten every run; absent without any SBOM
   dependencies.json                            dependencies.py
   REPORT.md                                    report.py
+  DEPENDENCIES.md                              third_party.py
 ```
 
 ## The daily run (`collect.yml`)
 
 06:30 UTC and by hand; one run at a time (`concurrency: collect`), 20-minute timeout. It checks out `history` as a
-worktree (creating it orphaned the first time), then runs `collect.py`, `dependencies.py`, `index.py` and `report.py` in
-that order, keeping the first failing exit status so the report is written either way. It appends `REPORT.md` to the
+worktree (creating it orphaned the first time), then runs `collect.py`, `dependencies.py`, `index.py`, `report.py` and
+`third_party.py` in that order, keeping the first failing exit status so the report is written either way; a failure of
+`third_party.py` (`|| status=$?`) fails the run after the commit and push of what was collected, not before
+([third-party dependencies](third-party-dependencies.md)). `untested`: `collect.yml` is not run by the tests. It appends `REPORT.md` to the
 step summary, commits as `github-actions[bot]` (`collect: N new measurement(s)` or `report: refreshed`) and pushes. A
 missing `METRICS_READ_TOKEN` fails at once. It keeps the index from before `index.py` and, as its last step, reports
 what got worse ([what got worse](what-got-worse.md), ADR-0028), with `issues: write`.
@@ -122,9 +126,11 @@ Last run recorded (2026-12-08 08:03 UTC): 19.4 s in all; finance-tools' status s
 | A source cannot be fetched | listed under "Could not fetch"; the others are stored; exit 1 |
 | A file is not JSON, fails the schema, names another repo or repeats a package name | listed under "Invalid", not stored; exit 1 |
 | The schema check itself fails | every file of the run counts as invalid |
-| Releases cannot be listed | that source's `releases.json`, `deliveries.json` and `advisories.json` keep their old contents; exit 1 |
+| Releases cannot be listed | that source's `releases.json`, `deliveries.json` and `advisories.json` keep their old contents, and so does that `components.json`; exit 1 |
 | A compare fails | that `deliveries.json` stays; exit 1 |
-| GitHub or OSV fails for advisories | that `advisories.json` stays; exit 1 |
+| GitHub or OSV fails for advisories | that `advisories.json` and `components.json` stay; exit 1 |
+| The tree of a release fails | an error `<repo>: components of <tag>: ...`; that release has no entry in `components.json`; exit 1 |
+| The previous `components.json` cannot be read, or has a mistyped totals row | an error; its totals start again; exit 1 |
 | One SBOM is unreadable | an `error` entry for that release only; exit 1 |
 
 ## Behaviour

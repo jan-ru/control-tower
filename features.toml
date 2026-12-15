@@ -47,6 +47,14 @@ adrs = ["docs/adr/0008-current-advisories.md", "docs/adr/0013-recorded-not-affec
 code = ["scripts/collect.py", "scripts/test_collect.py"]
 
 [[feature]]
+id = "third-party-dependencies"
+name = "DEPENDENCIES.md: direct dependencies, their footprint and version drift"
+spec = "docs/specs/third-party-dependencies.md"
+adrs = ["docs/adr/0037-direct-dependencies-from-the-sboms-graph.md"]
+code = ["scripts/components.py", "scripts/test_components.py", "scripts/third_party.py", "scripts/test_third_party.py",
+        "scripts/collect.py", "scripts/test_collect.py", "scripts/report.py", ".github/workflows/collect.yml"]
+
+[[feature]]
 id = "dependency-graph"
 name = "How the repositories depend on each other"
 spec = "docs/specs/dependency-graph.md"

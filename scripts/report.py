@@ -820,6 +820,13 @@ def dependencies_section(history: Path) -> list[str]:
     return [*out, ""]
 
 
+def third_party_line(history: Path) -> list[str]:
+    """A link to DEPENDENCIES.md when the collector stored any components.json (docs/adr/0037-direct-dependencies-from-the-sboms-graph.md)."""
+    if not any(history.glob("*/*/components.json")):
+        return []
+    return ["Third-party dependencies, their footprint and version drift: [DEPENDENCIES.md](DEPENDENCIES.md).", ""]
+
+
 def render(history: Path, sources: list[dict], now: datetime, overdue_days: int = OVERDUE_DAYS, grace_days: int = GRACE_DAYS,
            window_days: int = WINDOW_DAYS, fix_days: int = FIX_DAYS) -> str:
     latest = json.loads((history / "latest.json").read_text(encoding="utf-8")) if (history / "latest.json").exists() else []
@@ -877,7 +884,7 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
             "Size: non-blank lines of code without tests, counted on the default branch at the commit shown, not at the "
             "release like the other columns (docs/adr/0035-size-is-lines-of-code-without-tests.md)." + "".join(f" {n}" for n in note) + "</sub>", "", f"<sub>{total_note}</sub>", ""]
 
-    out += dependencies_section(history)
+    out += dependencies_section(history) + third_party_line(history)
 
     out += releases_section(releases, now)
     out += performance_section(read_deliveries(history, listed), docs, now, window_days, fix_days)
