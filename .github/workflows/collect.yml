@@ -81,7 +81,7 @@ jobs:
           if [ -f history/index.json ]; then cp history/index.json "$RUNNER_TEMP/previous-index.json"; fi
           python3 scripts/index.py history || status=$?
           python3 scripts/report.py history
-          python3 scripts/third_party.py history
+          python3 scripts/third_party.py history || status=$?
           cat history/REPORT.md >> "$GITHUB_STEP_SUMMARY"
           cd history
           git add -A
