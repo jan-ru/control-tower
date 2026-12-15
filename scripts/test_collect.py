@@ -56,8 +56,8 @@ class FakeGh:
     """
 
     def __init__(self, repo=None, branch="main", releases=(), unreleased=None, files=None, paths=(), page_size=100, max_listed=None,
-                 between=None):
-        self.repo, self.branch, self.releases = repo, branch, list(releases)
+                 between=None, last_change="2026-11-18T09:30:00+01:00"):
+        self.repo, self.branch, self.releases, self.last_change = repo, branch, list(releases), last_change
         self.between = between or {}  # (base tag, head tag) -> the (SHA, committer date) of the commits in head only
         self.unreleased = unreleased or {}  # tag -> the SHAs of the commits after it, oldest first
         self.files = files or {}  # SHA -> the file names it touches
@@ -71,6 +71,8 @@ class FakeGh:
         base = f"repos/{self.repo or '/'.join(endpoint.split('/')[1:3])}"  # no repo given: any repository
         if endpoint == base:
             return json.dumps({"default_branch": self.branch}).encode()
+        if endpoint == f"{base}/branches/{urllib.parse.quote(self.branch, safe='')}":
+            return json.dumps({"commit": {"commit": {"committer": {"date": self.last_change}}}}).encode()
         if endpoint.startswith(f"{base}/releases?"):
             params = urllib.parse.parse_qs(endpoint.split("?")[1])
             size, page = min(int(params["per_page"][0]), self.page_size), int(params["page"][0])
@@ -531,7 +533,8 @@ class Releases(unittest.TestCase):
 
     def test_no_release_is_an_empty_list_with_the_branch_and_the_time_checked(self):
         self.collect(FakeGh(branch="trunk"))
-        self.assertEqual(self.status(), {"repo": "jan-ru/cap-tools", "branch": "trunk", "checked_at": "2026-11-20T12:00:00Z", "releases": []})
+        self.assertEqual(self.status(), {"repo": "jan-ru/cap-tools", "branch": "trunk", "checked_at": "2026-11-20T12:00:00Z",
+                                         "last_change": "2026-11-18T08:30:00Z", "releases": []})
 
     def test_a_source_whose_releases_cannot_be_read_keeps_its_old_file_and_the_others_are_written(self):
         class Gone(FakeGh):
