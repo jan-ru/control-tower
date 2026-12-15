@@ -190,8 +190,8 @@ the real `pnpm sbom` and `uv export` output.
 
 ## Out of scope
 
-- Direct dependencies per workspace package (cap-tools and finance-tools): a follow-up issue.
-- finance-tools' SBOM keeping its graph (`release_sbom.py` drops `bom-ref` and `dependencies`): a follow-up issue. Until
+- Direct dependencies per workspace package (cap-tools and finance-tools): #143.
+- finance-tools' SBOM keeping its graph (`release_sbom.py` drops `bom-ref` and `dependencies`): jan-ru/finance-tools#2163. Until
   its next release carries one, it is shown by its total.
 - Generating SBOMs, or reading lock files here.
 - Flagging drift or size, or any ranking beyond sorting by footprint.
