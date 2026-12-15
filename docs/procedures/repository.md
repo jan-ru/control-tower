@@ -40,7 +40,7 @@ joining repository where its own changes are needed. The repository joins when t
 
 1. Open an issue in control-tower that says why.
 2. Remove the repository from `sources.toml` in a pull request that links the issue. Its collected history stays on
-   the `history` branch until its year has passed.
+   the `history` branch, for at least a year.
 3. Remove its rows from the [list of infrastructure not yet in code](../policies/infrastructure-not-in-code.md).
    Whether `github-config` keeps managing its settings is the owner's choice: managing a repository's settings does not
    put it in the system.

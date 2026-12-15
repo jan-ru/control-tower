@@ -44,8 +44,8 @@ functions) are company controls; they live in a-bos and are outside this policy.
   of `untested` statements only goes down.
 - **Observable.**
   - Each repository publishes its state in the shared metrics format.
-  - control-tower collects it at least once a week and commits the result to its `history` branch, which keeps one
-    year. The owner reviews it every week.
+  - control-tower collects it at least once a week and commits the result to its `history` branch, which keeps at
+    least one year. The owner reviews it every week.
   - The weekly view shows, per repository:
     - completeness, evidence, quality and security;
     - delivery;

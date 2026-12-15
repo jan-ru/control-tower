@@ -91,7 +91,7 @@ When in doubt, use the higher class.
 | Client data | The end of the engagement, plus three months |
 | The owner's own companies' data, the demo company's included | Ten years after the end of the financial year it belongs to |
 | Application logs | The hosting provider's default retention |
-| The weekly view | One year |
+| The weekly view | At least one year |
 
 At the end of its period the information is deleted. Its backups are deleted within 30 days after that
 ([Service Continuity Policy](service-continuity.md), §5).
