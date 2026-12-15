@@ -2,8 +2,9 @@
 """The third-party components of a release, read from its CycloneDX SBOM (docs/adr/0037-direct-dependencies-from-the-sboms-graph.md).
 
 Pure functions, no I/O. scripts/collect.py calls `tree` on each latest release's sbom.cdx.json, the bytes it already
-downloads for the advisories (ADR-0008); what `tree` returns is what collect.py stores as history/<owner>/<repo>/components.json,
-and scripts/third_party.py renders DEPENDENCIES.md from that file.
+downloads for the advisories (ADR-0008), and `document` to build history/<owner>/<repo>/components.json from those trees
+(one entry per release, plus the totals of every release ever read, carried over from the previous file);
+scripts/third_party.py renders DEPENDENCIES.md from that file.
 
 The root is `metadata.component`; its `dependsOn` in `dependencies` lists the direct dependencies. A direct dependency's
 footprint is the number of components reachable from it, itself included, that no other direct dependency reaches:
@@ -14,6 +15,7 @@ from __future__ import annotations
 
 import json
 import urllib.parse
+from datetime import datetime, timezone
 
 DEV_PROPERTY = "cdx:npm:package:development"
 
@@ -108,3 +110,18 @@ def tree(content: bytes) -> dict:
     rows.sort(key=lambda r: (-r["footprint"], r["name"].lower()))
     return {"graph": True, "totals": {"direct": len(direct), "transitive": len(found) - len(direct), "all": len(found)},
             "direct": rows, "components": purls}
+
+
+def document(repo: str, entries: list[dict], previous: dict | None, published: dict[str, str], now: datetime) -> dict:
+    """components.json: this run's entries, and one totals row per (artifact, tag) ever read, newest first.
+
+    `previous` is the file the last run wrote (None when there is none); `published` maps a tag to its published_at.
+    """
+    rows = {(t.get("artifact"), t["tag"]): t for t in (previous or {}).get("totals", [])}
+    for e in entries:
+        head = {"artifact": e["artifact"]} if "artifact" in e else {}
+        rows[(e.get("artifact"), e["tag"])] = {**head, "tag": e["tag"], "published_at": published.get(e["tag"], ""),
+                                               **e["totals"]}
+    return {"repo": repo, "checked_at": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "releases": entries,
+            "totals": sorted(rows.values(), key=lambda t: t["published_at"], reverse=True)}

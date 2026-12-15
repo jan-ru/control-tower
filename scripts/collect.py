@@ -54,6 +54,8 @@ the version, is not counted but listed in `outside_stated_range` (docs/adr/0014-
 an advisory without a v3 vector is `unscored`. Releases with a stored file but no SBOM, from the first release that
 carried one, are listed in `missing_sbom`. A source none of whose releases carries an SBOM gets no file (an old one is
 removed). When GitHub or OSV fails for a source its old file stays; an unreadable SBOM is an error for that release only.
+From the same downloads it stores history/<owner>/<name>/components.json: each latest release's direct dependencies,
+their footprint and its components, and one totals row per tag ever read (docs/adr/0037-direct-dependencies-from-the-sboms-graph.md).
 The SBOM's VEX (docs/adr/0013-recorded-not-affected-analyses.md): a `not_affected` entry with a justification from
 CycloneDX's list and a detail is stored as `analysis` beside each advisory it names (by id or alias) on the components its
 `affects` names (by bom-ref). Such an advisory leaves the severity counts for `not_affected`; an analysis that applies to
@@ -65,6 +67,7 @@ everything else, so one broken repository does not hold back the others.
 
 from __future__ import annotations
 
+import components
 import http.client
 import io
 import json
@@ -868,8 +871,9 @@ def sbom_asset(release: dict) -> dict | None:
 def advisories_status(
     source: dict, history: Path, status: dict, releases: list[dict], api: Callable[..., bytes], osv: Callable[..., dict],
     vulns: dict[str, dict], now: datetime,
-) -> tuple[dict | None, list[str]]:
-    """(advisories.json for the source, or None when none of its releases carries an SBOM; the SBOMs it could not read).
+) -> tuple[dict | None, list[str], dict[str, dict]]:
+    """(advisories.json for the source, or None when none of its releases carries an SBOM; the SBOMs it could not read;
+    the tree of each SBOM read, by tag (docs/adr/0037-direct-dependencies-from-the-sboms-graph.md)).
 
     The latest release per artifact is the one in `status` (releases.json), so the SBOM comes from the release whose
     metrics.json names the artifact. `vulns` caches each advisory fetched in this run, across sources. An error from
@@ -879,7 +883,7 @@ def advisories_status(
     at_tags = stored_at_tags(history, repo)
     stamped = [instant(r["published_at"]) for r in releases if at_tags.get(r["tag_name"]) and sbom_asset(r)]
     if not stamped:
-        return None, []
+        return None, [], {}
     split_at = min(stamped)
     without_sbom = [
         {"tag": r["tag_name"], "published_at": r["published_at"], "url": r["html_url"]}
@@ -887,6 +891,8 @@ def advisories_status(
         if at_tags.get(r["tag_name"]) and not sbom_asset(r) and instant(r["published_at"]) >= split_at
     ]
     by_tag = {r["tag_name"]: r for r in releases}
+    trees: dict[str, dict] = {}
+    unreadable: list[str] = []
     read: dict[str, tuple[int, list[str], int, list[dict]] | str] = {}  # tag -> what its SBOM holds, or why it could not be read
     for entry in status["releases"]:
         asset = sbom_asset(by_tag.get(entry["tag"], {}))
@@ -896,11 +902,16 @@ def advisories_status(
                 read[entry["tag"]] = (*sbom_purls(content), sbom_analyses(content))
             except ValueError as error:
                 read[entry["tag"]] = str(error)
+            else:
+                try:
+                    trees[entry["tag"]] = components.tree(content)
+                except Exception as error:  # noqa: BLE001 - the advisories of this release stand
+                    unreadable.append(f"{repo}: components of {entry['tag']}: {error}")
     purls = sorted({p for r in read.values() if not isinstance(r, str) for p in r[1]})
     ids = affecting(purls, osv)
     for vuln_id in sorted({i for found in ids.values() for i in found} - vulns.keys()):
         vulns[vuln_id] = osv(f"/v1/vulns/{urllib.parse.quote(vuln_id, safe='')}")
-    entries, unreadable = [], []
+    entries = []
     for entry in status["releases"]:
         if entry["tag"] not in read:
             continue
@@ -910,18 +921,18 @@ def advisories_status(
             entries.append({**head, "error": f"{SBOM_ASSET} could not be read: {held}"})
             unreadable.append(f"{repo}: {SBOM_ASSET} of {entry['tag']}: {held}")
             continue
-        components, release_purls, not_checked, analyses = held
+        n_components, release_purls, not_checked, analyses = held
         found, excluded = release_advisories(release_purls, ids, vulns)
         ignored = apply_analyses(found, analyses)
         counts = {s: sum(1 for a in found if a["severity"] == s and "analysis" not in a) for s in SEVERITIES}
         counts["not_affected"] = sum(1 for a in found if "analysis" in a)
-        entries.append({**head, "components": components, "not_checked": not_checked, "counts": counts,
+        entries.append({**head, "components": n_components, "not_checked": not_checked, "counts": counts,
                         "ignored_analyses": ignored, "advisories": found,
                         **({"outside_stated_range": excluded} if excluded else {})})
     doc = {"repo": repo, "checked_at": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "source": "osv", "releases": entries}
     if without_sbom:
         doc["missing_sbom"] = sorted(without_sbom, key=lambda m: instant(m["published_at"]), reverse=True)
-    return doc, unreadable
+    return doc, unreadable, trees
 
 
 IO_WORKERS = 16  # leaf calls only (downloads, advisories), so a task never waits on another in the same pool
@@ -951,7 +962,7 @@ class PrefetchingOsv:
 
 
 def check_source(source: dict, history: Path, api, osv, vulns: dict, now: datetime, listings: Listings) -> Report:
-    """Write one source's releases.json, deliveries.json and advisories.json."""
+    """Write one source's releases.json, deliveries.json, advisories.json and components.json."""
     report = Report()
     repo = source["repo"]
     try:
@@ -972,17 +983,25 @@ def check_source(source: dict, history: Path, api, osv, vulns: dict, now: dateti
         (history / repo / "deliveries.json").write_text(json.dumps(delivered, indent=2) + "\n", encoding="utf-8")
         report.deliveries[repo] = delivered
     try:
-        doc, unreadable = advisories_status(source, history, status, releases, api, osv, vulns, now)
+        doc, unreadable, trees = advisories_status(source, history, status, releases, api, osv, vulns, now)
     except Exception as error:  # noqa: BLE001
         report.errors.append(f"{repo}: could not check advisories: {error}")
         return report
     report.errors += unreadable
     path = history / repo / "advisories.json"
+    tree_path = history / repo / "components.json"
     if doc is None:
         path.unlink(missing_ok=True)  # no release of it carries an SBOM (any more): the page shows metrics.json's count
+        tree_path.unlink(missing_ok=True)
     else:
         path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
         report.advisories[repo] = doc
+        entries = [{**({"artifact": e["artifact"]} if "artifact" in e else {}), "tag": e["tag"], **trees[e["tag"]]}
+                   for e in status["releases"] if e["tag"] in trees]
+        previous = json.loads(tree_path.read_text(encoding="utf-8")) if tree_path.exists() else None
+        published = {r["tag_name"]: r["published_at"] for r in releases}
+        tree_path.write_text(json.dumps(components.document(repo, entries, previous, published, now), indent=2) + "\n",
+                             encoding="utf-8")
     return report
 
 

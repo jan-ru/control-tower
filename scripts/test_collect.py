@@ -654,6 +654,13 @@ def with_sbom(tag, asset_id, published_at="2026-11-15T10:00:00Z") -> dict:
     return release(tag, published_at, assets=[{"id": 1, "name": "metrics.json"}, {"id": asset_id, "name": "sbom.cdx.json"}])
 
 
+def graph_sbom(*purls) -> bytes:
+    """A CycloneDX SBOM whose root depends directly on every purl, each its own bom-ref."""
+    comps = [{"type": "library", "name": p, "version": p.rsplit("@", 1)[1], "purl": p, "bom-ref": p} for p in purls]
+    return json.dumps({"bomFormat": "CycloneDX", "specVersion": "1.5", "metadata": {"component": {"bom-ref": "root"}},
+                       "components": comps, "dependencies": [{"ref": "root", "dependsOn": list(purls)}]}).encode()
+
+
 class Cvss(unittest.TestCase):
     def test_base_scores_match_the_specification(self):
         for vector, score in [
@@ -802,6 +809,49 @@ class Advisories(unittest.TestCase):
         found = [e for e in self.stored()["releases"] if e.get("artifact") == artifact]
         self.assertEqual(len(found), 1, found)
         return found[0]
+
+    def components(self, repo="jan-ru/cap-tools") -> dict:
+        return json.loads((self.history / repo / "components.json").read_text(encoding="utf-8"))
+
+    def test_components_json_is_written_from_the_same_download(self):
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: graph_sbom("pkg:pypi/a@1.0", "pkg:pypi/b@2.0")})
+        self.collect(api, FakeOsv(), self.at_tag("v1", artifact="finance"))
+        stored = self.components()
+        self.assertEqual((stored["repo"], stored["checked_at"]), ("jan-ru/cap-tools", "2026-11-20T12:00:00Z"))
+        [entry] = stored["releases"]
+        self.assertEqual((entry["artifact"], entry["tag"], entry["graph"]), ("finance", "v1", True))
+        self.assertEqual(entry["totals"], {"direct": 2, "transitive": 0, "all": 2})
+        self.assertEqual(stored["totals"], [{"artifact": "finance", "tag": "v1", "published_at": "2026-11-15T10:00:00Z",
+                                             "direct": 2, "transitive": 0, "all": 2}])
+        self.assertEqual(len([c for c in api.calls if "/releases/assets/" in c]), 1)
+
+    def test_components_totals_are_carried_to_the_next_release(self):
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: graph_sbom("pkg:pypi/a@1.0")})
+        self.collect(api, FakeOsv(), self.at_tag("v1"))
+        api = GhWithSboms(releases=[with_sbom("v2", 8, "2026-11-18T00:00:00Z"), with_sbom("v1", 7)],
+                          sboms={7: graph_sbom("pkg:pypi/a@1.0"), 8: graph_sbom("pkg:pypi/a@1.0", "pkg:pypi/b@1.0")})
+        self.collect(api, FakeOsv(), self.at_tag("v2", commit=sha(902)), self.at_tag("v1"))
+        self.assertEqual([(t["tag"], t["all"]) for t in self.components()["totals"]], [("v2", 2), ("v1", 1)])
+
+    def test_without_any_sbom_no_components_file_and_an_old_one_goes(self):
+        (self.history / "jan-ru/cap-tools").mkdir(parents=True)
+        (self.history / "jan-ru/cap-tools/components.json").write_text("{}", encoding="utf-8")
+        self.collect(GhWithSboms(releases=[release("v1")]), FakeOsv(), self.at_tag("v1"))
+        self.assertFalse((self.history / "jan-ru/cap-tools/components.json").exists())
+
+    def test_an_unreadable_sbom_has_no_components_entry(self):
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: b"{broken"})
+        self.collect(api, FakeOsv(), self.at_tag("v1"), expect_errors=True)
+        self.assertEqual(self.components()["releases"], [])
+
+    def test_a_components_failure_is_an_error_and_the_advisories_stand(self):
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: graph_sbom("pkg:pypi/a@1.0")})
+        with mock.patch.object(collect.components, "tree", side_effect=TypeError("boom")):
+            report = self.collect(api, FakeOsv(), self.at_tag("v1"), expect_errors=True)
+        self.assertIn("counts", self.entry())
+        self.assertEqual(self.components()["releases"], [])
+        self.assertEqual(len(report.errors), 1)
+        self.assertTrue(report.errors[0].startswith("jan-ru/cap-tools: components of v1:"), report.errors)
 
     def test_the_latest_release_is_looked_up_and_stored_as_adr_0008_shows(self):
         api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom("pkg:pypi/a@1.0", "pkg:pypi/b@2.0")})

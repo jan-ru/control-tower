@@ -2,6 +2,7 @@
 
 import json
 import unittest
+from datetime import datetime, timezone
 
 import components
 
@@ -105,6 +106,33 @@ class Tree(unittest.TestCase):
     def test_split_purl_decodes_the_name_and_cuts_qualifiers(self):
         self.assertEqual(components.split_purl("pkg:npm/%40a/b@1.0?x=1#p"), ("npm", "@a/b", "1.0"))
         self.assertEqual(components.split_purl("pkg:pypi/pydantic-core@2.41.5"), ("pypi", "pydantic-core", "2.41.5"))
+
+
+NOW = datetime(2026, 12, 15, 6, 30, tzinfo=timezone.utc)
+
+
+class Document(unittest.TestCase):
+    def test_totals_are_carried_over_and_extended_newest_first(self):
+        old = {"repo": "r", "totals": [{"artifact": "finance", "tag": "v1", "published_at": "2026-12-01T00:00:00Z", "all": 4},
+                                       {"artifact": "finance", "tag": "v2", "published_at": "2026-12-05T00:00:00Z",
+                                        "direct": 1, "transitive": 3, "all": 4}]}
+        entry = {"artifact": "finance", "tag": "v3", **components.tree(bom({"app": [A]}, [comp(A)]))}
+        got = components.document("r", [entry], old, {"v3": "2026-12-10T00:00:00Z"}, NOW)
+        self.assertEqual((got["repo"], got["checked_at"]), ("r", "2026-12-15T06:30:00Z"))
+        self.assertEqual(got["releases"], [entry])
+        self.assertEqual([(t["tag"], t.get("direct")) for t in got["totals"]], [("v3", 1), ("v2", 1), ("v1", None)])
+
+    def test_the_same_tag_is_one_row_rewritten(self):
+        old = {"totals": [{"tag": "v1", "published_at": "2026-12-01T00:00:00Z", "all": 9}]}
+        entry = {"tag": "v1", **components.tree(bom(None, [comp(A)]))}
+        got = components.document("r", [entry], old, {"v1": "2026-12-01T00:00:00Z"}, NOW)
+        self.assertEqual(got["totals"], [{"tag": "v1", "published_at": "2026-12-01T00:00:00Z", "all": 1}])
+
+    def test_artifacts_keep_their_own_rows(self):
+        e1 = {"artifact": "finance", "tag": "f1", **components.tree(bom(None, [comp(A)]))}
+        e2 = {"artifact": "education", "tag": "e1", **components.tree(bom(None, [comp(A), comp(B)]))}
+        got = components.document("r", [e1, e2], None, {"f1": "2026-12-02T00:00:00Z", "e1": "2026-12-01T00:00:00Z"}, NOW)
+        self.assertEqual([(t["artifact"], t["all"]) for t in got["totals"]], [("finance", 1), ("education", 2)])
 
 
 if __name__ == "__main__":
