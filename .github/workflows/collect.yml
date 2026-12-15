@@ -80,9 +80,9 @@ jobs:
           python3 scripts/dependencies.py history || status=$?
           if [ -f history/index.json ]; then cp history/index.json "$RUNNER_TEMP/previous-index.json"; fi
           python3 scripts/index.py history || status=$?
-          python3 scripts/report.py history
+          python3 scripts/report.py history || status=$?
           python3 scripts/third_party.py history || status=$?
-          cat history/REPORT.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -f history/REPORT.md ]; then cat history/REPORT.md >> "$GITHUB_STEP_SUMMARY"; fi
           cd history
           git add -A
           if git diff --cached --quiet; then
