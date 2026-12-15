@@ -25,6 +25,9 @@ Scorecard version change between a repository's last two results is noted.
 "Overview" has a Size column: each repository's non-blank lines of code without tests, from the index.json that
 scripts/index.py stored (docs/adr/0035-size-is-lines-of-code-without-tests.md), on its default branch; for an artifact
 of a repository with several, the lines of the modules in the paths its metrics.json lists. It is never flagged.
+A Total row ends the Overview (#138): coverage weighted by Size, tests and Size summed, and the mean Scorecard, each
+repository counted once (of several artifacts, the one whose packages include every other's) and each column over the
+repositories that measure it, with the rest named, never counted as 0.
 
 "Performance" shows each artifact's delivery figures, computed here from the deliveries.json the collector stored
 (docs/adr/0010-delivery-performance.md): its releases in the last `dora_window_days` (sources.toml, 90), the median lead
@@ -131,18 +134,123 @@ def size_text(index: dict | None, repo: str, packages: Sequence[str] | None) -> 
     if packages is None:
         return f"{num(loc)} lines {where}"
     modules = entry.get("modules", [])
-
-    def inside(path: str, p: str) -> bool:
-        return p == "." or path == p or path.startswith(p + "/")
-
     held = [p for p in packages if any(inside(m["path"], p) for m in modules)]
     missing = [p for p in packages if p not in held]
     named = f" <sub>no path for: {cell(', '.join(missing))}</sub>" if missing else ""
     if not held:
         return f"{num(loc)} lines {where} <sub>whole repository</sub>{named}"
-    lines = sum(m.get("lines", 0) for m in modules if any(inside(m["path"], p) for p in held))
-    return f"{num(lines)} lines {where} <sub>in its packages</sub>{named}"
+    return f"{num(lines_in(modules, held))} lines {where} <sub>in its packages</sub>{named}"
 
+
+def inside(path: str, p: str) -> bool:
+    return p == "." or path == p or path.startswith(p + "/")
+
+
+def lines_in(modules: list[dict], paths: Sequence[str]) -> int:
+    """The lines of the modules that lie in any of the paths, each module once."""
+    return sum(m.get("lines", 0) for m in modules if any(inside(m["path"], p) for p in paths))
+
+
+def once_per_repository(docs: list[dict]) -> tuple[dict[str, dict | None], list[str]]:
+    """repo -> the one measurement that stands for it in the Total row, or None when none can (#138), and notes.
+
+    A repository with one measurement is that measurement. Of several artifacts, the one whose package names include
+    every other's stands for all of them, since its tests and coverage already count theirs; when none does, the
+    repository has no stand-in, so nothing is summed twice."""
+    by_repo: dict[str, list[dict]] = {}
+    for d in docs:
+        by_repo.setdefault(d["repo"], []).append(d)
+    chosen: dict[str, dict | None] = {}
+    notes = []
+    for repo, group in by_repo.items():
+        if len(group) == 1:
+            chosen[repo] = group[0]
+            continue
+        names = [{p["name"] for p in d.get("packages", [])} for d in group]
+        wide = [d for d, n in zip(group, names) if n and all(other <= n for other in names)]
+        name = repo.split("/")[1]
+        if wide:
+            chosen[repo] = wide[0]
+            notes.append(f"{name}: its {cell(wide[0]['artifact'])} artifact, whose packages include the others'")
+        else:
+            chosen[repo] = None
+            notes.append(f"{name}: no artifact's packages include the others', so its tests and coverage are left out")
+    return chosen, notes
+
+
+def total_lines(docs: list[dict], listed: list[str], index: dict | None) -> tuple[str, str]:
+    """The Overview's Total row and its note (#138): each repository counted once, and a repository that does not
+    measure a column left out of that column's total and named, never counted as 0."""
+    repos = list(dict.fromkeys([*listed, *(d["repo"] for d in docs)]))
+    chosen, notes = once_per_repository(docs)
+
+    def short(repo: str) -> str:
+        return repo.split("/")[1]
+
+    def over(n: int) -> str:
+        return f"over {n} of {len(repos)}"
+
+    def loc(repo: str) -> int | None:
+        return ((index or {}).get("repos", {}).get(repo) or {}).get("metrics", {}).get("loc")
+
+    def weight(repo: str) -> int | None:
+        """The lines a repository's coverage was measured over: for an artifact standing in for several, the lines of
+        the modules in its paths, as its Size cell shows; otherwise the whole repository's."""
+        d = chosen.get(repo)
+        entry = (index or {}).get("repos", {}).get(repo) or {}
+        if d is not None and "artifact" in d and d.get("packages"):
+            within = lines_in(entry.get("modules", []), [p["name"] for p in d["packages"]])
+            if within:
+                return within
+        return loc(repo)
+
+    def newest_scorecard(repo: str) -> float | None:
+        found = [d for d in docs if d["repo"] == repo and "scorecard" in d.get("security", {})]
+        return max(found, key=lambda d: instant(d["measured_at"]))["security"]["scorecard"]["score"] if found else None
+
+    tests, covered, sizes, scores = [], [], [], []
+    left: dict[str, list[str]] = {"Coverage leaves out": [], "Tests leave out": [], "Size leaves out": [],
+                                  "Scorecard leaves out": []}
+    for r in repos:
+        q = (chosen.get(r) or {}).get("quality", {})
+        lines, score, weighed = loc(r), newest_scorecard(r), weight(r)
+        if "coverage_pct" in q and weighed:
+            covered.append((q["coverage_pct"], weighed))
+        else:
+            left["Coverage leaves out"].append(short(r))
+        if "tests" in q:
+            tests.append(q["tests"])
+        else:
+            left["Tests leave out"].append(short(r))
+        if lines is not None:
+            sizes.append(lines)
+        else:
+            left["Size leaves out"].append(short(r))
+        if score is not None:
+            scores.append(score)
+        else:
+            left["Scorecard leaves out"].append(short(r))
+
+    coverage = NM
+    if covered:
+        pct = sum(c * n for c, n in covered) / sum(n for _, n in covered)
+        coverage = f"{pct:.1f} % <sub>size-weighted, {over(len(covered))}</sub>"
+    tested = NM
+    if tests:
+        summed = {k: sum(t.get(k, 0) for t in tests) for k in ("passed", "failed", "skipped")}
+        tested = f"{tests_text({'tests': summed})} <sub>{over(len(tests))}</sub>"
+    size = f"{num(sum(sizes))} lines <sub>{over(len(sizes))}</sub>" if sizes else NM
+    scorecard = f"{statistics.fmean(scores):.1f} <sub>mean, not a ranking, {over(len(scores))}</sub>" if scores else NM
+    row = f"| **Total** | | | {coverage} | {tested} | {size} | | {scorecard} | |"
+
+    note = ("Total: each repository counted once. Coverage is each repository's coverage weighted by its Size (for an "
+            "artifact standing in for its repository, the lines in its packages), not covered lines over all lines, which metrics.json does not carry yet (an average of percentages "
+            "is not coverage, docs/adr/0004-artifact-and-packages.md). Tests and Size are sums. Scorecard is a mean, "
+            "not a ranking: each repository's score is computed over a different set of checks. A repository that "
+            "does not measure a column is left out of that total, never counted as 0.")
+    note += "".join(f" {n}." for n in notes)
+    note += "".join(f" {k} {', '.join(v)}." for k, v in left.items() if v)
+    return row, note
 
 def count_text(quality: dict, key: str) -> str:
     return NM if key not in quality else num(quality[key])
@@ -720,6 +828,8 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
                    f"{coverage_text(q)} | {tests_text(q)} | {size} | {advisories} | {scorecard_short(s)} | {lighthouse_short(p)} |")
     for repo in silent:
         out.append(f"| {repo.split('/')[1]} | _nothing published yet_ | | | | {size_text(index, repo, None)} | | | |")
+    total, total_note = total_lines(docs, listed, index)
+    out.append(total)
     tag_time = any((d["repo"], d.get("artifact")) not in current and "vulnerabilities" in d.get("security", {}) for d in docs)
     note = []
     if current:
@@ -731,7 +841,7 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
             "Scorecard: OpenSSF Scorecard's overall score, 0 to 10, compared check by check below. "
             "Lighthouse: performance score of the measured page, 0 to 1. "
             "Size: non-blank lines of code without tests, counted on the default branch at the commit shown, not at the "
-            "release like the other columns (docs/adr/0035-size-is-lines-of-code-without-tests.md)." + "".join(f" {n}" for n in note) + "</sub>", ""]
+            "release like the other columns (docs/adr/0035-size-is-lines-of-code-without-tests.md)." + "".join(f" {n}" for n in note) + "</sub>", "", f"<sub>{total_note}</sub>", ""]
 
     out += dependencies_section(history)
 

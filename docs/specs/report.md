@@ -61,6 +61,8 @@ root, and writes `HISTORY/REPORT.md`. Settings from `sources.toml`:
    non-blank lines of code without tests from `index.json`, on the default branch at the commit shown (not at the
    release), with the branch and short commit beside it; for an artifact of a repository with several, the lines of the
    modules in the paths its `metrics.json` lists. The note under the table explains this. Size is shown, never flagged or ranked.
+   A **Total** row ends the table (#138): coverage, tests, size and Scorecard, each repository counted once, each
+   column over the repositories that measure it, with a note that explains each total and names what was left out.
 4. **Dependencies**, only when `dependencies.json` exists ([dependency graph](dependency-graph.md)).
 5. **Releases** (ADR-0007): per entry the tag, date, age and commits since with their basis (`in its packages` or
    `whole repository`, plus the package names with no path); one row per source with `missing_metrics`; `_no
@@ -128,6 +130,29 @@ The advisory cells and flags are in [advisory checks](advisory-checks.md), the D
   `scripts/test_report.py::Report::test_a_repository_that_published_nothing_still_has_its_size`
 - Without an index or a count it is _not measured_, and Size raises nothing in "Needs attention".
   `scripts/test_report.py::Report::test_without_an_index_or_a_count_the_size_is_not_measured_and_raises_nothing`
+
+### The Total row (#138)
+
+- Coverage is each repository's coverage weighted by its Size, labelled size-weighted, since `metrics.json` carries
+  no covered and total line counts and an average of percentages is not coverage (ADR-0004).
+  `scripts/test_report.py::Report::test_the_total_coverage_is_weighted_by_each_repository_s_size_and_labelled`
+- An artifact standing in for its repository weighs its coverage by the lines in its packages, as its Size cell
+  shows; the Size total still counts the whole repository once.
+  `scripts/test_report.py::Report::test_an_artifact_standing_in_for_its_repository_weighs_its_coverage_by_the_lines_in_its_packages`
+- A repository with several artifacts counts once: the artifact whose packages include every other's stands for it
+  (finance-tools: finance, whose packages include education's), and the note says which. When none does, the
+  repository is left out of tests and coverage and named.
+  `scripts/test_report.py::Report::test_the_total_counts_a_repository_with_several_artifacts_once`
+  `scripts/test_report.py::Report::test_a_repository_whose_artifacts_do_not_nest_is_left_out_of_tests_and_coverage_and_named`
+- A repository that does not measure a column is left out of that column's total, not counted as 0: each total says
+  "over k of n", and the note names who is left out. Coverage needs a Size to weigh by.
+  `scripts/test_report.py::Report::test_an_unmeasured_column_leaves_the_repository_out_not_zero_and_names_it`
+  `scripts/test_report.py::Report::test_a_repository_with_coverage_but_no_size_is_left_out_of_the_coverage_total`
+- Scorecard is the mean of each repository's newest overall score, once per repository, labelled "mean, not a
+  ranking", and the note says each score is computed over a different set of checks.
+  `scripts/test_report.py::Report::test_the_total_scorecard_is_the_mean_once_per_repository_and_labelled`
+- With nothing measured, each total reads _not measured_.
+  `scripts/test_report.py::Report::test_with_nothing_measured_the_total_reads_not_measured`
 
 ### Needs attention
 
