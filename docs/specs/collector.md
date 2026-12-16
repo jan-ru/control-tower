@@ -9,8 +9,10 @@
   is), [ADR-0006](../adr/0006-markdown-report.md) (the report), [ADR-0007](../adr/0007-release-status.md),
   [ADR-0008](../adr/0008-current-advisories.md), [ADR-0010](../adr/0010-delivery-performance.md)
 - **Code:** [`scripts/collect.py`](../../scripts/collect.py), [`sources.toml`](../../sources.toml),
-  [`.github/workflows/collect.yml`](../../.github/workflows/collect.yml); tests in
-  [`scripts/test_collect.py`](../../scripts/test_collect.py) and [`scripts/test_collect_io.py`](../../scripts/test_collect_io.py)
+  [`.github/workflows/collect.yml`](../../.github/workflows/collect.yml) with its step
+  [`scripts/collect_and_commit.sh`](../../scripts/collect_and_commit.sh); tests in
+  [`scripts/test_collect.py`](../../scripts/test_collect.py), [`scripts/test_collect_io.py`](../../scripts/test_collect_io.py) and
+  [`scripts/test_collect_and_commit.py`](../../scripts/test_collect_and_commit.py)
 - **Related:** [advisory checks](advisory-checks.md), [SBOM ingestion](sbom-ingestion.md),
   [dependency graph](dependency-graph.md)
 
@@ -107,16 +109,14 @@ history/
 ## The daily run (`collect.yml`)
 
 06:30 UTC and by hand; one run at a time (`concurrency: collect`), 20-minute timeout. It checks out `history` as a
-worktree (creating it orphaned the first time), then runs `collect.py`, `dependencies.py`, `index.py`, `report.py` and
-`third_party.py` in that order. Each one's failure is remembered (`|| status=$?`, the last failing status kept) rather
-than stopping the step, so the later scripts still run and a failure fails the run only after the commit and push of
-what was written ([third-party dependencies](third-party-dependencies.md); #145;
-`scripts/test_collect.py::DailyRun::test_every_script_s_failure_is_remembered_so_the_commit_and_push_still_happen`). It
-appends `REPORT.md` to the step summary when there is one
-(`scripts/test_collect.py::DailyRun::test_the_summary_is_appended_only_when_the_report_was_written`). `untested`: the
-rest of `collect.yml` is not run by the tests. It commits as `github-actions[bot]` (`collect: N new measurement(s)` or
-`report: refreshed`) and pushes. A
-missing `METRICS_READ_TOKEN` fails at once. It keeps the index from before `index.py` and, as its last step, reports
+worktree (creating it orphaned the first time), then runs `scripts/collect_and_commit.sh history`: `collect.py`,
+`dependencies.py`, `index.py`, `report.py` and `third_party.py` in that order, each one's failure remembered
+(`|| status=$?`) rather than stopping the step, so the later scripts still run and a failure fails the run only after
+the commit and push of what was written ([third-party dependencies](third-party-dependencies.md); #145, #150). It keeps
+the index from before `index.py`, appends `REPORT.md` to the step summary, and commits as `github-actions[bot]`
+(`collect: N new measurement(s)` or `report: refreshed`) and pushes; the bullets under *The daily step* below say each
+with its test. `untested`: the rest of `collect.yml` is not run by the tests. A
+missing `METRICS_READ_TOKEN` fails at once. As its last step it reports
 what got worse ([what got worse](what-got-worse.md), ADR-0028), with `issues: write`.
 
 Last run recorded (2026-12-08 08:03 UTC): 19.4 s in all; finance-tools' status stage, mostly OSV, the longest at
@@ -254,6 +254,27 @@ SBOMs in [SBOM ingestion](sbom-ingestion.md).
   that cannot be listed fails both stages and no other.
   `scripts/test_collect_io.py::Run::test_a_run_over_a_fake_github_stores_checks_and_times_each_source`
   `scripts/test_collect_io.py::Run::test_a_source_that_cannot_be_listed_fails_both_stages_and_not_the_others`
+
+### The daily step (`scripts/collect_and_commit.sh`)
+
+- `collect.yml`'s *Collect and commit* step runs `scripts/collect_and_commit.sh` on the history worktree.
+  `scripts/test_collect.py::DailyRun::test_the_collect_step_runs_collect_and_commit_on_the_history_worktree`
+- It runs `collect.py`, `dependencies.py`, `index.py`, `report.py` and `third_party.py` in that order, commits and
+  pushes, and exits 0 when none failed.
+  `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_scripts_run_in_order_and_a_clean_run_exits_0`
+- A failing script does not stop the later ones: the run is committed and pushed, and only then fails with that status.
+  `scripts/test_collect_and_commit.py::CollectAndCommit::test_a_failing_script_still_has_the_run_committed_and_pushed_and_then_fails_it`
+- When several fail, the run fails with the last failing status.
+  `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_last_failing_status_is_the_run_s`
+- The index from before `index.py` is kept as `$RUNNER_TEMP/previous-index.json` for the what-got-worse step; without
+  one there is nothing to keep.
+  `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_index_from_before_index_py_is_kept_for_the_comparison`
+  `scripts/test_collect_and_commit.py::CollectAndCommit::test_without_an_index_before_there_is_nothing_to_keep`
+- `REPORT.md` is appended to the step summary only when it was written.
+  `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_report_is_appended_to_the_step_summary_only_when_it_was_written`
+- A run that added no measurement is committed as `report: refreshed`; one that changed nothing commits nothing.
+  `scripts/test_collect_and_commit.py::CollectAndCommit::test_a_run_that_wrote_no_measurement_is_committed_as_report_refreshed`
+  `scripts/test_collect_and_commit.py::CollectAndCommit::test_a_run_that_changed_nothing_commits_nothing`
 
 ### I/O
 

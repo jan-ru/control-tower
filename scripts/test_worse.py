@@ -162,8 +162,8 @@ class Workflow(unittest.TestCase):
     def test_collect_yml_keeps_the_previous_index_and_reports_what_got_worse_after_any_collection(self):
         text = (ROOT / ".github" / "workflows" / "collect.yml").read_text(encoding="utf-8")
         self.assertRegex(text, r"(?m)^permissions:\n  contents: write\n  issues: write")
-        keep = text.index('cp history/index.json "$RUNNER_TEMP/previous-index.json"')
-        self.assertLess(keep, text.index("python3 scripts/index.py history"))
+        # The step keeps the index from before index.py (scripts/test_collect_and_commit.py), before this one runs.
+        self.assertLess(text.index("scripts/collect_and_commit.sh history"), text.index("- name: Report what got worse"))
         step = text[text.index("- name: Report what got worse"):]
         self.assertIn("if: ${{ !cancelled() }}", step)
         self.assertIn("GH_TOKEN: ${{ github.token }}", step)
