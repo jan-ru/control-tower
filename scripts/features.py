@@ -15,10 +15,15 @@ for Python (unittest classes and methods resolve the same way), and the `describ
 and Jest. Each is resolved without running anything: Python by its AST, JavaScript and TypeScript by a scan of the
 title strings and the parentheses that enclose them.
 
+Two optional top-level keys set the repository's policy. `specs` lists globs of spec files checked even when no feature
+links them (a `README.md` is an index, never a spec; a glob starting with `!` excludes). `untested` is the number of
+statements marked `` `untested` `` the repository permits: a ratchet, so more fails and fewer fails until the number
+is lowered to match (default 0).
+
 Fails (exit 1) on: a tracked file no feature owns and no `ignore` glob matches; a citation that does not resolve; a
-registry that is malformed, names a missing spec or decision record, or has a glob that matches nothing. Reports,
-without failing: features without a spec, and statements without a citation (a statement may say `untested`, as
-ADR-131 in finance-tools writes it, and still counts as one).
+statement that neither cites a test nor says `untested`; an untested count other than the one permitted; a registry
+that is malformed, names a missing spec or decision record, or has a glob that matches nothing. Reports, without
+failing: features without a spec, and the statements marked `untested`.
 
 Usage: python3 scripts/features.py [--json] [--root DIR]
 
@@ -40,9 +45,10 @@ from pathlib import Path, PurePosixPath
 
 REGISTRY = "features.toml"
 BEHAVIOUR = "## Behaviour"
+UNTESTED = "`untested`"
 _ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 _FEATURE_KEYS = {"id", "name", "code", "spec", "adrs", "first_cut"}
-_TOP_KEYS = {"ignore", "feature"}
+_TOP_KEYS = {"ignore", "feature", "specs", "untested"}
 #: A code span that is a test id: a file path with an extension (any characters but spaces, so SvelteKit's
 #: `(group)`, `[param]` and `+page` paths work), then at least one `::name`.
 _CITATION = re.compile(r"`([^`\s]+?\.[A-Za-z]+)::([^`]+)`")
@@ -68,13 +74,21 @@ class Statement:
     citations: tuple[str, ...]
 
 
+@dataclass(frozen=True)
+class Policy:
+    specs: tuple[str, ...] = ()  # globs of specs checked even when no feature links them; `!glob` excludes
+    untested: int = 0  # the statements marked `untested` the repository permits (a ratchet)
+
+
 @dataclass
 class Result:
     errors: list[str] = field(default_factory=list)
     features: list[dict] = field(default_factory=list)
     without_spec: list[str] = field(default_factory=list)
     first_cuts: list[str] = field(default_factory=list)
-    uncited: list[dict] = field(default_factory=list)
+    uncited: list[dict] = field(default_factory=list)  # the statements marked `untested`
+    unlinked_specs: list[str] = field(default_factory=list)  # checked through `specs`, linked by no feature
+    untested: dict = field(default_factory=lambda: {"count": 0, "permitted": 0})
 
 
 # --- the registry -----------------------------------------------------------------------------------------------------
@@ -128,6 +142,32 @@ def load(text: str) -> tuple[list[Feature], tuple[str, ...], list[str]]:
         features.append(Feature(fid, name if isinstance(name, str) else "", tuple(code), spec, tuple(adrs),
                                 first_cut))
     return features, tuple(ignore), errors
+
+
+def policy(text: str) -> tuple[Policy, list[str]]:
+    """The repository's `specs` and `untested` settings in a `features.toml`, and what is wrong with them."""
+    try:
+        data = tomllib.loads(text)
+    except tomllib.TOMLDecodeError:
+        return Policy(), []  # load() reports it
+    errors = []
+    specs = data.get("specs", [])
+    if not _strings(specs):
+        errors.append(f"{REGISTRY}: specs must be a list of globs")
+        specs = []
+    untested = data.get("untested", 0)
+    if isinstance(untested, bool) or not isinstance(untested, int) or untested < 0:
+        errors.append(f"{REGISTRY}: untested must be a whole number, 0 or more")
+        untested = 0
+    return Policy(tuple(specs), untested), errors
+
+
+def spec_files(files: Iterable[str], globs: Sequence[str]) -> list[str]:
+    """The *files* the `specs` *globs* select: matched by one, excluded by no `!` glob, and not a `README.md`."""
+    include = [g for g in globs if not g.startswith("!")]
+    exclude = [g[1:] for g in globs if g.startswith("!")]
+    return [p for p in sorted(files) if PurePosixPath(p).name != "README.md"
+            and any(matches(p, g) for g in include) and not any(matches(p, g) for g in exclude)]
 
 
 def _strings(value: object) -> bool:
@@ -336,11 +376,17 @@ def check(root: Path, files: Iterable[str]) -> Result:
     if not registry.is_file():
         result.errors.append(f"{REGISTRY} does not exist")
         return result
-    features, ignore, result.errors = load(registry.read_text(encoding="utf-8"))
+    text = registry.read_text(encoding="utf-8")
+    features, ignore, result.errors = load(text)
     if result.errors and not features:
         return result  # nothing to check against; every file would read as an orphan
+    rules, wrong = policy(text)
+    result.errors += wrong
     files = sorted(files)
     result.errors += ownership(files, features, ignore)
+    result.errors += [f"{REGISTRY}: specs {glob!r} matches no tracked file" for glob in rules.specs
+                      if not glob.startswith("!") and not any(matches(p, glob) for p in files)]
+    checked: dict[str, list[Statement]] = {}
     for feature in features:
         summary = {"id": feature.id, "name": feature.name, "spec": feature.spec, "adrs": list(feature.adrs),
                    "first_cut": feature.first_cut,
@@ -355,18 +401,42 @@ def check(root: Path, files: Iterable[str]) -> Result:
         if not (root / feature.spec).is_file():
             result.errors.append(f"{REGISTRY}: {feature.id}: spec {feature.spec} does not exist")
             continue
-        found = statements(feature.spec, (root / feature.spec).read_text(encoding="utf-8"))
-        if not found:
-            result.errors.append(f"{feature.spec}: no statements (top-level bullets, under {BEHAVIOUR!r} if it has one)")
-        for statement in found:
-            for citation in statement.citations:
-                if (why := resolve(root, citation)) is not None:
-                    result.errors.append(f"{statement.spec}:{statement.line}: {citation}: {why}")
-            if not statement.citations:
-                result.uncited.append({"spec": statement.spec, "line": statement.line, "text": statement.text})
+        if feature.spec not in checked:
+            checked[feature.spec] = check_spec(root, feature.spec, result)
+        found = checked[feature.spec]
         summary["statements"] = len(found)
         summary["cited"] = sum(1 for s in found if s.citations)
+    for spec in spec_files(files, rules.specs):
+        if spec not in checked:
+            result.unlinked_specs.append(spec)
+            checked[spec] = check_spec(root, spec, result)
+    count = len(result.uncited)
+    result.untested = {"count": count, "permitted": rules.untested}
+    if count > rules.untested:
+        result.errors.append(f"{count} statements marked {UNTESTED}, {REGISTRY} permits {rules.untested}: "
+                             "cite a test for the new ones")
+    elif count < rules.untested:
+        result.errors.append(f"{count} statements marked {UNTESTED}, down from {rules.untested}: "
+                             f"set untested = {count} in {REGISTRY}")
     return result
+
+
+def check_spec(root: Path, spec: str, result: Result) -> list[Statement]:
+    """Check one spec's statements into *result*, once however many features link it, and return them."""
+    found = statements(spec, (root / spec).read_text(encoding="utf-8"))
+    if not found:
+        result.errors.append(f"{spec}: no statements (top-level bullets, under {BEHAVIOUR!r} if it has one)")
+    for statement in found:
+        for citation in statement.citations:
+            if (why := resolve(root, citation)) is not None:
+                result.errors.append(f"{statement.spec}:{statement.line}: {citation}: {why}")
+        if statement.citations:
+            continue
+        if UNTESTED in statement.text:
+            result.uncited.append({"spec": statement.spec, "line": statement.line, "text": statement.text})
+        else:
+            result.errors.append(f"{statement.spec}:{statement.line}: cites no test (add one, or mark it {UNTESTED})")
+    return found
 
 
 def tracked(root: Path) -> list[str]:
@@ -381,7 +451,10 @@ def render(result: Result) -> str:
                 "first cut" if f["first_cut"] else "no spec")
         count = len(f["files"])
         lines.append(f"{f['id']}: {count} file{'' if count == 1 else 's'}, {spec}")
-    lines += [f"note: {s['spec']}:{s['line']}: statement cites no test" for s in result.uncited]
+    lines += [f"note: {s['spec']}:{s['line']}: statement marked untested" for s in result.uncited]
+    if result.unlinked_specs:
+        lines.append(f"note: specs linked by no feature, checked through specs: {', '.join(result.unlinked_specs)}")
+    lines.append(f"untested: {result.untested['count']} of {result.untested['permitted']} permitted")
     if result.without_spec:
         lines.append(f"note: features without a spec: {', '.join(result.without_spec)}")
     if result.first_cuts:
@@ -399,7 +472,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.json:
         print(json.dumps({"ok": not result.errors, "errors": result.errors, "features": result.features,
                           "without_spec": result.without_spec, "first_cuts": result.first_cuts,
-                          "uncited": result.uncited}, indent=2))
+                          "uncited": result.uncited, "unlinked_specs": result.unlinked_specs,
+                          "untested": result.untested}, indent=2))
     else:
         print(render(result))
     return 1 if result.errors else 0

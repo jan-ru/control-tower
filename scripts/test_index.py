@@ -43,6 +43,7 @@ def write(root: Path, files: dict[str, str]) -> list[str]:
 REPO = {
     "features.toml": """
 ignore = ["docs/**", "pyproject.toml"]
+untested = 1
 
 [[feature]]
 id = "parser"

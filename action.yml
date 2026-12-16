@@ -1,0 +1,25 @@
+# The feature registry check (docs/adr/0016-feature-registry.md, docs/adr/0038-one-released-checker.md) as a composite
+# action, so every repository runs one released version of scripts/features.py:
+#
+#     - uses: actions/checkout@<sha> # the repository to check, as the job already does
+#     - uses: jan-ru/control-tower@<sha> # 2026.12.DD
+#
+# Pin it by commit with the release tag as a comment; Dependabot's github-actions updater bumps both. The step needs
+# the checked-out repository with its git index (git ls-files) and sets up its own Python.
+name: Feature registry
+description: Every tracked file is owned by a feature, and every spec statement cites a test that exists (ADR-0016).
+inputs:
+  root:
+    description: The repository to check, relative to the workspace.
+    default: "."
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: "3.14"
+    - name: Features
+      shell: bash
+      env:
+        ROOT: ${{ inputs.root }}
+      run: python3 "$GITHUB_ACTION_PATH/scripts/features.py" --root "$ROOT"
