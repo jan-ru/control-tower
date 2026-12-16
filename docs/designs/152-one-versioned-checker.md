@@ -35,7 +35,7 @@ The implementations also disagree, so "the rule" differs by repository:
 ## Goal
 
 1. One implementation of each rule: `scripts/features.py`. The other three are deleted.
-2. Every repository runs a **released** version of it, referenced as `@vX.Y.Z`, and Dependabot proposes the upgrades.
+2. Every repository runs a **released** version of it, referenced by its release tag, and Dependabot proposes the upgrades.
 3. Repositories differ only in their `features.toml`, never in code.
 
 ## Design
@@ -61,7 +61,7 @@ runs:
 A consumer replaces its checkout, setup-python and run steps with one step:
 
 ```yaml
-- uses: jan-ru/control-tower@<sha> # v1.0.0
+- uses: jan-ru/control-tower@<sha> # 2026.12.DD
 ```
 
 control-tower is public, so private repositories (cap-tools, infra, finance-tools) can use it with no settings change.
@@ -73,11 +73,15 @@ would be renamed in `github-config` and on each repository at the same moment.
 
 ### 2. Releases
 
-- control-tower gets **tags `vX.Y.Z`** that version the checker only (the collector, report and browser run from
-  `main` and are not released). A tag gets a GitHub release whose notes say what the rule change is.
-- **Major** when a repository that passed can now fail (a stricter rule, a new required key); **minor** for a new
-  optional key or a report; **patch** for a fix that does not change the verdict on a correct repository.
-- `v1.0.0` is the first tag, cut once the unification in §3 is merged.
+- control-tower gets **CalVer tags `YYYY.0M.0D`** (`2026.12.16`), the scheme jan-ru/.github and finance-tools already
+  use, at most one a day. A tag versions the checker only (the collector, report and browser run from `main` and are not released), and
+  gets a GitHub release whose notes say what the rule change is.
+- A change that can make a passing repository fail (a stricter rule, a new required key) starts its release notes with
+  **Breaking:**. The date carries no such signal, so the notes do; the consumer's Dependabot pull request runs the new
+  rule before anyone merges it, so a break shows there either way.
+- Dependabot bumps CalVer tags: my-svelte-app#270 moved `jan-ru/.github`'s release workflow from `2026.11.22` to
+  `2026.12.08`, pinned by SHA with the tag as a comment, which is how consumers pin this action.
+- The first tag is cut once the unification in §3 is merged.
 - Each consumer gets a `github-actions` Dependabot entry (infra has none today) so the bump arrives as a pull request,
   and that pull request runs the new rule against the repository before anyone merges it.
 
@@ -94,15 +98,15 @@ would be renamed in `github-config` and on each repository at the same moment.
 4. The rule's statements move into [`docs/specs/feature-registry.md`](../specs/feature-registry.md), each citing its
    test in `scripts/test_features.py`; the consumers link to it instead of restating it.
 
-### 4. Consumers move, one pull request each, after `v1.0.0`
+### 4. Consumers move, one pull request each, after the first tag
 
 | Repository | Change |
 |---|---|
-| my-svelte-app, cap-tools, businessglossary, infra | Replace the three steps with `uses: jan-ru/control-tower@<sha> # v1.0.0`; add Dependabot `github-actions` where missing (infra) |
+| my-svelte-app, cap-tools, businessglossary, infra | Replace the three steps with `uses: jan-ru/control-tower@<sha> # 2026.12.DD`; add Dependabot `github-actions` where missing (infra) |
 | finance-tools | Add the step to the `Repo guards` job; set `specs` in `features.toml`; delete `scripts/checks/feature_registry.py`, `spec_citations.py`, their baseline and tests; a finance-tools ADR superseding ADR-132's checker part and recording the exception to #1115 (decision 2) |
 | a-bos-effect | Adopt ADR-0016: add `features.toml`, rewrite the citations in `spec/` from `file > describe > test` to `file::describe::test` (a script, run once), delete `test/SpecCitations.test.ts`, add the step to CI |
 
-Order: control-tower (§1 to §3, then `v1.0.0`), then the four simple consumers, then finance-tools, then a-bos-effect.
+Order: control-tower (§1 to §3, then the first tag), then the four simple consumers, then finance-tools, then a-bos-effect.
 Each consumer pull request is green before the next starts, and none needs the others.
 
 ## Decisions for the owner
@@ -120,9 +124,9 @@ Each consumer pull request is green before the next starts, and none needs the o
    `python3 ../control-tower/scripts/features.py --root .`, as in my-svelte-app). **Recommended:** accept that, in a
    finance-tools ADR. The alternative, a check module that downloads the pinned checker, adds network and a pin
    Dependabot cannot see.
-3. **One version for the whole repository's tags.** Tags `vX.Y.Z` on control-tower version only the checker.
-   **Recommended**, because Dependabot's `github-actions` updater reads plain semver tags; a prefixed tag
-   (`features-v1.0.0`) is not reliably bumped.
+3. **Version scheme** (decided 2026-12-16: CalVer, as in jan-ru/.github). Considered: semver `vX.Y.Z`, whose major
+   number signals a break, and a combination; neither is taken, because one scheme across the owner's releases matters
+   more than the break signal, which the release notes and the consumer's Dependabot run already give.
 
 ## Out of scope
 
