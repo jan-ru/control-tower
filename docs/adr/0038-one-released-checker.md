@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-16
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0038: Every repository runs one released checker for the feature registry, a composite action tagged by date, with a ratchet on untested statements
 
 - **Proposed:** 2026-12-16, for #152.
+- **Accepted:** 2026-12-16, by the owner's merge of #153.
 - **Component:** [`action.yml`](../../action.yml), [`scripts/features.py`](../../scripts/features.py); spec:
   [feature registry](../specs/feature-registry.md)
 - **Related:** [ADR-0001](0001-observe-centrally-gate-locally.md), whose "a repository's own gate may read a pinned
