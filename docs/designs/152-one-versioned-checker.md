@@ -2,7 +2,7 @@
 
 - **Issue:** [#152](https://github.com/jan-ru/control-tower/issues/152), class Architectural
   ([change procedure](../procedures/change.md), §2)
-- **Status:** draft, waiting for the owner's approval before the build starts
+- **Status:** approved by the owner 2026-12-16; plan: [152-one-versioned-checker-plan.md](152-one-versioned-checker-plan.md)
 - **Builds on:** [ADR-0016](../adr/0016-feature-registry.md) (the registry and the citation format),
   [ADR-0025](../adr/0025-python-for-ci-and-cli-typescript-for-browser-and-github.md) (Python for anything run in CI)
 

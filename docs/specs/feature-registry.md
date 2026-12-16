@@ -1,11 +1,13 @@
 # Feature registry: every file owned by a feature, every spec statement citing a test
 
 - **Date:** 2026-12-08
-- **Status:** pilot in control-tower (#42); the other repositories adopt it separately
+- **Status:** every repository runs it as the released action `jan-ru/control-tower` (ADR-0038, #152)
 - **Decision records:** [ADR-0016](../adr/0016-feature-registry.md), [ADR-0022](../adr/0022-decisions-in-the-index.md)
-  (`adrs`), [ADR-0024](../adr/0024-first-cut-features.md) (`first_cut`)
+  (`adrs`), [ADR-0024](../adr/0024-first-cut-features.md) (`first_cut`), [ADR-0038](../adr/0038-one-released-checker.md)
+  (one released checker, `untested`, `specs`)
 - **Code:** [`features.toml`](../../features.toml), [`scripts/features.py`](../../scripts/features.py), tests in
-  [`scripts/test_features.py`](../../scripts/test_features.py); run in [`validate.yml`](../../.github/workflows/validate.yml)
+  [`scripts/test_features.py`](../../scripts/test_features.py); run in [`validate.yml`](../../.github/workflows/validate.yml),
+  and in every other repository through [`action.yml`](../../action.yml)
 
 ## Goal
 
@@ -28,6 +30,26 @@ code = ["scripts/dependencies.py", "scripts/test_dependencies.py", "dependencies
 ```
 
 Globs are relative to the repository root, and `**` spans directories. A file may belong to several features.
+
+Two optional top-level keys set the repository's policy:
+
+```toml
+untested = 2                                # statements marked `untested` it permits; a ratchet, default 0
+specs = ["**/spec/*.md", "!apps/old/**"]    # specs checked even when no feature links them; `!` excludes
+```
+
+## Running it in another repository
+
+```yaml
+- uses: actions/checkout@<sha> # v7.0.1
+  with:
+    persist-credentials: false
+- uses: jan-ru/control-tower@<sha> # 2026.12.DD
+```
+
+The action sets up Python 3.14 and runs `scripts/features.py --root .` (input `root` to change it) on the checkout.
+Releases are tagged `YYYY.0M.0D`; one that can fail a repository that passed starts its notes with **Breaking:**.
+Locally: `python3 ../control-tower/scripts/features.py --root .` with a control-tower checkout beside the repository.
 
 ## Specs and citations
 
@@ -84,9 +106,26 @@ The path is from the repository root.
   `(group)` and `[param]` work); other code spans are not citations.
   `scripts/test_features.py::Statements::test_citations_are_backticked_test_ids_and_other_code_spans_are_not`
   `scripts/test_features.py::Statements::test_a_path_with_route_groups_and_parameters_is_a_citation`
-- A statement without a citation is reported with its line, not failed; a spec with no statements fails.
-  `scripts/test_features.py::Statements::test_a_statement_without_a_citation_is_reported_not_failed`
+- A statement marked `` `untested` `` is reported with its line, not failed; a statement that neither cites a test
+  nor says `untested` fails; a spec with no statements fails.
+  `scripts/test_features.py::Statements::test_a_statement_marked_untested_is_reported_not_failed`
+  `scripts/test_features.py::Statements::test_a_statement_that_neither_cites_a_test_nor_says_untested_fails`
   `scripts/test_features.py::Statements::test_a_spec_with_no_statements_fails`
+- The statements marked `untested`, across every spec checked, are a ratchet against `untested` in `features.toml`
+  (0 when absent): more fails, and fewer fails until the number is lowered to match. A value that is not a whole
+  number of 0 or more fails.
+  `scripts/test_features.py::Untested::test_more_untested_statements_than_permitted_fails`
+  `scripts/test_features.py::Untested::test_fewer_untested_statements_than_permitted_fails_until_the_number_is_lowered`
+  `scripts/test_features.py::Untested::test_no_untested_key_permits_none`
+  `scripts/test_features.py::Untested::test_an_untested_that_is_not_a_whole_number_of_0_or_more_fails`
+- A spec that no feature links is checked like a linked one when a `specs` glob selects it, and is noted as unlinked;
+  a spec is checked once however it is reached. A `README.md` is never a spec, a `!` glob excludes, a `specs` glob
+  that matches nothing fails, and a `specs` that is not a list of globs fails.
+  `scripts/test_features.py::UnlinkedSpecs::test_a_spec_no_feature_links_is_checked_when_specs_selects_it`
+  `scripts/test_features.py::UnlinkedSpecs::test_a_linked_spec_selected_by_specs_is_checked_once`
+  `scripts/test_features.py::UnlinkedSpecs::test_a_broken_citation_in_an_unlinked_spec_fails`
+  `scripts/test_features.py::UnlinkedSpecs::test_a_bang_glob_excludes_and_a_specs_glob_that_matches_nothing_fails`
+  `scripts/test_features.py::UnlinkedSpecs::test_specs_that_is_not_a_list_of_globs_fails`
 - A citation that does not resolve fails, naming the spec, its line and why.
   `scripts/test_features.py::Statements::test_a_citation_that_does_not_resolve_fails_with_its_line`
 - A Python test id resolves, by the file's AST, to a `test` function in a class or at module level; anything else,
@@ -101,8 +140,8 @@ The path is from the repository root.
   `scripts/test_features.py::JavaScript::test_a_test_under_the_wrong_describe_does_not_resolve`
   `scripts/test_features.py::JavaScript::test_a_describe_is_not_a_test_and_a_test_is_not_a_describe`
   `scripts/test_features.py::JavaScript::test_a_top_level_test_resolves_by_its_title_alone`
-- The text output lists errors, a line per feature with its file count and cited statements, then notes, and ends
-  in `OK` or `FAIL`; `--json` prints the same as JSON.
+- The text output lists errors, a line per feature with its file count and cited statements, then notes, the
+  untested count against the permitted one, and ends in `OK` or `FAIL`; `--json` prints the same as JSON.
   `scripts/test_features.py::Main::test_errors_render_as_text_and_end_in_fail`
   `scripts/test_features.py::Main::test_the_real_registry_passes`
 
@@ -112,5 +151,5 @@ The path is from the repository root.
 - Titles built at run time (`it.each`'s `%s`, templates with `${}`), and regular-expression literals with
   unbalanced parentheses in JavaScript tests.
 - Other runners (Go, Rust, Playwright's `test.describe`): add a resolver and a row to the table above.
-- A ratchet on uncited statements; they are reported only.
+- The consuming repositories' own move to the action: one pull request each, in that repository.
 - The cross-repository index and browser (#42).

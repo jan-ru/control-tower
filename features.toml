@@ -90,8 +90,10 @@ code = ["github-config/**", ".github/workflows/github-config.yml"]
 id = "feature-registry"
 name = "Every file owned by a feature, every spec statement citing a test"
 spec = "docs/specs/feature-registry.md"
-adrs = ["docs/adr/0016-feature-registry.md", "docs/adr/0022-decisions-in-the-index.md", "docs/adr/0024-first-cut-features.md"]
-code = ["features.toml", "scripts/features.py", "scripts/test_features.py"]
+adrs = ["docs/adr/0016-feature-registry.md", "docs/adr/0022-decisions-in-the-index.md", "docs/adr/0024-first-cut-features.md",
+        "docs/adr/0038-one-released-checker.md"]
+code = ["features.toml", "scripts/features.py", "scripts/test_features.py", "action.yml",
+        ".github/workflows/validate.yml"]
 
 [[feature]]
 id = "index"

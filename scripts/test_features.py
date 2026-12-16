@@ -16,6 +16,7 @@ import features  # noqa: E402
 
 REGISTRY = """
 ignore = ["docs/**", "features.toml"]
+untested = 1
 
 [[feature]]
 id = "alpha"
@@ -184,7 +185,7 @@ class Registry(unittest.TestCase):
     def test_a_missing_spec_fails(self):
         with good_repo(**{"docs/alpha.md": None, "docs/other.md": ""}) as repo:
             errors = repo.check().errors
-        self.assertEqual(errors, ["features.toml: alpha: spec docs/alpha.md does not exist"])
+        self.assertEqual(errors[0], "features.toml: alpha: spec docs/alpha.md does not exist")
 
     def test_a_feature_without_a_spec_is_reported_not_failed(self):
         with good_repo() as repo:
@@ -243,13 +244,20 @@ class Statements(unittest.TestCase):
         found = features.statements("s.md", "## Behaviour\n\n- Loads.\n  `src/routes/(app)/[id]/+page.test.ts::load::works`\n")
         self.assertEqual(found[0].citations, ("src/routes/(app)/[id]/+page.test.ts::load::works",))
 
-    def test_a_statement_without_a_citation_is_reported_not_failed(self):
+    def test_a_statement_marked_untested_is_reported_not_failed(self):
         with good_repo() as repo:
             result = repo.check()
         self.assertEqual(result.errors, [])
         self.assertEqual([(u["spec"], u["line"]) for u in result.uncited], [("docs/alpha.md", 13)])
+        self.assertEqual(result.untested, {"count": 1, "permitted": 1})
         self.assertEqual(result.features[0]["statements"], 4)
         self.assertEqual(result.features[0]["cited"], 3)
+
+    def test_a_statement_that_neither_cites_a_test_nor_says_untested_fails(self):
+        with good_repo(**{"docs/alpha.md": SPEC.replace("Not proved yet. `untested`", "Not proved yet.")}) as repo:
+            errors = repo.check().errors
+        self.assertEqual(errors[0], "docs/alpha.md:13: cites no test (add one, or mark it `untested`)")
+
 
     def test_a_spec_without_a_behaviour_section_is_all_statements(self):
         spec = "# Alpha\n\n## Input\n\n- Reads a line. `tests/test_alpha.py::Parsing::test_reads_a_line`\n\n## Output\n\n- Prose.\n"
@@ -260,7 +268,6 @@ class Statements(unittest.TestCase):
     def test_a_spec_with_no_statements_fails(self):
         with good_repo(**{"docs/alpha.md": "# Alpha\n\nOnly prose.\n"}) as repo:
             errors = repo.check().errors
-        self.assertEqual(len(errors), 1)
         self.assertIn("no statements", errors[0])
 
     def test_a_citation_that_does_not_resolve_fails_with_its_line(self):
@@ -270,6 +277,72 @@ class Statements(unittest.TestCase):
         self.assertEqual(errors, [
             "docs/alpha.md:9: tests/test_alpha.py::Parsing::test_reads_two_lines: test_reads_two_lines not found",
         ])
+
+
+class Untested(unittest.TestCase):
+    def test_more_untested_statements_than_permitted_fails(self):
+        with good_repo(**{"features.toml": REGISTRY.replace("untested = 1", "untested = 0")}) as repo:
+            errors = repo.check().errors
+        self.assertEqual(errors, ["1 statements marked `untested`, features.toml permits 0: cite a test for the new ones"])
+
+    def test_fewer_untested_statements_than_permitted_fails_until_the_number_is_lowered(self):
+        with good_repo(**{"features.toml": REGISTRY.replace("untested = 1", "untested = 2")}) as repo:
+            errors = repo.check().errors
+        self.assertEqual(errors, ["1 statements marked `untested`, down from 2: set untested = 1 in features.toml"])
+
+    def test_no_untested_key_permits_none(self):
+        with good_repo(**{"features.toml": REGISTRY.replace("untested = 1\n", "")}) as repo:
+            result = repo.check()
+        self.assertEqual(result.untested, {"count": 1, "permitted": 0})
+        self.assertEqual(len(result.errors), 1)
+
+    def test_an_untested_that_is_not_a_whole_number_of_0_or_more_fails(self):
+        for value in ("-1", "1.5", '"1"', "true"):
+            with self.subTest(value=value):
+                registry = REGISTRY.replace("untested = 1", f"untested = {value}")
+                errors = features.policy(registry)[1]
+                self.assertEqual(errors, ["features.toml: untested must be a whole number, 0 or more"])
+
+
+class UnlinkedSpecs(unittest.TestCase):
+    UNLINKED = "# Pkg\n\n- Reads. `tests/test_alpha.py::Parsing::test_reads_a_line`\n- Later. `untested`\n"
+
+    def registry(self, specs: str) -> str:
+        registry = REGISTRY.replace('ignore = ["docs/**"', 'ignore = ["docs/**", "pkg/**"')
+        return registry.replace("untested = 1", f"untested = 2\nspecs = {specs}")
+
+    def test_a_spec_no_feature_links_is_checked_when_specs_selects_it(self):
+        with good_repo(**{"features.toml": self.registry('["pkg/spec/*.md"]'), "pkg/spec/area.md": self.UNLINKED,
+                          "pkg/spec/README.md": "- an index, not a spec\n"}) as repo:
+            result = repo.check()
+        self.assertEqual(result.errors, [])
+        self.assertEqual(result.unlinked_specs, ["pkg/spec/area.md"])
+        self.assertEqual(result.untested, {"count": 2, "permitted": 2})
+
+    def test_a_linked_spec_selected_by_specs_is_checked_once(self):
+        with good_repo(**{"features.toml": REGISTRY.replace("untested = 1", 'untested = 1\nspecs = ["docs/*.md"]')}) as repo:
+            result = repo.check()
+        self.assertEqual(result.errors, [])
+        self.assertEqual(result.unlinked_specs, [])
+        self.assertEqual(result.untested["count"], 1)
+
+    def test_a_broken_citation_in_an_unlinked_spec_fails(self):
+        spec = self.UNLINKED.replace("test_reads_a_line", "test_gone")
+        with good_repo(**{"features.toml": self.registry('["pkg/**/*.md"]'), "pkg/spec/area.md": spec}) as repo:
+            errors = repo.check().errors
+        self.assertEqual(errors[0], "pkg/spec/area.md:3: tests/test_alpha.py::Parsing::test_gone: test_gone not found")
+
+    def test_a_bang_glob_excludes_and_a_specs_glob_that_matches_nothing_fails(self):
+        files = {"features.toml": self.registry('["pkg/**/*.md", "!pkg/old/**", "lib/spec/*.md"]'),
+                 "pkg/spec/area.md": self.UNLINKED, "pkg/old/notes.md": "- free-form notes\n"}
+        with good_repo(**files) as repo:
+            result = repo.check()
+        self.assertEqual(result.unlinked_specs, ["pkg/spec/area.md"])
+        self.assertEqual(result.errors, ["features.toml: specs 'lib/spec/*.md' matches no tracked file"])
+
+    def test_specs_that_is_not_a_list_of_globs_fails(self):
+        errors = features.policy(REGISTRY.replace("untested = 1", 'untested = 1\nspecs = "pkg/spec/*.md"'))[1]
+        self.assertEqual(errors, ["features.toml: specs must be a list of globs"])
 
 
 class Python(unittest.TestCase):
@@ -341,6 +414,7 @@ class Main(unittest.TestCase):
         self.assertIn("note: features without a spec: beta", text)
         self.assertIn("beta: 1 file, no spec", text)
         self.assertIn("alpha: 2 files, 3/4 statements cited", text)
+        self.assertIn("untested: 1 of 1 permitted", text)
 
 
 if __name__ == "__main__":
