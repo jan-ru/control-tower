@@ -97,8 +97,8 @@ what footprint is (a footprint of 0 means another direct dependency also brings 
 3. **Totals.** A table per artifact of Tag, Published, Direct, Transitive and All for every row in `totals`, newest
    first; _not measured_ where absent.
 
-`collect.yml` runs `third_party.py` after `report.py` with `|| status=$?`: a failure of the page fails the run, but
-does not stop the commit and push of what was collected.
+`collect.yml`'s step `scripts/collect_and_commit.sh` runs `third_party.py` after `report.py` with `|| status=$?`: a
+failure of the page fails the run, but does not stop the commit and push of what was collected.
 
 `REPORT.md` links the page, after its Dependencies section, when any `components.json` is stored.
 
@@ -192,7 +192,8 @@ the real `pnpm sbom` and `uv export` output.
 
 ### The run
 
-- A failure of `third_party.py` fails the run after the commit and push of what was collected, not before. `untested`: `collect.yml` is not run by the tests.
+- A failure of `third_party.py` fails the run after the commit and push of what was collected, not before.
+  `scripts/test_collect_and_commit.py::CollectAndCommit::test_a_failing_script_still_has_the_run_committed_and_pushed_and_then_fails_it`
 
 ## Out of scope
 

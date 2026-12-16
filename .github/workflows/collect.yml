@@ -75,26 +75,8 @@ jobs:
             echo "::error::METRICS_READ_TOKEN is not set: the collector cannot read the other repositories"
             exit 1
           fi
-          status=0
-          python3 scripts/collect.py history || status=$?
-          python3 scripts/dependencies.py history || status=$?
-          if [ -f history/index.json ]; then cp history/index.json "$RUNNER_TEMP/previous-index.json"; fi
-          python3 scripts/index.py history || status=$?
-          python3 scripts/report.py history || status=$?
-          python3 scripts/third_party.py history || status=$?
-          if [ -f history/REPORT.md ]; then cat history/REPORT.md >> "$GITHUB_STEP_SUMMARY"; fi
-          cd history
-          git add -A
-          if git diff --cached --quiet; then
-            echo "Nothing new to commit."
-          else
-            new=$(git diff --cached --name-only -- '*/*/*/*.json' | wc -l)
-            if [ "$new" -eq 0 ]; then message="report: refreshed"; else message="collect: $new new measurement(s)"; fi
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-              commit -q -m "$message"
-            git push origin history
-          fi
-          exit "$status"
+          # Commits and pushes what was collected, then fails when a script failed (#145, #150).
+          scripts/collect_and_commit.sh history
 
       # ADR-0028. Also after a failed collection: what it did write is compared.
       - name: Report what got worse

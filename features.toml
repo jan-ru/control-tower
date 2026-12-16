@@ -22,7 +22,7 @@ spec = "docs/specs/collector.md"
 adrs = ["docs/adr/0002-pull-metrics-do-not-push.md", "docs/adr/0007-release-status.md",
         "docs/adr/0010-delivery-performance.md"]
 code = ["scripts/collect.py", "scripts/test_collect.py", "scripts/test_collect_io.py", "sources.toml",
-        ".github/workflows/collect.yml"]
+        ".github/workflows/collect.yml", "scripts/collect_and_commit.sh", "scripts/test_collect_and_commit.py"]
 
 [[feature]]
 id = "what-got-worse"
@@ -52,7 +52,8 @@ name = "DEPENDENCIES.md: direct dependencies, their footprint and version drift"
 spec = "docs/specs/third-party-dependencies.md"
 adrs = ["docs/adr/0037-direct-dependencies-from-the-sboms-graph.md"]
 code = ["scripts/components.py", "scripts/test_components.py", "scripts/third_party.py", "scripts/test_third_party.py",
-        "scripts/collect.py", "scripts/test_collect.py", "scripts/report.py", ".github/workflows/collect.yml"]
+        "scripts/collect.py", "scripts/test_collect.py", "scripts/report.py", ".github/workflows/collect.yml",
+        "scripts/collect_and_commit.sh", "scripts/test_collect_and_commit.py"]
 
 [[feature]]
 id = "dependency-graph"

@@ -63,6 +63,7 @@ scripts/worse_issue.sh OLD_INDEX NEW_INDEX DATE                    # open, updat
 - `collect.yml` keeps the index from before the run, may write issues, and reports after any collection that was not
   cancelled, failed ones included.
   `scripts/test_worse.py::Workflow::test_collect_yml_keeps_the_previous_index_and_reports_what_got_worse_after_any_collection`
+  `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_index_from_before_index_py_is_kept_for_the_comparison`
 
 ## Known gaps (as found on 2026-12-10)
 
