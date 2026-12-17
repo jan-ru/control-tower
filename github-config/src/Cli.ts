@@ -16,7 +16,7 @@
  *
  * - `board` reads the System board (GitHub Project 4) and prints, per managed repository, whether an
  *   auto-add workflow watches it and how many items it has, then the other workflows and anything
- *   unattributed or unmanaged. Read-only; needs `BOARD_TOKEN`, a classic token with `read:project`
+ *   unattributed or unmanaged. Read-only; needs `BOARD_TOKEN`, a classic token with `read:project` (and `repo`, for private repositories)
  *   (a fine-grained one cannot read a user-owned project). Exit 3 when a managed repository is not
  *   auto-added.
  *
@@ -176,7 +176,6 @@ const matrix = Command.make("matrix", {
 export const boardReport = Effect.gen(function*() {
   const github = yield* GitHub
   const data = yield* github.board(BOARD)
-  if (data === undefined) return yield* new GitHubError({ message: `${OWNER} has no project ${BOARD}` })
   const coverage = Board.coverage(managed, data)
   yield* Console.log(Board.render(coverage))
   if (!Board.allAutoAdded(coverage)) process.exitCode = CHECKS_FAILED

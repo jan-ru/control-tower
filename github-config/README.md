@@ -52,9 +52,11 @@ The commands find their GitHub credentials in two different places:
   `GITHUB_TOKEN=$(gh auth token) pnpm check-live` passes its token for that one command without showing it.
 - **`board`** reads `BOARD_TOKEN`, not `GITHUB_TOKEN`: the System board is a user-owned Project (v2), and GitHub's docs
   list "Projects owned by a user account" among the things a fine-grained token cannot do, so it needs a **classic**
-  token with the `read:project` permission. Keeping it apart leaves `check-live`'s token narrow. With the `gh` CLI,
-  `BOARD_TOKEN=$(gh auth token) pnpm board` works when its login has the `read:project` scope
-  (`gh auth refresh -s read:project` adds it). A refusal ends in one line naming that permission.
+  token with the `read:project` permission, and `repo` as well for the counts of private repositories (finance-tools,
+  cap-tools, infra and syncdb are private): an item the token cannot see is counted apart, as "cannot see", never as
+  a draft. Keeping it apart leaves `check-live`'s token narrow. With the `gh` CLI,
+  `BOARD_TOKEN=$(gh auth token) pnpm board` works when its login has the `project` scope (`gh auth refresh -s
+  read:project` adds it). A bad token (401), a used-up rate limit and a missing permission each end in one line saying so.
 - **`plan` and `deploy`** (Alchemy) read the GitHub provider of an Alchemy auth profile, `default` unless
   `ALCHEMY_PROFILE` names another; without one they stop with "Provider 'GitHub' is not configured in profile
   'default'". Connect it once with `pnpm exec alchemy profile edit --add GitHub`: choose **GitHub CLI**, which asks
@@ -76,10 +78,12 @@ have. It asks GitHub only whether the secret exists; the value is set by hand, w
 watches it and how many items it has. GitHub's API gives a workflow's name and whether it is enabled, nothing about
 which repository it watches, and cannot create or edit one: the workflows are still set by hand
 (`docs/policies/infrastructure-not-in-code.md`). So the repository is read from the name GitHub's own UI gives a
-workflow, **`Auto-add to project - <repository>`** (hyphen-minus, one space each side, the repository without its
-owner). A workflow named otherwise covers nothing and is listed as unattributed, as is one for a repository that is not
-in `Repos.ts`; "Auto-add sub-issues to project" is a different built-in and is listed with the other workflows. An item
-counts for its repository; a draft has none and is counted apart; another owner's repository shows as `owner/name`.
+workflow. That name is a **convention, not GitHub's**: you type **`Auto-add to project - <repository>`** (hyphen-minus,
+one space each side, the repository without its owner) when you duplicate the workflow for another repository. The
+match is exact and case-sensitive, ignoring space around the whole name; if two workflows name one repository, it is
+`on` when either is enabled. A workflow named otherwise covers nothing and is listed as unattributed, as is one for a
+repository that is not in `Repos.ts`; "Auto-add sub-issues to project" is a different built-in and is listed with the other workflows. An item
+counts for its repository; a draft has none and is counted apart, and so are the items the token cannot see; another owner's repository shows as `owner/name`.
 It exits 3 when a managed repository is not `on`.
 
 ## Changing a setting

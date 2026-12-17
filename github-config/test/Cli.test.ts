@@ -47,7 +47,7 @@ const conforming: Reader = {
   privateReporting: () => Effect.succeed(true),
   ruleset: (repo) => Effect.succeed(Rulesets.declared(managed.find((m) => m.name === repo)!)),
   dependabotSecret: () => Effect.succeed(true),
-  board: () => Effect.succeed({ workflows: [], items: [] })
+  board: () => Effect.succeed({ workflows: [], items: [], hidden: 0 })
 }
 
 const run = (reader: Reader) => findings.pipe(Effect.provide(Layer.succeed(GitHub, reader)))
@@ -178,7 +178,7 @@ const checkLive = (status: number, env: Record<string, string>, command = "check
   })
 
 /** What `board` prints and the exit code it sets, against a fake GitHub service whose board is `data`. */
-const boardRun = (data: BoardData | undefined) =>
+const boardRun = (data: BoardData) =>
   Effect.gen(function*() {
     const stdout: Array<string> = []
     const console: Console.Console = Object.assign(Object.create(globalThis.console), {
@@ -204,7 +204,7 @@ describe("the board command", () => {
 
   it.effect("reads board 4 from the GitHub service and prints the coverage, exiting 0 when every repository is auto-added", () =>
     Effect.gen(function*() {
-      const run = yield* boardRun({ workflows: autoAddEverywhere, items: ["finance-tools", "finance-tools"] })
+      const run = yield* boardRun({ workflows: autoAddEverywhere, items: ["finance-tools", "finance-tools"], hidden: 0 })
       expect(run.asked).toEqual([4])
       expect(run.stdout.join("\n")).toMatch(/finance-tools\s+on\s+2/)
       expect(run.stdout.join("\n")).toContain("Every managed repository is auto-added.")
@@ -213,16 +213,21 @@ describe("the board command", () => {
 
   it.effect("exits 3 when a managed repository is not auto-added, and prints the coverage all the same", () =>
     Effect.gen(function*() {
-      const run = yield* boardRun({ workflows: autoAddEverywhere.slice(1), items: [] })
+      const run = yield* boardRun({ workflows: autoAddEverywhere.slice(1), items: [], hidden: 0 })
       expect(run.exitCode).toBe(3)
       expect(run.stdout.join("\n")).toMatch(new RegExp(`${managed[0]!.name}\\s+none\\s+0`))
     }))
 
-  it.effect("fails when there is no such project", () =>
+  it.effect("says the number of the project when GitHub has none, in one line, and exits 1", () =>
     Effect.gen(function*() {
-      const run = yield* boardRun(undefined)
-      expect(run.exit._tag).toBe("Failure")
+      const answer = JSON.stringify({
+        data: { user: { projectV2: null } },
+        errors: [{ type: "NOT_FOUND", message: "Could not resolve to a ProjectV2 with the number 4." }]
+      })
+      const run = yield* checkLive(200, { BOARD_TOKEN: "test-token" }, "board", answer)
+      expect(run.exitCode).toBe(1)
       expect(run.stdout).toEqual([])
+      expect(run.stderr).toEqual(["error: jan-ru has no project 4"])
     }))
 
   it.effect("asks for BOARD_TOKEN, naming the permission, and does not take GITHUB_TOKEN for it", () =>
