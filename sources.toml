@@ -50,6 +50,14 @@ kind = "release"
 releases = 10
 
 [[source]]
+# Public, joined 2026-12-17 (#154). The SAP Horizon design tokens, pinned by finance-tools (its ADR-140) and
+# my-svelte-app. Releases from semver tags (v0.1.0 onwards); its own release-assets.yml attaches metrics.json, as
+# businessglossary's does.
+repo = "jan-ru/design-tokens"
+kind = "release"
+releases = 10
+
+[[source]]
 # control-tower itself, measured on every push to main by .github/workflows/metrics.yml (scripts/self_metrics.py).
 # Public, so the collector's token reads its artifacts without being granted this repository. It does not release, so
 # the Releases section shows "no release" for it and does not flag it.
