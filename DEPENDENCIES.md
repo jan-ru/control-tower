@@ -1,6 +1,6 @@
 # Third-party dependencies
 
-Generated 2026-12-16 06:42 UTC
+Generated 2026-12-17 06:42 UTC
 
 <sub>Read from each latest release's `sbom.cdx.json` and its dependency graph (docs/adr/0037-direct-dependencies-from-the-sboms-graph.md). Footprint: the components a direct dependency alone brings in, itself included, which leave the artifact with it. A footprint of 0 means another direct dependency also brings it in. This page is shown, never flagged: drift and size are input for decisions, not failures.</sub>
 
@@ -46,9 +46,38 @@ Generated 2026-12-16 06:42 UTC
 | node-cron | 4.6.0 | npm | runtime | 1 |
 | reflect-metadata | 0.2.2 | npm | runtime | 1 |
 
-### finance-tools · education @ edu-2026.12.06
+### finance-tools · education @ edu-2026.12.16
 
-No dependency graph in its SBOM: 88 components in all.
+26 direct, 62 transitive, 88 in all.
+
+| Package | Version | Ecosystem | Scope | Footprint |
+|---|---|---|---|---|
+| yfinance | 1.8.0 | pypi | runtime | 9 |
+| great-tables | 0.21.0 | pypi | runtime | 8 |
+| anthropic | 2.20.0 | pypi | runtime | 3 |
+| cyclopts | 5.7.5 | pypi | runtime | 3 |
+| fastapi | 0.168.0 | pypi | runtime | 3 |
+| pytest | 9.2.0 | pypi | runtime | 3 |
+| hypothesis | 6.173.2 | pypi | runtime | 2 |
+| pdfplumber | 0.11.11 | pypi | runtime | 2 |
+| playwright | 1.66.0 | pypi | runtime | 2 |
+| polars | 2.2.0 | pypi | runtime | 2 |
+| pydantic-settings | 2.16.4 | pypi | runtime | 2 |
+| python-pptx | 1.0.2 | pypi | runtime | 2 |
+| textual | 8.2.8 | pypi | runtime | 2 |
+| uvicorn | 0.56.0 | pypi | runtime | 2 |
+| css-inline | 0.27.0 | pypi | runtime | 1 |
+| defusedxml | 0.7.1 | pypi | runtime | 1 |
+| duckdb | 2.0.1 | pypi | runtime | 1 |
+| pyarrow | 26.0.1 | pypi | runtime | 1 |
+| structlog | 26.1.0 | pypi | runtime | 1 |
+| tomli-w | 1.2.0 | pypi | runtime | 1 |
+| beautifulsoup4 | 4.15.0 | pypi | runtime | 0 |
+| httpx2 | 2.18.1 | pypi | runtime | 0 |
+| pandas | 3.1.2 | pypi | runtime | 0 |
+| pdfminer-six | 20260107 | pypi | runtime | 0 |
+| pydantic | 2.14.4 | pypi | runtime | 0 |
+| rich | 15.0.0 | pypi | runtime | 0 |
 
 ### finance-tools · finance @ 2026.12.14
 
@@ -106,7 +135,9 @@ No dependency graph in its SBOM: 336 components in all.
 
 ## Version drift
 
-No direct dependency is shared by two artifacts.
+| | Package | cap-tools | finance-tools · education | my-svelte-app | businessglossary |
+|---|---|---|---|---|---|
+| | pydantic (pypi) | | 2.14.4 | | 2.14.4 |
 
 ### Several versions in one artifact
 
@@ -122,17 +153,18 @@ No direct dependency is shared by two artifacts.
 |---|---|---|---|---|
 | 2026.12.08 | 2026-12-09 | 33 | 458 | 491 |
 
+### finance-tools · education
+
+| Tag | Published | Direct | Transitive | All |
+|---|---|---|---|---|
+| edu-2026.12.16 | 2026-12-16 | 26 | 62 | 88 |
+| edu-2026.12.06 | 2026-12-06 | _not measured_ | _not measured_ | 88 |
+
 ### finance-tools · finance
 
 | Tag | Published | Direct | Transitive | All |
 |---|---|---|---|---|
 | 2026.12.14 | 2026-12-14 | _not measured_ | _not measured_ | 336 |
-
-### finance-tools · education
-
-| Tag | Published | Direct | Transitive | All |
-|---|---|---|---|---|
-| edu-2026.12.06 | 2026-12-06 | _not measured_ | _not measured_ | 88 |
 
 ### my-svelte-app
 

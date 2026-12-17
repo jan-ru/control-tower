@@ -1,34 +1,34 @@
 {
  "version": 3,
- "generated_at": "2026-12-16T06:42:14Z",
+ "generated_at": "2026-12-17T06:41:51Z",
  "metrics": {
-  "features": 112,
-  "features_with_spec": 66,
+  "features": 118,
+  "features_with_spec": 68,
   "features_without_spec": 1,
-  "features_first_cut": 45,
-  "specs": 66,
-  "statements": 1294,
-  "statements_citing_tests": 1288,
-  "statements_untested": 6,
-  "tests": 19257,
-  "tests_cited": 2458,
-  "tests_uncited": 16799,
-  "adrs": 213,
-  "adrs_unnamed": 188,
-  "loc": 276976,
-  "loc_files": 1987,
+  "features_first_cut": 49,
+  "specs": 68,
+  "statements": 1363,
+  "statements_citing_tests": 1358,
+  "statements_untested": 5,
+  "tests": 19674,
+  "tests_cited": 2604,
+  "tests_uncited": 17070,
+  "adrs": 216,
+  "adrs_unnamed": 190,
+  "loc": 279955,
+  "loc_files": 2011,
   "adrs_by_status": {
    "": 1,
-   "Accepted": 160,
-   "Proposed": 16,
+   "Accepted": 161,
+   "Proposed": 18,
    "Superseded": 36
   }
  },
  "repos": {
   "jan-ru/cap-tools": {
-   "checked_at": "2026-12-16T06:42:14Z",
+   "checked_at": "2026-12-17T06:41:51Z",
    "branch": "main",
-   "commit": "0717b78848f20b4445168d3ef9260026761e9420",
+   "commit": "817a0610c8905e901a6e5c20dffe2a3e4fa191b9",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -9202,9 +9202,9 @@
    }
   },
   "jan-ru/finance-tools": {
-   "checked_at": "2026-12-16T06:42:14Z",
+   "checked_at": "2026-12-17T06:41:51Z",
    "branch": "main",
-   "commit": "66cf022bb42cef367a1c319f8ed80cd51108931f",
+   "commit": "aeee6e074ff797be71bbb3793a46c0e9f3b5d013",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -9266,6 +9266,7 @@
      "members": [
       "B2T/ui2",
       "FPA_Arquero",
+      "a-bos/approvals",
       "ci/js-smoke",
       "excel2budget/frontend",
       "fintran/src/fintran/lineage/viewer",
@@ -9279,7 +9280,7 @@
      "name": "finance-tools-js",
      "manifest": "package.json",
      "workspace": "pnpm",
-     "lines": 42880
+     "lines": 42444
     },
     {
      "path": "B2T/engine",
@@ -9314,14 +9315,21 @@
      "name": "abos",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 1727
+     "lines": 3068
+    },
+    {
+     "path": "a-bos/approvals",
+     "name": "@finance-tools/abos-approvals",
+     "manifest": "package.json",
+     "workspace": "pnpm",
+     "lines": 869
     },
     {
      "path": "apps/connectors/brightspace",
      "name": "brightspace-feedback-extractor",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 27226
+     "lines": 28118
     },
     {
      "path": "apps/connectors/edumundo",
@@ -9489,7 +9497,7 @@
      "name": "data-conversion-tool-frontend",
      "manifest": "package.json",
      "workspace": "pnpm",
-     "lines": 4899
+     "lines": 4900
     },
     {
      "path": "fintran",
@@ -9503,7 +9511,7 @@
      "name": "fintran-lineage-viewer",
      "manifest": "package.json",
      "workspace": "pnpm",
-     "lines": 765
+     "lines": 766
     },
     {
      "path": "fpa_xaf",
@@ -11497,12 +11505,108 @@
      "lines": 79
     },
     {
+     "path": "a-bos/approvals/src/handler.ts",
+     "package": "a-bos/approvals",
+     "features": [
+      "a-bos"
+     ],
+     "lines": 117
+    },
+    {
+     "path": "a-bos/approvals/src/identity.ts",
+     "package": "a-bos/approvals",
+     "features": [
+      "a-bos"
+     ],
+     "lines": 37
+    },
+    {
+     "path": "a-bos/approvals/src/index.ts",
+     "package": "a-bos/approvals",
+     "features": [
+      "a-bos"
+     ],
+     "lines": 34
+    },
+    {
+     "path": "a-bos/approvals/src/page.ts",
+     "package": "a-bos/approvals",
+     "features": [
+      "a-bos"
+     ],
+     "lines": 61
+    },
+    {
+     "path": "a-bos/approvals/src/process-run.ts",
+     "package": "a-bos/approvals",
+     "features": [
+      "a-bos"
+     ],
+     "lines": 46
+    },
+    {
+     "path": "a-bos/approvals/src/rules.ts",
+     "package": "a-bos/approvals",
+     "features": [
+      "a-bos"
+     ],
+     "lines": 316
+    },
+    {
+     "path": "a-bos/approvals/src/run.ts",
+     "package": "a-bos/approvals",
+     "features": [
+      "a-bos"
+     ],
+     "lines": 34
+    },
+    {
+     "path": "a-bos/approvals/src/store.ts",
+     "package": "a-bos/approvals",
+     "features": [
+      "a-bos"
+     ],
+     "lines": 218
+    },
+    {
+     "path": "a-bos/approvals/vitest.config.ts",
+     "package": "a-bos/approvals",
+     "features": [
+      "a-bos"
+     ],
+     "lines": 6
+    },
+    {
      "path": "a-bos/src/abos/__init__.py",
      "package": "a-bos",
      "features": [
       "a-bos"
      ],
      "lines": 5
+    },
+    {
+     "path": "a-bos/src/abos/approval_notes.py",
+     "package": "a-bos",
+     "features": [
+      "a-bos"
+     ],
+     "lines": 394
+    },
+    {
+     "path": "a-bos/src/abos/approval_sync.py",
+     "package": "a-bos",
+     "features": [
+      "a-bos"
+     ],
+     "lines": 301
+    },
+    {
+     "path": "a-bos/src/abos/approvals.py",
+     "package": "a-bos",
+     "features": [
+      "a-bos"
+     ],
+     "lines": 401
     },
     {
      "path": "a-bos/src/abos/assessments.py",
@@ -11518,7 +11622,15 @@
      "features": [
       "a-bos"
      ],
-     "lines": 314
+     "lines": 331
+    },
+    {
+     "path": "a-bos/src/abos/cli_approvals.py",
+     "package": "a-bos",
+     "features": [
+      "a-bos"
+     ],
+     "lines": 227
     },
     {
      "path": "a-bos/src/abos/failures.py",
@@ -11574,7 +11686,7 @@
      "features": [
       "a-bos"
      ],
-     "lines": 220
+     "lines": 221
     },
     {
      "path": "a-bos/src/abos/view.py",
@@ -11918,7 +12030,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 925
+     "lines": 935
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/cli_feedback.py",
@@ -11926,7 +12038,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 475
+     "lines": 512
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/cli_feedback_find.py",
@@ -12022,7 +12134,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 293
+     "lines": 365
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/exceptions.py",
@@ -12241,6 +12353,33 @@
      "lines": 33
     },
     {
+     "path": "apps/connectors/brightspace/src/brightspace_extractor/home/__init__.py",
+     "package": "apps/connectors/brightspace",
+     "features": [
+      "brightspace-tui",
+      "brightspace"
+     ],
+     "lines": 1
+    },
+    {
+     "path": "apps/connectors/brightspace/src/brightspace_extractor/home/screen.py",
+     "package": "apps/connectors/brightspace",
+     "features": [
+      "brightspace-tui",
+      "brightspace"
+     ],
+     "lines": 171
+    },
+    {
+     "path": "apps/connectors/brightspace/src/brightspace_extractor/home/years.py",
+     "package": "apps/connectors/brightspace",
+     "features": [
+      "brightspace-tui",
+      "brightspace"
+     ],
+     "lines": 49
+    },
+    {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/models.py",
      "package": "apps/connectors/brightspace",
      "features": [
@@ -12262,7 +12401,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 78
+     "lines": 93
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/outcome_apply.py",
@@ -12318,7 +12457,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 804
+     "lines": 814
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/parsing.py",
@@ -12406,7 +12545,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 280
+     "lines": 281
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/quiz/__init__.py",
@@ -12424,7 +12563,7 @@
       "brightspace-quiz",
       "brightspace"
      ],
-     "lines": 99
+     "lines": 139
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/quiz/build_import.py",
@@ -12451,7 +12590,7 @@
       "brightspace-quiz",
       "brightspace"
      ],
-     "lines": 532
+     "lines": 517
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/quiz/cli_build_import.py",
@@ -12513,7 +12652,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 91
+     "lines": 92
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/response_parsers.py",
@@ -12545,7 +12684,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 256
+     "lines": 267
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/settings.py",
@@ -12644,12 +12783,58 @@
      "lines": 212
     },
     {
-     "path": "apps/connectors/brightspace/src/brightspace_extractor/tui.py",
+     "path": "apps/connectors/brightspace/src/brightspace_extractor/tui/__init__.py",
      "package": "apps/connectors/brightspace",
      "features": [
+      "brightspace-tui",
       "brightspace"
      ],
-     "lines": 610
+     "lines": 353
+    },
+    {
+     "path": "apps/connectors/brightspace/src/brightspace_extractor/tui/content.py",
+     "package": "apps/connectors/brightspace",
+     "features": [
+      "brightspace-tui",
+      "brightspace"
+     ],
+     "lines": 402
+    },
+    {
+     "path": "apps/connectors/brightspace/src/brightspace_extractor/tui/course_folder.py",
+     "package": "apps/connectors/brightspace",
+     "features": [
+      "brightspace-tui",
+      "brightspace"
+     ],
+     "lines": 68
+    },
+    {
+     "path": "apps/connectors/brightspace/src/brightspace_extractor/tui/course_home.py",
+     "package": "apps/connectors/brightspace",
+     "features": [
+      "brightspace-tui",
+      "brightspace"
+     ],
+     "lines": 114
+    },
+    {
+     "path": "apps/connectors/brightspace/src/brightspace_extractor/tui/course_tools.py",
+     "package": "apps/connectors/brightspace",
+     "features": [
+      "brightspace-tui",
+      "brightspace"
+     ],
+     "lines": 21
+    },
+    {
+     "path": "apps/connectors/brightspace/src/brightspace_extractor/tui/start.py",
+     "package": "apps/connectors/brightspace",
+     "features": [
+      "brightspace-tui",
+      "brightspace"
+     ],
+     "lines": 82
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/tui_dialogs.py",
@@ -12657,7 +12842,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 70
+     "lines": 119
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/tui_grading_assignments.py",
@@ -12665,7 +12850,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 297
+     "lines": 303
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/tui_grading_common.py",
@@ -12681,7 +12866,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 433
+     "lines": 435
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/tui_grading_groups.py",
@@ -12689,7 +12874,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 315
+     "lines": 317
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/tui_grading_insert.py",
@@ -15313,7 +15498,7 @@
      "features": [
       "excel2budget"
      ],
-     "lines": 467
+     "lines": 468
     },
     {
      "path": "excel2budget/frontend/src/main.ts",
@@ -16025,7 +16210,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 606
+     "lines": 607
     },
     {
      "path": "fintran/src/fintran/readers/__init__.py",
@@ -18112,7 +18297,7 @@
      "features": [
       "repo-checks"
      ],
-     "lines": 691
+     "lines": 695
     },
     {
      "path": "scripts/checks/client_data_location.py",
@@ -18195,14 +18380,6 @@
      "lines": 262
     },
     {
-     "path": "scripts/checks/feature_registry.py",
-     "package": ".",
-     "features": [
-      "repo-checks"
-     ],
-     "lines": 231
-    },
-    {
      "path": "scripts/checks/financial_types_canonical.py",
      "package": ".",
      "features": [
@@ -18248,7 +18425,7 @@
      "features": [
       "repo-checks"
      ],
-     "lines": 220
+     "lines": 227
     },
     {
      "path": "scripts/checks/known_failures.py",
@@ -18353,14 +18530,6 @@
       "repo-checks"
      ],
      "lines": 259
-    },
-    {
-     "path": "scripts/checks/spec_citations.py",
-     "package": ".",
-     "features": [
-      "repo-checks"
-     ],
-     "lines": 216
     },
     {
      "path": "scripts/checks/storage_path_naming.py",
@@ -19586,12 +19755,24 @@
      }
     },
     {
+     "id": "brightspace-tui",
+     "name": "Brightspace TUI: Home, course folders and the course menus",
+     "spec": "apps/connectors/brightspace/spec/tui.md",
+     "first_cut": false,
+     "adrs": [],
+     "files": 15,
+     "home": {
+      "kind": "package",
+      "path": "apps/connectors/brightspace"
+     }
+    },
+    {
      "id": "fintran",
      "name": "fintran: readers, IR and writers for financial data",
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 495,
+     "files": 498,
      "home": {
       "kind": "repo",
       "path": "."
@@ -19627,7 +19808,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 225,
+     "files": 227,
      "home": {
       "kind": "repo",
       "path": "."
@@ -19663,10 +19844,10 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 60,
+     "files": 91,
      "home": {
-      "kind": "package",
-      "path": "a-bos"
+      "kind": "repo",
+      "path": "."
      }
     },
     {
@@ -19771,7 +19952,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 396,
+     "files": 411,
      "home": {
       "kind": "package",
       "path": "apps/connectors/brightspace"
@@ -20071,7 +20252,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 247,
+     "files": 244,
      "home": {
       "kind": "repo",
       "path": "."
@@ -20583,6 +20764,374 @@
         "apps/connectors/brightspace/tests/test_quiz_import.py::test_bad_questions_are_refused_with_their_line",
         "apps/connectors/brightspace/tests/test_quiz_import.py::test_cli_invalid_question_exits_2",
         "apps/connectors/brightspace/tests/test_quiz_import.py::test_cli_missing_source_exits_4"
+       ],
+       "untested": false
+      }
+     ]
+    },
+    {
+     "path": "apps/connectors/brightspace/spec/tui.md",
+     "features": [
+      "brightspace-tui"
+     ],
+     "statements": [
+      {
+       "line": 17,
+       "text": "`h`, `s`, `c`, `a` and `t` are jump keys, offered by the app on every screen: Home, Course Home, Content, Assignments and Course Tools. `apps/connectors/brightspace/tests/test_tui_navigation.py::TestFromHome::test_a_key_opens_its_item_over_home`, `apps/connectors/brightspace/tests/test_tui_navigation.py::TestH::test_h_from_an_item_goes_home`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestFromHome::test_a_key_opens_its_item_over_home",
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestH::test_h_from_an_item_goes_home"
+       ],
+       "untested": false
+      },
+      {
+       "line": 21,
+       "text": "A jump key is off on the screen it names, in a dialog and in the feedback editor (its letters are text); every key but `h` is off while no course is open. `apps/connectors/brightspace/tests/test_tui_navigation.py::TestKeysOff::test_on_the_item_it_names`, `apps/connectors/brightspace/tests/test_tui_navigation.py::TestKeysOff::test_in_a_dialog`, `apps/connectors/brightspace/tests/test_tui_navigation.py::TestKeysOff::test_in_the_feedback_editor`, `apps/connectors/brightspace/tests/test_tui_navigation.py::TestKeysOff::test_no_course_open_leaves_home_in_place`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestKeysOff::test_on_the_item_it_names",
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestKeysOff::test_in_a_dialog",
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestKeysOff::test_in_the_feedback_editor",
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestKeysOff::test_no_course_open_leaves_home_in_place"
+       ],
+       "untested": false
+      },
+      {
+       "line": 27,
+       "text": "`h` on Home stays on Home. `apps/connectors/brightspace/tests/test_tui_navigation.py::TestFromHome::test_h_stays`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestFromHome::test_h_stays"
+       ],
+       "untested": false
+      },
+      {
+       "line": 29,
+       "text": "Without a grading session `a` says so and stays where it was. `apps/connectors/brightspace/tests/test_tui_navigation.py::TestWithoutGrading::test_a_says_so_and_stays_where_it_was`, `apps/connectors/brightspace/tests/test_tui_navigation.py::TestWithoutGrading::test_a_from_outcomes_stays_on_outcomes`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestWithoutGrading::test_a_says_so_and_stays_where_it_was",
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestWithoutGrading::test_a_from_outcomes_stays_on_outcomes"
+       ],
+       "untested": false
+      },
+      {
+       "line": 32,
+       "text": "The group list binds no menu key. `apps/connectors/brightspace/tests/test_tui_navigation.py::TestSiblings::test_the_group_list_binds_no_menu_key`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestSiblings::test_the_group_list_binds_no_menu_key"
+       ],
+       "untested": false
+      },
+      {
+       "line": 37,
+       "text": "The four course items are siblings: a jump key replaces the item shown, so nothing stacks and Esc never walks back through items passed on the way. `apps/connectors/brightspace/tests/test_tui_navigation.py::TestSiblings::test_a_key_replaces_the_item_and_nothing_stacks`, `apps/connectors/brightspace/tests/test_tui_navigation.py::TestSiblings::test_another_item_from_groups_replaces_the_assignments`, `apps/connectors/brightspace/tests/test_tui_navigation.py::TestSiblings::test_another_item_from_outcomes_replaces_content`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestSiblings::test_a_key_replaces_the_item_and_nothing_stacks",
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestSiblings::test_another_item_from_groups_replaces_the_assignments",
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestSiblings::test_another_item_from_outcomes_replaces_content"
+       ],
+       "untested": false
+      },
+      {
+       "line": 42,
+       "text": "A key to an item already in the stack returns to the same screen, not a new one. `apps/connectors/brightspace/tests/test_tui_navigation.py::TestSiblings::test_a_from_groups_returns_to_the_same_assignments`, `apps/connectors/brightspace/tests/test_tui_navigation.py::TestSiblings::test_c_from_outcomes_returns_to_the_same_content`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestSiblings::test_a_from_groups_returns_to_the_same_assignments",
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestSiblings::test_c_from_outcomes_returns_to_the_same_content"
+       ],
+       "untested": false
+      },
+      {
+       "line": 45,
+       "text": "Esc at the top of an item goes to Home, and the course stays open; Esc on Home does nothing. `apps/connectors/brightspace/tests/test_tui_navigation.py::TestEscape::test_escape_on_an_item_goes_home_and_the_course_stays_open`, `apps/connectors/brightspace/tests/test_tui_navigation.py::TestEscape::test_escape_on_home_does_nothing`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestEscape::test_escape_on_an_item_goes_home_and_the_course_stays_open",
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestEscape::test_escape_on_home_does_nothing"
+       ],
+       "untested": false
+      },
+      {
+       "line": 48,
+       "text": "The footer labels Esc \"Home\" on every item's top screen. `apps/connectors/brightspace/tests/test_tui_navigation.py::TestEscape::test_the_footer_labels_escape_home_on_every_item`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestEscape::test_the_footer_labels_escape_home_on_every_item"
+       ],
+       "untested": false
+      },
+      {
+       "line": 50,
+       "text": "`h` from Outcomes or Groups goes Home. `apps/connectors/brightspace/tests/test_tui_navigation.py::TestH::test_h_from_outcomes_goes_home`, `apps/connectors/brightspace/tests/test_tui_navigation.py::TestH::test_h_from_groups_goes_home`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestH::test_h_from_outcomes_goes_home",
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestH::test_h_from_groups_goes_home"
+       ],
+       "untested": false
+      },
+      {
+       "line": 53,
+       "text": "Opening a second course replaces the first. `apps/connectors/brightspace/tests/test_tui_navigation.py::TestSecondCourse::test_opening_another_course_replaces_the_first`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestSecondCourse::test_opening_another_course_replaces_the_first"
+       ],
+       "untested": false
+      },
+      {
+       "line": 58,
+       "text": "The title of an item's top screen is the path `Home \u203a <year> \u203a <course> \u203a <item>`; the year is left out while unknown, and Home alone is `Home \u203a <item>`. `apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCoursePath::test_full`, `apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCoursePath::test_year_unknown`, `apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCoursePath::test_no_course`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCoursePath::test_full",
+        "apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCoursePath::test_year_unknown",
+        "apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCoursePath::test_no_course"
+       ],
+       "untested": false
+      },
+      {
+       "line": 63,
+       "text": "Once Home has loaded, the path names the course as Brightspace does; before that, the folder's name. `apps/connectors/brightspace/tests/test_tui_navigation.py::TestTitles::test_an_item_shows_the_brightspace_path_once_home_has_loaded`, `apps/connectors/brightspace/tests/test_tui_navigation.py::TestTitles::test_before_home_names_the_course_the_folder_name_is_shown`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestTitles::test_an_item_shows_the_brightspace_path_once_home_has_loaded",
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestTitles::test_before_home_names_the_course_the_folder_name_is_shown"
+       ],
+       "untested": false
+      },
+      {
+       "line": 67,
+       "text": "Home is titled `Home`; Content and Assignments count their rows; Outcomes, Groups and Group keep their own titles. `apps/connectors/brightspace/tests/test_tui_navigation.py::TestTitles::test_home_on_first_start`, `apps/connectors/brightspace/tests/test_tui_navigation.py::TestTitles::test_content_counts_its_pages`, `apps/connectors/brightspace/tests/test_tui_navigation.py::TestTitles::test_assignments_counts_them`, `apps/connectors/brightspace/tests/test_tui_navigation.py::TestTitles::test_outcomes_keeps_its_own_title`, `apps/connectors/brightspace/tests/test_tui_navigation.py::TestTitles::test_groups_keeps_its_own_title`, `apps/connectors/brightspace/tests/test_tui_navigation.py::TestTitles::test_group_names_the_group`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestTitles::test_home_on_first_start",
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestTitles::test_content_counts_its_pages",
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestTitles::test_assignments_counts_them",
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestTitles::test_outcomes_keeps_its_own_title",
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestTitles::test_groups_keeps_its_own_title",
+        "apps/connectors/brightspace/tests/test_tui_navigation.py::TestTitles::test_group_names_the_group"
+       ],
+       "untested": false
+      },
+      {
+       "line": 78,
+       "text": "Home opens on the newest academic year; a digit shows the year whose start year ends in it, `o` the \"Other\" semester and `0` every year. A digit with no year says so and changes nothing. `apps/connectors/brightspace/tests/test_tui_home_years.py::TestHome::test_it_opens_on_the_newest_year`, `apps/connectors/brightspace/tests/test_tui_home_years.py::TestHome::test_a_digit_picks_its_year`, `apps/connectors/brightspace/tests/test_tui_home_years.py::TestHome::test_o_picks_other`, `apps/connectors/brightspace/tests/test_tui_home_years.py::TestHome::test_0_shows_every_year_in_the_order_read`, `apps/connectors/brightspace/tests/test_tui_home_years.py::TestHome::test_a_digit_without_courses_keeps_the_list_and_says_so`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_home_years.py::TestHome::test_it_opens_on_the_newest_year",
+        "apps/connectors/brightspace/tests/test_tui_home_years.py::TestHome::test_a_digit_picks_its_year",
+        "apps/connectors/brightspace/tests/test_tui_home_years.py::TestHome::test_o_picks_other",
+        "apps/connectors/brightspace/tests/test_tui_home_years.py::TestHome::test_0_shows_every_year_in_the_order_read",
+        "apps/connectors/brightspace/tests/test_tui_home_years.py::TestHome::test_a_digit_without_courses_keeps_the_list_and_says_so"
+       ],
+       "untested": false
+      },
+      {
+       "line": 85,
+       "text": "Home shows a year column and a legend of the keys. `apps/connectors/brightspace/tests/test_tui_home_years.py::TestHome::test_it_has_a_year_column`, `apps/connectors/brightspace/tests/test_tui_home_years.py::TestHome::test_it_shows_the_legend`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_home_years.py::TestHome::test_it_has_a_year_column",
+        "apps/connectors/brightspace/tests/test_tui_home_years.py::TestHome::test_it_shows_the_legend"
+       ],
+       "untested": false
+      },
+      {
+       "line": 88,
+       "text": "Without any year every course is shown. `h` from Content opens Home on the newest year. `apps/connectors/brightspace/tests/test_tui_home_years.py::TestHome::test_without_any_year_every_course_is_shown`, `apps/connectors/brightspace/tests/test_tui_home_years.py::TestHome::test_h_from_content_opens_on_the_newest_year`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_home_years.py::TestHome::test_without_any_year_every_course_is_shown",
+        "apps/connectors/brightspace/tests/test_tui_home_years.py::TestHome::test_h_from_content_opens_on_the_newest_year"
+       ],
+       "untested": false
+      },
+      {
+       "line": 91,
+       "text": "Enter opens the course of the filtered list. `apps/connectors/brightspace/tests/test_tui_home_years.py::TestHome::test_enter_opens_the_course_of_the_filtered_list`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_home_years.py::TestHome::test_enter_opens_the_course_of_the_filtered_list"
+       ],
+       "untested": false
+      },
+      {
+       "line": 93,
+       "text": "Home marks each course with a folder (`\u2713`) or `no folder`. `apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCourseFolderLink::test_home_marks_the_courses_with_a_folder`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCourseFolderLink::test_home_marks_the_courses_with_a_folder"
+       ],
+       "untested": false
+      },
+      {
+       "line": 98,
+       "text": "A course is its folder `<FT_COURSES_DIR>/<class_id>_<Name>`; where two folders carry one class ID, the one `unique_classes` keeps is the course's. `apps/connectors/brightspace/tests/test_tui_course_folder.py::TestFindCourseFolder::test_the_class_folder`, `apps/connectors/brightspace/tests/test_tui_course_folder.py::TestFindCourseFolder::test_none_without_one`, `apps/connectors/brightspace/tests/test_tui_course_folder.py::TestFindCourseFolder::test_two_folders_one_class_is_the_one_unique_classes_keeps`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_course_folder.py::TestFindCourseFolder::test_the_class_folder",
+        "apps/connectors/brightspace/tests/test_tui_course_folder.py::TestFindCourseFolder::test_none_without_one",
+        "apps/connectors/brightspace/tests/test_tui_course_folder.py::TestFindCourseFolder::test_two_folders_one_class_is_the_one_unique_classes_keeps"
+       ],
+       "untested": false
+      },
+      {
+       "line": 103,
+       "text": "Opening a folder never writes: without a `brightspace.toml` the class ID comes from the folder's name; with one, from it. `apps/connectors/brightspace/tests/test_tui_course_folder.py::TestOpenCourseFolder::test_without_toml_the_id_comes_from_the_name_and_nothing_is_written`, `apps/connectors/brightspace/tests/test_tui_course_folder.py::TestOpenCourseFolder::test_with_its_toml`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_course_folder.py::TestOpenCourseFolder::test_without_toml_the_id_comes_from_the_name_and_nothing_is_written",
+        "apps/connectors/brightspace/tests/test_tui_course_folder.py::TestOpenCourseFolder::test_with_its_toml"
+       ],
+       "untested": false
+      },
+      {
+       "line": 107,
+       "text": "A folder that is not `<class id>_<Name>`, or whose toml names another class, is refused with a message, and Home stays. `apps/connectors/brightspace/tests/test_tui_course_folder.py::TestOpenCourseFolder::test_not_a_course_folder`, `apps/connectors/brightspace/tests/test_tui_course_folder.py::TestOpenCourseFolder::test_a_toml_for_another_course_is_refused`, `apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCourseFolderLink::test_a_folder_whose_toml_names_another_class_is_refused`, `apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCourseFolderLink::test_started_in_a_folder_whose_toml_names_another_class_keeps_home`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_course_folder.py::TestOpenCourseFolder::test_not_a_course_folder",
+        "apps/connectors/brightspace/tests/test_tui_course_folder.py::TestOpenCourseFolder::test_a_toml_for_another_course_is_refused",
+        "apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCourseFolderLink::test_a_folder_whose_toml_names_another_class_is_refused",
+        "apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCourseFolderLink::test_started_in_a_folder_whose_toml_names_another_class_keeps_home"
+       ],
+       "untested": false
+      },
+      {
+       "line": 113,
+       "text": "Enter on Home opens the course's folder on its Content and remembers the course. `apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCourseFolderLink::test_enter_on_home_opens_the_folder_and_remembers_it`, `apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCourseFolderLink::test_started_in_a_folder_opens_its_content`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCourseFolderLink::test_enter_on_home_opens_the_folder_and_remembers_it",
+        "apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCourseFolderLink::test_started_in_a_folder_opens_its_content"
+       ],
+       "untested": false
+      },
+      {
+       "line": 116,
+       "text": "A course without a folder is offered one; Esc keeps Home. Making it writes its `brightspace.toml` and opens it. When the toml write fails the folder is still marked on Home and opened, with a warning. `apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCourseFolderLink::test_no_folder_offers_one_and_escape_keeps_home`, `apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCourseFolderLink::test_making_the_folder_writes_its_toml_and_opens_it`, `apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCourseFolderLink::test_a_made_folder_is_marked_even_when_its_toml_write_fails`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCourseFolderLink::test_no_folder_offers_one_and_escape_keeps_home",
+        "apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCourseFolderLink::test_making_the_folder_writes_its_toml_and_opens_it",
+        "apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCourseFolderLink::test_a_made_folder_is_marked_even_when_its_toml_write_fails"
+       ],
+       "untested": false
+      },
+      {
+       "line": 122,
+       "text": "`e` on Outcomes exports `outcomes.md` into the course folder. `apps/connectors/brightspace/tests/test_tui.py::test_outcomes_e_saves_markdown`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui.py::test_outcomes_e_saves_markdown"
+       ],
+       "untested": false
+      },
+      {
+       "line": 124,
+       "text": "Pages are downloaded into `<course folder>/pages`, and an overwrite question outside git says the copy is replaced. `apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCourseFolderLink::test_pages_are_downloaded_into_the_course_folder`, `apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCourseFolderLink::test_outside_git_the_overwrite_question_says_the_copy_is_replaced`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCourseFolderLink::test_pages_are_downloaded_into_the_course_folder",
+        "apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCourseFolderLink::test_outside_git_the_overwrite_question_says_the_copy_is_replaced"
+       ],
+       "untested": false
+      },
+      {
+       "line": 131,
+       "text": "The first rule that matches wins: started inside a course folder (or below one), that course, opened on the folder `unique_classes` keeps when the class has several; else the course last open, if it still has a folder; else the course of a `brightspace.toml` found from the start directory, which may have no folder yet; else Home. `apps/connectors/brightspace/tests/test_tui_start.py::TestStartCourse::test_1_inside_a_course_folder`, `apps/connectors/brightspace/tests/test_tui_start.py::TestStartCourse::test_1_in_a_duplicate_folder_opens_the_one_unique_classes_keeps`, `apps/connectors/brightspace/tests/test_tui_start.py::TestStartCourse::test_1_beats_the_last_course_in_a_folder_without_toml`, `apps/connectors/brightspace/tests/test_tui_start.py::TestStartCourse::test_2_the_last_course`, `apps/connectors/brightspace/tests/test_tui_start.py::TestStartCourse::test_2_a_last_course_without_folder_falls_through`, `apps/connectors/brightspace/tests/test_tui_start.py::TestStartCourse::test_3_a_linked_repository_with_its_folder`, `apps/connectors/brightspace/tests/test_tui_start.py::TestStartCourse::test_3_a_linked_repository_without_folder`, `apps/connectors/brightspace/tests/test_tui_start.py::TestStartCourse::test_4_home`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_start.py::TestStartCourse::test_1_inside_a_course_folder",
+        "apps/connectors/brightspace/tests/test_tui_start.py::TestStartCourse::test_1_in_a_duplicate_folder_opens_the_one_unique_classes_keeps",
+        "apps/connectors/brightspace/tests/test_tui_start.py::TestStartCourse::test_1_beats_the_last_course_in_a_folder_without_toml",
+        "apps/connectors/brightspace/tests/test_tui_start.py::TestStartCourse::test_2_the_last_course",
+        "apps/connectors/brightspace/tests/test_tui_start.py::TestStartCourse::test_2_a_last_course_without_folder_falls_through",
+        "apps/connectors/brightspace/tests/test_tui_start.py::TestStartCourse::test_3_a_linked_repository_with_its_folder",
+        "apps/connectors/brightspace/tests/test_tui_start.py::TestStartCourse::test_3_a_linked_repository_without_folder",
+        "apps/connectors/brightspace/tests/test_tui_start.py::TestStartCourse::test_4_home"
+       ],
+       "untested": false
+      },
+      {
+       "line": 143,
+       "text": "An invalid `brightspace.toml` is Home, not an error. `apps/connectors/brightspace/tests/test_tui_start.py::TestStartCourse::test_an_invalid_toml_is_home`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_start.py::TestStartCourse::test_an_invalid_toml_is_home"
+       ],
+       "untested": false
+      },
+      {
+       "line": 145,
+       "text": "A linked repository whose course has no folder offers to make one on start. `apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCourseFolderLink::test_a_linked_repo_without_folder_offers_one_on_start`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCourseFolderLink::test_a_linked_repo_without_folder_offers_one_on_start"
+       ],
+       "untested": false
+      },
+      {
+       "line": 147,
+       "text": "A linked course that is not in Home's list is said, and Home stays. `apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCourseFolderLink::test_a_linked_course_not_in_the_list_is_said_and_home_stays`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_course_folder.py::TestCourseFolderLink::test_a_linked_course_not_in_the_list_is_said_and_home_stays"
+       ],
+       "untested": false
+      },
+      {
+       "line": 149,
+       "text": "The last course is kept in `last-course` in the state directory, written when a course opens. A missing, unreadable or malformed file is none, an unwritable state directory is ignored, and without a state directory nothing is read or written. `apps/connectors/brightspace/tests/test_tui_start.py::TestLastCourse::test_round_trip`, `apps/connectors/brightspace/tests/test_tui_start.py::TestLastCourse::test_missing_is_none`, `apps/connectors/brightspace/tests/test_tui_start.py::TestLastCourse::test_malformed_is_none`, `apps/connectors/brightspace/tests/test_tui_start.py::TestLastCourse::test_unreadable_is_none`, `apps/connectors/brightspace/tests/test_tui_start.py::TestLastCourse::test_no_state_dir_neither_reads_nor_writes`, `apps/connectors/brightspace/tests/test_tui_start.py::TestLastCourse::test_an_unwritable_state_is_ignored`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_start.py::TestLastCourse::test_round_trip",
+        "apps/connectors/brightspace/tests/test_tui_start.py::TestLastCourse::test_missing_is_none",
+        "apps/connectors/brightspace/tests/test_tui_start.py::TestLastCourse::test_malformed_is_none",
+        "apps/connectors/brightspace/tests/test_tui_start.py::TestLastCourse::test_unreadable_is_none",
+        "apps/connectors/brightspace/tests/test_tui_start.py::TestLastCourse::test_no_state_dir_neither_reads_nor_writes",
+        "apps/connectors/brightspace/tests/test_tui_start.py::TestLastCourse::test_an_unwritable_state_is_ignored"
+       ],
+       "untested": false
+      },
+      {
+       "line": 161,
+       "text": "Course Home lists the course's announcements newest first, in three columns: date, title and the first line of the text. `apps/connectors/brightspace/tests/test_tui_course_items.py::TestCourseHome::test_newest_first_with_three_cells`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_course_items.py::TestCourseHome::test_newest_first_with_three_cells"
+       ],
+       "untested": false
+      },
+      {
+       "line": 164,
+       "text": "Enter shows an announcement's whole body; Esc returns to the list. `apps/connectors/brightspace/tests/test_tui_course_items.py::TestCourseHome::test_enter_shows_whole_body_and_escape_returns`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_course_items.py::TestCourseHome::test_enter_shows_whole_body_and_escape_returns"
+       ],
+       "untested": false
+      },
+      {
+       "line": 166,
+       "text": "Esc on the list goes Home. `r` reads the announcements again. `apps/connectors/brightspace/tests/test_tui_course_items.py::TestCourseHome::test_escape_pops_home`, `apps/connectors/brightspace/tests/test_tui_course_items.py::TestCourseHome::test_r_reloads`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_course_items.py::TestCourseHome::test_escape_pops_home",
+        "apps/connectors/brightspace/tests/test_tui_course_items.py::TestCourseHome::test_r_reloads"
+       ],
+       "untested": false
+      },
+      {
+       "line": 169,
+       "text": "A duplicate announcement ID and a read error are notifications, not crashes. `apps/connectors/brightspace/tests/test_tui_course_items.py::TestCourseHome::test_a_duplicate_announcement_id_is_a_notification`, `apps/connectors/brightspace/tests/test_tui_course_items.py::TestCourseHome::test_app_error_is_a_notification`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_course_items.py::TestCourseHome::test_a_duplicate_announcement_id_is_a_notification",
+        "apps/connectors/brightspace/tests/test_tui_course_items.py::TestCourseHome::test_app_error_is_a_notification"
+       ],
+       "untested": false
+      },
+      {
+       "line": 172,
+       "text": "Course Home is read-only: it only lists announcements, on load and on reload. `apps/connectors/brightspace/tests/test_tui_course_items.py::TestCourseHome::test_course_home_only_reads_announcements`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_course_items.py::TestCourseHome::test_course_home_only_reads_announcements"
+       ],
+       "untested": false
+      },
+      {
+       "line": 174,
+       "text": "Course Home binds no navigation key of its own. `apps/connectors/brightspace/tests/test_tui_course_items.py::TestCourseHome::test_binds_no_navigation_key`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_course_items.py::TestCourseHome::test_binds_no_navigation_key"
+       ],
+       "untested": false
+      },
+      {
+       "line": 179,
+       "text": "Course Tools is a list with one entry, Quizzes, shown as coming and disabled. `apps/connectors/brightspace/tests/test_tui_course_items.py::TestCourseTools::test_one_disabled_option`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_course_items.py::TestCourseTools::test_one_disabled_option"
+       ],
+       "untested": false
+      },
+      {
+       "line": 181,
+       "text": "Esc goes Home; Course Tools binds no navigation key of its own. `apps/connectors/brightspace/tests/test_tui_course_items.py::TestCourseTools::test_escape_pops_and_no_navigation_key`",
+       "tests": [
+        "apps/connectors/brightspace/tests/test_tui_course_items.py::TestCourseTools::test_escape_pops_and_no_navigation_key"
        ],
        "untested": false
       }
@@ -24066,6 +24615,269 @@
      "ValidationResult - withWarnings() with array creates result with multiple warnings",
      "ValidationResult - withWarnings() with string creates result with one warning"
     ],
+    "a-bos/approvals/test/contract.test.ts": [
+     "the wire contract with the Python sync::the sync's pushes are held, refused events are not, and one pull answers the rest"
+    ],
+    "a-bos/approvals/test/handler.test.ts": [
+     "F3 attribution at the route::a non-sync post naming another role and identity reads back as the mapped role and the JWT identity",
+     "F5 at the route::a repeated event id with another body is 409 naming it",
+     "F7 the service refuses everything until the Access JWT is verified::\"true\" lets a request through",
+     "U1 at the route::a request from a service token mapped to a role is 400, and the sync still opens the run",
+     "W1 the route takes only a run key::another path is 404",
+     "W10 the role map, at the route::F6: an entry for the sync identity is a configuration error, 500",
+     "W10 the role map, at the route::a role that is not a slug is a configuration error, 500, and nothing is held",
+     "W10 the role map, at the route::an identity not in the map is 403",
+     "W12 the page::a reject from the page, then an approve pushed by sync, shows the request in conflict, not only rejected",
+     "W12 the page::escapes everything it shows",
+     "W12 the page::has no In conflict section when nothing is in conflict",
+     "W12 the page::lists an open request with approve and reject, and no note field",
+     "W12 the page::lists every request in conflict and every decided one, in order",
+     "W12 the page::shows a decided request with the decision that stands",
+     "W12 the page::shows a request with two decisions under In conflict, each decision, and not under Decided",
+     "W13 at the route: the treasurer cannot approve its own request::a request pushed by sync for treasurer, approved by an identity mapped to treasurer, is refused",
+     "W7 no identity is 401::on every route",
+     "a decision from the page::a form missing a field is 400",
+     "a decision from the page::a second decision from the page is refused 409",
+     "a decision from the page::from another origin is refused 403",
+     "a decision from the page::is held as the signed-in person and goes back to the page",
+     "identity from the Access headers::F6: the claims are UTF-8",
+     "identity from the Access headers::I04: a payload whose base64url holds both - and _ is decoded",
+     "identity from the Access headers::a person is the JWT's email claim",
+     "identity from the Access headers::a service token is its client ID, the JWT's common_name",
+     "identity from the Access headers::an email header beside a service token's JWT is ignored: the token's common_name stands",
+     "the H rows: methods, paths and caching::H09: a decision is POST only",
+     "the H rows: methods, paths and caching::H10: the page is GET only",
+     "the H rows: methods, paths and caching::H19: a JSON answer is not cached",
+     "the wire contract (approval_sync.py)::a body that is not JSON is 400",
+     "the wire contract (approval_sync.py)::a post that is not JSON by its content type is 415, so a cross-site form cannot post one",
+     "the wire contract (approval_sync.py)::a pushed event is held 201, a repeat 200, and it comes back on the next page with its seq",
+     "the wire contract (approval_sync.py)::a refused event is answered with its status and a reason",
+     "the wire contract (approval_sync.py)::another method is 405",
+     "the wire contract (approval_sync.py)::no after is after=0"
+    ],
+    "a-bos/approvals/test/rules.test.ts": [
+     "4 the rules mirrored from abos.approvals, pinned::a consultation is a kind",
+     "4 the rules mirrored from abos.approvals, pinned::an event id of 128 is read",
+     "F1 the service stamps the time of a non-sync event::the body's occurred_at is replaced by the time the service received it",
+     "F1 the service stamps the time of a non-sync event::the sync identity's occurred_at stands",
+     "F1a a time or date Python cannot read is refused::a due date in years 1-99 falls due in that year, not 19xx",
+     "F1b an event belongs to the run\u2019s process, and answers its request\u2019s activity::a consultation on another activity is refused too",
+     "F1b an event belongs to the run\u2019s process, and answers its request\u2019s activity::a decision on another activity than its request is refused",
+     "F1b an event belongs to the run\u2019s process, and answers its request\u2019s activity::a request of another process is refused",
+     "F1b an event belongs to the run\u2019s process, and answers its request\u2019s activity::the run's first event sets the process",
+     "F2 a non-sync caller sends a lowercase UUID as its event id::the sync identity keeps the local event id",
+     "R2 a non-sync consultation names no digest but its request's::another digest from an Access identity is refused",
+     "R2 a non-sync consultation names no digest but its request's::the sync identity relays a local consultation as recorded",
+     "U1 a request comes only from the sync identity, where its activity and role are screened::the sync identity's request is held",
+     "W1 a run key is 64 lowercase hex::64 lowercase hex is a key",
+     "W10 callers and the role map::a map given as JSON text is read",
+     "W10 callers and the role map::a map of slugs is read",
+     "W10 callers and the role map::a mapped identity gets its role",
+     "W10 callers and the role map::an identity not in the map is 403",
+     "W10 callers and the role map::no identity is 401",
+     "W10 callers and the role map::the sync identity is the sync caller",
+     "W11 the next alarm and the reminder::a reminded or decided request no longer sets it",
+     "W11 the next alarm and the reminder::a reminder answers its request as the approvals service, with no digest",
+     "W11 the next alarm and the reminder::a reminder passes the wire rules it will be pulled through",
+     "W11 the next alarm and the reminder::the alarm is the earliest due time of an open, unreminded request",
+     "W13 segregation of duties holds across origins::a request pushed by sync for the treasurer cannot be approved by an identity mapped to treasurer",
+     "W2 a note is at most 280 UTF-16 code units::141 emoji are 282 code units, though 141 characters, and are refused",
+     "W2 a note is at most 280 UTF-16 code units::280 code units are held",
+     "W2 a note is at most 280 UTF-16 code units::281 code units are refused",
+     "W3 a decision answers the open request, on its digest, by another role::a consultation answers a request of the run too",
+     "W3 a decision answers the open request, on its digest, by another role::a decision by another role on the digest is held",
+     "W3 a decision answers the open request, on its digest, by another role::a decision by the role that requested is refused (ADR-0009)",
+     "W3 a decision answers the open request, on its digest, by another role::a decision on another digest is refused",
+     "W3 a decision answers the open request, on its digest, by another role::a decision without a request of the run is refused",
+     "W3 a decision answers the open request, on its digest, by another role::a request stands on its own",
+     "W4 a second decision is refused, except from the sync identity::from an Access identity it is refused 409",
+     "W4 a second decision is refused, except from the sync identity::from the sync identity it is held",
+     "W6 overdue selection::a due date falls due at midnight in Amsterdam",
+     "W6 overdue selection::an open request past due and not reminded is selected",
+     "W6 overdue selection::in summer time too: 2026-07-01 00:00 CEST is 2026-06-30 22:00 UTC",
+     "W6 overdue selection::one already reminded is not",
+     "W6 overdue selection::one decided is not",
+     "W6 overdue selection::one not yet due is not",
+     "W6 overdue selection::one without a due date is not",
+     "W8 a note comes only from the sync identity::a note from an Access identity is refused",
+     "W8 a note comes only from the sync identity::a note from the sync identity is held",
+     "W8 a note comes only from the sync identity::an empty note from an Access identity is held, as no note",
+     "W9 the sync identity is trusted for role and identity; no one else is::a sync push keeps the body role and identity and records who sent it",
+     "W9 the sync identity is trusted for role and identity; no one else is::an Access identity gets its mapped role and its own identity, whatever the body says",
+     "the wire shape::a body that is not an object is refused",
+     "the wire shape::a decision without a request id is refused",
+     "the wire shape::a due date on a decision is refused",
+     "the wire shape::a key missing is refused",
+     "the wire shape::a key too many is refused",
+     "the wire shape::a reminder needs no digest",
+     "the wire shape::a request as the sync pushes it is read"
+    ],
+    "a-bos/approvals/test/run.test.ts": [
+     "N55 a post is stamped with the run's clock::a non-sync event's time is the clock's now",
+     "W11 the alarm follows the log::the run reschedules after a new event, never after a repeat or a refusal"
+    ],
+    "a-bos/approvals/test/store.test.ts": [
+     "4 store cases the skeptic named::S06: a decision naming a consultation, not a request, is refused",
+     "4 store cases the skeptic named::S07: a second decision after a rejection is refused 409",
+     "4 store cases the skeptic named::S14: a page decision on an unknown request is refused",
+     "4 store cases the skeptic named::S26: a consultation is not an outcome: the request stays open",
+     "F1b in the store::an event of another process than the run's first is refused",
+     "F3 attribution is stored, whatever the body says::a non-sync post naming another role and identity is held as the mapped role and Access identity",
+     "F4 in the store: a posted reminder is refused, the alarm still records one::from the sync identity",
+     "W11 the alarm::appends one reminder per overdue request, then moves to the next due time",
+     "W11 the alarm::does not remind twice, nor a decided request",
+     "W11 the alarm::is set at the earliest open due time once a request with a due date is held",
+     "W4 in the store: a second decision is held only from the sync identity::a second decision from an Access identity is refused 409, from the sync identity held, and the request is in conflict",
+     "W5 a repeated event id is held once::F5: with another body it is refused 409, naming the event id, and nothing is held",
+     "W5 a repeated event id is held once::a non-sync caller's retry is the same event, though the service stamps a new time",
+     "W5 a repeated event id is held once::another caller posting the event id is refused 409",
+     "W5 a repeated event id is held once::the second post answers the first seq and adds no row",
+     "W9 the store records who sent each event::a page is the events after the cursor, oldest first, at most the limit",
+     "W9 the store records who sent each event::a pushed event comes back on a later page with its seq, and only wire keys",
+     "W9 the store records who sent each event::a refused event is not held",
+     "W9 the store records who sent each event::a sync push keeps the local role and identity, and the sync identity in received_from",
+     "a decision from the page::by the role that requested is refused (W13 through the page)",
+     "a decision from the page::is built from the stored request, as the caller, with no note",
+     "a decision from the page::of a kind that is no decision is refused",
+     "a decision from the page::on a digest the page did not show is refused",
+     "round 3 in the store::N52: an Access identity reusing an id the sync used is refused 409",
+     "round 3 in the store::U1: a request from an Access identity is not held, and the sync can still open the run",
+     "round 3 in the store::U2: a first event from an Access identity is refused, and the process stays unset",
+     "round 4 in the store::R1: an Access identity reposting the sync's request id is refused 409, though attribute refuses its body",
+     "round 4 in the store::R2: a consultation from an Access identity carries no digest but its request's",
+     "the board the page shows::a request with two decisions is in conflict, with both in seq order, and neither decided nor open",
+     "the board the page shows::lists every request in conflict and every decided one, in request order",
+     "the board the page shows::lists open requests, and each decided one with its first decision"
+    ],
+    "a-bos/tests/unit/test_approval_notes.py": [
+     "TestEmailDomain::test_a_domain_that_is_only_a_suffix_gives_no_label",
+     "TestEmailDomain::test_a_label_under_three_characters_is_left_out",
+     "TestEmailDomain::test_a_mail_providers_domain_is_not_a_term",
+     "TestEmailDomain::test_a_value_without_an_at_sign_gives_no_domain",
+     "TestEmailDomain::test_the_clients_own_domain_is_screened",
+     "TestEmailDomain::test_the_label_is_the_one_left_of_the_public_suffix",
+     "TestHoldsIban::test_a_character_off_the_allowlist_is_read_past_without_an_error",
+     "TestHoldsIban::test_a_latin_letter_reads_as_the_ascii_it_is_written_with",
+     "TestHoldsIban::test_an_accented_letter_in_an_iban_length_window_is_no_iban",
+     "TestHoldsIban::test_an_iban_beside_accented_words_is_found",
+     "TestHoldsIban::test_an_iban_in_fullwidth_characters_is_found",
+     "TestHoldsIban::test_an_iban_with_arabic_indic_digits_is_found",
+     "TestPersonNames::test_a_companys_asserted_name_keeps_its_first_word",
+     "TestPersonNames::test_a_director_is_refused_by_surname_alone",
+     "TestPersonNames::test_a_natural_persons_asserted_name_is_refused_by_surname_alone",
+     "TestPersonNames::test_a_variant_under_three_letters_is_not_screened",
+     "TestPersonNames::test_an_owner_is_refused_by_surname_alone",
+     "TestScreenNote::test_140_emoji_fit_the_length_limit",
+     "TestScreenNote::test_a_character_off_the_allowlist_is_refused_and_shown",
+     "TestScreenNote::test_a_deliberately_disguised_iban_passes_as_the_threat_model_says",
+     "TestScreenNote::test_a_lone_surrogate_is_refused_not_a_crash",
+     "TestScreenNote::test_a_note_of_280_characters_is_accepted_and_281_refused",
+     "TestScreenNote::test_a_note_with_an_accented_letter_after_a_country_code_is_accepted",
+     "TestScreenNote::test_an_entity_term_is_refused_whatever_its_case_spacing_or_punctuation",
+     "TestScreenNote::test_an_iban_in_numerals_that_fold_to_ascii_is_refused_as_an_iban",
+     "TestScreenNote::test_an_iban_is_refused_in_any_case_and_any_grouping",
+     "TestScreenNote::test_an_invisible_or_combining_character_is_shown_by_its_code_point_alone",
+     "TestScreenNote::test_an_ordinary_note_is_accepted",
+     "TestScreenNote::test_arabic_indic_digits_are_read_as_digits",
+     "TestScreenNote::test_each_latin_letter_has_a_reading",
+     "TestScreenNote::test_each_refused_character_is_shown_once_in_order",
+     "TestScreenNote::test_short_terms_amounts_and_iban_shaped_prose_are_accepted",
+     "TestScreenNote::test_the_length_is_counted_in_utf16_code_units_as_the_worker_counts_it",
+     "TestScreenTerms::test_a_long_all_letter_term_is_refused_inside_a_compound",
+     "TestScreenTerms::test_a_short_or_numeric_term_inside_a_token_is_accepted",
+     "TestScreenTerms::test_a_short_or_numeric_term_on_boundaries_is_refused_wherever_it_occurs",
+     "TestScreenTerms::test_a_term_does_not_start_or_end_halfway_through_a_folded_letter",
+     "TestScreenTerms::test_a_term_on_token_boundaries_is_refused",
+     "TestScreenTerms::test_a_text_naming_the_entity_is_refused",
+     "TestScreenTerms::test_a_text_without_a_term_is_accepted",
+     "TestScreenTerms::test_five_letters_is_where_a_term_starts_to_match_inside_a_compound",
+     "test_a_name_is_also_screened_without_its_legal_form",
+     "test_entity_terms_reads_each_identifying_field",
+     "test_entity_terms_skips_what_a_file_does_not_hold"
+    ],
+    "a-bos/tests/unit/test_approval_sync.py": [
+     "TestAccessSecret::test_an_unset_or_empty_secret_is_refused_naming_the_variable",
+     "TestAccessSecret::test_the_secret_is_read_from_its_variable",
+     "TestBusyStore::test_a_push_while_another_process_writes_is_refused_as_busy",
+     "TestBusyStore::test_recording_an_echo_while_another_process_writes_is_refused_as_busy",
+     "TestConflictsAndPush::test_a_local_decision_in_conflict_is_not_pushed",
+     "TestConflictsAndPush::test_a_standing_local_decision_is_pushed_though_a_remote_one_conflicts",
+     "TestHttpTransport::test_a_redirect_is_not_followed_so_the_token_stays_with_the_service",
+     "TestHttpTransport::test_an_http_error_is_an_answer_not_an_exception",
+     "TestHttpTransport::test_an_unreachable_service_is_an_input_error",
+     "TestHttpTransport::test_only_https_is_accepted",
+     "TestHttpTransport::test_the_access_headers_go_with_the_request",
+     "TestHttpTransport::test_the_default_opener_refuses_redirects",
+     "TestHttpTransport::test_without_an_opener_the_refusing_one_is_used",
+     "TestMalformedAnswers::test_a_page_that_does_not_move_on_is_an_input_error",
+     "TestMalformedAnswers::test_a_pull_answered_204_is_an_input_error",
+     "TestMalformedAnswers::test_a_push_answered_204_is_pushed",
+     "TestMalformedAnswers::test_an_event_missing_a_field_is_an_input_error",
+     "TestMalformedAnswers::test_an_event_without_an_integer_seq_is_an_input_error",
+     "TestPull::test_a_failed_pull_is_an_input_error",
+     "TestPull::test_a_remote_event_refused_here_stops_the_sync_and_names_it",
+     "TestPull::test_an_echo_of_a_local_event_stays_local_and_moves_the_cursor",
+     "TestPull::test_remote_events_are_imported_once_and_the_cursor_moves_past_them",
+     "TestPush::test_a_local_reminder_is_never_pushed",
+     "TestPush::test_a_pushed_event_is_not_pushed_again_before_the_service_echoes_it",
+     "TestPush::test_a_refused_push_is_not_marked_and_is_retried_next_time",
+     "TestPush::test_an_event_the_service_already_echoed_is_not_pushed_again",
+     "TestPush::test_only_unpushed_local_events_of_the_run_are_pushed_in_order",
+     "TestPush::test_the_pushed_body_carries_only_what_the_service_may_hold",
+     "TestRoundTrip::test_a_pulled_decision_by_the_preparing_role_in_capitals_is_refused",
+     "TestRoundTrip::test_a_pulled_request_keeps_its_note_and_due_date",
+     "TestRoundTrip::test_a_pulled_role_is_normalised_to_its_slug",
+     "TestRoundTrip::test_a_pushed_request_carries_its_note_and_due_date",
+     "TestRuns::test_an_event_id_known_under_another_run_is_refused",
+     "TestRuns::test_each_run_pulls_from_its_own_cursor",
+     "TestWorkerContract::test_a_reminder_from_the_alarm_is_imported_without_a_digest",
+     "TestWorkerContract::test_a_time_at_the_edge_of_what_the_worker_accepts_is_imported",
+     "TestWorkerContract::test_the_sync_pushes_the_bodies_the_worker_contract_posts",
+     "TestWorkerContract::test_the_workers_page_imports_its_reminder_and_decision_and_moves_the_cursor"
+    ],
+    "a-bos/tests/unit/test_approvals.py": [
+     "TestAppendOnly::test_a_row_cannot_be_changed_or_removed",
+     "TestBusyStore::test_a_store_another_process_is_writing_is_refused_as_busy",
+     "TestBusyStore::test_another_operational_error_is_not_reported_as_busy",
+     "TestConflicts::test_a_local_decision_stands_over_a_remote_one_imported_later",
+     "TestConflicts::test_a_remote_decision_imported_first_stands_over_a_later_local_one",
+     "TestConflicts::test_a_third_decision_conflicts_with_the_one_that_stands",
+     "TestIdempotence::test_a_repeated_decision_is_not_a_conflict",
+     "TestIdempotence::test_a_repeated_event_id_returns_the_first_row",
+     "TestOneStandingDecision::test_a_second_standing_decision_cannot_be_inserted",
+     "TestRequestsAndDecisions::test_a_decision_on_another_digest_is_refused",
+     "TestRequestsAndDecisions::test_a_note_failing_the_screen_is_refused",
+     "TestRequestsAndDecisions::test_a_remote_identity_of_the_preparing_role_cannot_decide",
+     "TestRequestsAndDecisions::test_a_request_names_no_request",
+     "TestRequestsAndDecisions::test_an_answer_to_a_request_of_another_run_is_refused",
+     "TestRequestsAndDecisions::test_an_answer_to_an_answer_is_refused",
+     "TestRequestsAndDecisions::test_an_answer_without_a_request_is_refused",
+     "TestRequestsAndDecisions::test_another_role_decides",
+     "TestRequestsAndDecisions::test_the_preparing_role_cannot_decide",
+     "TestRequestsAndDecisions::test_the_preparing_role_may_be_consulted",
+     "TestRoles::test_a_remote_decision_by_the_preparing_role_in_another_spelling_is_refused",
+     "TestRoles::test_a_role_that_is_not_a_slug_is_refused",
+     "TestRoles::test_the_boundary_normalises_a_role_to_its_slug",
+     "TestRoles::test_the_preparing_role_in_another_spelling_cannot_decide",
+     "TestRunKey::test_an_existing_secret_is_used_and_never_overwritten",
+     "TestRunKey::test_no_secret_is_made_without_a_controls_directory",
+     "TestRunKey::test_the_key_is_64_lowercase_hex_and_differs_per_field",
+     "TestRunKey::test_the_key_is_the_hmac_sha256_of_the_run",
+     "TestRunKey::test_the_secret_file_is_mode_0600",
+     "TestRunKey::test_the_secret_is_made_once",
+     "TestSchemaGuards::test_a_local_event_with_a_seq_is_refused",
+     "TestSchemaGuards::test_a_remote_answer_with_a_due_date_is_refused",
+     "TestSchemaGuards::test_a_remote_request_breaking_the_schema_is_refused",
+     "TestSchemaGuards::test_a_seq_used_twice_in_a_run_is_refused",
+     "TestShape::test_a_naive_time_is_refused",
+     "TestShape::test_an_activity_outside_the_process_is_refused",
+     "TestWhatLeavesTheMachine::test_a_note_too_long_in_utf16_is_refused_from_either_origin",
+     "TestWhatLeavesTheMachine::test_a_role_naming_the_entity_is_refused",
+     "TestWhatLeavesTheMachine::test_an_activity_is_the_process_and_one_slug",
+     "TestWhatLeavesTheMachine::test_an_activity_naming_the_entity_is_refused",
+     "test_a_refused_event_leaves_the_connection_ready_for_the_next",
+     "test_a_secret_of_the_wrong_length_is_a_config_error"
+    ],
     "a-bos/tests/unit/test_assessments.py": [
      "TestCommands::test_a_control_not_scheduled_by_assessments_is_refused",
      "TestCommands::test_a_second_recording_is_an_input_error",
@@ -24092,6 +24904,37 @@
      "TestRecord::test_an_unexpected_failure_exits_1_without_its_text",
      "TestRecord::test_an_unknown_control_exits_with_an_input_error",
      "TestRecord::test_evidence_outside_the_store_exits_with_an_input_error"
+    ],
+    "a-bos/tests/unit/test_cli_approvals.py": [
+     "TestDecide::test_a_changed_artifact_cannot_be_approved",
+     "TestDecide::test_a_second_decision_is_reported_as_a_conflict",
+     "TestDecide::test_another_role_approves",
+     "TestDecide::test_the_preparing_role_cannot_reject",
+     "TestRequest::test_a_note_naming_the_entity_is_refused",
+     "TestRequest::test_a_note_off_the_allowlist_is_refused_naming_the_characters",
+     "TestRequest::test_a_request_prints_one_line_naming_its_row_and_event",
+     "TestRequest::test_an_artifact_outside_the_client_is_refused",
+     "TestRequest::test_an_entity_without_an_entity_toml_is_refused_naming_the_path",
+     "TestSync::test_a_lowercase_entity_syncs_the_same_run",
+     "TestSync::test_a_pulled_event_of_an_unknown_kind_is_refused_exit_4",
+     "TestSync::test_a_pulled_event_the_schema_refuses_exits_4",
+     "TestSync::test_a_push_refused_409_stays_unpushed_and_exits_with_the_output_error",
+     "TestSync::test_an_entity_in_lowercase_is_the_same_run",
+     "TestSync::test_an_unfinished_push_exits_with_the_output_error",
+     "TestSync::test_an_unset_token_secret_is_a_config_error_naming_the_variable",
+     "TestSync::test_sync_reads_the_service_from_the_environment_and_pushes",
+     "TestSync::test_the_conflict_count_is_the_synced_runs_own",
+     "TestSync::test_the_help_shows_no_secret_parameter",
+     "TestSync::test_the_token_secret_cannot_be_typed_on_the_command_line",
+     "TestWhatLeavesTheMachine::test_a_decision_note_naming_the_entity_is_refused_and_nothing_written",
+     "TestWhatLeavesTheMachine::test_a_malformed_activity_is_refused_and_nothing_written",
+     "TestWhatLeavesTheMachine::test_a_role_is_recorded_as_its_slug",
+     "TestWhatLeavesTheMachine::test_a_role_naming_the_entity_is_refused_and_nothing_written",
+     "TestWhatLeavesTheMachine::test_an_activity_naming_the_entity_is_refused_and_nothing_written",
+     "TestWhatLeavesTheMachine::test_an_artifact_reached_through_a_symlink_out_is_refused",
+     "TestWhatLeavesTheMachine::test_an_artifact_reached_through_dotdot_is_refused",
+     "TestWhatLeavesTheMachine::test_the_preparing_role_in_another_spelling_cannot_approve",
+     "test_a_busy_store_exits_with_the_output_error_and_says_retry"
     ],
     "a-bos/tests/unit/test_cli_resolve.py": [
      "TestCorrect::test_a_correction_of_nothing_is_refused",
@@ -24395,6 +25238,9 @@
      "TestTwoAssignmentsTwoFiles::test_names_that_differ_only_by_prefix_or_case_write_two_files",
      "TestTwoAssignmentsTwoFiles::test_the_file_name_carries_the_assignment_id",
      "TestTwoAssignmentsTwoFiles::test_two_assignments_with_one_name_write_two_files",
+     "TestWindowsForbiddenCharacters::test_names_that_differ_only_after_a_colon_write_two_visible_files",
+     "TestWindowsForbiddenCharacters::test_the_stem_replaces_the_character",
+     "TestWindowsForbiddenCharacters::test_the_written_file_is_listed_by_its_name",
      "test_the_count_is_the_number_of_files_written"
     ],
     "apps/connectors/brightspace/tests/test_assignments_columns.py": [
@@ -24432,7 +25278,8 @@
      "test_list_assignments_reads_folders_and_their_submissions",
      "test_list_classlist_follows_relative_next",
      "test_list_courses_non_2xx_raises_read_error",
-     "test_list_courses_uses_enrollments_api_and_follows_bookmarks",
+     "test_list_courses_reads_mycourses_and_follows_bookmarks",
+     "test_list_courses_stops_at_an_empty_page_even_with_a_bookmark",
      "test_list_glossary_error_status_raises_read_error",
      "test_list_glossary_learner_view_raises_and_says_why",
      "test_list_glossary_not_the_glossary_page_raises_read_error",
@@ -24959,9 +25806,11 @@
      "test_downloads_every_matching_assignment_and_nothing_else",
      "test_downloads_find_the_assignments_through_the_api_but_still_need_a_page",
      "test_no_match_warns",
+     "test_no_report_when_every_name_is_valid",
      "test_the_command_is_named_with_a_hyphen",
      "test_two_assignments_with_one_name_download_to_two_folders",
-     "test_unreachable_assignment_is_skipped"
+     "test_unreachable_assignment_is_skipped",
+     "test_uploads_with_an_invalid_name_are_reported_per_group"
     ],
     "apps/connectors/brightspace/tests/test_cli_feedback.py": [
      "test_a_failed_folder_read_ends_the_command_with_the_read_error_code",
@@ -25497,6 +26346,9 @@
      "TestDestinationStemsOnOneDisk::test_nfc_and_nfd_names_get_distinct_stems",
      "TestDestinationStemsOnOneDisk::test_two_groups_whose_names_slug_alike_both_land_on_disk",
      "TestDestinationStemsOnOneDisk::test_two_groups_whose_names_slug_alike_get_distinct_stems",
+     "TestDestinationStemsWindowsForbidden::test_a_group_name_ending_in_a_dot_gives_a_name_windows_keeps",
+     "TestDestinationStemsWindowsForbidden::test_groups_differing_only_after_a_colon_land_as_visible_files",
+     "TestDestinationStemsWindowsForbidden::test_in_the_group_name",
      "TestDownloadSubmissionsFileName::test_a_name_leaving_the_temp_dir_writes_nothing",
      "TestDownloadSubmissionsFileName::test_a_plain_name_is_saved_under_the_group",
      "TestDownloadSubmissionsNoLinks::test_creates_output_dir",
@@ -25507,6 +26359,8 @@
      "TestDownloadSubmissionsSeveralFiles::test_every_file_of_one_submission_is_saved_under_its_own_name",
      "TestDownloadSubmissionsSeveralFiles::test_only_the_latest_submission_is_saved",
      "TestDownloadSubmissionsSeveralFiles::test_stems_that_slug_alike_get_distinct_names",
+     "TestInvalidUploadName::test_it_is_not_downloaded_and_the_rest_is",
+     "TestInvalidUploadName::test_the_log_carries_no_student_file_name",
      "TestIsPlainFileName::test_accepts_a_single_component",
      "TestIsPlainFileName::test_rejects_anything_else",
      "TestKeepMostRecent::test_deduplicates_by_entity_keeping_highest_submission_id",
@@ -26317,15 +27171,20 @@
      "TestGroupToFilename::test_multiple_spaces",
      "TestGroupToFilename::test_simple_name",
      "TestGroupToFilename::test_single_word",
+     "TestPathSafeSlug::test_a_colon_anywhere_becomes_a_hyphen",
+     "TestPathSafeSlug::test_a_trailing_dot_becomes_a_hyphen",
+     "TestPathSafeSlug::test_a_windows_forbidden_character_becomes_a_hyphen",
      "TestPathSafeSlug::test_absolute_posix_path_stays_in_output_dir",
      "TestPathSafeSlug::test_dot_names_get_placeholder",
-     "TestPathSafeSlug::test_non_drive_colon_is_kept",
+     "TestPathSafeSlug::test_groups_differing_only_after_a_colon_write_two_visible_files",
      "TestPathSafeSlug::test_parent_traversal_stays_in_output_dir",
      "TestPathSafeSlug::test_suffix_keeps_separator_handling",
+     "TestPathSafeSlug::test_the_written_file_is_listed_by_its_name",
      "TestPathSafeSlug::test_windows_drive_and_backslashes",
      "TestPathSafeSlug::test_write_feedback_files_stays_in_output_dir",
      "test_filename_is_a_single_path_component",
      "test_filename_is_lowercase_no_spaces_md_extension",
+     "test_slug_holds_no_character_windows_forbids",
      "test_slug_is_a_single_path_component"
     ],
     "apps/connectors/brightspace/tests/test_filtering.py": [
@@ -26578,6 +27437,7 @@
      "TestCallFailures::test_a_playwright_failure_becomes_the_sites_error_with_its_cause",
      "TestCallFailures::test_the_message_names_what_failed",
      "TestCallFailuresHelper::test_the_callers_context_and_the_cause_are_carried",
+     "TestCourseListPaging::test_a_course_of_the_wrong_shape_is_a_malformed_payload",
      "TestCourseListPaging::test_a_last_page_without_a_bookmark_ends_the_list",
      "TestCourseListPaging::test_the_bookmark_is_followed_to_the_last_page",
      "TestMalformedPayload::test_a_bug_inside_the_parser_is_not_rebranded",
@@ -27082,6 +27942,12 @@
      "test_a_value_the_page_sent_that_cannot_be_read_is_a_502",
      "test_sql_naming_no_known_table_is_a_422"
     ],
+    "apps/connectors/brightspace/tests/test_quiz_apply.py": [
+     "TestQuizPlan::test_the_input_digest_is_over_the_selection_as_sorted_json",
+     "TestQuizPlan::test_the_plan_is_a_quiz_settings_plan_for_the_course_at_the_time_given",
+     "TestQuizPlanCommands::test_quiz_edit_is_the_same_spec_under_its_own_name",
+     "TestQuizPlanCommands::test_quiz_settings_applies_and_reverts_its_own_plans_with_the_default_cap"
+    ],
     "apps/connectors/brightspace/tests/test_read_write_split.py": [
      "TestDeployedImportGraph::test_importing_the_entry_point_loads_no_writer",
      "TestDeployedImportGraph::test_no_entry_point_closure_contains_a_writer",
@@ -27505,16 +28371,10 @@
     "apps/connectors/brightspace/tests/test_tui.py": [
      "test_action_on_module_row_does_nothing",
      "test_brightspace_calls_run_off_the_ui_thread",
-     "test_c_cancel_leaves_original_course",
-     "test_c_escape_in_picker_returns_to_pages",
-     "test_c_same_course_returns_without_asking",
-     "test_c_switches_course_after_confirmation",
      "test_delete_requires_confirmation",
      "test_download_key_writes_file",
-     "test_first_start_enter_links_course",
      "test_list_shows_loading_while_brightspace_is_slow",
      "test_o_shows_outcomes_and_escape_returns",
-     "test_outcomes_e_saves_markdown",
      "test_outcomes_failure_shows_message",
      "test_pages_grouped_by_module_with_local_marker",
      "test_session_failure_shows_message",
@@ -27525,6 +28385,11 @@
      "test_u_with_local_file_offers_pick_another",
      "test_update_missing_file_picks_and_moves"
     ],
+    "apps/connectors/brightspace/tests/test_tui_course_folder.py": [
+     "TestIsolation::test_course_folder_makes_the_class_dir_with_its_toml",
+     "TestIsolation::test_every_test_has_its_own_empty_courses_dir",
+     "TestReadCourse::test_reads_the_folder_itself_not_a_parent"
+    ],
     "apps/connectors/brightspace/tests/test_tui_grading_assignments.py": [
      "test_a_bad_name_is_shown_in_the_dialog_and_nothing_is_made",
      "test_a_failed_course_read_leaves_the_name_empty",
@@ -27534,7 +28399,7 @@
      "test_an_os_error_is_shown_by_its_type_and_the_dialog_stays",
      "test_enter_opens_the_group_list_and_escape_returns",
      "test_escape_closes_the_dialog_and_makes_nothing",
-     "test_escape_returns_to_the_pages",
+     "test_escape_returns_to_home",
      "test_n_creates_the_folder_with_the_suggested_name_and_drafts_can_be_saved",
      "test_n_does_nothing_when_the_class_has_a_folder",
      "test_of_two_assignments_with_one_name_only_the_drafted_id_is_marked",
@@ -27547,11 +28412,11 @@
     "apps/connectors/brightspace/tests/test_tui_grading_by_assignment_id.py": [
      "TestEachAssignmentGradesItsOwnDraft::test_blok_1_with_only_blok_2_drafted_starts_empty_and_saves_its_own_file",
      "TestEachAssignmentGradesItsOwnDraft::test_blok_2_with_only_blok_1_drafted_starts_empty_and_saves_its_own_file",
-     "TestTheReviewKeysSayWhyNot::test_a_on_a_legacy_draft_gives_the_rename_message",
-     "TestTheReviewKeysSayWhyNot::test_a_on_an_id_that_is_not_digits_gives_the_id_message",
      "TestTheReviewKeysSayWhyNot::test_enter_on_an_id_that_is_not_digits_gives_the_id_message",
      "TestTheReviewKeysSayWhyNot::test_v_on_a_legacy_draft_gives_the_rename_message",
      "TestTheReviewKeysSayWhyNot::test_v_on_an_id_that_is_not_digits_gives_the_id_message",
+     "TestTheReviewKeysSayWhyNot::test_w_on_a_legacy_draft_gives_the_rename_message",
+     "TestTheReviewKeysSayWhyNot::test_w_on_an_id_that_is_not_digits_gives_the_id_message",
      "test_a_reload_after_a_change_on_disk_reads_the_screens_own_assignment",
      "test_only_the_second_same_name_assignment_is_marked_when_only_it_has_a_draft"
     ],
@@ -27605,10 +28470,10 @@
      "TestTargetErrors::test_a_rubric_criterion_named_general_cannot_be_drafted"
     ],
     "apps/connectors/brightspace/tests/test_tui_grading_entry.py": [
+     "test_a_is_listed_in_the_footer_as_assignments",
+     "test_a_opens_the_assignments_screen",
+     "test_a_without_a_grading_session_notifies_and_the_pages_stay",
      "test_ctrl_p_opens_nothing",
-     "test_g_is_listed_in_the_footer_as_grade",
-     "test_g_opens_the_assignments_screen",
-     "test_g_without_a_grading_session_notifies_and_the_pages_stay",
      "test_the_command_palette_flag_is_off"
     ],
     "apps/connectors/brightspace/tests/test_tui_grading_group.py": [
@@ -27808,7 +28673,7 @@
      "TestTheDiscardWarningIsForOneText::test_changed_text_after_the_warning_is_not_discarded_by_one_press",
      "TestTheFailuresOfTheEntryAndTheMarks::test_a_failed_marks_check_is_reported_and_the_cursor_stays",
      "TestTheFailuresOfTheEntryAndTheMarks::test_a_failure_while_showing_the_marks_is_reported",
-     "TestTheFailuresOfTheEntryAndTheMarks::test_open_grading_reports_a_failure_that_is_not_an_app_error",
+     "TestTheFailuresOfTheEntryAndTheMarks::test_a_reports_a_failure_that_is_not_an_app_error",
      "TestTheSafeStateWithUnsavedText::test_a_second_move_does_not_clear_the_error_or_unlock_the_editor",
      "TestTheSafeStateWithUnsavedText::test_clean_text_leaves_at_once_with_ctrl_q",
      "TestTheSafeStateWithUnsavedText::test_clean_text_leaves_at_once_with_escape",
@@ -27886,6 +28751,18 @@
     "apps/connectors/brightspace/tests/test_tui_grading_wiring.py": [
      "test_the_tui_command_passes_a_bound_grading_session_over_its_own_session"
     ],
+    "apps/connectors/brightspace/tests/test_tui_home_years.py": [
+     "TestYearKey::test_a_digit_is_the_newest_year_that_ends_in_it",
+     "TestYearKey::test_no_year_at_all_defaults_to_every_year",
+     "TestYearKey::test_o_picks_nothing_when_no_course_is_in_other",
+     "TestYearKey::test_the_default_is_the_newest_year",
+     "TestYearKey::test_the_key_of_a_semester",
+     "TestYearKey::test_the_legend_lists_each_year_a_key_reaches_then_other_then_all"
+    ],
+    "apps/connectors/brightspace/tests/test_tui_navigation.py": [
+     "TestTitleText::test_no_details_is_the_title_alone",
+     "TestTitleText::test_the_title_then_the_details"
+    ],
     "apps/connectors/brightspace/tests/test_tui_release.py": [
      "TestCloseIsIdempotent::test_closing_twice_exits_the_session_once",
      "TestSessionIsReleased::test_a_failing_app_construction_releases_the_thread",
@@ -27942,8 +28819,8 @@
      "TestResultText::test_the_written_and_stopped_texts_are_exact",
      "TestScope::test_a_focused_group_without_entries_in_the_draft_says_so",
      "TestScope::test_a_group_whose_name_contains_the_focused_ones_is_not_included",
-     "TestScope::test_a_returns_to_the_whole_assignment",
      "TestScope::test_v_reviews_the_focused_group_only",
+     "TestScope::test_w_returns_to_the_whole_assignment",
      "TestShows::test_a_draft_that_cannot_be_read_is_refused_at_the_list",
      "TestShows::test_a_draft_that_is_missing_or_unreadable_says_why_and_offers_no_apply",
      "TestShows::test_errors_block_and_are_shown_with_their_findings",
@@ -27993,6 +28870,7 @@
      "test_an_unwritable_state_dir_exits_7_with_a_message_naming_path_and_fix",
      "test_the_record_goes_to_the_log_file_never_the_terminal",
      "test_the_tui_command_logs_to_the_file_and_restores_stderr",
+     "test_the_tui_command_remembers_the_last_course_beside_its_log",
      "test_unexpected_exception_is_logged_and_notified_and_the_app_keeps_running",
      "test_without_fchmod_the_log_still_opens",
      "test_without_xdg_the_log_is_under_home_local_state",
@@ -31852,6 +32730,9 @@
      "isNonBudgetSheetName::refuses an empty name and accepts an ordinary one",
      "uniqueSheetNames::every generated set fits in one workbook beside a Budget sheet"
     ],
+    "excel2budget/frontend/tests/engine/arrow-single-copy.test.ts": [
+     "apache-arrow (#2192)::the app resolves the same apache-arrow copy duckdb-wasm uses"
+    ],
     "excel2budget/frontend/tests/export/csv-excel-exporter-financial-document.test.ts": [
      "Property: FinancialDocument CSV export row count::AOA row count equals lines.length + 1 (header)",
      "Property: FinancialDocument CSV export row count::CSV row count equals lines.length + 1 (header)",
@@ -31886,6 +32767,9 @@
      "Property 15: Memory Guard Rejection::rejects files where size \u00d7 expansion factor exceeds WASM limit",
      "Property 15: Memory Guard Rejection::uses default config values when none provided"
     ],
+    "excel2budget/frontend/tests/import/excel-importer-browser.test.ts": [
+     "parseExcelFile in the browser (#2192)::parses an .xlsx without a global Buffer"
+    ],
     "excel2budget/frontend/tests/import/excel-importer-financial-document.test.ts": [
      "extractFinancialDocument::all lines have line_type budget",
      "extractFinancialDocument::amounts are serialized as decimal strings",
@@ -31908,7 +32792,9 @@
      "Property 7: Invalid File Error Handling::extractMappingConfig returns MappingError for missing required columns",
      "Property 7: Invalid File Error Handling::extractMappingConfig returns MappingError when no month columns found",
      "Property 7: Invalid File Error Handling::returns ParseError (not an unhandled exception) for garbage input",
-     "Property 7: Invalid File Error Handling::returns a descriptive non-empty error for any non-xlsx byte sequence"
+     "Property 7: Invalid File Error Handling::returns a descriptive non-empty error for any non-xlsx byte sequence",
+     "parseExcelFile input forms (#2192)::parses a Uint8Array view into a larger buffer as the viewed bytes only",
+     "parseExcelFile input forms (#2192)::parses an ArrayBuffer"
     ],
     "excel2budget/frontend/tests/import/header-row-extraction.property.test.ts": [
      "Property 4: Extraction with header row index::extractBudgetData returns columns from the header row and data rows after it"
@@ -32097,6 +32983,8 @@
      "Property 9: MappingConfig Validation::reports error when referenced columns are missing from column list"
     ],
     "fintran/src/fintran/lineage/viewer/tests/lineage-core.test.js": [
+     "as the page loads it::defines the global LineageCore, with every rule the tests check",
+     "as the page loads it::exports nothing else to the page",
      "conformance with fintran.lineage.query::has a fixture worth checking",
      "focusSet::does not hold an unrelated node",
      "focusSet::holds the node, its upstream and its downstream",
@@ -33196,6 +34084,9 @@
      "TestTheQuestionTheFeatureExistsFor::test_an_account_reaches_the_line_and_the_totals_it_feeds",
      "TestTheQuestionTheFeatureExistsFor::test_an_account_reaches_the_section_that_folds_its_line",
      "test_ids_match_the_golden"
+    ],
+    "fintran/tests/lineage/test_viewer_types.py": [
+     "test_declared_fields_match_the_model"
     ],
     "fintran/tests/readers/test_camt053_parse.py": [
      "TestEntryAmounts::test_a_credit_is_positive",
@@ -39377,36 +40268,52 @@
       "docs/adr/workspace/0113-release-sbom-per-train.md"
      ],
      "superseded_by": []
+    },
+    {
+     "path": "docs/adr/workspace/0138-the-feature-registry-is-checked-by-control-towers-released-action.md",
+     "title": "ADR-138: The feature registry and spec citations are checked by control-tower's released action, not by modules here",
+     "status": "Proposed",
+     "date": "2026-12-16",
+     "supersedes": [],
+     "superseded_by": []
+    },
+    {
+     "path": "docs/adr/workspace/0139-a-brightspace-course-is-its-folder.md",
+     "title": "ADR-139: A Brightspace course is its folder in FT_COURSES_DIR",
+     "status": "Proposed",
+     "date": "2026-12-16",
+     "supersedes": [],
+     "superseded_by": []
     }
    ],
    "metrics": {
-    "features": 51,
-    "features_with_spec": 6,
+    "features": 52,
+    "features_with_spec": 7,
     "features_without_spec": 0,
     "features_first_cut": 45,
-    "specs": 6,
-    "statements": 139,
-    "statements_citing_tests": 137,
+    "specs": 7,
+    "statements": 178,
+    "statements_citing_tests": 176,
     "statements_untested": 2,
-    "tests": 14725,
-    "tests_cited": 322,
-    "tests_uncited": 14403,
-    "adrs": 146,
+    "tests": 15122,
+    "tests_cited": 409,
+    "tests_uncited": 14713,
+    "adrs": 148,
     "adrs_by_status": {
      "": 1,
      "Accepted": 100,
-     "Proposed": 14,
+     "Proposed": 16,
      "Superseded": 31
     },
-    "adrs_unnamed": 146,
-    "loc": 192264,
-    "loc_files": 1232
+    "adrs_unnamed": 148,
+    "loc": 194932,
+    "loc_files": 1251
    }
   },
   "jan-ru/my-svelte-app": {
-   "checked_at": "2026-12-16T06:42:14Z",
+   "checked_at": "2026-12-17T06:41:51Z",
    "branch": "main",
-   "commit": "50fc15985cfeb0be13fd57bfb5dbec23ec25540c",
+   "commit": "aedc355052550d8eb5836e65def7e113b0014c59",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -44900,7 +45807,7 @@
      ],
      "statements": [
       {
-       "line": 150,
+       "line": 151,
        "text": "`check:ts-only` fails on a tracked `.js`, `.mjs`, `.cjs` or `.jsx` file and on a Svelte `<script>` without `lang=\"ts\"`. `src/lib/tooling-config.test.ts::check:ts-only::fails on a tracked .js, .mjs, .cjs or .jsx file and on a Svelte script without lang=\"ts\"`",
        "tests": [
         "src/lib/tooling-config.test.ts::check:ts-only::fails on a tracked .js, .mjs, .cjs or .jsx file and on a Svelte script without lang=\"ts\""
@@ -44908,7 +45815,7 @@
        "untested": false
       },
       {
-       "line": 152,
+       "line": 153,
        "text": "`pnpm run check` runs svelte-check with `strict` and `noUncheckedIndexedAccess`, and `pnpm run lint` runs ESLint `strictTypeChecked` with `max-statements` at 40; both must report 0 errors. `src/lib/tooling-config.test.ts::the static checks::type-check with strict and noUncheckedIndexedAccess, and lint with strictTypeChecked and max-statements at 40`",
        "tests": [
         "src/lib/tooling-config.test.ts::the static checks::type-check with strict and noUncheckedIndexedAccess, and lint with strictTypeChecked and max-statements at 40"
@@ -44916,7 +45823,7 @@
        "untested": false
       },
       {
-       "line": 155,
+       "line": 156,
        "text": "`pnpm run format:check` holds every file to Prettier except the files `.prettierignore` names. `src/lib/tooling-config.test.ts::the static checks::hold every file to Prettier except what .prettierignore names`",
        "tests": [
         "src/lib/tooling-config.test.ts::the static checks::hold every file to Prettier except what .prettierignore names"
@@ -44924,7 +45831,7 @@
        "untested": false
       },
       {
-       "line": 157,
+       "line": 158,
        "text": "`pnpm run test:coverage` fails when coverage of `src/lib` is below 95 statements, 85 branches, 95 functions or 95 lines; the overview's coverage floor equals the line floor. `src/lib/tooling-config.test.ts::the static checks::fail coverage of src/lib below 95 statements, 85 branches, 95 functions or 95 lines, the floor the overview shows`",
        "tests": [
         "src/lib/tooling-config.test.ts::the static checks::fail coverage of src/lib below 95 statements, 85 branches, 95 functions or 95 lines, the floor the overview shows"
@@ -44932,7 +45839,7 @@
        "untested": false
       },
       {
-       "line": 160,
+       "line": 161,
        "text": "Every public page loads in Chromium with status 200, with no page error or console error, no CSP block and no serious or critical axe violation. `src/lib/tooling-config.test.ts::the browser tests::load every public page and fail on a status but 200, a page or console error, or a serious axe violation`",
        "tests": [
         "src/lib/tooling-config.test.ts::the browser tests::load every public page and fail on a status but 200, a page or console error, or a serious axe violation"
@@ -44940,13 +45847,13 @@
        "untested": false
       },
       {
-       "line": 163,
+       "line": 164,
        "text": "The browser tests log in with a signed session cookie and call neither Google nor FMP. `untested`",
        "tests": [],
        "untested": true
       },
       {
-       "line": 165,
+       "line": 166,
        "text": "The merge gate is the job `test`, which passes only when `static`, `unit` and `e2e` all succeeded. `src/lib/tooling-config.test.ts::the merge gate::is the job test, which passes only when static, unit and e2e all succeeded`",
        "tests": [
         "src/lib/tooling-config.test.ts::the merge gate::is the job test, which passes only when static, unit and e2e all succeeded"
@@ -44954,7 +45861,7 @@
        "untested": false
       },
       {
-       "line": 167,
+       "line": 168,
        "text": "The `static` job runs `check`, `lint`, `format:check`, `check:ts-only`, the feature registry and a production dependency audit, and the secret scan on pull requests. `src/lib/tooling-config.test.ts::the merge gate::runs check, lint, format, ts-only, the feature registry, the production audit and the secret scan in static`",
        "tests": [
         "src/lib/tooling-config.test.ts::the merge gate::runs check, lint, format, ts-only, the feature registry, the production audit and the secret scan in static"
@@ -44962,7 +45869,7 @@
        "untested": false
       },
       {
-       "line": 170,
+       "line": 171,
        "text": "The Playwright image tag in `ci.yml` is the `@playwright/test` version that `pnpm-lock.yaml` installs. `src/lib/playwright-pin.test.ts::Playwright image pin::finds the installed version and the image in ci.yml` `src/lib/playwright-pin.test.ts::Playwright image pin::uses the image of the installed @playwright/test version`",
        "tests": [
         "src/lib/playwright-pin.test.ts::Playwright image pin::finds the installed version and the image in ci.yml",
@@ -44971,7 +45878,7 @@
        "untested": false
       },
       {
-       "line": 173,
+       "line": 174,
        "text": "The pinned Node major is even, so it is an LTS line. `src/lib/node-pin.test.ts::Node LTS pin::is an even-numbered major, because only those become LTS`",
        "tests": [
         "src/lib/node-pin.test.ts::Node LTS pin::is an even-numbered major, because only those become LTS"
@@ -44979,7 +45886,7 @@
        "untested": false
       },
       {
-       "line": 175,
+       "line": 176,
        "text": "`.nvmrc` and `@types/node` have the same major as `engines`. `src/lib/node-pin.test.ts::Node LTS pin::is the same major in .nvmrc and in @types/node`",
        "tests": [
         "src/lib/node-pin.test.ts::Node LTS pin::is the same major in .nvmrc and in @types/node"
@@ -44987,7 +45894,7 @@
        "untested": false
       },
       {
-       "line": 177,
+       "line": 178,
        "text": "Every `node-version` in the CI workflows has the same major as `engines`. `src/lib/node-pin.test.ts::Node LTS pin::is the same major in every CI workflow`",
        "tests": [
         "src/lib/node-pin.test.ts::Node LTS pin::is the same major in every CI workflow"
@@ -44995,7 +45902,7 @@
        "untested": false
       },
       {
-       "line": 179,
+       "line": 180,
        "text": "Dependabot is told to skip semver-major updates of `@types/node`. `src/lib/node-pin.test.ts::Node LTS pin::keeps Dependabot from proposing a newer @types/node major`",
        "tests": [
         "src/lib/node-pin.test.ts::Node LTS pin::keeps Dependabot from proposing a newer @types/node major"
@@ -45003,7 +45910,7 @@
        "untested": false
       },
       {
-       "line": 181,
+       "line": 182,
        "text": "`vercel.json` turns off Vercel's deploys of `main`, so production comes only from a release. `src/lib/tooling-config.test.ts::deploys and docs::turn off Vercel's deploys of main`",
        "tests": [
         "src/lib/tooling-config.test.ts::deploys and docs::turn off Vercel's deploys of main"
@@ -45011,7 +45918,7 @@
        "untested": false
       },
       {
-       "line": 183,
+       "line": 184,
        "text": "`pnpm run docs` fails on any TypeDoc warning. `src/lib/tooling-config.test.ts::deploys and docs::fail the API docs on any TypeDoc warning`",
        "tests": [
         "src/lib/tooling-config.test.ts::deploys and docs::fail the API docs on any TypeDoc warning"
@@ -46111,9 +47018,9 @@
    }
   },
   "jan-ru/businessglossary": {
-   "checked_at": "2026-12-16T06:42:14Z",
+   "checked_at": "2026-12-17T06:41:51Z",
    "branch": "main",
-   "commit": "1736b26a71b243f48b59f606d47cd6ace4c84637",
+   "commit": "2e321fc13643c76df8bd83efce819f799fc48543",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -47035,9 +47942,9 @@
    }
   },
   "jan-ru/control-tower": {
-   "checked_at": "2026-12-16T06:42:14Z",
+   "checked_at": "2026-12-17T06:41:51Z",
    "branch": "main",
-   "commit": "6b3d7e003795dd74f7553305b2e5f8a354f0cfea",
+   "commit": "693b80b9b1d9e585c8e9dbb5134013545bed198c",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -47168,6 +48075,15 @@
      "lines": 1006
     },
     {
+     "path": "scripts/collect_and_commit.sh",
+     "package": null,
+     "features": [
+      "collector",
+      "third-party-dependencies"
+     ],
+     "lines": 39
+    },
+    {
      "path": "scripts/components.py",
      "package": null,
      "features": [
@@ -47199,7 +48115,7 @@
       "feature-registry",
       "index"
      ],
-     "lines": 346
+     "lines": 411
     },
     {
      "path": "scripts/index.py",
@@ -47298,7 +48214,7 @@
       "docs/adr/0007-release-status.md",
       "docs/adr/0010-delivery-performance.md"
      ],
-     "files": 5,
+     "files": 7,
      "home": {
       "kind": "repo",
       "path": "."
@@ -47357,7 +48273,7 @@
      "adrs": [
       "docs/adr/0037-direct-dependencies-from-the-sboms-graph.md"
      ],
-     "files": 8,
+     "files": 10,
      "home": {
       "kind": "repo",
       "path": "."
@@ -47434,9 +48350,10 @@
      "adrs": [
       "docs/adr/0016-feature-registry.md",
       "docs/adr/0022-decisions-in-the-index.md",
-      "docs/adr/0024-first-cut-features.md"
+      "docs/adr/0024-first-cut-features.md",
+      "docs/adr/0038-one-released-checker.md"
      ],
-     "files": 3,
+     "files": 5,
      "home": {
       "kind": "repo",
       "path": "."
@@ -48369,6 +49286,64 @@
       },
       {
        "line": 260,
+       "text": "`collect.yml`'s *Collect and commit* step runs `scripts/collect_and_commit.sh` on the history worktree. `scripts/test_collect.py::DailyRun::test_the_collect_step_runs_collect_and_commit_on_the_history_worktree`",
+       "tests": [
+        "scripts/test_collect.py::DailyRun::test_the_collect_step_runs_collect_and_commit_on_the_history_worktree"
+       ],
+       "untested": false
+      },
+      {
+       "line": 262,
+       "text": "It runs `collect.py`, `dependencies.py`, `index.py`, `report.py` and `third_party.py` in that order, commits and pushes, and exits 0 when none failed. `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_scripts_run_in_order_and_a_clean_run_exits_0`",
+       "tests": [
+        "scripts/test_collect_and_commit.py::CollectAndCommit::test_the_scripts_run_in_order_and_a_clean_run_exits_0"
+       ],
+       "untested": false
+      },
+      {
+       "line": 265,
+       "text": "A failing script does not stop the later ones: the run is committed and pushed, and only then fails with that status. `scripts/test_collect_and_commit.py::CollectAndCommit::test_a_failing_script_still_has_the_run_committed_and_pushed_and_then_fails_it`",
+       "tests": [
+        "scripts/test_collect_and_commit.py::CollectAndCommit::test_a_failing_script_still_has_the_run_committed_and_pushed_and_then_fails_it"
+       ],
+       "untested": false
+      },
+      {
+       "line": 267,
+       "text": "When several fail, the run fails with the last failing status. `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_last_failing_status_is_the_run_s`",
+       "tests": [
+        "scripts/test_collect_and_commit.py::CollectAndCommit::test_the_last_failing_status_is_the_run_s"
+       ],
+       "untested": false
+      },
+      {
+       "line": 269,
+       "text": "The index from before `index.py` is kept as `$RUNNER_TEMP/previous-index.json` for the what-got-worse step; without one there is nothing to keep. `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_index_from_before_index_py_is_kept_for_the_comparison` `scripts/test_collect_and_commit.py::CollectAndCommit::test_without_an_index_before_there_is_nothing_to_keep`",
+       "tests": [
+        "scripts/test_collect_and_commit.py::CollectAndCommit::test_the_index_from_before_index_py_is_kept_for_the_comparison",
+        "scripts/test_collect_and_commit.py::CollectAndCommit::test_without_an_index_before_there_is_nothing_to_keep"
+       ],
+       "untested": false
+      },
+      {
+       "line": 273,
+       "text": "`REPORT.md` is appended to the step summary only when it was written. `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_report_is_appended_to_the_step_summary_only_when_it_was_written`",
+       "tests": [
+        "scripts/test_collect_and_commit.py::CollectAndCommit::test_the_report_is_appended_to_the_step_summary_only_when_it_was_written"
+       ],
+       "untested": false
+      },
+      {
+       "line": 275,
+       "text": "A run that added no measurement is committed as `report: refreshed`; one that changed nothing commits nothing. `scripts/test_collect_and_commit.py::CollectAndCommit::test_a_run_that_wrote_no_measurement_is_committed_as_report_refreshed` `scripts/test_collect_and_commit.py::CollectAndCommit::test_a_run_that_changed_nothing_commits_nothing`",
+       "tests": [
+        "scripts/test_collect_and_commit.py::CollectAndCommit::test_a_run_that_wrote_no_measurement_is_committed_as_report_refreshed",
+        "scripts/test_collect_and_commit.py::CollectAndCommit::test_a_run_that_changed_nothing_commits_nothing"
+       ],
+       "untested": false
+      },
+      {
+       "line": 281,
        "text": "The client reuses one connection and carries the token; a 404 reads as not found and names the endpoint; a download follows the redirect without the token. `scripts/test_collect_io.py::Client::test_answers_reuse_one_connection_and_carry_the_token` `scripts/test_collect_io.py::Client::test_a_404_reads_as_not_found_and_names_the_endpoint` `scripts/test_collect_io.py::Client::test_a_download_follows_the_redirect_without_the_token`",
        "tests": [
         "scripts/test_collect_io.py::Client::test_answers_reuse_one_connection_and_carry_the_token",
@@ -48378,7 +49353,7 @@
        "untested": false
       },
       {
-       "line": 265,
+       "line": 286,
        "text": "An error from `gh` carries its stderr into the report and still reads as not found; the endpoint is named in the errors of the metrics fetch and the release step. `scripts/test_collect.py::Releases::test_an_error_from_gh_carries_its_stderr_into_the_report` `scripts/test_collect.py::Releases::test_gh_raises_an_error_that_shows_stderr_and_still_reads_as_not_found` `scripts/test_collect.py::Releases::test_the_endpoint_is_named_in_the_errors_of_the_metrics_fetch_and_of_the_release_step` `scripts/test_collect.py::Releases::test_the_release_step_error_names_its_own_endpoint`",
        "tests": [
         "scripts/test_collect.py::Releases::test_an_error_from_gh_carries_its_stderr_into_the_report",
@@ -48389,7 +49364,7 @@
        "untested": false
       },
       {
-       "line": 271,
+       "line": 292,
        "text": "An unknown `kind` in `sources.toml` stops the run before it starts (exit 2). `scripts/test_collect.py::Main::test_an_unknown_kind_stops_the_run_before_it_starts`",
        "tests": [
         "scripts/test_collect.py::Main::test_an_unknown_kind_stops_the_run_before_it_starts"
@@ -48787,7 +49762,7 @@
      ],
      "statements": [
       {
-       "line": 47,
+       "line": 69,
        "text": "A registry that owns every tracked file, and whose specs cite tests that exist, passes. `scripts/test_features.py::Ownership::test_a_registry_that_owns_every_file_and_cites_real_tests_passes` `scripts/test_features.py::Main::test_the_real_registry_passes`",
        "tests": [
         "scripts/test_features.py::Ownership::test_a_registry_that_owns_every_file_and_cites_real_tests_passes",
@@ -48796,7 +49771,7 @@
        "untested": false
       },
       {
-       "line": 50,
+       "line": 72,
        "text": "A tracked file that no feature owns and no `ignore` glob matches fails the check. `scripts/test_features.py::Ownership::test_a_file_no_feature_owns_fails` `scripts/test_features.py::Ownership::test_an_ignored_file_needs_no_owner`",
        "tests": [
         "scripts/test_features.py::Ownership::test_a_file_no_feature_owns_fails",
@@ -48805,7 +49780,7 @@
        "untested": false
       },
       {
-       "line": 53,
+       "line": 75,
        "text": "`**` spans directories, and `*` stays within one. `scripts/test_features.py::Ownership::test_double_star_spans_directories`",
        "tests": [
         "scripts/test_features.py::Ownership::test_double_star_spans_directories"
@@ -48813,7 +49788,7 @@
        "untested": false
       },
       {
-       "line": 55,
+       "line": 77,
        "text": "A glob that matches no tracked file fails, so a registry cannot go stale silently. `scripts/test_features.py::Ownership::test_a_glob_that_matches_nothing_fails`",
        "tests": [
         "scripts/test_features.py::Ownership::test_a_glob_that_matches_nothing_fails"
@@ -48821,7 +49796,7 @@
        "untested": false
       },
       {
-       "line": 57,
+       "line": 79,
        "text": "A file may belong to two features. `scripts/test_features.py::Ownership::test_a_file_may_belong_to_two_features`",
        "tests": [
         "scripts/test_features.py::Ownership::test_a_file_may_belong_to_two_features"
@@ -48829,7 +49804,7 @@
        "untested": false
       },
       {
-       "line": 59,
+       "line": 81,
        "text": "A malformed registry fails, naming each problem: unknown keys, a bad or repeated id, a missing name, empty code; one that does not parse fails alone, without reporting every file as an orphan. `scripts/test_features.py::Registry::test_a_malformed_registry_names_each_problem` `scripts/test_features.py::Registry::test_a_registry_that_does_not_parse_fails`",
        "tests": [
         "scripts/test_features.py::Registry::test_a_malformed_registry_names_each_problem",
@@ -48838,7 +49813,7 @@
        "untested": false
       },
       {
-       "line": 63,
+       "line": 85,
        "text": "A spec path that does not exist fails; a feature without a spec is reported, not failed. `scripts/test_features.py::Registry::test_a_missing_spec_fails` `scripts/test_features.py::Registry::test_a_feature_without_a_spec_is_reported_not_failed`",
        "tests": [
         "scripts/test_features.py::Registry::test_a_missing_spec_fails",
@@ -48847,7 +49822,7 @@
        "untested": false
       },
       {
-       "line": 66,
+       "line": 88,
        "text": "A feature marked `first_cut = true` owns a whole package or tree and is specced only as parts are split out: it is noted apart from the features without a spec. A first cut with a spec fails, as does a `first_cut` that is not a boolean. `scripts/test_features.py::Registry::test_a_first_cut_is_reported_apart_from_the_features_without_a_spec` `scripts/test_features.py::Registry::test_a_first_cut_with_a_spec_or_a_first_cut_that_is_not_a_boolean_fails`",
        "tests": [
         "scripts/test_features.py::Registry::test_a_first_cut_is_reported_apart_from_the_features_without_a_spec",
@@ -48856,7 +49831,7 @@
        "untested": false
       },
       {
-       "line": 71,
+       "line": 93,
        "text": "A feature may name the decision records that shaped it in `adrs`, paths from the repository root; a path that is not a file fails, as does an `adrs` that is not a list of paths. A record no feature names is not a gap. `scripts/test_features.py::Decisions::test_a_feature_names_its_decision_records_by_path` `scripts/test_features.py::Decisions::test_a_decision_record_that_is_not_a_file_fails` `scripts/test_features.py::Decisions::test_adrs_that_is_not_a_list_of_paths_fails`",
        "tests": [
         "scripts/test_features.py::Decisions::test_a_feature_names_its_decision_records_by_path",
@@ -48866,7 +49841,7 @@
        "untested": false
       },
       {
-       "line": 76,
+       "line": 98,
        "text": "control-tower's own features name the decision records that shaped them; ADR-0001, about the whole repository, is named by none. `scripts/test_features.py::Main::test_control_tower_s_features_name_the_decisions_that_shaped_them`",
        "tests": [
         "scripts/test_features.py::Main::test_control_tower_s_features_name_the_decisions_that_shaped_them"
@@ -48874,7 +49849,7 @@
        "untested": false
       },
       {
-       "line": 79,
+       "line": 101,
        "text": "Only top-level bullets under `## Behaviour` are statements; a nested bullet belongs to the one above it. A spec without that section is all statements. `scripts/test_features.py::Statements::test_only_top_level_bullets_under_behaviour_are_statements` `scripts/test_features.py::Statements::test_a_spec_without_a_behaviour_section_is_all_statements`",
        "tests": [
         "scripts/test_features.py::Statements::test_only_top_level_bullets_under_behaviour_are_statements",
@@ -48883,7 +49858,7 @@
        "untested": false
       },
       {
-       "line": 83,
+       "line": 105,
        "text": "A citation is a backticked path with an extension followed by `::`, the path any characters but spaces (so SvelteKit's `(group)` and `[param]` work); other code spans are not citations. `scripts/test_features.py::Statements::test_citations_are_backticked_test_ids_and_other_code_spans_are_not` `scripts/test_features.py::Statements::test_a_path_with_route_groups_and_parameters_is_a_citation`",
        "tests": [
         "scripts/test_features.py::Statements::test_citations_are_backticked_test_ids_and_other_code_spans_are_not",
@@ -48892,16 +49867,40 @@
        "untested": false
       },
       {
-       "line": 87,
-       "text": "A statement without a citation is reported with its line, not failed; a spec with no statements fails. `scripts/test_features.py::Statements::test_a_statement_without_a_citation_is_reported_not_failed` `scripts/test_features.py::Statements::test_a_spec_with_no_statements_fails`",
+       "line": 109,
+       "text": "A statement marked `` `untested` `` is reported with its line, not failed; a statement that neither cites a test nor says `untested` fails; a spec with no statements fails. `scripts/test_features.py::Statements::test_a_statement_marked_untested_is_reported_not_failed` `scripts/test_features.py::Statements::test_a_statement_that_neither_cites_a_test_nor_says_untested_fails` `scripts/test_features.py::Statements::test_a_spec_with_no_statements_fails`",
        "tests": [
-        "scripts/test_features.py::Statements::test_a_statement_without_a_citation_is_reported_not_failed",
+        "scripts/test_features.py::Statements::test_a_statement_marked_untested_is_reported_not_failed",
+        "scripts/test_features.py::Statements::test_a_statement_that_neither_cites_a_test_nor_says_untested_fails",
         "scripts/test_features.py::Statements::test_a_spec_with_no_statements_fails"
+       ],
+       "untested": true
+      },
+      {
+       "line": 114,
+       "text": "The statements marked `untested`, across every spec checked, are a ratchet against `untested` in `features.toml` (0 when absent): more fails, and fewer fails until the number is lowered to match. A value that is not a whole number of 0 or more fails. `scripts/test_features.py::Untested::test_more_untested_statements_than_permitted_fails` `scripts/test_features.py::Untested::test_fewer_untested_statements_than_permitted_fails_until_the_number_is_lowered` `scripts/test_features.py::Untested::test_no_untested_key_permits_none` `scripts/test_features.py::Untested::test_an_untested_that_is_not_a_whole_number_of_0_or_more_fails`",
+       "tests": [
+        "scripts/test_features.py::Untested::test_more_untested_statements_than_permitted_fails",
+        "scripts/test_features.py::Untested::test_fewer_untested_statements_than_permitted_fails_until_the_number_is_lowered",
+        "scripts/test_features.py::Untested::test_no_untested_key_permits_none",
+        "scripts/test_features.py::Untested::test_an_untested_that_is_not_a_whole_number_of_0_or_more_fails"
+       ],
+       "untested": true
+      },
+      {
+       "line": 121,
+       "text": "A spec that no feature links is checked like a linked one when a `specs` glob selects it, and is noted as unlinked; a spec is checked once however it is reached. A `README.md` is never a spec, a `!` glob excludes, a `specs` glob that matches nothing fails, and a `specs` that is not a list of globs fails. `scripts/test_features.py::UnlinkedSpecs::test_a_spec_no_feature_links_is_checked_when_specs_selects_it` `scripts/test_features.py::UnlinkedSpecs::test_a_linked_spec_selected_by_specs_is_checked_once` `scripts/test_features.py::UnlinkedSpecs::test_a_broken_citation_in_an_unlinked_spec_fails` `scripts/test_features.py::UnlinkedSpecs::test_a_bang_glob_excludes_and_a_specs_glob_that_matches_nothing_fails` `scripts/test_features.py::UnlinkedSpecs::test_specs_that_is_not_a_list_of_globs_fails`",
+       "tests": [
+        "scripts/test_features.py::UnlinkedSpecs::test_a_spec_no_feature_links_is_checked_when_specs_selects_it",
+        "scripts/test_features.py::UnlinkedSpecs::test_a_linked_spec_selected_by_specs_is_checked_once",
+        "scripts/test_features.py::UnlinkedSpecs::test_a_broken_citation_in_an_unlinked_spec_fails",
+        "scripts/test_features.py::UnlinkedSpecs::test_a_bang_glob_excludes_and_a_specs_glob_that_matches_nothing_fails",
+        "scripts/test_features.py::UnlinkedSpecs::test_specs_that_is_not_a_list_of_globs_fails"
        ],
        "untested": false
       },
       {
-       "line": 90,
+       "line": 129,
        "text": "A citation that does not resolve fails, naming the spec, its line and why. `scripts/test_features.py::Statements::test_a_citation_that_does_not_resolve_fails_with_its_line`",
        "tests": [
         "scripts/test_features.py::Statements::test_a_citation_that_does_not_resolve_fails_with_its_line"
@@ -48909,7 +49908,7 @@
        "untested": false
       },
       {
-       "line": 92,
+       "line": 131,
        "text": "A Python test id resolves, by the file's AST, to a `test` function in a class or at module level; anything else, a file that does not parse or exist, or an extension without a resolver, does not. `scripts/test_features.py::Python::test_a_method_in_a_class_and_a_module_function_resolve` `scripts/test_features.py::Python::test_what_is_not_a_test_function_does_not_resolve` `scripts/test_features.py::Python::test_a_file_that_does_not_parse_or_exist_does_not_resolve`",
        "tests": [
         "scripts/test_features.py::Python::test_a_method_in_a_class_and_a_module_function_resolve",
@@ -48919,7 +49918,7 @@
        "untested": false
       },
       {
-       "line": 97,
+       "line": 136,
        "text": "A JavaScript or TypeScript test id resolves when each title is a `describe` called inside the one before it and the last is an `it` or `test`, with modifiers (`.skip`, `.effect`) and any quote; parentheses in strings and comments are skipped. `scripts/test_features.py::JavaScript::test_a_test_inside_its_describe_resolves_with_modifiers_and_any_quote` `scripts/test_features.py::JavaScript::test_a_test_under_the_wrong_describe_does_not_resolve` `scripts/test_features.py::JavaScript::test_a_describe_is_not_a_test_and_a_test_is_not_a_describe` `scripts/test_features.py::JavaScript::test_a_top_level_test_resolves_by_its_title_alone`",
        "tests": [
         "scripts/test_features.py::JavaScript::test_a_test_inside_its_describe_resolves_with_modifiers_and_any_quote",
@@ -48930,8 +49929,8 @@
        "untested": false
       },
       {
-       "line": 104,
-       "text": "The text output lists errors, a line per feature with its file count and cited statements, then notes, and ends in `OK` or `FAIL`; `--json` prints the same as JSON. `scripts/test_features.py::Main::test_errors_render_as_text_and_end_in_fail` `scripts/test_features.py::Main::test_the_real_registry_passes`",
+       "line": 143,
+       "text": "The text output lists errors, a line per feature with its file count and cited statements, then notes, the untested count against the permitted one, and ends in `OK` or `FAIL`; `--json` prints the same as JSON. `scripts/test_features.py::Main::test_errors_render_as_text_and_end_in_fail` `scripts/test_features.py::Main::test_the_real_registry_passes`",
        "tests": [
         "scripts/test_features.py::Main::test_errors_render_as_text_and_end_in_fail",
         "scripts/test_features.py::Main::test_the_real_registry_passes"
@@ -50441,9 +51440,11 @@
       },
       {
        "line": 195,
-       "text": "A failure of `third_party.py` fails the run after the commit and push of what was collected, not before. `untested`: `collect.yml` is not run by the tests.",
-       "tests": [],
-       "untested": true
+       "text": "A failure of `third_party.py` fails the run after the commit and push of what was collected, not before. `scripts/test_collect_and_commit.py::CollectAndCommit::test_a_failing_script_still_has_the_run_committed_and_pushed_and_then_fails_it`",
+       "tests": [
+        "scripts/test_collect_and_commit.py::CollectAndCommit::test_a_failing_script_still_has_the_run_committed_and_pushed_and_then_fails_it"
+       ],
+       "untested": false
       }
      ]
     },
@@ -50523,9 +51524,10 @@
       },
       {
        "line": 63,
-       "text": "`collect.yml` keeps the index from before the run, may write issues, and reports after any collection that was not cancelled, failed ones included. `scripts/test_worse.py::Workflow::test_collect_yml_keeps_the_previous_index_and_reports_what_got_worse_after_any_collection`",
+       "text": "`collect.yml` keeps the index from before the run, may write issues, and reports after any collection that was not cancelled, failed ones included. `scripts/test_worse.py::Workflow::test_collect_yml_keeps_the_previous_index_and_reports_what_got_worse_after_any_collection` `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_index_from_before_index_py_is_kept_for_the_comparison`",
        "tests": [
-        "scripts/test_worse.py::Workflow::test_collect_yml_keeps_the_previous_index_and_reports_what_got_worse_after_any_collection"
+        "scripts/test_worse.py::Workflow::test_collect_yml_keeps_the_previous_index_and_reports_what_got_worse_after_any_collection",
+        "scripts/test_collect_and_commit.py::CollectAndCommit::test_the_index_from_before_index_py_is_kept_for_the_comparison"
        ],
        "untested": false
       }
@@ -50534,8 +51536,6 @@
    ],
    "uncited_tests": {
     "scripts/test_collect.py": [
-     "DailyRun::test_every_script_s_failure_is_remembered_so_the_commit_and_push_still_happen",
-     "DailyRun::test_the_summary_is_appended_only_when_the_report_was_written",
      "Releases::test_the_repository_entry_comes_first_when_a_file_names_no_artifact",
      "Releases::test_two_artifacts_at_one_tag_where_only_the_second_needs_the_commits"
     ],
@@ -50852,6 +51852,14 @@
       "docs/adr/0008-current-advisories.md"
      ],
      "superseded_by": []
+    },
+    {
+     "path": "docs/adr/0038-one-released-checker.md",
+     "title": "ADR-0038: Every repository runs one released checker for the feature registry, a composite action tagged by date, with a ratchet on untested statements",
+     "status": "Accepted",
+     "date": "2026-12-16",
+     "supersedes": [],
+     "superseded_by": []
     }
    ],
    "metrics": {
@@ -50860,25 +51868,25 @@
     "features_without_spec": 0,
     "features_first_cut": 0,
     "specs": 14,
-    "statements": 346,
-    "statements_citing_tests": 345,
-    "statements_untested": 1,
-    "tests": 493,
-    "tests_cited": 487,
-    "tests_uncited": 6,
-    "adrs": 37,
+    "statements": 355,
+    "statements_citing_tests": 355,
+    "statements_untested": 0,
+    "tests": 510,
+    "tests_cited": 506,
+    "tests_uncited": 4,
+    "adrs": 38,
     "adrs_by_status": {
-     "Accepted": 33,
+     "Accepted": 34,
      "Proposed": 1,
      "Superseded": 3
     },
     "adrs_unnamed": 12,
-    "loc": 6027,
-    "loc_files": 27
+    "loc": 6131,
+    "loc_files": 28
    }
   },
   "jan-ru/.github": {
-   "checked_at": "2026-12-16T06:42:14Z",
+   "checked_at": "2026-12-17T06:41:51Z",
    "branch": "main",
    "commit": "29635f7f44cdd95e09f4ae609c4119e446ad4a7b",
    "private": false,
@@ -51359,11 +52367,11 @@
    }
   },
   "jan-ru/a-bos-effect": {
-   "checked_at": "2026-12-16T06:42:14Z",
+   "checked_at": "2026-12-17T06:41:51Z",
    "branch": "main",
-   "commit": "d26c81ff96516675022eef0508ca6127572045d1",
+   "commit": "ba98886c7b573c47a69602160da33e21f4b457e9",
    "private": false,
-   "registry": false,
+   "registry": true,
    "check_errors": [],
    "workspaces": [
     {
@@ -51378,223 +52386,586 @@
      "name": "a-bos-effect",
      "manifest": "package.json",
      "workspace": "pnpm",
-     "lines": 3465
+     "lines": 3672
     }
    ],
    "modules": [
     {
      "path": "alchemy.run.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "deploy"
+     ],
      "lines": 26
     },
     {
      "path": "scripts/worker-register.mjs",
      "package": ".",
-     "features": [],
+     "features": [
+      "api"
+     ],
      "lines": 13
     },
     {
      "path": "src/Api.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "api",
+      "abos"
+     ],
      "lines": 49
     },
     {
      "path": "src/Assessments.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "abos"
+     ],
      "lines": 262
     },
     {
      "path": "src/Cli.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "abos"
+     ],
      "lines": 447
     },
     {
      "path": "src/Errors.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "abos"
+     ],
      "lines": 54
     },
     {
      "path": "src/Handlers.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "api",
+      "abos"
+     ],
      "lines": 73
     },
     {
      "path": "src/Records.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "abos"
+     ],
      "lines": 165
     },
     {
      "path": "src/Register.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "abos"
+     ],
      "lines": 277
     },
     {
      "path": "src/Resolutions.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "abos"
+     ],
      "lines": 265
     },
     {
      "path": "src/Risks.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "abos"
+     ],
      "lines": 81
     },
     {
      "path": "src/Server.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "api",
+      "abos"
+     ],
      "lines": 97
     },
     {
      "path": "src/Settings.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "abos"
+     ],
      "lines": 27
     },
     {
      "path": "src/Status.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "abos"
+     ],
      "lines": 314
     },
     {
      "path": "src/StatusData.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "abos"
+     ],
      "lines": 105
     },
     {
      "path": "src/Store.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "abos"
+     ],
      "lines": 362
     },
     {
      "path": "src/View.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "abos"
+     ],
      "lines": 118
     },
     {
      "path": "src/Workdays.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "abos"
+     ],
      "lines": 95
     },
     {
      "path": "src/bin.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "abos"
+     ],
      "lines": 14
     },
     {
      "path": "vitest.config.ts",
      "package": ".",
-     "features": [],
-     "lines": 4
+     "features": [
+      "tooling"
+     ],
+     "lines": 8
     },
     {
      "path": "web/App.ts",
      "package": ".",
-     "features": [],
-     "lines": 86
+     "features": [
+      "web"
+     ],
+     "lines": 94
     },
     {
      "path": "web/Badge.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "web"
+     ],
      "lines": 16
+    },
+    {
+     "path": "web/Documents.ts",
+     "package": ".",
+     "features": [
+      "web"
+     ],
+     "lines": 66
+    },
+    {
+     "path": "web/DocumentsPage.ts",
+     "package": ".",
+     "features": [
+      "web"
+     ],
+     "lines": 89
+    },
+    {
+     "path": "web/Frontmatter.ts",
+     "package": ".",
+     "features": [
+      "web"
+     ],
+     "lines": 26
     },
     {
      "path": "web/GetRisks.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "web"
+     ],
      "lines": 20
     },
     {
      "path": "web/GetStatus.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "web"
+     ],
      "lines": 33
     },
     {
      "path": "web/RisksPage.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "web"
+     ],
      "lines": 81
     },
     {
      "path": "web/StatusPage.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "web"
+     ],
      "lines": 132
+    },
+    {
+     "path": "web/library.ts",
+     "package": ".",
+     "features": [
+      "web"
+     ],
+     "lines": 6
     },
     {
      "path": "web/main.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "web"
+     ],
      "lines": 18
     },
     {
      "path": "web/routes.ts",
      "package": ".",
-     "features": [],
-     "lines": 18
+     "features": [
+      "web"
+     ],
+     "lines": 21
     },
     {
      "path": "web/vite.config.ts",
      "package": ".",
-     "features": [],
-     "lines": 19
+     "features": [
+      "web"
+     ],
+     "lines": 24
     },
     {
      "path": "worker/Abos.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "api"
+     ],
      "lines": 41
     },
     {
      "path": "worker/Access.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "api"
+     ],
      "lines": 23
     },
     {
      "path": "worker/App.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "api"
+     ],
      "lines": 31
     },
     {
      "path": "worker/migrations/0001_records.sql",
      "package": ".",
-     "features": [],
+     "features": [
+      "api"
+     ],
      "lines": 67
     },
     {
      "path": "worker/register.ts",
      "package": ".",
-     "features": [],
+     "features": [
+      "api"
+     ],
      "lines": 3
     },
     {
      "path": "worker/seed.sql",
      "package": ".",
-     "features": [],
+     "features": [
+      "api"
+     ],
      "lines": 29
     }
    ],
-   "features": [],
-   "specs": [],
+   "features": [
+    {
+     "id": "api",
+     "name": "The HTTP API, abos serve and the Worker",
+     "spec": "spec/api.md",
+     "first_cut": false,
+     "adrs": [],
+     "files": 13,
+     "home": {
+      "kind": "repo",
+      "path": "."
+     }
+    },
+    {
+     "id": "abos",
+     "name": "The a-bos port: register, controls, risks, status and the abos command line",
+     "spec": null,
+     "first_cut": true,
+     "adrs": [],
+     "files": 40,
+     "home": {
+      "kind": "repo",
+      "path": "."
+     }
+    },
+    {
+     "id": "web",
+     "name": "The web front end",
+     "spec": null,
+     "first_cut": true,
+     "adrs": [],
+     "files": 21,
+     "home": {
+      "kind": "repo",
+      "path": "."
+     }
+    },
+    {
+     "id": "deploy",
+     "name": "Deploying to Cloudflare Workers and D1 with Alchemy",
+     "spec": null,
+     "first_cut": true,
+     "adrs": [],
+     "files": 2,
+     "home": {
+      "kind": "repo",
+      "path": "."
+     }
+    },
+    {
+     "id": "tooling",
+     "name": "Build, type check, lint, tests and CI",
+     "spec": null,
+     "first_cut": true,
+     "adrs": [],
+     "files": 12,
+     "home": {
+      "kind": "repo",
+      "path": "."
+     }
+    }
+   ],
+   "specs": [
+    {
+     "path": "spec/api.md",
+     "features": [
+      "api"
+     ],
+     "statements": [
+      {
+       "line": 10,
+       "text": "The answer is the controls snapshot, with `ok: true` when every KCI is met and its evidence holds. `test/Server.test.ts::GET /api/status::answers a yes with ok, the KCI met`",
+       "tests": [
+        "test/Server.test.ts::GET /api/status::answers a yes with ok, the KCI met"
+       ],
+       "untested": false
+      },
+      {
+       "line": 12,
+       "text": "A \"no\" is still `200`: `ok: false`, with the snapshot's data kept. `test/Server.test.ts::GET /api/status::answers a no with ok false and keeps its data, still 200`",
+       "tests": [
+        "test/Server.test.ts::GET /api/status::answers a no with ok false and keeps its data, still 200"
+       ],
+       "untested": false
+      },
+      {
+       "line": 14,
+       "text": "The data is what `abos controls status --format json` gives for the same day, and `ok` is true exactly when that command exits 0. `test/Server.test.ts::GET /api/status::gives the data abos controls status --format json gives`",
+       "tests": [
+        "test/Server.test.ts::GET /api/status::gives the data abos controls status --format json gives"
+       ],
+       "untested": false
+      },
+      {
+       "line": 20,
+       "text": "Every risk of every entity, in register order, with its gross and net rating and the controls that treat it; a risk no control treats is net \"as gross\". `test/Server.test.ts::GET /api/risks::rates every risk in register order, all supported while the KCI is met`",
+       "tests": [
+        "test/Server.test.ts::GET /api/risks::rates every risk in register order, all supported while the KCI is met"
+       ],
+       "untested": false
+      },
+      {
+       "line": 23,
+       "text": "A net rating is `unsupported` exactly for the risks treated by the controls of a KCI breached that day. `test/Server.test.ts::GET /api/risks::marks the net rating unsupported for the risks a breached KCI's controls treat`",
+       "tests": [
+        "test/Server.test.ts::GET /api/risks::marks the net rating unsupported for the risks a breached KCI's controls treat"
+       ],
+       "untested": false
+      },
+      {
+       "line": 28,
+       "text": "Without `as_of` the day is today in Amsterdam (23:30 UTC on 28 December is the 29th). `test/Server.test.ts::GET /api/status::is as of today in Amsterdam when no date is given`, `test/Server.test.ts::GET /api/risks::is as of today in Amsterdam when no date is given`",
+       "tests": [
+        "test/Server.test.ts::GET /api/status::is as of today in Amsterdam when no date is given",
+        "test/Server.test.ts::GET /api/risks::is as of today in Amsterdam when no date is given"
+       ],
+       "untested": false
+      },
+      {
+       "line": 31,
+       "text": "A date that does not exist is refused with `400`. `test/Server.test.ts::GET /api/status::refuses a date that does not exist with 400`, `test/Server.test.ts::GET /api/risks::refuses a date that does not exist with 400`",
+       "tests": [
+        "test/Server.test.ts::GET /api/status::refuses a date that does not exist with 400",
+        "test/Server.test.ts::GET /api/risks::refuses a date that does not exist with 400"
+       ],
+       "untested": false
+      },
+      {
+       "line": 34,
+       "text": "Settings or a register that cannot be read answer `503` with `{_tag: \"Unavailable\", message}`: the message only, never a path. `test/Server.test.ts::GET /api/status::answers missing settings with 503 and the message only`, `test/Server.test.ts::GET /api/risks::answers missing settings with 503 and the message only`",
+       "tests": [
+        "test/Server.test.ts::GET /api/status::answers missing settings with 503 and the message only",
+        "test/Server.test.ts::GET /api/risks::answers missing settings with 503 and the message only"
+       ],
+       "untested": false
+      },
+      {
+       "line": 37,
+       "text": "Any other failure answers `500` with none of its text. `test/Server.test.ts::GET /api/status::answers an unexpected failure with 500 and none of its text`",
+       "tests": [
+        "test/Server.test.ts::GET /api/status::answers an unexpected failure with 500 and none of its text"
+       ],
+       "untested": false
+      },
+      {
+       "line": 42,
+       "text": "It listens on `127.0.0.1` by default and serves the API until interrupted. `test/Server.test.ts::listens on this machine only by default`, `test/CliServe.test.ts::serves GET /api/status until interrupted`",
+       "tests": [
+        "test/Server.test.ts::listens on this machine only by default",
+        "test/CliServe.test.ts::serves GET /api/status until interrupted"
+       ],
+       "untested": false
+      },
+      {
+       "line": 45,
+       "text": "A `--host` beyond this machine is served with a `serving_beyond_this_machine` warning, logged before anything is opened. `test/CliServe.test.ts::warns when told to listen beyond this machine`",
+       "tests": [
+        "test/CliServe.test.ts::warns when told to listen beyond this machine"
+       ],
+       "untested": false
+      },
+      {
+       "line": 47,
+       "text": "A port outside 0-65535 is a usage error (exit 2); a port in use is a configuration error (exit 7) naming the address. `test/CliServe.test.ts::refuses a port out of range as a usage error`, `test/CliServe.test.ts::reports a port in use as a configuration error, exit 7`",
+       "tests": [
+        "test/CliServe.test.ts::refuses a port out of range as a usage error",
+        "test/CliServe.test.ts::reports a port in use as a configuration error, exit 7"
+       ],
+       "untested": false
+      },
+      {
+       "line": 50,
+       "text": "A request whose `Host` is not one of the loopback names (`127.0.0.1`, `localhost`, `[::1]`) or the configured host, each with the port it listens on, is refused with `403` and no data, the dashboard's page included. This is the defence against DNS rebinding; no CORS headers are sent. `test/Server.test.ts::the Host check (DNS rebinding)::refuses a request naming another host with 403, and sends no data`, `test/Server.test.ts::the Host check (DNS rebinding)::refuses another host even on the right port`, `test/Server.test.ts::the Host check (DNS rebinding)::answers localhost on its own port`, `test/Server.test.ts::the Host check (DNS rebinding)::allows the loopback names and the configured host, with the port`, `test/Server.test.ts::GET /api/risks::refuses another Host with 403`, `test/Server.test.ts::the dashboard's files::refuses the page to another Host too`",
+       "tests": [
+        "test/Server.test.ts::the Host check (DNS rebinding)::refuses a request naming another host with 403, and sends no data",
+        "test/Server.test.ts::the Host check (DNS rebinding)::refuses another host even on the right port",
+        "test/Server.test.ts::the Host check (DNS rebinding)::answers localhost on its own port",
+        "test/Server.test.ts::the Host check (DNS rebinding)::allows the loopback names and the configured host, with the port",
+        "test/Server.test.ts::GET /api/risks::refuses another Host with 403",
+        "test/Server.test.ts::the dashboard's files::refuses the page to another Host too"
+       ],
+       "untested": false
+      },
+      {
+       "line": 59,
+       "text": "The built dashboard is served beside the API, `/` being its `index.html`. A path that is not a file, such as `/risks`, also gets `index.html` and the page routes it; a missing file that is not a page (`/main.js`) stays `404`. `test/Server.test.ts::the dashboard's files::serves the page at / beside the API`, `test/Server.test.ts::the dashboard's files::serves the page at the dashboard's other paths, which the page routes`",
+       "tests": [
+        "test/Server.test.ts::the dashboard's files::serves the page at / beside the API",
+        "test/Server.test.ts::the dashboard's files::serves the page at the dashboard's other paths, which the page routes"
+       ],
+       "untested": false
+      },
+      {
+       "line": 64,
+       "text": "The register is reread on every request: an edit shows on the next one, and a register removed while serving answers `503`. `test/Server.test.ts::the register::is reread on every request, so an edit shows on the next one`",
+       "tests": [
+        "test/Server.test.ts::the register::is reread on every request, so an edit shows on the next one"
+       ],
+       "untested": false
+      },
+      {
+       "line": 69,
+       "text": "Its D1 database is created by migrations whose statements are `Records.SCHEMA`, then filled from the made-up `seed.sql`; seeding twice changes nothing. `test/Worker.test.ts::the Worker's files::migrate to Records.SCHEMA`, `test/Worker.test.ts::the Worker's API over the made-up seed::serves the risks, and seeding twice changes nothing`",
+       "tests": [
+        "test/Worker.test.ts::the Worker's files::migrate to Records.SCHEMA",
+        "test/Worker.test.ts::the Worker's API over the made-up seed::serves the risks, and seeding twice changes nothing"
+       ],
+       "untested": false
+      },
+      {
+       "line": 73,
+       "text": "It ships the register this port ships (`fixtures/register.toml`), as text generated by `pnpm worker:register`. `test/Worker.test.ts::the Worker's files::ship the register this port ships`",
+       "tests": [
+        "test/Worker.test.ts::the Worker's files::ship the register this port ships"
+       ],
+       "untested": false
+      },
+      {
+       "line": 75,
+       "text": "Over the seed it answers as `abos serve` does: yes on 6 December 2026 (November's wage-tax return on time, the evidence as recorded), no on 29 January 2027 (December's returns due and unrecorded), and the risks. `test/Worker.test.ts::the Worker's API over the made-up seed::says yes today: November's wage-tax return on time, the evidence as recorded`, `test/Worker.test.ts::the Worker's API over the made-up seed::says no once December's returns fall due unrecorded`, `test/Worker.test.ts::the Worker's API over the made-up seed::serves the risks, and seeding twice changes nothing`",
+       "tests": [
+        "test/Worker.test.ts::the Worker's API over the made-up seed::says yes today: November's wage-tax return on time, the evidence as recorded",
+        "test/Worker.test.ts::the Worker's API over the made-up seed::says no once December's returns fall due unrecorded",
+        "test/Worker.test.ts::the Worker's API over the made-up seed::serves the risks, and seeding twice changes nothing"
+       ],
+       "untested": false
+      },
+      {
+       "line": 80,
+       "text": "It is deployed only by hand: the deploy workflow's only trigger is `workflow_dispatch`. `test/Worker.test.ts::the Worker's files::deploy only when started by hand`",
+       "tests": [
+        "test/Worker.test.ts::the Worker's files::deploy only when started by hand"
+       ],
+       "untested": false
+      },
+      {
+       "line": 82,
+       "text": "`GET /api/*` reaches the Worker, and every endpoint of the API is under `/api/`; every other path is the built dashboard, from where `pnpm build` writes it, with `index.html` for a page path. Cloudflare applies this routing, so the tests check the Worker's configuration, not a request. `test/Worker.test.ts::the Worker's routing::sends /api/* to the Worker and every other path to the dashboard, a page path to index.html`, `test/Worker.test.ts::the Worker's routing::serves the dashboard from where pnpm build writes it`, `test/Worker.test.ts::the Worker's routing::has every endpoint of the API under /api/, so each reaches the Worker`, `test/Worker.test.ts::the Worker's routing::is the routing the Worker deploys with`",
+       "tests": [
+        "test/Worker.test.ts::the Worker's routing::sends /api/* to the Worker and every other path to the dashboard, a page path to index.html",
+        "test/Worker.test.ts::the Worker's routing::serves the dashboard from where pnpm build writes it",
+        "test/Worker.test.ts::the Worker's routing::has every endpoint of the API under /api/, so each reaches the Worker",
+        "test/Worker.test.ts::the Worker's routing::is the routing the Worker deploys with"
+       ],
+       "untested": false
+      },
+      {
+       "line": 89,
+       "text": "Cloudflare Access lets in only `ABOS_ALLOWED_EMAIL`, after a one-time code. Without it set, or with it blank, the policy allows only an address at a reserved `.example` domain, which no one receives mail at, so no one gets in. `worker/Access.ts` holds the policy; the Worker deploys with it. `test/Worker.test.ts::the Worker's Access policy::lets in only ABOS_ALLOWED_EMAIL`, `test/Worker.test.ts::the Worker's Access policy::lets no one in without ABOS_ALLOWED_EMAIL, rather than everyone`, `test/Worker.test.ts::the Worker's Access policy::lets no one in when ABOS_ALLOWED_EMAIL is blank`, `test/Worker.test.ts::the Worker's Access policy::is the policy the Worker deploys with`",
+       "tests": [
+        "test/Worker.test.ts::the Worker's Access policy::lets in only ABOS_ALLOWED_EMAIL",
+        "test/Worker.test.ts::the Worker's Access policy::lets no one in without ABOS_ALLOWED_EMAIL, rather than everyone",
+        "test/Worker.test.ts::the Worker's Access policy::lets no one in when ABOS_ALLOWED_EMAIL is blank",
+        "test/Worker.test.ts::the Worker's Access policy::is the policy the Worker deploys with"
+       ],
+       "untested": false
+      }
+     ]
+    }
+   ],
    "uncited_tests": {
     "test/Assessments.test.ts": [
      "a snapshot::is not changed by a later correction",
@@ -51645,12 +53016,6 @@
      "resolve::refuses an unwatched control and an unknown indicator",
      "resolve::resolves a breach once",
      "resolve::resolves a late run's breach as by the escalation role"
-    ],
-    "test/CliServe.test.ts": [
-     "refuses a port out of range as a usage error",
-     "reports a port in use as a configuration error, exit 7",
-     "serves GET /api/status until interrupted",
-     "warns when told to listen beyond this machine"
     ],
     "test/CliStatus.test.ts": [
      "breaches::lists an unresolved breach under its KCI",
@@ -51725,30 +53090,6 @@
      "the real register's risks::are unsupported when a breached KCI watches a control that treats them",
      "the real register's risks::take gross and net from the latest assessments, named by the scale"
     ],
-    "test/Server.test.ts": [
-     "GET /api/risks::answers missing settings with 503 and the message only",
-     "GET /api/risks::is as of today in Amsterdam when no date is given",
-     "GET /api/risks::marks the net rating unsupported for the risks a breached KCI's controls treat",
-     "GET /api/risks::rates every risk in register order, all supported while the KCI is met",
-     "GET /api/risks::refuses a date that does not exist with 400",
-     "GET /api/risks::refuses another Host with 403",
-     "GET /api/status::answers a no with ok false and keeps its data, still 200",
-     "GET /api/status::answers a yes with ok, the KCI met",
-     "GET /api/status::answers an unexpected failure with 500 and none of its text",
-     "GET /api/status::answers missing settings with 503 and the message only",
-     "GET /api/status::gives the data abos controls status --format json gives",
-     "GET /api/status::is as of today in Amsterdam when no date is given",
-     "GET /api/status::refuses a date that does not exist with 400",
-     "listens on this machine only by default",
-     "the Host check (DNS rebinding)::allows the loopback names and the configured host, with the port",
-     "the Host check (DNS rebinding)::answers localhost on its own port",
-     "the Host check (DNS rebinding)::refuses a request naming another host with 403, and sends no data",
-     "the Host check (DNS rebinding)::refuses another host even on the right port",
-     "the dashboard's files::refuses the page to another Host too",
-     "the dashboard's files::serves the page at / beside the API",
-     "the dashboard's files::serves the page at the dashboard's other paths, which the page routes",
-     "the register::is reread on every request, so an edit shows on the next one"
-    ],
     "test/Snapshot.test.ts": [
      "breaches::are not ended by a resolution of another run",
      "breaches::are not ended by a resolution under another indicator",
@@ -51763,20 +53104,6 @@
      "the managing director's examples::at the end of January, keeps 2026 for its VPB return",
      "the years shown::drop a settled earlier year",
      "the years shown::keep a year with an unresolved breach"
-    ],
-    "test/SpecCitations.test.ts": [
-     ", ::, ",
-     ", ::reading a spec::joins a bullet's indented lines and ends it at any other line",
-     ", ::reading test names::a::b",
-     ", ::reading test names::commented out",
-     ", ::reading test names::ignores a call written in a comment",
-     ", ::reading test names::keeps a URL in a string, which is not a comment",
-     ", ::reading test names::nests a test in the describes whose bodies hold it, and only those",
-     ", ::reading test names::outer::after inner",
-     ", ::reading test names::outer::inner (with parens)::the Worker's \\",
-     ", ::reading test names::reads an each's name, unexpanded, from its second call",
-     ", ::reading test names::top level",
-     ", ::the specs' citations::finds the specs and their citations"
     ],
     "test/Status.test.ts": [
      "a report from records held elsewhere::reads the evaluations, due dates, resolutions and evidence through Records",
@@ -51845,29 +53172,32 @@
      "malformed input::accepts a leap day",
      "malformed input::rejects a negative or fractional count"
     ],
-    "test/Worker.test.ts": [
-     "the Worker's API over the made-up seed::says no once December's returns fall due unrecorded",
-     "the Worker's API over the made-up seed::says yes today: November's wage-tax return on time, the evidence as recorded",
-     "the Worker's API over the made-up seed::serves the risks, and seeding twice changes nothing",
-     "the Worker's Access policy::is the policy the Worker deploys with",
-     "the Worker's Access policy::lets in only ABOS_ALLOWED_EMAIL",
-     "the Worker's Access policy::lets no one in when ABOS_ALLOWED_EMAIL is blank",
-     "the Worker's Access policy::lets no one in without ABOS_ALLOWED_EMAIL, rather than everyone",
-     "the Worker's files::deploy only when started by hand",
-     "the Worker's files::migrate to Records.SCHEMA",
-     "the Worker's files::ship the register this port ships",
-     "the Worker's routing::has every endpoint of the API under /api/, so each reaches the Worker",
-     "the Worker's routing::is the routing the Worker deploys with",
-     "the Worker's routing::sends /api/* to the Worker and every other path to the dashboard, a page path to index.html",
-     "the Worker's routing::serves the dashboard from where pnpm build writes it"
-    ],
     "web/App.test.ts": [
      "App::ignores a cleared date, and drops an impossible one from the URL",
      "App::keeps the date when it moves to the risks",
+     "App::opens the documents from the navigation, without a date, and keeps the search",
      "App::opens the page and the date the URL names",
      "App::puts the date typed in the URL, and Back to today takes it out",
      "App::says a page is not found, with a way back",
      "App::shows the server's reason on both pages when it cannot read the data"
+    ],
+    "web/Documents.test.ts": [
+     "fromModules::refuses front-matter the schema does not accept",
+     "fromModules::takes the slug from the file name",
+     "search::keeps every document for an empty query",
+     "search::matches title, body, type and owner, in any case",
+     "search::needs every word",
+     "the front-matter::fails the parse of a document with a field missing",
+     "the front-matter::needs a real review date",
+     "the library::decodes each document's front-matter and body",
+     "the library::has every sample document, by type and then title"
+    ],
+    "web/DocumentsPage.test.ts": [
+     "DocumentsPage::lists every document and asks to choose one",
+     "DocumentsPage::narrows the list to what the search finds",
+     "DocumentsPage::reads the document the URL names, with its details",
+     "DocumentsPage::renders tables and links in a document",
+     "DocumentsPage::says when the URL names no document"
     ],
     "web/RisksPage.test.ts": [
      "RisksPage::flags a net rating a breached KCI no longer supports",
@@ -51889,28 +53219,28 @@
    },
    "adrs": [],
    "metrics": {
-    "features": 0,
-    "features_with_spec": 0,
+    "features": 5,
+    "features_with_spec": 1,
     "features_without_spec": 0,
-    "features_first_cut": 0,
-    "specs": 0,
-    "statements": 0,
-    "statements_citing_tests": 0,
+    "features_first_cut": 4,
+    "specs": 1,
+    "statements": 21,
+    "statements_citing_tests": 21,
     "statements_untested": 0,
-    "tests": 244,
-    "tests_cited": 0,
-    "tests_uncited": 244,
+    "tests": 247,
+    "tests_cited": 40,
+    "tests_uncited": 207,
     "adrs": 0,
     "adrs_by_status": {},
     "adrs_unnamed": 0,
-    "loc": 3465,
-    "loc_files": 35
+    "loc": 3672,
+    "loc_files": 39
    }
   },
   "jan-ru/infra": {
-   "checked_at": "2026-12-16T06:42:14Z",
+   "checked_at": "2026-12-17T06:41:51Z",
    "branch": "main",
-   "commit": "90b828a566a2348eacd8261cc7d15d9fa08913bf",
+   "commit": "fec38e5d18ed1c565d10c07ba8b72fab45bc5e2b",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -51924,7 +53254,7 @@
      "spec": null,
      "first_cut": false,
      "adrs": [],
-     "files": 2,
+     "files": 3,
      "home": {
       "kind": "repo",
       "path": "."

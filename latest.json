@@ -15,18 +15,18 @@
   },
   {
     "repo": "jan-ru/control-tower",
-    "commit": "6b3d7e003795dd74f7553305b2e5f8a354f0cfea",
+    "commit": "693b80b9b1d9e585c8e9dbb5134013545bed198c",
     "ref": "refs/heads/main",
-    "measured_at": "2026-12-15T21:35:00Z",
-    "file": "jan-ru/control-tower/_repository/6b3d7e003795dd74f7553305b2e5f8a354f0cfea.json"
+    "measured_at": "2026-12-16T12:59:35Z",
+    "file": "jan-ru/control-tower/_repository/693b80b9b1d9e585c8e9dbb5134013545bed198c.json"
   },
   {
     "repo": "jan-ru/finance-tools",
     "artifact": "education",
-    "commit": "874a411dd778db82abaecb5aab988c6d5d0283fc",
-    "ref": "refs/tags/edu-2026.12.06",
-    "measured_at": "2026-12-06T20:06:33+00:00",
-    "file": "jan-ru/finance-tools/education/874a411dd778db82abaecb5aab988c6d5d0283fc.json"
+    "commit": "dd086f5c0178b60a9c2cc059a8021bd6499a572d",
+    "ref": "refs/tags/edu-2026.12.16",
+    "measured_at": "2026-12-16T11:27:47+00:00",
+    "file": "jan-ru/finance-tools/education/dd086f5c0178b60a9c2cc059a8021bd6499a572d.json"
   },
   {
     "repo": "jan-ru/finance-tools",

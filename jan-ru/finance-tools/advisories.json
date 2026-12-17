@@ -1,11 +1,11 @@
 {
   "repo": "jan-ru/finance-tools",
-  "checked_at": "2026-12-16T06:40:38Z",
+  "checked_at": "2026-12-17T06:40:28Z",
   "source": "osv",
   "releases": [
     {
       "artifact": "education",
-      "tag": "edu-2026.12.06",
+      "tag": "edu-2026.12.16",
       "components": 88,
       "not_checked": 0,
       "counts": {

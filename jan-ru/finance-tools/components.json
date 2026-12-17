@@ -1,18 +1,204 @@
 {
   "repo": "jan-ru/finance-tools",
-  "checked_at": "2026-12-16T06:40:38Z",
+  "checked_at": "2026-12-17T06:40:28Z",
   "releases": [
     {
       "artifact": "education",
-      "tag": "edu-2026.12.06",
-      "graph": false,
+      "tag": "edu-2026.12.16",
+      "graph": true,
       "totals": {
+        "direct": 26,
+        "transitive": 62,
         "all": 88
       },
+      "direct": [
+        {
+          "name": "yfinance",
+          "version": "1.8.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 9
+        },
+        {
+          "name": "great-tables",
+          "version": "0.21.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 8
+        },
+        {
+          "name": "anthropic",
+          "version": "2.20.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 3
+        },
+        {
+          "name": "cyclopts",
+          "version": "5.7.5",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 3
+        },
+        {
+          "name": "fastapi",
+          "version": "0.168.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 3
+        },
+        {
+          "name": "pytest",
+          "version": "9.2.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 3
+        },
+        {
+          "name": "hypothesis",
+          "version": "6.173.2",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 2
+        },
+        {
+          "name": "pdfplumber",
+          "version": "0.11.11",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 2
+        },
+        {
+          "name": "playwright",
+          "version": "1.66.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 2
+        },
+        {
+          "name": "polars",
+          "version": "2.2.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 2
+        },
+        {
+          "name": "pydantic-settings",
+          "version": "2.16.4",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 2
+        },
+        {
+          "name": "python-pptx",
+          "version": "1.0.2",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 2
+        },
+        {
+          "name": "textual",
+          "version": "8.2.8",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 2
+        },
+        {
+          "name": "uvicorn",
+          "version": "0.56.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 2
+        },
+        {
+          "name": "css-inline",
+          "version": "0.27.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 1
+        },
+        {
+          "name": "defusedxml",
+          "version": "0.7.1",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 1
+        },
+        {
+          "name": "duckdb",
+          "version": "2.0.1",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 1
+        },
+        {
+          "name": "pyarrow",
+          "version": "26.0.1",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 1
+        },
+        {
+          "name": "structlog",
+          "version": "26.1.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 1
+        },
+        {
+          "name": "tomli-w",
+          "version": "1.2.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 1
+        },
+        {
+          "name": "beautifulsoup4",
+          "version": "4.15.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 0
+        },
+        {
+          "name": "httpx2",
+          "version": "2.18.1",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 0
+        },
+        {
+          "name": "pandas",
+          "version": "3.1.2",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 0
+        },
+        {
+          "name": "pdfminer-six",
+          "version": "20260107",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 0
+        },
+        {
+          "name": "pydantic",
+          "version": "2.14.4",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 0
+        },
+        {
+          "name": "rich",
+          "version": "15.0.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 0
+        }
+      ],
       "components": [
         "pkg:pypi/annotated-doc@0.0.4",
         "pkg:pypi/annotated-types@0.7.0",
-        "pkg:pypi/anthropic@2.16.0",
+        "pkg:pypi/anthropic@2.20.0",
         "pkg:pypi/anyio@4.14.2",
         "pkg:pypi/attrs@26.1.0",
         "pkg:pypi/babel@2.18.0",
@@ -24,34 +210,34 @@
         "pkg:pypi/colorama@0.4.6",
         "pkg:pypi/commonmark@0.9.2",
         "pkg:pypi/cryptography@50.0.0",
-        "pkg:pypi/css-inline@0.25.0",
+        "pkg:pypi/css-inline@0.27.0",
         "pkg:pypi/curl-cffi@0.17.0",
-        "pkg:pypi/cyclopts@5.7.0",
+        "pkg:pypi/cyclopts@5.7.5",
         "pkg:pypi/defusedxml@0.7.1",
         "pkg:pypi/docstring-parser@0.18.0",
         "pkg:pypi/duckdb@2.0.1",
         "pkg:pypi/faicons@0.2.2",
-        "pkg:pypi/fastapi@0.165.0",
+        "pkg:pypi/fastapi@0.168.0",
         "pkg:pypi/great-tables@0.21.0",
         "pkg:pypi/greenlet@3.5.6",
         "pkg:pypi/h11@0.16.0",
         "pkg:pypi/htmltools@0.7.0",
-        "pkg:pypi/httpcore2@2.17.0",
+        "pkg:pypi/httpcore2@2.18.1",
         "pkg:pypi/httpx2-jsfetch@1.0",
-        "pkg:pypi/httpx2@2.17.0",
-        "pkg:pypi/hypothesis@6.170.27",
+        "pkg:pypi/httpx2@2.18.1",
+        "pkg:pypi/hypothesis@6.173.2",
         "pkg:pypi/idna@3.18",
         "pkg:pypi/importlib-metadata@8.9.0",
         "pkg:pypi/importlib-resources@7.1.0",
         "pkg:pypi/iniconfig@2.3.0",
-        "pkg:pypi/jiter@0.16.0",
+        "pkg:pypi/jiter@0.19.0",
         "pkg:pypi/linkify-it-py@2.1.0",
-        "pkg:pypi/lxml@6.1.1",
+        "pkg:pypi/lxml@6.2.1",
         "pkg:pypi/markdown-it-py@4.2.0",
         "pkg:pypi/mdit-py-plugins@0.6.1",
         "pkg:pypi/mdurl@0.1.2",
-        "pkg:pypi/numpy@2.4.6",
-        "pkg:pypi/opentelemetry-api@1.45.3",
+        "pkg:pypi/numpy@2.5.5",
+        "pkg:pypi/opentelemetry-api@1.46.1",
         "pkg:pypi/packaging@26.2",
         "pkg:pypi/pandas@3.1.2",
         "pkg:pypi/pdfminer-six@20260107",
@@ -59,7 +245,7 @@
         "pkg:pypi/peewee@4.1.0",
         "pkg:pypi/pillow@13.0.0",
         "pkg:pypi/platformdirs@4.10.0",
-        "pkg:pypi/playwright@1.65.3",
+        "pkg:pypi/playwright@1.66.0",
         "pkg:pypi/pluggy@1.6.0",
         "pkg:pypi/polars-runtime-32@2.2.0",
         "pkg:pypi/polars@2.2.0",
@@ -93,7 +279,7 @@
         "pkg:pypi/tzdata@2026.6",
         "pkg:pypi/uc-micro-py@2.0.0",
         "pkg:pypi/urllib3@2.8.0",
-        "pkg:pypi/uvicorn@0.55.0",
+        "pkg:pypi/uvicorn@0.56.0",
         "pkg:pypi/websockets@17.4",
         "pkg:pypi/xlsxwriter@3.3.5",
         "pkg:pypi/yfinance@1.8.0",
@@ -448,6 +634,14 @@
     }
   ],
   "totals": [
+    {
+      "artifact": "education",
+      "tag": "edu-2026.12.16",
+      "published_at": "2026-12-16T11:28:16Z",
+      "direct": 26,
+      "transitive": 62,
+      "all": 88
+    },
     {
       "artifact": "finance",
       "tag": "2026.12.14",
