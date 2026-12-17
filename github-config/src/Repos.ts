@@ -15,6 +15,9 @@
 
 export const OWNER = "jan-ru"
 
+/** The number of the System board, the GitHub Project (v2) owned by `OWNER` that `github-config board` reads. */
+export const BOARD = 4
+
 export type Visibility = "public" | "private"
 
 /** The settings this stack manages for a repository. */
