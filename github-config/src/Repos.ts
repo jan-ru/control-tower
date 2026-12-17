@@ -136,6 +136,16 @@ export const managed: ReadonlyArray<Settings> = [
     defaultBranch: "main",
     deleteBranchOnMerge: true,
     requiredChecks: ["features", "Secrets (gitleaks)"]
+  },
+  {
+    // Created 2026-12-17 (control-tower#154): the SAP Horizon tokens as one released source,
+    // pinned by finance-tools (its ADR-140) and my-svelte-app. Its CI is businessglossary's shape.
+    name: "design-tokens",
+    visibility: "public",
+    description: "SAP Horizon design tokens (Figma export, CC BY 4.0) and their renderers, released for the jan-ru apps",
+    defaultBranch: "main",
+    deleteBranchOnMerge: true,
+    requiredChecks: ["test (3.14)", "test (3.15)", "features", "secrets"]
   }
 ]
 
