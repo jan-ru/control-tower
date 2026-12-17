@@ -1,0 +1,259 @@
+#!/usr/bin/env python3
+"""The scheduled jobs of every repository in sources.toml, with their last run and state (docs/specs/collector.md).
+
+    python3 scripts/schedules.py [HISTORY]
+
+Writes HISTORY/schedules.json (default: history/): per repository, each GitHub Actions workflow whose file declares
+`on.schedule[].cron`, its schedule in cron and in plain words, its latest completed scheduled run, its latest
+successful one, and its state:
+
+- `disabled`: GitHub does not run the workflow (turned off by hand, or for inactivity);
+- `late`: no scheduled run for more than twice the longest gap its schedule allows (measured from when the workflow
+  was added if it never ran);
+- `failing`: its latest completed scheduled run failed, timed out or could not start;
+- `ok`: otherwise.
+
+What each repository declares is read, not a list kept here (ADR-0001). Jobs outside GitHub Actions, and Dependabot's
+own runs, are not covered. A repository that cannot be read keeps its jobs from the run before, with the error, and
+the script exits 1 after writing; 0 otherwise. Reads with the collector's token (Actions: read, Contents: read).
+Standard library only.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+import tomllib
+import urllib.parse
+from collections.abc import Callable, Sequence
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+from collect import GitHub, is_not_found
+
+ROOT = Path(__file__).resolve().parent.parent
+OUTPUT = "schedules.json"
+WORKFLOWS = ".github/workflows/"
+FAILED = frozenset({"failure", "timed_out", "startup_failure"})
+DAYS = ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+
+# `- cron: "..."`, quoted either way or not, with or without a trailing comment. `cron:` is a key only under
+# `on.schedule` in a workflow, so no YAML parser is needed for it.
+CRON_LINE = re.compile(r"""^\s*-?\s*cron:\s*(?:"([^"]*)"|'([^']*)'|([^#\s][^#]*?))\s*(?:#.*)?$""", re.MULTILINE)
+
+# --- cron ------------------------------------------------------------------------------------------------------------
+
+FIELDS = ((0, 59), (0, 23), (1, 31), (1, 12), (0, 7))  # minute, hour, day of month, month, day of week (7 is Sunday)
+
+
+def cron_lines(text: str) -> list[str]:
+    """The cron lines of a workflow file, in their order."""
+    return [next(g for g in m.groups() if g is not None).strip() for m in CRON_LINE.finditer(text)]
+
+
+def _field(text: str, low: int, high: int) -> frozenset[int]:
+    values: set[int] = set()
+    for part in text.split(","):
+        span, _, step_text = part.partition("/")
+        step = int(step_text) if step_text else 1
+        if span == "*":
+            first, last = low, high
+        elif "-" in span:
+            first, last = (int(x) for x in span.split("-", 1))
+        else:
+            first = last = int(span)
+            if step_text:
+                last = high
+        if not (low <= first <= last <= high) or step < 1:
+            raise ValueError(f"{part!r} is outside {low}-{high}")
+        values.update(range(first, last + 1, step))
+    return frozenset(values)
+
+
+def parse(line: str) -> tuple[list[frozenset[int]], bool, bool]:
+    """The five fields' values, and whether day of month and day of week are `*`. ValueError on what is not read."""
+    parts = line.split()
+    if len(parts) != 5:
+        raise ValueError(f"{line!r} does not have five fields")
+    try:
+        fields = [_field(p, low, high) for p, (low, high) in zip(parts, FIELDS)]
+    except ValueError as error:  # also a name such as MON, which int() does not read
+        raise ValueError(f"{line!r}: {error}") from None
+    fields[4] = frozenset(d % 7 for d in fields[4])
+    return fields, parts[2] == "*", parts[4] == "*"
+
+
+def _fires_on(parsed: tuple[list[frozenset[int]], bool, bool], day: date) -> bool:
+    (_, _, dom, months, dows), dom_any, dow_any = parsed
+    if day.month not in months:
+        return False
+    on_dom, on_dow = day.day in dom, day.isoweekday() % 7 in dows
+    if dom_any or dow_any:  # cron: when both are restricted, a day matching either fires
+        return on_dom and on_dow
+    return on_dom or on_dow
+
+
+WINDOW_START, WINDOW_DAYS = date(2024, 1, 1), 5 * 366  # five years, two leap days among them
+
+
+def longest_gap(lines: Sequence[str]) -> timedelta | None:
+    """The longest time between two consecutive runs of a workflow with these cron lines; None when one is not read
+    or they never fire."""
+    try:
+        parsed = [parse(line) for line in lines]
+    except ValueError:
+        return None
+    previous: int | None = None  # minutes since the window's start of the last run seen
+    longest = 0
+    for offset in range(WINDOW_DAYS):
+        day = WINDOW_START + timedelta(days=offset)
+        minutes = sorted({h * 60 + m for p in parsed if _fires_on(p, day) for h in p[0][1] for m in p[0][0]})
+        for minute in minutes:
+            at = offset * 1440 + minute
+            if previous is not None:
+                longest = max(longest, at - previous)
+            previous = at
+    return timedelta(minutes=longest) if longest else None
+
+
+def _names(items: Sequence[str]) -> str:
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def cadence(line: str) -> str | None:
+    """The cron line in plain words, for the schedules this system uses; None for one it has no short words for."""
+    try:
+        (minutes, hours, dom, _, dows), dom_any, dow_any = parse(line)
+    except ValueError:
+        return None
+    if longest_gap([line]) is None:
+        return None
+    m, h, d, mon, w = line.split()
+    if mon != "*":
+        return None
+    if h == "*" and d == "*" and w == "*":
+        if m == "*":
+            return "every minute"
+        if re.fullmatch(r"\*/\d+", m):
+            return f"every {m[2:]} minutes"
+        if len(minutes) == 1:
+            return f"hourly at :{min(minutes):02d}"
+        return None
+    if len(minutes) != 1 or h == "*" or "/" in h or "-" in h:
+        return None
+    at = _names([f"{hour:02d}:{min(minutes):02d}" for hour in sorted(hours)]) + " UTC"
+    if dom_any and dow_any:
+        return f"daily at {at}"
+    if dom_any:
+        days = [DAYS[x] for x in sorted(dows)]
+        return f"weekly on {days[0]} at {at}" if len(days) == 1 else f"on {_names(days)} at {at}"
+    if dow_any and len(dom) == 1:
+        return f"monthly on day {min(dom)} at {at}"
+    return None
+
+
+# --- state -----------------------------------------------------------------------------------------------------------
+
+
+def instant(timestamp: str) -> datetime:
+    return datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+
+
+def state(workflow_state: str, last_run: dict | None, created_at: str, gap: timedelta | None, now: datetime) -> str:
+    """`disabled`, `late`, `failing` or `ok` (the module's docstring says when)."""
+    if workflow_state != "active":
+        return "disabled"
+    since = instant(last_run["at"] if last_run else created_at)
+    if gap is not None and now - since > 2 * gap:
+        return "late"
+    if last_run and last_run["conclusion"] in FAILED:
+        return "failing"
+    return "ok"
+
+
+# --- GitHub ----------------------------------------------------------------------------------------------------------
+
+
+def _latest(api: Callable[..., bytes], repo: str, workflow_id: int, status: str) -> dict | None:
+    runs = json.loads(api(f"repos/{repo}/actions/workflows/{workflow_id}/runs?event=schedule&status={status}&per_page=1"))
+    found = runs.get("workflow_runs") or []
+    return found[0] if found else None
+
+
+def repo_jobs(api: Callable[..., bytes], repo: str, now: datetime) -> list[dict]:
+    """The scheduled workflows of one repository, by path. Raises what the API raises, except a file that is gone."""
+    listing = json.loads(api(f"repos/{repo}/actions/workflows?per_page=100"))
+    jobs = []
+    for workflow in sorted(listing.get("workflows", []), key=lambda w: w["path"]):
+        path = workflow["path"]
+        if not path.startswith(WORKFLOWS):  # dynamic/...: Dependabot, CodeQL, Pages; no file to read
+            continue
+        try:
+            text = api("-H", "Accept: application/vnd.github.raw+json", f"repos/{repo}/contents/{urllib.parse.quote(path)}")
+        except subprocess.CalledProcessError as error:
+            if is_not_found(error):  # deleted: GitHub keeps listing the workflow
+                continue
+            raise
+        lines = cron_lines(text.decode("utf-8", errors="replace"))
+        if not lines:
+            continue
+        completed = _latest(api, repo, workflow["id"], "completed")
+        success = _latest(api, repo, workflow["id"], "success")
+        last_run = completed and {"at": completed["created_at"], "conclusion": completed["conclusion"], "url": completed["html_url"]}
+        gap = longest_gap(lines)
+        words = [cadence(line) for line in lines]
+        jobs.append({
+            "workflow": Path(path).stem,
+            "path": path,
+            "schedule": lines,
+            "cadence": "; ".join(w for w in words if w) if all(words) else None,
+            "interval_hours": round(gap.total_seconds() / 3600, 2) if gap else None,
+            "last_run": last_run,
+            "last_success": success and {"at": success["created_at"], "url": success["html_url"]},
+            "state": state(workflow["state"], last_run, workflow["created_at"], gap, now),
+        })
+    return jobs
+
+
+def stamp(moment: datetime) -> str:
+    return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def collect(repos: Sequence[str], history: Path, api: Callable[..., bytes], now: datetime) -> tuple[dict, list[str]]:
+    """schedules.json's content, and an error per repository that could not be read (its jobs kept from before)."""
+    path = history / OUTPUT
+    try:
+        before = json.loads(path.read_text(encoding="utf-8")).get("repos", {})
+    except (OSError, ValueError, AttributeError):
+        before = {}
+    doc: dict = {"checked_at": stamp(now), "repos": {}}
+    errors = []
+    for repo in dict.fromkeys(repos):
+        try:
+            doc["repos"][repo] = {"checked_at": stamp(now), "jobs": repo_jobs(api, repo, now)}
+        except Exception as error:  # noqa: BLE001 (one unreadable repository must not lose the others)
+            old = before.get(repo) or {}
+            doc["repos"][repo] = {"checked_at": old.get("checked_at"), "jobs": old.get("jobs", []), "error": str(error)}
+            errors.append(f"{repo}: could not read its scheduled workflows: {error}")
+    return doc, errors
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else list(argv)
+    history = Path(args[0]).resolve() if args else ROOT / "history"
+    repos = [s["repo"] for s in tomllib.loads((ROOT / "sources.toml").read_text(encoding="utf-8"))["source"]]
+    doc, errors = collect(repos, history, GitHub(), datetime.now(timezone.utc))
+    history.mkdir(parents=True, exist_ok=True)
+    (history / OUTPUT).write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    jobs = [j for r in doc["repos"].values() for j in r["jobs"]]
+    states = ", ".join(f"{sum(j['state'] == s for j in jobs)} {s}" for s in ("ok", "late", "failing", "disabled"))
+    print(f"Wrote {history / OUTPUT}: {len(jobs)} scheduled jobs ({states})")
+    for error in errors:
+        print(error, file=sys.stderr)
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

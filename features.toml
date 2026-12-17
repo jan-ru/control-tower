@@ -22,7 +22,8 @@ spec = "docs/specs/collector.md"
 adrs = ["docs/adr/0002-pull-metrics-do-not-push.md", "docs/adr/0007-release-status.md",
         "docs/adr/0010-delivery-performance.md"]
 code = ["scripts/collect.py", "scripts/test_collect.py", "scripts/test_collect_io.py", "sources.toml",
-        ".github/workflows/collect.yml", "scripts/collect_and_commit.sh", "scripts/test_collect_and_commit.py"]
+        ".github/workflows/collect.yml", "scripts/collect_and_commit.sh", "scripts/test_collect_and_commit.py",
+        "scripts/schedules.py", "scripts/test_schedules.py"]
 
 [[feature]]
 id = "what-got-worse"

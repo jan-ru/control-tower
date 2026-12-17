@@ -8,11 +8,13 @@
   [ADR-0003](../adr/0003-metrics-format-v1.md) and [ADR-0004](../adr/0004-artifact-and-packages.md) (what a valid file
   is), [ADR-0006](../adr/0006-markdown-report.md) (the report), [ADR-0007](../adr/0007-release-status.md),
   [ADR-0008](../adr/0008-current-advisories.md), [ADR-0010](../adr/0010-delivery-performance.md)
-- **Code:** [`scripts/collect.py`](../../scripts/collect.py), [`sources.toml`](../../sources.toml),
+- **Code:** [`scripts/collect.py`](../../scripts/collect.py), [`scripts/schedules.py`](../../scripts/schedules.py) (the
+  scheduled jobs, #157), [`sources.toml`](../../sources.toml),
   [`.github/workflows/collect.yml`](../../.github/workflows/collect.yml) with its step
   [`scripts/collect_and_commit.sh`](../../scripts/collect_and_commit.sh); tests in
   [`scripts/test_collect.py`](../../scripts/test_collect.py), [`scripts/test_collect_io.py`](../../scripts/test_collect_io.py) and
-  [`scripts/test_collect_and_commit.py`](../../scripts/test_collect_and_commit.py)
+  [`scripts/test_collect_and_commit.py`](../../scripts/test_collect_and_commit.py), and
+  [`scripts/test_schedules.py`](../../scripts/test_schedules.py)
 - **Related:** [advisory checks](advisory-checks.md), [SBOM ingestion](sbom-ingestion.md),
   [dependency graph](dependency-graph.md)
 
@@ -101,6 +103,7 @@ history/
   <owner>/<name>/deliveries.json               rewritten every run
   <owner>/<name>/advisories.json               rewritten every run; absent without any SBOM
   <owner>/<name>/components.json               rewritten every run; absent without any SBOM
+  schedules.json                               schedules.py: the scheduled jobs, rewritten every run
   dependencies.json                            dependencies.py
   REPORT.md                                    report.py
   DEPENDENCIES.md                              third_party.py
@@ -109,11 +112,11 @@ history/
 ## The daily run (`collect.yml`)
 
 06:30 UTC and by hand; one run at a time (`concurrency: collect`), 20-minute timeout. It checks out `history` as a
-worktree (creating it orphaned the first time), then runs `scripts/collect_and_commit.sh history`: `collect.py`,
+worktree (creating it orphaned the first time), then runs `scripts/collect_and_commit.sh history`: `collect.py`, `schedules.py`,
 `dependencies.py`, `index.py`, `report.py` and `third_party.py` in that order, each one's failure remembered
 (`|| status=$?`) rather than stopping the step, so the later scripts still run and a failure fails the run only after
 the commit and push of what was written ([third-party dependencies](third-party-dependencies.md); #145, #150). It keeps
-the index from before `index.py`, appends `REPORT.md` to the step summary, and commits as `github-actions[bot]`
+the index from before `index.py` and `schedules.json` from before `schedules.py`, appends `REPORT.md` to the step summary, and commits as `github-actions[bot]`
 (`collect: N new measurement(s)` or `report: refreshed`) and pushes; the bullets under *The daily step* below say each
 with its test. `untested`: the rest of `collect.yml` is not run by the tests. A
 missing `METRICS_READ_TOKEN` fails at once. As its last step it reports
@@ -238,6 +241,58 @@ SBOMs in [SBOM ingestion](sbom-ingestion.md).
 - When a compare fails, the old file stays and the run fails.
   `scripts/test_collect.py::Deliveries::test_when_a_compare_fails_the_old_file_stays_and_the_run_fails`
 
+### Scheduled jobs (`schedules.json`, `scripts/schedules.py`, #157)
+
+Every scheduled GitHub Actions workflow of each repository in `sources.toml`, read from what the repository declares
+(ADR-0001), not from a list kept here. Per repository: `checked_at`, `jobs` and, when it could not be read, `error`.
+Per job: `workflow` and `path`, `schedule` (its cron lines), `cadence` (in words, or null), `interval_hours` (the
+longest gap the schedule allows, or null), `last_run` (`at`, `conclusion`, `url`; null when it never ran),
+`last_success` (`at`, `url`, or null) and `state`. The repository's workflows are listed through the Actions API; each
+file under `.github/workflows/` is read at the default branch for its `cron:` lines; for one that has them, the latest
+completed scheduled run and the latest successful one are asked for. No YAML parser: `cron:` is a key only under
+`on.schedule`.
+
+- The cron lines are read quoted either way or not, with or without a comment; a workflow without a schedule has none.
+  `scripts/test_schedules.py::Cron::test_cron_lines_are_read_from_the_workflow_text_quoted_or_not_with_or_without_a_comment`
+  `scripts/test_schedules.py::Cron::test_a_workflow_without_a_schedule_has_no_cron_lines`
+- The cadence reads in plain words for the schedules in use (every N minutes, hourly, daily, weekly or on named days,
+  monthly), in UTC; another schedule has none.
+  `scripts/test_schedules.py::Cron::test_the_cadence_reads_in_plain_words`
+  `scripts/test_schedules.py::Cron::test_a_schedule_with_no_short_description_has_no_cadence`
+- The interval is the longest gap between two consecutive runs over five years, all of a workflow's cron lines
+  together, so a weekday job is not late on a Monday; with day of month and day of week both restricted, a day
+  matching either fires, as in cron. A line that cannot be read (names, `@daily`, a value out of range) or that never
+  fires has no interval and no cadence, and is kept as written.
+  `scripts/test_schedules.py::Cron::test_the_interval_is_the_longest_gap_between_two_runs`
+  `scripts/test_schedules.py::Cron::test_day_of_month_and_day_of_week_both_restricted_fire_on_either`
+  `scripts/test_schedules.py::Cron::test_a_line_that_cannot_be_read_has_no_interval_or_cadence`
+  `scripts/test_schedules.py::Fetch::test_a_schedule_that_cannot_be_read_is_kept_as_written_without_cadence_or_interval`
+- The state is `disabled` when GitHub does not run the workflow; else `late` when the last scheduled run (or, if it
+  never ran, the time the workflow was added) is more than twice the interval ago; else `failing` when the latest
+  completed scheduled run failed, timed out or could not start (cancelled is not failing); else `ok`. Without an
+  interval only the latest run counts.
+  `scripts/test_schedules.py::State::test_a_run_within_twice_the_interval_that_succeeded_is_ok`
+  `scripts/test_schedules.py::State::test_no_run_within_twice_the_interval_is_late`
+  `scripts/test_schedules.py::State::test_a_workflow_that_never_ran_is_late_only_twice_the_interval_after_it_was_added`
+  `scripts/test_schedules.py::State::test_the_latest_run_that_failed_is_failing`
+  `scripts/test_schedules.py::State::test_late_comes_before_failing`
+  `scripts/test_schedules.py::State::test_a_disabled_workflow_is_disabled`
+  `scripts/test_schedules.py::State::test_without_an_interval_only_the_latest_run_counts`
+- Only workflows with a schedule are listed, with their last completed run (one in progress is not it) and last
+  success; workflows without a file (`dynamic/...`: Dependabot, CodeQL, Pages) are not read, and one whose file is
+  gone is left out. A repository without scheduled workflows has no jobs.
+  `scripts/test_schedules.py::Fetch::test_only_workflows_with_a_schedule_are_listed_with_their_runs_and_state`
+  `scripts/test_schedules.py::Fetch::test_a_repository_without_scheduled_workflows_has_no_jobs`
+  `scripts/test_schedules.py::Fetch::test_a_workflow_whose_file_is_gone_is_left_out`
+  `scripts/test_schedules.py::Fetch::test_a_job_that_never_ran_has_no_runs_and_is_measured_from_when_it_was_added`
+- Each repository is checked once, in the order of `sources.toml`.
+  `scripts/test_schedules.py::Collect::test_each_repository_is_checked_once_in_the_order_of_the_sources`
+- A repository that cannot be read keeps its jobs and `checked_at` from the run before, with the error; one never read
+  has no jobs. `main` writes `schedules.json` and then exits 1 when any repository could not be read, else 0.
+  `scripts/test_schedules.py::Collect::test_a_repository_that_cannot_be_read_keeps_its_jobs_from_the_run_before_and_says_why`
+  `scripts/test_schedules.py::Collect::test_a_repository_never_read_has_no_jobs_and_the_error`
+  `scripts/test_schedules.py::Collect::test_main_writes_schedules_json_and_fails_when_a_repository_could_not_be_read`
+
 ### The run
 
 - Each source is timed in both phases, even when it fails; its `metrics` time is its fetch and its share of the
@@ -259,7 +314,7 @@ SBOMs in [SBOM ingestion](sbom-ingestion.md).
 
 - `collect.yml`'s *Collect and commit* step runs `scripts/collect_and_commit.sh` on the history worktree.
   `scripts/test_collect.py::DailyRun::test_the_collect_step_runs_collect_and_commit_on_the_history_worktree`
-- It runs `collect.py`, `dependencies.py`, `index.py`, `report.py` and `third_party.py` in that order, commits and
+- It runs `collect.py`, `schedules.py`, `dependencies.py`, `index.py`, `report.py` and `third_party.py` in that order, commits and
   pushes, and exits 0 when none failed.
   `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_scripts_run_in_order_and_a_clean_run_exits_0`
 - A failing script does not stop the later ones: the run is committed and pushed, and only then fails with that status.
@@ -270,6 +325,9 @@ SBOMs in [SBOM ingestion](sbom-ingestion.md).
   one there is nothing to keep.
   `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_index_from_before_index_py_is_kept_for_the_comparison`
   `scripts/test_collect_and_commit.py::CollectAndCommit::test_without_an_index_before_there_is_nothing_to_keep`
+- So is `schedules.json` from before `schedules.py`, as `$RUNNER_TEMP/previous-schedules.json` (#157).
+  `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_schedules_from_before_schedules_py_are_kept_for_the_comparison`
+  `scripts/test_collect_and_commit.py::CollectAndCommit::test_without_schedules_before_there_are_none_to_keep`
 - `REPORT.md` is appended to the step summary only when it was written.
   `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_report_is_appended_to_the_step_summary_only_when_it_was_written`
 - A run that added no measurement is committed as `report: refreshed`; one that changed nothing commits nothing.
@@ -293,6 +351,10 @@ SBOMs in [SBOM ingestion](sbom-ingestion.md).
   `scripts/test_collect.py::Main::test_an_unknown_kind_stops_the_run_before_it_starts`
 
 ## Out of scope
+
+- Scheduled jobs outside GitHub Actions (the Hetzner backup, Coolify, Cloudflare cron triggers): infra would declare
+  them for the collector to read, a contract that needs its own issue and ADR. Dependabot's own runs, whose schedule is
+  in `dependabot.yml` rather than a cron line, are not covered either (#157).
 
 - Pushing from the repositories, or webhooks (ADR-0002).
 - Storing SBOMs or release assets other than `metrics.json`.

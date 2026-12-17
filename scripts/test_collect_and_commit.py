@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parent / "collect_and_commit.sh"
-STEPS = ["collect.py", "dependencies.py", "index.py", "report.py", "third_party.py"]
+STEPS = ["collect.py", "schedules.py", "dependencies.py", "index.py", "report.py", "third_party.py"]
 BOT = ["-c", "user.name=test", "-c", "user.email=test@example.invalid"]
 
 
@@ -140,6 +140,17 @@ class CollectAndCommit(unittest.TestCase):
         self.run_.stub("index.py", body="(history / 'index.json').write_text('after')")
         self.run_.run()
         self.assertFalse((self.run_.temp / "previous-index.json").exists())
+
+    def test_the_schedules_from_before_schedules_py_are_kept_for_the_comparison(self):
+        (self.run_.history / "schedules.json").write_text("before", encoding="utf-8")
+        self.run_.stub("schedules.py", body="(history / 'schedules.json').write_text('after')")
+        self.run_.run()
+        self.assertEqual((self.run_.temp / "previous-schedules.json").read_text(encoding="utf-8"), "before")
+
+    def test_without_schedules_before_there_are_none_to_keep(self):
+        self.run_.stub("schedules.py", body="(history / 'schedules.json').write_text('after')")
+        self.run_.run()
+        self.assertFalse((self.run_.temp / "previous-schedules.json").exists())
 
     def test_the_report_is_appended_to_the_step_summary_only_when_it_was_written(self):
         self.run_.run()

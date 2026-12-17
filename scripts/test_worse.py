@@ -73,6 +73,66 @@ class Body(unittest.TestCase):
         self.assertLess(text.index("## Worse"), text.index("## Better"))
 
 
+def schedules(**states) -> dict:
+    """schedules.json with one job per keyword, `<repo>__<workflow>=state`, the repository under jan-ru."""
+    doc = {"checked_at": "2026-12-10T06:40:00Z", "repos": {}}
+    for key, state in states.items():
+        r, workflow = key.split("__")
+        doc["repos"].setdefault(f"jan-ru/{r}", {"checked_at": "2026-12-10T06:40:00Z", "jobs": []})["jobs"].append(
+            {"workflow": workflow, "state": state, "last_run": {"at": "2026-12-09T18:10:00Z", "conclusion": "failure",
+                                                                "url": "https://github.com/x/actions/runs/1"}})
+    return doc
+
+
+class Jobs(unittest.TestCase):
+    """Scheduled jobs (schedules.json, scripts/schedules.py): a change of state between two runs."""
+
+    def test_a_job_that_was_ok_and_is_not_is_worse_and_one_that_is_ok_again_is_better(self):
+        old = schedules(a__backup="ok", a__docs="ok", b__probe="failing", b__weekly="ok")
+        new = schedules(a__backup="failing", a__docs="late", b__probe="ok", b__weekly="disabled")
+        self.assertEqual(worse.compare_jobs(old, new), [
+            {"repo": "jan-ru/a", "workflow": "backup", "before": "ok", "after": "failing"},
+            {"repo": "jan-ru/a", "workflow": "docs", "before": "ok", "after": "late"},
+            {"repo": "jan-ru/b", "workflow": "probe", "before": "failing", "after": "ok"},
+            {"repo": "jan-ru/b", "workflow": "weekly", "before": "ok", "after": "disabled"},
+        ])
+
+    def test_a_job_that_stays_failing_or_is_new_raises_nothing(self):
+        old = schedules(a__backup="failing")
+        new = schedules(a__backup="failing", a__new="failing", c__probe="late")
+        self.assertEqual(worse.compare_jobs(old, new), [])
+        self.assertFalse(worse.got_worse([], worse.compare_jobs(old, new)))
+
+    def test_a_change_between_two_states_that_are_not_ok_is_not_compared(self):
+        self.assertEqual(worse.compare_jobs(schedules(a__x="late"), schedules(a__x="failing")), [])
+
+    def test_a_job_that_got_worse_is_in_the_body_even_when_no_number_did(self):
+        jobs = worse.compare_jobs(schedules(a__backup="ok", b__probe="failing"),
+                                  schedules(a__backup="failing", b__probe="ok"))
+        text = worse.body([], OLD, OLD, "2026-12-10", jobs)
+        self.assertIn("- **jan-ru/a**: scheduled job backup ok → **failing** (REPORT.md, Scheduled jobs)", text)
+        self.assertIn("## Better\n\n- jan-ru/b: scheduled job probe failing → ok", text)
+
+    def test_a_job_that_is_only_better_is_no_body(self):
+        jobs = worse.compare_jobs(schedules(b__probe="failing"), schedules(b__probe="ok"))
+        self.assertEqual(worse.body([], OLD, OLD, "2026-12-10", jobs), "")
+
+    def test_main_compares_the_jobs_when_given_both_files_and_skips_them_when_one_is_missing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old, sched_old, sched_new = Path(tmp, "old.json"), Path(tmp, "s-old.json"), Path(tmp, "s-new.json")
+            old.write_text(json.dumps(OLD), encoding="utf-8")
+            sched_old.write_text(json.dumps(schedules(a__backup="ok")), encoding="utf-8")
+            sched_new.write_text(json.dumps(schedules(a__backup="failing")), encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(worse.main([str(old), str(old), "--schedules", str(sched_old), str(sched_new)]), 0)
+            self.assertIn("scheduled job backup ok → **failing**", out.getvalue())
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(worse.main([str(old), str(old), "--schedules", str(Path(tmp, "none.json")), str(sched_new)]), 0)
+            self.assertEqual(out.getvalue(), "")
+
+
 class Main(unittest.TestCase):
     def run_main(self, *args):
         out, err = io.StringIO(), io.StringIO()
@@ -118,17 +178,28 @@ class Issue(unittest.TestCase):
         self.old, self.new = self.tmp / "old.json", self.tmp / "new.json"
         self.old.write_text(json.dumps(OLD), encoding="utf-8")
 
-    def run_script(self, new: dict | None, open_issue: str = "", body: str = "") -> list[str]:
+    def run_script(self, new: dict | None, open_issue: str = "", body: str = "", jobs: tuple[dict, dict] | None = None) -> list[str]:
         if new is not None:
             self.new.write_text(json.dumps(new), encoding="utf-8")
+        extra = []
+        if jobs is not None:
+            extra = [str(self.tmp / "s-old.json"), str(self.tmp / "s-new.json")]
+            for path, doc in zip(extra, jobs):
+                Path(path).write_text(json.dumps(doc), encoding="utf-8")
         log = self.tmp / "gh.log"
         env = {**os.environ, "PATH": f"{self.tmp / 'bin'}{os.pathsep}{os.environ['PATH']}", "FAKE_GH_LOG": str(log),
                "FAKE_OPEN": open_issue, "FAKE_BODY": body}
-        subprocess.run(["bash", str(ROOT / "scripts" / "worse_issue.sh"), str(self.old), str(self.new), "2026-12-10"],
+        subprocess.run(["bash", str(ROOT / "scripts" / "worse_issue.sh"), str(self.old), str(self.new), "2026-12-10", *extra],
                        env=env, check=True, capture_output=True, text=True)
         return log.read_text(encoding="utf-8").splitlines() if log.exists() else []
 
     WORSE = index(**{"jan-ru_a": repo(without_spec=1, untested=6), "jan-ru_b": repo(untested=2)})
+
+    def test_a_job_that_got_worse_opens_the_issue_when_the_schedules_are_passed(self):
+        calls = self.run_script(OLD, jobs=(schedules(a__backup="ok"), schedules(a__backup="failing")))
+        self.assertTrue(calls[-1].startswith("issue create --title What got worse: 2026-12-10"))
+        later = self.run_script(OLD, jobs=(schedules(a__backup="ok"), schedules(a__backup="ok")))[len(calls):]
+        self.assertEqual([c.split(" --")[0] for c in later], ["issue list"])  # nothing worse, nothing open: only the lookup
 
     def test_something_worse_and_no_issue_open_opens_one_titled_with_the_date(self):
         calls = self.run_script(self.WORSE)
@@ -167,7 +238,8 @@ class Workflow(unittest.TestCase):
         step = text[text.index("- name: Report what got worse"):]
         self.assertIn("if: ${{ !cancelled() }}", step)
         self.assertIn("GH_TOKEN: ${{ github.token }}", step)
-        self.assertRegex(step, r'scripts/worse_issue\.sh "\$RUNNER_TEMP/previous-index\.json" history/index\.json')
+        self.assertRegex(step, r'scripts/worse_issue\.sh "\$RUNNER_TEMP/previous-index\.json" history/index\.json '
+                               r'"\$\(date -u \+%F\)"\s+"\$RUNNER_TEMP/previous-schedules\.json" history/schedules\.json')
         self.assertTrue(os.access(ROOT / "scripts" / "worse_issue.sh", os.X_OK) or os.name == "nt")
 
 
