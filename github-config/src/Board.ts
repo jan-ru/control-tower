@@ -47,13 +47,12 @@ export interface Coverage {
 }
 
 const AUTO_ADD = "Auto-add to project"
-const SUB_ISSUES = "Auto-add sub-issues to project"
 
 /** The workflow name that watches `repository`. */
 export const autoAddName = (repository: string): string => `${AUTO_ADD} - ${repository}`
 
-const isAutoAdd = (workflow: Workflow): boolean =>
-  workflow.name.trim().startsWith(AUTO_ADD) && workflow.name.trim() !== SUB_ISSUES
+// "Auto-add sub-issues to project", the other built-in, does not start with this and so is not one.
+const isAutoAdd = (workflow: Workflow): boolean => workflow.name.trim().startsWith(AUTO_ADD)
 
 /** Each managed repository's auto-add state and item count, and what on the board is not about one. */
 export const coverage = (managed: ReadonlyArray<Pick<Settings, "name">>, board: BoardData): Coverage => {

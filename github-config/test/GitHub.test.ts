@@ -106,12 +106,13 @@ const boardReader = (answer: (body: { readonly variables: { readonly cursor: str
     ))
   )
 
-const page = (nodes: ReadonlyArray<unknown>, next: string | null) => ({
+/** GitHub gives an `endCursor` on the last page too; only `hasNextPage` says whether to go on. */
+const page = (nodes: ReadonlyArray<unknown>, cursor: string, more: boolean) => ({
   data: {
     user: {
       projectV2: {
         workflows: { nodes: [{ name: "Auto-add to project - finance-tools", enabled: true }, { name: "Auto-close issue", enabled: false }] },
-        items: { pageInfo: { hasNextPage: next !== null, endCursor: next }, nodes }
+        items: { pageInfo: { hasNextPage: more, endCursor: cursor }, nodes }
       }
     }
   }
@@ -130,8 +131,10 @@ describe("the live reader of the board", () => {
       const github = yield* boardReader((body) => {
         cursors.push(body.variables.cursor)
         return body.variables.cursor === null
-          ? status(200, page([issueIn("jan-ru/finance-tools"), draft], "c1"))()
-          : status(200, page([issueIn("jan-ru/syncdb"), issueIn("other/thing")], null))()
+          ? status(200, page([issueIn("jan-ru/finance-tools"), draft], "c1", true))()
+          : body.variables.cursor === "c1"
+          ? status(200, page([issueIn("jan-ru/syncdb"), issueIn("other/thing")], "c2", false))()
+          : status(500)()
       })
       expect(yield* github.board(4)).toEqual({
         workflows: [{ name: "Auto-add to project - finance-tools", enabled: true }, { name: "Auto-close issue", enabled: false }],
@@ -149,23 +152,21 @@ describe("the live reader of the board", () => {
   it.effect("names the permission when GitHub answers 401 or 403, or a GraphQL scope error", () =>
     Effect.gen(function*() {
       for (const code of [401, 403]) {
-        expect(yield* Effect.exit((yield* boardReader(status(code))).board(4))).toEqual(
-          Exit.fail(new GitHubError({ message: `GitHub refused the board: ${BOARD_PERMISSION}`, status: code }))
-        )
+        const error = yield* Effect.flip((yield* boardReader(status(code))).board(4))
+        expect(error.message).toBe(`GitHub refused the board: ${BOARD_PERMISSION}`)
+        expect(error.status).toBe(code)
       }
       const scope = status(200, { errors: [{ type: "INSUFFICIENT_SCOPES", message: "Your token has not been granted the required scopes" }] })
-      expect(yield* Effect.exit((yield* boardReader(scope)).board(4))).toEqual(
-        Exit.fail(new GitHubError({ message: `GitHub refused the board: ${BOARD_PERMISSION}` }))
-      )
+      const error = yield* Effect.flip((yield* boardReader(scope)).board(4))
+      expect(error.message).toBe(`GitHub refused the board: ${BOARD_PERMISSION}`)
     }))
 
   it.effect("fails with GraphQL's message on any other error, and on any other HTTP refusal", () =>
     Effect.gen(function*() {
-      expect(yield* Effect.exit((yield* boardReader(status(200, { errors: [{ message: "Something broke" }] }))).board(4))).toEqual(
-        Exit.fail(new GitHubError({ message: "GitHub's answer for the board has an error: Something broke" }))
-      )
-      expect(yield* Effect.exit((yield* boardReader(status(500))).board(4))).toEqual(
-        Exit.fail(new GitHubError({ message: "GitHub refused the board", status: 500 }))
-      )
+      const graphql = yield* Effect.flip((yield* boardReader(status(200, { errors: [{ message: "Something broke" }] }))).board(4))
+      expect(graphql.message).toBe("GitHub's answer for the board has an error: Something broke")
+      const http = yield* Effect.flip((yield* boardReader(status(500))).board(4))
+      expect(http.message).toBe("GitHub refused the board")
+      expect(http.status).toBe(500)
     }))
 })

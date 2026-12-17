@@ -211,7 +211,7 @@ const live = (owner: string, token: Redacted.Redacted<string>): Reader => {
   return {
     board: (number) =>
       Effect.gen(function*() {
-        let workflows: BoardData["workflows"] | undefined
+        let workflows: BoardData["workflows"] = []
         const items: Array<string | undefined> = []
         let cursor: string | undefined
         do {
@@ -223,11 +223,11 @@ const live = (owner: string, token: Redacted.Redacted<string>): Reader => {
           const page = boardPage(JSON.parse(yield* text(response)) as unknown, owner)
           if (page instanceof GitHubError) return yield* page
           if (page === undefined) return undefined
-          workflows ??= page.workflows
+          workflows = page.workflows
           items.push(...page.items)
           cursor = page.next
         } while (cursor !== undefined)
-        return { workflows: workflows ?? [], items }
+        return { workflows, items }
       }),
     settings: (repo) =>
       Effect.gen(function*() {
