@@ -8,6 +8,7 @@
  * which is ignored.
  */
 import { Config, Context, Effect, Layer, Redacted, Schema } from "effect"
+import type { BoardData } from "./Board.ts"
 
 export class GitHubError extends Schema.TaggedError<GitHubError>()("GitHubError", {
   message: Schema.String,
@@ -44,15 +45,23 @@ export interface Reader {
   readonly ruleset: (repo: string, name: string) => Effect.Effect<unknown | undefined, GitHubError>
   /** Whether `repo` has the Dependabot secret `name`. GitHub says only that it exists, never its value. */
   readonly dependabotSecret: (repo: string, name: string) => Effect.Effect<boolean, GitHubError>
+  /**
+   * The workflows and the items' repositories of the user-owned project `number`, or `undefined` if
+   * there is no such project. Reading it needs the `read:project` permission of a classic token.
+   */
+  readonly board: (number: number) => Effect.Effect<BoardData | undefined, GitHubError>
 }
 
 export class GitHub extends Context.Service<GitHub, Reader>()("github-config/GitHub") {
-  /** The live reader for `owner`'s repositories, with the token from `GITHUB_TOKEN`. */
-  static readonly layer = (owner: string) =>
+  /**
+   * The live reader for `owner`'s repositories, with the token from the variable `tokenVariable`
+   * (`GITHUB_TOKEN` unless told otherwise; `board` reads `BOARD_TOKEN`).
+   */
+  static readonly layer = (owner: string, tokenVariable = "GITHUB_TOKEN") =>
     Layer.effect(
       GitHub,
       Effect.gen(function*() {
-        const token = yield* Config.Redacted("GITHUB_TOKEN")
+        const token = yield* Config.Redacted(tokenVariable)
         return live(owner, token)
       })
     )
@@ -80,6 +89,69 @@ export const rulesetNames = (rules: ReadonlyArray<Rule>, rulesets: ReadonlyArray
 }
 
 const API = "https://api.github.com"
+
+/** One page of a project's workflows and items; see `boardPage` for what is read from it. */
+const BOARD_QUERY = `query($owner: String!, $number: Int!, $cursor: String) {
+  user(login: $owner) {
+    projectV2(number: $number) {
+      workflows(first: 50) { nodes { name enabled } }
+      items(first: 100, after: $cursor) {
+        pageInfo { hasNextPage endCursor }
+        nodes { content { __typename ... on Issue { repository { nameWithOwner } } ... on PullRequest { repository { nameWithOwner } } } }
+      }
+    }
+  }
+}`
+
+/** What a refusal of the board tells the reader to do about it. */
+export const BOARD_PERMISSION = "the token needs the read:project permission (a classic token; a fine-grained one cannot read a user-owned project)"
+
+/** One page of the board, parsed: its workflows, its items' repositories, and where the next page starts. */
+export interface BoardPage extends BoardData {
+  readonly next: string | undefined
+}
+
+/**
+ * Parse one page of the GraphQL answer. `undefined` when the answer has no such project; a GraphQL
+ * `errors` array is a `GitHubError` naming the message. An item's repository is its name under
+ * `owner`, `<owner>/<name>` under another owner, and `undefined` for a draft.
+ */
+export const boardPage = (answer: unknown, owner: string): BoardPage | undefined | GitHubError => {
+  const body = answer as {
+    readonly errors?: ReadonlyArray<{ readonly message?: unknown; readonly type?: unknown }>
+    readonly data?: {
+      readonly user?: {
+        readonly projectV2?: {
+          readonly workflows: { readonly nodes: ReadonlyArray<{ readonly name: string; readonly enabled: boolean }> }
+          readonly items: {
+            readonly pageInfo: { readonly hasNextPage: boolean; readonly endCursor: string | null }
+            readonly nodes: ReadonlyArray<{ readonly content: { readonly repository?: { readonly nameWithOwner: string } } | null }>
+          }
+        } | null
+      } | null
+    }
+  }
+  if (body.errors !== undefined && body.errors.length > 0) {
+    const first = body.errors[0]!
+    const scope = first.type === "INSUFFICIENT_SCOPES" || /scope/i.test(String(first.message))
+    return new GitHubError({
+      message: scope
+        ? `GitHub refused the board: ${BOARD_PERMISSION}`
+        : `GitHub's answer for the board has an error: ${String(first.message)}`
+    })
+  }
+  const project = body.data?.user?.projectV2
+  if (project === undefined || project === null) return undefined
+  const prefix = `${owner}/`
+  return {
+    workflows: project.workflows.nodes.map((w) => ({ name: w.name, enabled: w.enabled })),
+    items: project.items.nodes.map((item) => {
+      const full = item.content?.repository?.nameWithOwner
+      return full === undefined ? undefined : full.startsWith(prefix) ? full.slice(prefix.length) : full
+    }),
+    next: project.items.pageInfo.hasNextPage ? (project.items.pageInfo.endCursor ?? undefined) : undefined
+  }
+}
 
 const live = (owner: string, token: Redacted.Redacted<string>): Reader => {
   const get = (path: string, accept: string) =>
@@ -121,7 +193,42 @@ const live = (owner: string, token: Redacted.Redacted<string>): Reader => {
       return rulesetNames(rules, (yield* json(`${repo}'s rulesets`, `${repo}/rulesets`)) as ReadonlyArray<Ruleset>)
     })
 
+  const boardRequest = (number: number, cursor: string | undefined) =>
+    Effect.tryPromise({
+      try: () =>
+        fetch(`${API}/graphql`, {
+          method: "POST",
+          headers: {
+            authorization: `Bearer ${Redacted.value(token)}`,
+            "content-type": "application/json",
+            "user-agent": "github-config"
+          },
+          body: JSON.stringify({ query: BOARD_QUERY, variables: { owner, number, cursor: cursor ?? null } })
+        }),
+      catch: (cause) => new GitHubError({ message: `GitHub could not be reached: ${String(cause)}` })
+    })
+
   return {
+    board: (number) =>
+      Effect.gen(function*() {
+        let workflows: BoardData["workflows"] | undefined
+        const items: Array<string | undefined> = []
+        let cursor: string | undefined
+        do {
+          const response = yield* boardRequest(number, cursor)
+          if (response.status === 401 || response.status === 403) {
+            return yield* new GitHubError({ message: `GitHub refused the board: ${BOARD_PERMISSION}`, status: response.status })
+          }
+          if (!response.ok) return yield* refused(`the board`, response)
+          const page = boardPage(JSON.parse(yield* text(response)) as unknown, owner)
+          if (page instanceof GitHubError) return yield* page
+          if (page === undefined) return undefined
+          workflows ??= page.workflows
+          items.push(...page.items)
+          cursor = page.next
+        } while (cursor !== undefined)
+        return { workflows: workflows ?? [], items }
+      }),
     settings: (repo) =>
       Effect.gen(function*() {
         const response = yield* get(repo, "application/vnd.github+json")

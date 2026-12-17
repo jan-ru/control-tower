@@ -4,7 +4,8 @@ import { describe, expect, it } from "@effect/vitest"
 import { ConfigProvider, Console, Effect, Layer } from "effect"
 import { Command } from "effect/cli"
 import { afterEach, vi } from "vitest"
-import { CHECKS_FAILED, cli, findings, generatedFiles } from "../src/Cli.ts"
+import { boardReport, CHECKS_FAILED, cli, findings, generatedFiles } from "../src/Cli.ts"
+import type { BoardData } from "../src/Board.ts"
 import { GitHub, GitHubError, type LiveSettings, type Reader } from "../src/GitHub.ts"
 import { managed } from "../src/Repos.ts"
 import * as Rulesets from "../src/Rulesets.ts"
@@ -45,7 +46,8 @@ const conforming: Reader = {
     ),
   privateReporting: () => Effect.succeed(true),
   ruleset: (repo) => Effect.succeed(Rulesets.declared(managed.find((m) => m.name === repo)!)),
-  dependabotSecret: () => Effect.succeed(true)
+  dependabotSecret: () => Effect.succeed(true),
+  board: () => Effect.succeed({ workflows: [], items: [] })
 }
 
 const run = (reader: Reader) => findings.pipe(Effect.provide(Layer.succeed(GitHub, reader)))
@@ -154,26 +156,108 @@ describe("generate", () => {
  * `github-config check-live` as `bin.ts` runs it, against a fake `fetch` answering `status` to every request,
  * with `env` as the environment: what it prints, what it asked GitHub and the exit code it set.
  */
-const checkLive = (status: number, env: Record<string, string>) =>
+const checkLive = (status: number, env: Record<string, string>, command = "check-live", body = "{}") =>
   Effect.gen(function*() {
     const stdout: Array<string> = []
     const stderr: Array<string> = []
     const requests: Array<string> = []
     vi.stubGlobal("fetch", (url: string) => {
       requests.push(url)
-      return Promise.resolve(new Response("{}", { status }))
+      return Promise.resolve(new Response(body, { status }))
     })
     const console: Console.Console = Object.assign(Object.create(globalThis.console), {
       log: (...args: ReadonlyArray<unknown>) => stdout.push(args.join(" ")),
       error: (...args: ReadonlyArray<unknown>) => stderr.push(args.join(" "))
     })
     process.exitCode = undefined
-    yield* Command.runWith(cli, { version: "0.1.0" })(["check-live"]).pipe(
+    yield* Command.runWith(cli, { version: "0.1.0" })([command]).pipe(
       Effect.provideService(Console.Console, console),
       Effect.provide(Layer.mergeAll(NodeServices.layer, ConfigProvider.layer(ConfigProvider.fromUnknown(env))))
     )
     return { stdout, stderr, requests, exitCode: process.exitCode }
   })
+
+/** What `board` prints and the exit code it sets, against a fake GitHub service whose board is `data`. */
+const boardRun = (data: BoardData | undefined) =>
+  Effect.gen(function*() {
+    const stdout: Array<string> = []
+    const console: Console.Console = Object.assign(Object.create(globalThis.console), {
+      log: (...args: ReadonlyArray<unknown>) => stdout.push(args.join(" "))
+    })
+    process.exitCode = undefined
+    const asked: Array<number> = []
+    const exit = yield* Effect.exit(boardReport.pipe(
+      Effect.provideService(Console.Console, console),
+      Effect.provide(Layer.succeed(GitHub, { ...conforming, board: (n) => (asked.push(n), Effect.succeed(data)) }))
+    ))
+    return { stdout, asked, exit, exitCode: process.exitCode }
+  })
+
+const autoAddEverywhere = managed.map((m) => ({ name: `Auto-add to project - ${m.name}`, enabled: true }))
+
+describe("the board command", () => {
+  const exitCode = process.exitCode
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    process.exitCode = exitCode
+  })
+
+  it.effect("reads board 4 from the GitHub service and prints the coverage, exiting 0 when every repository is auto-added", () =>
+    Effect.gen(function*() {
+      const run = yield* boardRun({ workflows: autoAddEverywhere, items: ["finance-tools", "finance-tools"] })
+      expect(run.asked).toEqual([4])
+      expect(run.stdout.join("\n")).toMatch(/finance-tools\s+on\s+2/)
+      expect(run.stdout.join("\n")).toContain("Every managed repository is auto-added.")
+      expect(run.exitCode).toBeUndefined()
+    }))
+
+  it.effect("exits 3 when a managed repository is not auto-added, and prints the coverage all the same", () =>
+    Effect.gen(function*() {
+      const run = yield* boardRun({ workflows: autoAddEverywhere.slice(1), items: [] })
+      expect(run.exitCode).toBe(3)
+      expect(run.stdout.join("\n")).toMatch(new RegExp(`${managed[0]!.name}\\s+none\\s+0`))
+    }))
+
+  it.effect("fails when there is no such project", () =>
+    Effect.gen(function*() {
+      const run = yield* boardRun(undefined)
+      expect(run.exit._tag).toBe("Failure")
+      expect(run.stdout).toEqual([])
+    }))
+
+  it.effect("asks for BOARD_TOKEN, naming the permission, and does not take GITHUB_TOKEN for it", () =>
+    Effect.gen(function*() {
+      const run = yield* checkLive(200, { GITHUB_TOKEN: "test-token" }, "board")
+      expect(run.exitCode).toBe(1)
+      expect(run.stdout).toEqual([])
+      expect(run.stderr).toEqual(["error: set BOARD_TOKEN to a classic token with the read:project permission"])
+      expect(run.requests).toEqual([])
+    }))
+
+  it.effect("reports a refusal in one line that names the permission, and exits 1", () =>
+    Effect.gen(function*() {
+      const run = yield* checkLive(403, { BOARD_TOKEN: "test-token" }, "board")
+      expect(run.exitCode).toBe(1)
+      expect(run.stdout).toEqual([])
+      expect(run.stderr).toHaveLength(1)
+      expect(run.stderr[0]).toMatch(/^error: GitHub refused the board: the token needs the read:project permission .* \(HTTP 403\)$/)
+    }))
+
+  it.effect("prints the coverage from GitHub's own answer, and exits 3 where a repository is not auto-added", () =>
+    Effect.gen(function*() {
+      const answer = JSON.stringify({
+        data: { user: { projectV2: {
+          workflows: { nodes: [{ name: "Auto-add to project - finance-tools", enabled: true }] },
+          items: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: [{ content: { repository: { nameWithOwner: "jan-ru/finance-tools" } } }] }
+        } } }
+      })
+      const run = yield* checkLive(200, { BOARD_TOKEN: "test-token" }, "board", answer)
+      expect(run.exitCode).toBe(3)
+      expect(run.stderr).toEqual([])
+      expect(run.requests).toEqual(["https://api.github.com/graphql"])
+      expect(run.stdout.join("\n")).toMatch(/finance-tools\s+on\s+1/)
+    }))
+})
 
 describe("the check-live command", () => {
   const exitCode = process.exitCode

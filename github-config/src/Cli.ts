@@ -14,12 +14,19 @@
  *   columns, live from GitHub, marking each value `Repos.ts` would change. Read-only; needs
  *   `GITHUB_TOKEN`. With `--config` it prints what `Repos.ts` declares and reads nothing.
  *
+ * - `board` reads the System board (GitHub Project 4) and prints, per managed repository, whether an
+ *   auto-add workflow watches it and how many items it has, then the other workflows and anything
+ *   unattributed or unmanaged. Read-only; needs `BOARD_TOKEN`, a classic token with `read:project`
+ *   (a fine-grained one cannot read a user-owned project). Exit 3 when a managed repository is not
+ *   auto-added.
+ *
  * Repository settings are not here: `alchemy.run.ts` manages those.
  */
 import { Console, Effect, FileSystem, Path } from "effect"
 import { Command, Flag } from "effect/cli"
-import { GitHub, type GitHubError } from "./GitHub.ts"
-import { DOT_GITHUB, managed, OWNER } from "./Repos.ts"
+import { GitHub, GitHubError } from "./GitHub.ts"
+import { BOARD, DOT_GITHUB, managed, OWNER } from "./Repos.ts"
+import * as Board from "./Board.ts"
 import * as Matrix from "./Matrix.ts"
 import * as Rulesets from "./Rulesets.ts"
 import * as Security from "./Security.ts"
@@ -136,11 +143,11 @@ export const findings = Effect.gen(function*() {
 })
 
 /** Run `effect` against the live GitHub, turning its failures into a one-line error. */
-const withGitHub = <A>(effect: Effect.Effect<A, GitHubError, GitHub>) =>
+const withGitHub = <A>(effect: Effect.Effect<A, GitHubError, GitHub>, tokenVariable = "GITHUB_TOKEN", needs = "a token that can read the repositories") =>
   effect.pipe(
-    Effect.provide(GitHub.layer(OWNER)),
+    Effect.provide(GitHub.layer(OWNER, tokenVariable)),
     Effect.catchTag("GitHubError", (e) => stop(`${e.message}${e.status === undefined ? "" : ` (HTTP ${e.status})`}`)),
-    Effect.catchTag("ConfigError", () => stop("set GITHUB_TOKEN to a token that can read the repositories"))
+    Effect.catchTag("ConfigError", () => stop(`set ${tokenVariable} to ${needs}`))
   )
 
 const checkLive = Command.make("check-live", {}, () =>
@@ -165,11 +172,24 @@ const matrix = Command.make("matrix", {
     ? Console.log(Matrix.render(Matrix.fromConfig(managed), OWNER))
     : withGitHub(liveMatrix.pipe(Effect.flatMap((m) => Console.log(Matrix.render(m, OWNER))))))
 
+/** The board's coverage of the managed repositories, read from GitHub and printed; sets exit 3 when one is not auto-added. */
+export const boardReport = Effect.gen(function*() {
+  const github = yield* GitHub
+  const data = yield* github.board(BOARD)
+  if (data === undefined) return yield* new GitHubError({ message: `${OWNER} has no project ${BOARD}` })
+  const coverage = Board.coverage(managed, data)
+  yield* Console.log(Board.render(coverage))
+  if (!Board.allAutoAdded(coverage)) process.exitCode = CHECKS_FAILED
+})
+
+const board = Command.make("board", {}, () =>
+  withGitHub(boardReport, "BOARD_TOKEN", "a classic token with the read:project permission"))
+
 /** Report a failure in one line and exit 1, without a stack trace. */
 const stop = (message: string) =>
   Console.error(`error: ${message}`).pipe(Effect.andThen(Effect.sync(() => (process.exitCode = 1))))
 
 export const cli = Command.make("github-config").pipe(
-  Command.withDescription("jan-ru's repositories: generate the shared files, check the live ones, and show their settings."),
-  Command.withSubcommands([generate, checkLive, matrix])
+  Command.withDescription("jan-ru's repositories: generate the shared files, check the live ones, show their settings, and show the board's auto-add coverage."),
+  Command.withSubcommands([generate, checkLive, matrix, board])
 )

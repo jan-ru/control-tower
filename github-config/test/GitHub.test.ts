@@ -2,7 +2,7 @@
 import { describe, expect, it } from "@effect/vitest"
 import { ConfigProvider, Effect, Exit, Layer } from "effect"
 import { afterEach, vi } from "vitest"
-import { GitHub, GitHubError, rulesetNames } from "../src/GitHub.ts"
+import { BOARD_PERMISSION, GitHub, GitHubError, rulesetNames } from "../src/GitHub.ts"
 
 describe("rulesetNames", () => {
   const rulesets = [{ id: 1, name: "Basic_Rules" }, { id: 2, name: "Protect_main" }]
@@ -89,5 +89,83 @@ describe("the live reader", () => {
             new GitHubError({ message: "GitHub refused cap-tools's Dependabot secret DEPENDABOT_DOCS_TOKEN", status: 403 })
           )
         )
+    }))
+})
+
+/** The live reader for the board, whose token is `BOARD_TOKEN`, against a fake `fetch` that is given each request's body. */
+const boardReader = (answer: (body: { readonly variables: { readonly cursor: string | null } }) => Response) =>
+  Effect.gen(function*() {
+    vi.stubGlobal("fetch", (url: string, init: { readonly body: string }) => {
+      expect(url).toBe("https://api.github.com/graphql")
+      return Promise.resolve(answer(JSON.parse(init.body)))
+    })
+    return yield* GitHub
+  }).pipe(
+    Effect.provide(GitHub.layer("jan-ru", "BOARD_TOKEN").pipe(
+      Layer.provide(ConfigProvider.layer(ConfigProvider.fromUnknown({ BOARD_TOKEN: "test-token" })))
+    ))
+  )
+
+const page = (nodes: ReadonlyArray<unknown>, next: string | null) => ({
+  data: {
+    user: {
+      projectV2: {
+        workflows: { nodes: [{ name: "Auto-add to project - finance-tools", enabled: true }, { name: "Auto-close issue", enabled: false }] },
+        items: { pageInfo: { hasNextPage: next !== null, endCursor: next }, nodes }
+      }
+    }
+  }
+})
+const issueIn = (nameWithOwner: string) => ({ content: { __typename: "Issue", repository: { nameWithOwner } } })
+const draft = { content: { __typename: "DraftIssue" } }
+
+describe("the live reader of the board", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it.effect("reads the workflows and follows the pages of items until there is no next one", () =>
+    Effect.gen(function*() {
+      const cursors: Array<string | null> = []
+      const github = yield* boardReader((body) => {
+        cursors.push(body.variables.cursor)
+        return body.variables.cursor === null
+          ? status(200, page([issueIn("jan-ru/finance-tools"), draft], "c1"))()
+          : status(200, page([issueIn("jan-ru/syncdb"), issueIn("other/thing")], null))()
+      })
+      expect(yield* github.board(4)).toEqual({
+        workflows: [{ name: "Auto-add to project - finance-tools", enabled: true }, { name: "Auto-close issue", enabled: false }],
+        items: ["finance-tools", undefined, "syncdb", "other/thing"]
+      })
+      expect(cursors).toEqual([null, "c1"])
+    }))
+
+  it.effect("reads a project that is not there as undefined", () =>
+    Effect.gen(function*() {
+      const github = yield* boardReader(status(200, { data: { user: { projectV2: null } } }))
+      expect(yield* github.board(99)).toBeUndefined()
+    }))
+
+  it.effect("names the permission when GitHub answers 401 or 403, or a GraphQL scope error", () =>
+    Effect.gen(function*() {
+      for (const code of [401, 403]) {
+        expect(yield* Effect.exit((yield* boardReader(status(code))).board(4))).toEqual(
+          Exit.fail(new GitHubError({ message: `GitHub refused the board: ${BOARD_PERMISSION}`, status: code }))
+        )
+      }
+      const scope = status(200, { errors: [{ type: "INSUFFICIENT_SCOPES", message: "Your token has not been granted the required scopes" }] })
+      expect(yield* Effect.exit((yield* boardReader(scope)).board(4))).toEqual(
+        Exit.fail(new GitHubError({ message: `GitHub refused the board: ${BOARD_PERMISSION}` }))
+      )
+    }))
+
+  it.effect("fails with GraphQL's message on any other error, and on any other HTTP refusal", () =>
+    Effect.gen(function*() {
+      expect(yield* Effect.exit((yield* boardReader(status(200, { errors: [{ message: "Something broke" }] }))).board(4))).toEqual(
+        Exit.fail(new GitHubError({ message: "GitHub's answer for the board has an error: Something broke" }))
+      )
+      expect(yield* Effect.exit((yield* boardReader(status(500))).board(4))).toEqual(
+        Exit.fail(new GitHubError({ message: "GitHub refused the board", status: 500 }))
+      )
     }))
 })
