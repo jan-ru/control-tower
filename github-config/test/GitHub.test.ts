@@ -188,9 +188,9 @@ describe("the live reader of the board", () => {
         errors: [{ type: "NOT_FOUND", message: "Could not resolve to a ProjectV2 with the number 999." }]
       })
       const error = yield* Effect.flip((yield* boardReader(notFound)).board(999))
-      expect(error.message).toBe("jan-ru has no project 999")
+      expect(error.message).toBe("jan-ru has no project 999 that BOARD_TOKEN can read (a fine-grained token cannot read a user's project: use a classic token with read:project)")
       const bare = yield* Effect.flip((yield* boardReader(status(200, { data: { user: { projectV2: null } } }))).board(999))
-      expect(bare.message).toBe("jan-ru has no project 999")
+      expect(bare.message).toBe("jan-ru has no project 999 that BOARD_TOKEN can read (a fine-grained token cannot read a user's project: use a classic token with read:project)")
     }))
 
   it.effect("reads a 401 as a token that is invalid or expired", () =>

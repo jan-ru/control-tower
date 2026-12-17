@@ -77,8 +77,8 @@ have. It asks GitHub only whether the secret exists; the value is set by hand, w
 `board` reads the System board (GitHub Project 4) and shows, for each managed repository, whether an auto-add workflow
 watches it and how many items it has. GitHub's API gives a workflow's name and whether it is enabled, nothing about
 which repository it watches, and cannot create or edit one: the workflows are still set by hand
-(`docs/policies/infrastructure-not-in-code.md`). So the repository is read from the name GitHub's own UI gives a
-workflow. That name is a **convention, not GitHub's**: you type **`Auto-add to project - <repository>`** (hyphen-minus,
+(`docs/policies/infrastructure-not-in-code.md`). So the repository is read from the workflow's name, which is a
+**convention, not GitHub's**: you type **`Auto-add to project - <repository>`** (hyphen-minus,
 one space each side, the repository without its owner) when you duplicate the workflow for another repository. The
 match is exact and case-sensitive, ignoring space around the whole name; if two workflows name one repository, it is
 `on` when either is enabled. A workflow named otherwise covers nothing and is listed as unattributed, as is one for a

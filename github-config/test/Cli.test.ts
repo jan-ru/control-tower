@@ -227,7 +227,7 @@ describe("the board command", () => {
       const run = yield* checkLive(200, { BOARD_TOKEN: "test-token" }, "board", answer)
       expect(run.exitCode).toBe(1)
       expect(run.stdout).toEqual([])
-      expect(run.stderr).toEqual(["error: jan-ru has no project 4"])
+      expect(run.stderr).toEqual(["error: jan-ru has no project 4 that BOARD_TOKEN can read (a fine-grained token cannot read a user's project: use a classic token with read:project)"])
     }))
 
   it.effect("asks for BOARD_TOKEN, naming the permission, and does not take GITHUB_TOKEN for it", () =>

@@ -183,7 +183,8 @@ GitHub replaced by a fake layer.
   private repository that takes the classic token's `repo` permission as well as `read:project`.
   `github-config/test/GitHub.test.ts::the live reader of the board::counts the items the token cannot see apart, over all the pages, and not as drafts`
 - A project that does not exist (GitHub's `NOT_FOUND` error with a null project, or a null project alone) is the one
-  line "<owner> has no project <n>" and exit 1.
+  line "<owner> has no project <n> that BOARD_TOKEN can read", which says a fine-grained token cannot read a
+  user's project and a classic one with `read:project` can, and exit 1.
   `github-config/test/GitHub.test.ts::the live reader of the board::fails with a one-line error when there is no such project: GitHub's NOT_FOUND, or a null project`
   `github-config/test/Cli.test.ts::the board command::says the number of the project when GitHub has none, in one line, and exits 1`
 - A refusal of the board says why: 401 is a token that is invalid or expired, a 403 with no rate limit left is the rate

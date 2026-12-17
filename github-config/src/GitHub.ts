@@ -50,7 +50,7 @@ export interface Reader {
   readonly dependabotSecret: (repo: string, name: string) => Effect.Effect<boolean, GitHubError>
   /**
    * The workflows and the items' repositories of the user-owned project `number`; fails with
-   * "<owner> has no project <number>" if there is none. Reading it needs a classic token with
+   * "<owner> has no project <number> that BOARD_TOKEN can read" if there is none. Reading it needs a classic token with
    * `read:project`.
    */
   readonly board: (number: number) => Effect.Effect<BoardData, GitHubError>
@@ -110,6 +110,13 @@ const BOARD_QUERY = `query($owner: String!, $number: Int!, $cursor: String) {
 /** What a refusal of the board for want of a permission tells the reader to do about it. */
 export const BOARD_PERMISSION = "the token needs the read:project permission (a classic token; a fine-grained one cannot read a user-owned project)"
 
+/** A project that is not there, or that the token cannot see: GitHub answers NOT_FOUND to a fine-grained token on a user's project too. */
+const noProject = (owner: string, number: number) =>
+  new GitHubError({
+    message:
+      `${owner} has no project ${number} that BOARD_TOKEN can read (a fine-grained token cannot read a user's project: use a classic token with read:project)`
+  })
+
 /** One page of the board, parsed: its workflows, its items' repositories, and where the next page starts. */
 export interface BoardPage extends BoardData {
   readonly next: string | undefined
@@ -138,7 +145,7 @@ export const boardPage = (answer: unknown, owner: string, number: number): Board
   }
   if (body.errors !== undefined && body.errors.length > 0) {
     const first = body.errors[0]!
-    if (first.type === "NOT_FOUND") return new GitHubError({ message: `${owner} has no project ${number}` })
+    if (first.type === "NOT_FOUND") return noProject(owner, number)
     const scope = first.type === "INSUFFICIENT_SCOPES" || /scope/i.test(String(first.message))
     return new GitHubError({
       message: scope
@@ -147,7 +154,7 @@ export const boardPage = (answer: unknown, owner: string, number: number): Board
     })
   }
   const project = body.data?.user?.projectV2
-  if (project === undefined || project === null) return new GitHubError({ message: `${owner} has no project ${number}` })
+  if (project === undefined || project === null) return noProject(owner, number)
   const prefix = `${owner}/`
   const seen = project.items.nodes.filter((item) => item.type !== "REDACTED")
   return {
