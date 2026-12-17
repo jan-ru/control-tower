@@ -1,6 +1,6 @@
 # Infrastructure not yet in code
 
-- **Status:** Draft, version 0.5, 2026-12-12
+- **Status:** Draft, version 0.6, 2026-12-17
 - **Governed by:** [System Control Policy](system-control.md), §3 (Complete)
 
 Infrastructure that is still set by hand rather than declared in Alchemy code. This list only shrinks: a resource
@@ -30,6 +30,7 @@ are a-bos-effect's Worker, D1 database and Access application and policy (its `a
 | Server in Hetzner project app-hosting, for Docker containers, deployed to through Coolify (missed until #109; replaced by jan-ru/infra's host, infra#1, then removed) | none | Hetzner Console |
 | Coolify, a hosted service: its connection to the app-hosting server, its apps and their environment variables (missed until #109; shut down once infra's host runs, infra ADR-0001, §10) | several | Coolify dashboard |
 | Sentry organisation, each app's project and its keys (missed until #109; moving into code as infra's `infra-sentry`, infra ADR-0001, §3) | several | Sentry dashboard |
+| The System board (GitHub Project 4): its fields, columns and built-in workflows, among them the auto-add workflow for each repository (missed until #159; GitHub has no API to create or edit a workflow, so auto-add cannot be declared in code) | several | the board's web UI |
 
 Note: cap-tools' `publish-docs.yml` reads `vars.CLOUDFLARE_PAGES_PROJECT` and Cloudflare credentials, but the
 repository has no such variable, and its one secret has a name that is not a variable name. That entry needs the
