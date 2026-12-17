@@ -1,13 +1,17 @@
 /**
- * What `audit` reads from GitHub, as a service: a test provides a fake, `Cli.ts` the live one.
+ * What the commands read from GitHub, as a service: a test provides a fake, `Cli.ts` the live one.
  *
- * Read-only. The token comes from `GITHUB_TOKEN` through Effect's `Config`, as a `Redacted`
- * value, so it never shows in a log or an error. It needs read access to the repositories'
- * contents, administration (for the private reporting flag) and Dependabot secrets (whether a
- * declared one exists); a fine-grained token with those three read permissions is enough. Never commit it: put it in your shell or in `.env`,
- * which is ignored.
+ * Read-only. A token comes from the environment through Effect's `Config`, as a `Redacted` value,
+ * so it never shows in a log or an error. `check-live` and `matrix` use `GITHUB_TOKEN`, which needs
+ * read access to the repositories' contents, administration (for the private reporting flag) and
+ * Dependabot secrets (whether a declared one exists); a fine-grained token with those three read
+ * permissions is enough. `board` uses `BOARD_TOKEN`: the System board is a user-owned project, which
+ * a fine-grained token cannot read, so it is a classic token with `read:project` (and `repo`, to see
+ * the items of private repositories). Never commit one: put it in your shell or in `.env`, which is
+ * ignored.
  */
 import { Config, Context, Effect, Layer, Redacted, Schema } from "effect"
+import type { BoardData } from "./Board.ts"
 
 export class GitHubError extends Schema.TaggedError<GitHubError>()("GitHubError", {
   message: Schema.String,
@@ -44,15 +48,24 @@ export interface Reader {
   readonly ruleset: (repo: string, name: string) => Effect.Effect<unknown | undefined, GitHubError>
   /** Whether `repo` has the Dependabot secret `name`. GitHub says only that it exists, never its value. */
   readonly dependabotSecret: (repo: string, name: string) => Effect.Effect<boolean, GitHubError>
+  /**
+   * The workflows and the items' repositories of the user-owned project `number`; fails with
+   * "<owner> has no project <number> that BOARD_TOKEN can read" if there is none. Reading it needs a classic token with
+   * `read:project`.
+   */
+  readonly board: (number: number) => Effect.Effect<BoardData, GitHubError>
 }
 
 export class GitHub extends Context.Service<GitHub, Reader>()("github-config/GitHub") {
-  /** The live reader for `owner`'s repositories, with the token from `GITHUB_TOKEN`. */
-  static readonly layer = (owner: string) =>
+  /**
+   * The live reader for `owner`'s repositories, with the token from the variable `tokenVariable`
+   * (`GITHUB_TOKEN` unless told otherwise; `board` reads `BOARD_TOKEN`).
+   */
+  static readonly layer = (owner: string, tokenVariable = "GITHUB_TOKEN") =>
     Layer.effect(
       GitHub,
       Effect.gen(function*() {
-        const token = yield* Config.Redacted("GITHUB_TOKEN")
+        const token = yield* Config.Redacted(tokenVariable)
         return live(owner, token)
       })
     )
@@ -80,6 +93,80 @@ export const rulesetNames = (rules: ReadonlyArray<Rule>, rulesets: ReadonlyArray
 }
 
 const API = "https://api.github.com"
+
+/** One page of a project's workflows and items; see `boardPage` for what is read from it. */
+const BOARD_QUERY = `query($owner: String!, $number: Int!, $cursor: String) {
+  user(login: $owner) {
+    projectV2(number: $number) {
+      workflows(first: 50) { nodes { name enabled } }
+      items(first: 100, after: $cursor) {
+        pageInfo { hasNextPage endCursor }
+        nodes { type content { __typename ... on Issue { repository { nameWithOwner } } ... on PullRequest { repository { nameWithOwner } } } }
+      }
+    }
+  }
+}`
+
+/** What a refusal of the board for want of a permission tells the reader to do about it. */
+export const BOARD_PERMISSION = "the token needs the read:project permission (a classic token; a fine-grained one cannot read a user-owned project)"
+
+/** A project that is not there, or that the token cannot see: GitHub answers NOT_FOUND to a fine-grained token on a user's project too. */
+const noProject = (owner: string, number: number) =>
+  new GitHubError({
+    message:
+      `${owner} has no project ${number} that BOARD_TOKEN can read (a fine-grained token cannot read a user's project: use a classic token with read:project)`
+  })
+
+/** One page of the board, parsed: its workflows, its items' repositories, and where the next page starts. */
+export interface BoardPage extends BoardData {
+  readonly next: string | undefined
+}
+
+/**
+ * Parse one page of the GraphQL answer. A missing project is a `GitHubError` ("<owner> has no project
+ * <number>"; GitHub sends a `NOT_FOUND` error and a null project), and so is any other GraphQL error.
+ * An item's repository is its name under `owner`, `<owner>/<name>` under another owner, and
+ * `undefined` for a draft; an item of type `REDACTED`, which the token cannot see, is only counted.
+ */
+export const boardPage = (answer: unknown, owner: string, number: number): BoardPage | GitHubError => {
+  const body = answer as {
+    readonly errors?: ReadonlyArray<{ readonly message?: unknown; readonly type?: unknown }>
+    readonly data?: {
+      readonly user?: {
+        readonly projectV2?: {
+          readonly workflows: { readonly nodes: ReadonlyArray<{ readonly name: string; readonly enabled: boolean }> }
+          readonly items: {
+            readonly pageInfo: { readonly hasNextPage: boolean; readonly endCursor: string | null }
+            readonly nodes: ReadonlyArray<{ readonly type?: string; readonly content: { readonly repository?: { readonly nameWithOwner: string } } | null }>
+          }
+        } | null
+      } | null
+    }
+  }
+  if (body.errors !== undefined && body.errors.length > 0) {
+    const first = body.errors[0]!
+    if (first.type === "NOT_FOUND") return noProject(owner, number)
+    const scope = first.type === "INSUFFICIENT_SCOPES" || /scope/i.test(String(first.message))
+    return new GitHubError({
+      message: scope
+        ? `GitHub refused the board: ${BOARD_PERMISSION}`
+        : `GitHub's answer for the board has an error: ${String(first.message)}`
+    })
+  }
+  const project = body.data?.user?.projectV2
+  if (project === undefined || project === null) return noProject(owner, number)
+  const prefix = `${owner}/`
+  const seen = project.items.nodes.filter((item) => item.type !== "REDACTED")
+  return {
+    workflows: project.workflows.nodes.map((w) => ({ name: w.name, enabled: w.enabled })),
+    hidden: project.items.nodes.length - seen.length,
+    items: seen.map((item) => {
+      const full = item.content?.repository?.nameWithOwner
+      return full === undefined ? undefined : full.startsWith(prefix) ? full.slice(prefix.length) : full
+    }),
+    next: project.items.pageInfo.hasNextPage ? (project.items.pageInfo.endCursor ?? undefined) : undefined
+  }
+}
 
 const live = (owner: string, token: Redacted.Redacted<string>): Reader => {
   const get = (path: string, accept: string) =>
@@ -121,7 +208,50 @@ const live = (owner: string, token: Redacted.Redacted<string>): Reader => {
       return rulesetNames(rules, (yield* json(`${repo}'s rulesets`, `${repo}/rulesets`)) as ReadonlyArray<Ruleset>)
     })
 
+  const boardRequest = (number: number, cursor: string | undefined) =>
+    Effect.tryPromise({
+      try: () =>
+        fetch(`${API}/graphql`, {
+          method: "POST",
+          headers: {
+            authorization: `Bearer ${Redacted.value(token)}`,
+            "content-type": "application/json",
+            "user-agent": "github-config"
+          },
+          body: JSON.stringify({ query: BOARD_QUERY, variables: { owner, number, cursor: cursor ?? null } })
+        }),
+      catch: (cause) => new GitHubError({ message: `GitHub could not be reached: ${String(cause)}` })
+    })
+
   return {
+    board: (number) =>
+      Effect.gen(function*() {
+        let workflows: BoardData["workflows"] = []
+        const items: Array<string | undefined> = []
+        let hidden = 0
+        let cursor: string | undefined
+        do {
+          const response = yield* boardRequest(number, cursor)
+          if (response.status === 401) {
+            return yield* new GitHubError({ message: "BOARD_TOKEN was refused: it is invalid or expired", status: 401 })
+          }
+          if (response.status === 403) {
+            const limited = response.headers.get("x-ratelimit-remaining") === "0"
+            return yield* new GitHubError({
+              message: `GitHub refused the board: ${limited ? "the rate limit is used up; try again later" : BOARD_PERMISSION}`,
+              status: 403
+            })
+          }
+          if (!response.ok) return yield* refused(`the board`, response)
+          const page = boardPage(JSON.parse(yield* text(response)) as unknown, owner, number)
+          if (page instanceof GitHubError) return yield* page
+          workflows = page.workflows
+          items.push(...page.items)
+          hidden += page.hidden
+          cursor = page.next
+        } while (cursor !== undefined)
+        return { workflows, items, hidden }
+      }),
     settings: (repo) =>
       Effect.gen(function*() {
         const response = yield* get(repo, "application/vnd.github+json")

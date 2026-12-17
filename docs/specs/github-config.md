@@ -49,9 +49,11 @@ default branch, and how a vulnerability is reported.
 | `pnpm generate [--out DIR]` | no | writes the generated files under `DIR/<repo>/` (default `out`) |
 | `pnpm check-live` | yes, read-only | each setting a deploy would change, ruleset differences, declared Dependabot secrets that are not set, policy findings and generated files that drifted; exit 3 if any, 1 on an error |
 | `pnpm matrix [--config]` | yes, unless `--config` | repositories × settings, a `*` on each value a deploy would change |
+| `pnpm board` | yes, read-only, with `BOARD_TOKEN` | per managed repository whether an auto-add workflow of the System board watches it and its item count, then the other workflows, unattributed ones and unmanaged repositories; exit 3 if a managed repository is not auto-added, 1 on an error |
 | `pnpm plan`, `pnpm run deploy` | yes | `alchemy plan --adopt`, `alchemy deploy --adopt` (asks first) |
 
-The reader takes `GITHUB_TOKEN` as a redacted value. A 404 is "no such repository" or "no such file"; a 404 or 422
+The reader takes `GITHUB_TOKEN` as a redacted value (`board` takes `BOARD_TOKEN`: a user-owned project needs a classic
+token with `read:project`, and `repo` for the items of private repositories, which a fine-grained one cannot be). A 404 is "no such repository" or "no such file"; a 404 or 422
 on private reporting is "cannot say" (a private repository); a 404 on a Dependabot secret is "not set". GitHub
 answers whether a Dependabot secret exists, never its value.
 
@@ -172,11 +174,73 @@ GitHub replaced by a fake layer.
   `github-config/test/GitHub.test.ts::the live reader::reads a 404 or 422 on private reporting as cannot say`
 - The live reader reads a Dependabot secret as set on a 200 and not set on a 404, and fails on any other answer.
   `github-config/test/GitHub.test.ts::the live reader::reads a Dependabot secret as set (200) or not set (404), and fails on any other answer`
+- The live reader of the board reads the workflows, follows the pages of items while GitHub says there is a next one,
+  and gives each item's repository name (`<owner>/<name>` for another owner's, none for a draft, an issue or a pull
+  request alike); it asks GitHub for the workflows' names and state and each item's type and repository.
+  `github-config/test/GitHub.test.ts::the live reader of the board::reads the workflows and follows the pages of items until there is no next one`
+  `github-config/test/GitHub.test.ts::the live reader of the board::asks for the workflows' names and state and each item's type and, for an issue or a pull request, its repository`
+- Items the token cannot see (type `REDACTED`, no content) are counted apart over all the pages, not as drafts; for a
+  private repository that takes the classic token's `repo` permission as well as `read:project`.
+  `github-config/test/GitHub.test.ts::the live reader of the board::counts the items the token cannot see apart, over all the pages, and not as drafts`
+- A project that does not exist (GitHub's `NOT_FOUND` error with a null project, or a null project alone) is the one
+  line "<owner> has no project <n> that BOARD_TOKEN can read", which says a fine-grained token cannot read a
+  user's project and a classic one with `read:project` can, and exit 1.
+  `github-config/test/GitHub.test.ts::the live reader of the board::fails with a one-line error when there is no such project: GitHub's NOT_FOUND, or a null project`
+  `github-config/test/Cli.test.ts::the board command::says the number of the project when GitHub has none, in one line, and exits 1`
+- A refusal of the board says why: 401 is a token that is invalid or expired, a 403 with no rate limit left is the rate
+  limit, and any other 403 or a GraphQL scope error (by its type or by its message) names the `read:project`
+  permission; any other GraphQL error or HTTP refusal fails with its message or status.
+  `github-config/test/GitHub.test.ts::the live reader of the board::reads a 401 as a token that is invalid or expired`
+  `github-config/test/GitHub.test.ts::the live reader of the board::reads a 403 with no calls left as the rate limit, and any other 403 as a missing permission`
+  `github-config/test/GitHub.test.ts::the live reader of the board::names the permission for a GraphQL scope error, by its type alone or by its message alone`
+  `github-config/test/GitHub.test.ts::the live reader of the board::fails with GraphQL's message on any other error, and on any other HTTP refusal`
 - The stack declares one repository and one ruleset per managed entry, with squash-only merge buttons, and never an
   archived repository.
   `github-config/test/Stack.test.ts::the stack::declares one repository and one ruleset per managed repository`
   `github-config/test/Stack.test.ts::the stack::offers only the squash merge button on every repository`
   `github-config/test/Stack.test.ts::the stack::never declares an archived repository`
+
+### The board
+
+- The repository an auto-add workflow watches is read from a naming convention, not from GitHub: a workflow named
+  `Auto-add to project - <repository>` (exactly, case-sensitively, ignoring space around the name) covers that managed
+  repository, `on` when enabled and `off` when disabled; a managed repository without one is `none`, and the
+  repositories keep the order of `Repos.ts`.
+  `github-config/test/Board.test.ts::coverage::covers a repository with the workflow named for it: on when enabled, off when disabled`
+  `github-config/test/Board.test.ts::coverage::reads a repository without such a workflow as none`
+  `github-config/test/Board.test.ts::coverage::matches the repository exactly: a longer name, another case or another dash covers nothing and is unattributed`
+  `github-config/test/Board.test.ts::coverage::ignores space around the name`
+  `github-config/test/Board.test.ts::coverage::keeps the managed repositories in the order of Repos.ts`
+- With two workflows for one repository it is `on` when either is enabled.
+  `github-config/test/Board.test.ts::coverage::is on when any of two workflows for one repository is enabled, whichever comes first`
+- An auto-add workflow with any other name is listed as unattributed and covers nothing; "Auto-add sub-issues to
+  project" and a name with another case of the prefix are not auto-add workflows and are listed with the others.
+  `github-config/test/Board.test.ts::coverage::lists an auto-add workflow with another name as unattributed, and lets it cover nothing`
+  `github-config/test/Board.test.ts::coverage::does not take the sub-issues workflow for an auto-add workflow: it is one of the others`
+  `github-config/test/Board.test.ts::coverage::does not recognise a differently cased prefix as an auto-add workflow: it is one of the others`
+- Items are counted per managed repository; repositories with items that are not managed are listed with counts,
+  drafts are counted apart, and so are the items the token cannot see.
+  `github-config/test/Board.test.ts::coverage::counts items per managed repository, lists the others with counts, and counts drafts apart`
+  `github-config/test/Board.test.ts::coverage::keeps the items the token cannot see apart from the drafts`
+- The report is rows in `Repos.ts` order with each column starting under its header, then only the sections that have
+  something in them (the names of the workflows aligned), and a last line naming every repository that is not `on`,
+  or saying that every one is auto-added.
+  `github-config/test/Board.test.ts::render::prints rows in Repos.ts order, each column starting where its header does`
+  `github-config/test/Board.test.ts::render::aligns the names of the other workflows and the unattributed ones`
+  `github-config/test/Board.test.ts::render::lists the unmanaged repositories' items, the drafts and the hidden items after the rows`
+  `github-config/test/Board.test.ts::render::ends with the exact line naming every repository that is not on, off ones too`
+  `github-config/test/Board.test.ts::render::says repository, not repositories, when one is not auto-added`
+  `github-config/test/Board.test.ts::render::prints no empty section, and says so when every repository is auto-added`
+- `board` reads board 4 from the GitHub service and prints the coverage; it exits 3 iff some managed repository is
+  not `on`.
+  `github-config/test/Board.test.ts::allAutoAdded::is true only when every managed repository is on`
+  `github-config/test/Cli.test.ts::the board command::reads board 4 from the GitHub service and prints the coverage, exiting 0 when every repository is auto-added`
+  `github-config/test/Cli.test.ts::the board command::exits 3 when a managed repository is not auto-added, and prints the coverage all the same`
+  `github-config/test/Cli.test.ts::the board command::prints the coverage from GitHub's own answer, and exits 3 where a repository is not auto-added`
+- `board` reads `BOARD_TOKEN` and not `GITHUB_TOKEN`; without it, or on a refusal, it is one line on stderr naming the
+  permission and exit 1.
+  `github-config/test/Cli.test.ts::the board command::asks for BOARD_TOKEN, naming the permission, and does not take GITHUB_TOKEN for it`
+  `github-config/test/Cli.test.ts::the board command::reports a refusal in one line that names the permission, and exits 1`
 
 ## Known gaps (as found on 2026-12-09)
 

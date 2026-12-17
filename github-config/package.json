@@ -16,6 +16,7 @@
     "generate": "node src/bin.ts generate",
     "check-live": "node src/bin.ts check-live",
     "matrix": "node src/bin.ts matrix",
+    "board": "node src/bin.ts board",
     "plan": "alchemy plan --adopt",
     "deploy": "alchemy deploy --adopt"
   },

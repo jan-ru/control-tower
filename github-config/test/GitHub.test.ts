@@ -2,7 +2,7 @@
 import { describe, expect, it } from "@effect/vitest"
 import { ConfigProvider, Effect, Exit, Layer } from "effect"
 import { afterEach, vi } from "vitest"
-import { GitHub, GitHubError, rulesetNames } from "../src/GitHub.ts"
+import { BOARD_PERMISSION, GitHub, GitHubError, rulesetNames } from "../src/GitHub.ts"
 
 describe("rulesetNames", () => {
   const rulesets = [{ id: 1, name: "Basic_Rules" }, { id: 2, name: "Protect_main" }]
@@ -89,5 +89,146 @@ describe("the live reader", () => {
             new GitHubError({ message: "GitHub refused cap-tools's Dependabot secret DEPENDABOT_DOCS_TOKEN", status: 403 })
           )
         )
+    }))
+})
+
+/** The live reader for the board, whose token is `BOARD_TOKEN`, against a fake `fetch` that is given each request's body. */
+interface BoardRequest {
+  readonly query: string
+  readonly variables: { readonly cursor: string | null }
+}
+const boardReader = (answer: (body: BoardRequest) => Response) =>
+  Effect.gen(function*() {
+    vi.stubGlobal("fetch", (url: string, init: { readonly body: string }) => {
+      expect(url).toBe("https://api.github.com/graphql")
+      return Promise.resolve(answer(JSON.parse(init.body)))
+    })
+    return yield* GitHub
+  }).pipe(
+    Effect.provide(GitHub.layer("jan-ru", "BOARD_TOKEN").pipe(
+      Layer.provide(ConfigProvider.layer(ConfigProvider.fromUnknown({ BOARD_TOKEN: "test-token" })))
+    ))
+  )
+
+/** One page as GitHub answers it: `endCursor` is there on the last page too; only `hasNextPage` says whether to go on. */
+const page = (nodes: ReadonlyArray<unknown>, cursor: string, more: boolean) => ({
+  data: {
+    user: {
+      projectV2: {
+        workflows: { nodes: [{ name: "Auto-add to project - finance-tools", enabled: true }, { name: "Auto-close issue", enabled: false }] },
+        items: { pageInfo: { hasNextPage: more, endCursor: cursor }, nodes }
+      }
+    }
+  }
+})
+const issueIn = (nameWithOwner: string) => ({ type: "ISSUE", content: { __typename: "Issue", repository: { nameWithOwner } } })
+const pullRequestIn = (nameWithOwner: string) => ({
+  type: "PULL_REQUEST",
+  content: { __typename: "PullRequest", repository: { nameWithOwner } }
+})
+const draft = { type: "DRAFT_ISSUE", content: { __typename: "DraftIssue" } }
+/** An item the token cannot see: GitHub gives its type and no content. */
+const redacted = { type: "REDACTED", content: null }
+
+describe("the live reader of the board", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it.effect("reads the workflows and follows the pages of items until there is no next one", () =>
+    Effect.gen(function*() {
+      const cursors: Array<string | null> = []
+      const github = yield* boardReader((body) => {
+        cursors.push(body.variables.cursor)
+        return body.variables.cursor === null
+          ? status(200, page([issueIn("jan-ru/finance-tools"), draft], "c1", true))()
+          : body.variables.cursor === "c1"
+          ? status(200, page([issueIn("jan-ru/syncdb"), pullRequestIn("jan-ru/cap-tools"), issueIn("other/thing")], "c2", false))()
+          : status(500)()
+      })
+      expect(yield* github.board(4)).toEqual({
+        workflows: [{ name: "Auto-add to project - finance-tools", enabled: true }, { name: "Auto-close issue", enabled: false }],
+        items: ["finance-tools", undefined, "syncdb", "cap-tools", "other/thing"],
+        hidden: 0
+      })
+      expect(cursors).toEqual([null, "c1"])
+    }))
+
+  it.effect("asks for the workflows' names and state and each item's type and, for an issue or a pull request, its repository", () =>
+    Effect.gen(function*() {
+      const queries: Array<string> = []
+      const github = yield* boardReader((body) => {
+        queries.push(body.query)
+        return status(200, page([], "c", false))()
+      })
+      yield* github.board(4)
+      const query = queries[0]!.replace(/\s+/g, " ")
+      expect(query).toContain("workflows(first: 50) { nodes { name enabled } }")
+      expect(query).toContain("nodes { type content {")
+      expect(query).toContain("... on Issue { repository { nameWithOwner } }")
+      expect(query).toContain("... on PullRequest { repository { nameWithOwner } }")
+    }))
+
+  it.effect("counts the items the token cannot see apart, over all the pages, and not as drafts", () =>
+    Effect.gen(function*() {
+      const github = yield* boardReader((body) =>
+        body.variables.cursor === null
+          ? status(200, page([redacted, issueIn("jan-ru/syncdb")], "c1", true))()
+          : status(200, page([redacted, redacted, draft], "c2", false))()
+      )
+      const board = yield* github.board(4)
+      expect(board.hidden).toBe(3)
+      expect(board.items).toEqual(["syncdb", undefined])
+    }))
+
+  it.effect("fails with a one-line error when there is no such project: GitHub's NOT_FOUND, or a null project", () =>
+    Effect.gen(function*() {
+      const notFound = status(200, {
+        data: { user: { projectV2: null } },
+        errors: [{ type: "NOT_FOUND", message: "Could not resolve to a ProjectV2 with the number 999." }]
+      })
+      const error = yield* Effect.flip((yield* boardReader(notFound)).board(999))
+      expect(error.message).toBe("jan-ru has no project 999 that BOARD_TOKEN can read (a fine-grained token cannot read a user's project: use a classic token with read:project)")
+      const bare = yield* Effect.flip((yield* boardReader(status(200, { data: { user: { projectV2: null } } }))).board(999))
+      expect(bare.message).toBe("jan-ru has no project 999 that BOARD_TOKEN can read (a fine-grained token cannot read a user's project: use a classic token with read:project)")
+    }))
+
+  it.effect("reads a 401 as a token that is invalid or expired", () =>
+    Effect.gen(function*() {
+      const error = yield* Effect.flip((yield* boardReader(status(401))).board(4))
+      expect(error.message).toBe("BOARD_TOKEN was refused: it is invalid or expired")
+      expect(error.status).toBe(401)
+    }))
+
+  it.effect("reads a 403 with no calls left as the rate limit, and any other 403 as a missing permission", () =>
+    Effect.gen(function*() {
+      const limited = () => new Response("{}", { status: 403, headers: { "x-ratelimit-remaining": "0" } })
+      const error = yield* Effect.flip((yield* boardReader(limited)).board(4))
+      expect(error.message).toBe("GitHub refused the board: the rate limit is used up; try again later")
+      expect(error.status).toBe(403)
+      const left = () => new Response("{}", { status: 403, headers: { "x-ratelimit-remaining": "12" } })
+      const other = yield* Effect.flip((yield* boardReader(left)).board(4))
+      expect(other.message).toBe(`GitHub refused the board: ${BOARD_PERMISSION}`)
+      const plain = yield* Effect.flip((yield* boardReader(status(403))).board(4))
+      expect(plain.message).toBe(`GitHub refused the board: ${BOARD_PERMISSION}`)
+    }))
+
+  it.effect("names the permission for a GraphQL scope error, by its type alone or by its message alone", () =>
+    Effect.gen(function*() {
+      const byType = status(200, { errors: [{ type: "INSUFFICIENT_SCOPES", message: "no" }] })
+      const byMessage = status(200, { errors: [{ type: "FORBIDDEN", message: "Your token has not been granted the required scopes" }] })
+      for (const answer of [byType, byMessage]) {
+        const error = yield* Effect.flip((yield* boardReader(answer)).board(4))
+        expect(error.message).toBe(`GitHub refused the board: ${BOARD_PERMISSION}`)
+      }
+    }))
+
+  it.effect("fails with GraphQL's message on any other error, and on any other HTTP refusal", () =>
+    Effect.gen(function*() {
+      const graphql = yield* Effect.flip((yield* boardReader(status(200, { errors: [{ message: "Something broke" }] }))).board(4))
+      expect(graphql.message).toBe("GitHub's answer for the board has an error: Something broke")
+      const http = yield* Effect.flip((yield* boardReader(status(500))).board(4))
+      expect(http.message).toBe("GitHub refused the board")
+      expect(http.status).toBe(500)
     }))
 })

@@ -17,8 +17,9 @@ package; the Python next to it does not use it.
 | [`src/Rulesets.ts`](src/Rulesets.ts) | The one ruleset on every default branch ([ADR-0020](../docs/adr/0020-one-ruleset-on-every-default-branch.md)): as GitHub's JSON and as Alchemy props, and compared with the live one. Pure. |
 | [`src/Settings.ts`](src/Settings.ts) | The compared settings, and declared against live: what a deploy would change. Pure. |
 | [`src/Matrix.ts`](src/Matrix.ts) | The `matrix` table: repositories as rows, settings as columns. Pure. |
-| [`src/GitHub.ts`](src/GitHub.ts) | The read-only GitHub reader `check-live` and `matrix` use, as an Effect service. |
-| [`src/Cli.ts`](src/Cli.ts), [`src/bin.ts`](src/bin.ts) | The `generate`, `check-live` and `matrix` commands. |
+| [`src/Board.ts`](src/Board.ts) | The `board` report: which managed repositories an auto-add workflow of the System board watches, and their item counts. Pure. |
+| [`src/GitHub.ts`](src/GitHub.ts) | The read-only GitHub reader `check-live`, `matrix` and `board` use, as an Effect service. |
+| [`src/Cli.ts`](src/Cli.ts), [`src/bin.ts`](src/bin.ts) | The `generate`, `check-live`, `matrix` and `board` commands. |
 | `test/` | Vitest, offline; GitHub is a fake layer. |
 
 ## Commands
@@ -34,6 +35,8 @@ pnpm check-live          # read-only: what differs between GitHub and the config
 pnpm matrix              # read-only: repositories × settings, live, marking what a deploy would change;
                          #   the last column, shown and not managed, names the rulesets on each default branch
 pnpm matrix --config     # the same table from Repos.ts alone; reads nothing
+pnpm board               # read-only: auto-add coverage of the managed repositories on the System board (exit 3 if one lacks it);
+                         #   needs BOARD_TOKEN, see below
 pnpm plan                # alchemy plan --adopt
 pnpm run deploy          # alchemy deploy --adopt: asks before it changes anything
 ```
@@ -47,6 +50,13 @@ The commands find their GitHub credentials in two different places:
 
 - **`check-live` and `matrix`** read `GITHUB_TOKEN` from the environment and nothing else. With the `gh` CLI logged in,
   `GITHUB_TOKEN=$(gh auth token) pnpm check-live` passes its token for that one command without showing it.
+- **`board`** reads `BOARD_TOKEN`, not `GITHUB_TOKEN`: the System board is a user-owned Project (v2), and GitHub's docs
+  list "Projects owned by a user account" among the things a fine-grained token cannot do, so it needs a **classic**
+  token with the `read:project` permission, and `repo` as well for the counts of private repositories (finance-tools,
+  cap-tools, infra and syncdb are private): an item the token cannot see is counted apart, as "cannot see", never as
+  a draft. Keeping it apart leaves `check-live`'s token narrow. With the `gh` CLI,
+  `BOARD_TOKEN=$(gh auth token) pnpm board` works when its login has the `project` scope (`gh auth refresh -s
+  read:project` adds it). A bad token (401), a used-up rate limit and a missing permission each end in one line saying so.
 - **`plan` and `deploy`** (Alchemy) read the GitHub provider of an Alchemy auth profile, `default` unless
   `ALCHEMY_PROFILE` names another; without one they stop with "Provider 'GitHub' is not configured in profile
   'default'". Connect it once with `pnpm exec alchemy profile edit --add GitHub`: choose **GitHub CLI**, which asks
@@ -61,6 +71,20 @@ permissions. Keep it in your shell or in a `.env` file, which git ignores. Never
 `check-live` also reports a Dependabot secret that a repository declares (`dependabotSecrets` in `Repos.ts`) but does not
 have. It asks GitHub only whether the secret exists; the value is set by hand, with
 `gh secret set NAME --app dependabot -R jan-ru/<repo>`, because Alchemy has no resource for Dependabot secrets.
+
+## The board
+
+`board` reads the System board (GitHub Project 4) and shows, for each managed repository, whether an auto-add workflow
+watches it and how many items it has. GitHub's API gives a workflow's name and whether it is enabled, nothing about
+which repository it watches, and cannot create or edit one: the workflows are still set by hand
+(`docs/policies/infrastructure-not-in-code.md`). So the repository is read from the workflow's name, which is a
+**convention, not GitHub's**: you type **`Auto-add to project - <repository>`** (hyphen-minus,
+one space each side, the repository without its owner) when you duplicate the workflow for another repository. The
+match is exact and case-sensitive, ignoring space around the whole name; if two workflows name one repository, it is
+`on` when either is enabled. A workflow named otherwise covers nothing and is listed as unattributed, as is one for a
+repository that is not in `Repos.ts`; "Auto-add sub-issues to project" is a different built-in and is listed with the other workflows. An item
+counts for its repository; a draft has none and is counted apart, and so are the items the token cannot see; another owner's repository shows as `owner/name`.
+It exits 3 when a managed repository is not `on`.
 
 ## Changing a setting
 
