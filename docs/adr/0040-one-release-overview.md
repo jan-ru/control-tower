@@ -135,3 +135,10 @@ its processes in BPMN, and one ArchiMate model exists (ft-connector-mssql's `arc
   adding cap-tools' and my-svelte-app's systems to it is new work. finance-tools loses `workspace.dsl` to it.
 - The business is modelled once, in ArchiMate, in finance-tools' `a-bos/` (later likely a-bos-effect), not in each
   overview. A move changes only where the finance audience's views are read from.
+
+## Amended, 2026-12-18: an own overview may stay ([ADR-0042](0042-an-own-overview-may-stay-beside-the-shared-one.md))
+
+Part 8 no longer deletes a repository's own generator when it adopts the shared one. The shared overview is the
+baseline each release carries, and an own generator that shows more may stay beside it as a second PDF.
+my-svelte-app keeps `build-overview.ts` and `src/lib/overview/`, and its `release-overview.md` spec does not shrink.
+finance-tools decides about `ft-overview` in its own ADR. The rest of this ADR is unchanged.

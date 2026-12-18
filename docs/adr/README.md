@@ -49,3 +49,4 @@ its file.
 | ADR-0039 | Where each repository deploys is declared in dependencies.toml with the workflow that does it, and drawn in the report's dependency graph | Proposed | [0039-deploy-targets.md](0039-deploy-targets.md) |
 | ADR-0040 | Every release carries an overview PDF from one released generator here, fed by the repository's own files and one curated file, printed from HTML by Chromium | Accepted | [0040-one-release-overview.md](0040-one-release-overview.md) |
 | ADR-0041 | The business is modelled in ArchiMate by a-bos, as a source; control-tower's ArchiMate export draws the software and names the business by id | Accepted | [0041-the-business-is-modelled-by-a-bos.md](0041-the-business-is-modelled-by-a-bos.md) |
+| ADR-0042 | A repository's own overview may stay beside the shared one | Accepted | [0042-an-own-overview-may-stay-beside-the-shared-one.md](0042-an-own-overview-may-stay-beside-the-shared-one.md) |
