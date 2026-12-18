@@ -1,0 +1,28 @@
+# Changelog
+
+Every pull request adds its entry under `## [Unreleased]`, in the [Keep a Changelog](https://keepachangelog.com)
+format. A release renames that heading to the tag; how is in the README's [Releasing](README.md#releasing) section.
+
+## [Unreleased]
+
+## [2026.12.18] — 2026-12-18
+
+The first release, a month after the repository began (as `jan-ru/system-health`, 2026-11-19): 41 decision records and
+the code that carries them, released from now on under jan-ru/.github ADR-0001, so that other repositories pin
+control-tower's actions to a release instead of a commit on `main`.
+
+### Added
+
+- **The metrics format v1** and its schema, with valid and invalid examples (ADR-0003).
+- **The collector, the daily report and what got worse**: each repository's `metrics.json` and SBOM, pulled, checked
+  and kept on the `history` branch, with advisories from OSV, delivery performance, secrets found and Scorecard
+  (ADR-0002, ADR-0005, ADR-0008 to ADR-0011).
+- **The dependency graph, the index, `ct` and the browser**: which repository uses which, declared, collected and found
+  in their files, and one cross-repository index to read it (ADR-0028 onwards).
+- **The feature registry check** as a released action, `jan-ru/control-tower@<sha>` (ADR-0016, ADR-0038).
+- **github-config**: the repositories' settings and rulesets as code (ADR-0012).
+- **The release overview**, `jan-ru/control-tower/overview@<sha>`: one PDF per audience, from a repository's own files
+  and its `docs/overview.toml`, with an intro per page, a preview for pull requests and page numbers (ADR-0040,
+  #169 to #173). An own overview may stay beside it (ADR-0042, #173). An SBOM that records no licences says so (#174).
+- **control-tower's own release**: `metrics.yml` measures a pushed tag, writes the SBOM of github-config's lockfile and
+  control-tower's own release overview, and the shared release workflow publishes them (#175).
