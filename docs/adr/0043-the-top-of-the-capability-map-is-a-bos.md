@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-18
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0043: The top of the capability map is a-bos's, as Capability elements of its ArchiMate model; repositories still declare their own capabilities and link up to it by id
 
 - **Proposed:** 2026-12-18, deciding what ADR-0041 left open: whether the top of the capability map moves to a-bos too.
+- **Accepted:** 2026-12-18, by the owner's merge of #177.
 - **Component:** the value view and capability map of ADR-0026 point 4 and its ArchiMate export (point 7), neither
   built yet; a-bos's model in finance-tools' `a-bos/`
 - **Related:** amends [ADR-0026](0026-views-over-features.md) (point 4, the top of the map in `capabilities.toml`;
