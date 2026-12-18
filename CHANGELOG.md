@@ -7,6 +7,10 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Added
 
+- **Watched workflows in Scheduled jobs** (#176): a source in `sources.toml` can list workflows without a schedule
+  under `watch`, such as cap-tools' `dependabot-quality-docs.yml`, which runs on pull requests. Each is a row with its
+  latest run that failed, timed out or succeeded (skipped ones left out), flagged when failing or missing.
+
 - **Dependabot in Scheduled jobs** (#163): each entry of a repository's `dependabot.yml` is a scheduled job in the
   report, with its schedule, its latest full update run and success, and its state, so a Dependabot entry that stops
   running or keeps failing is flagged under Needs attention and in what got worse.

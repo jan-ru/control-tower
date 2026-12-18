@@ -49,6 +49,7 @@ from which `report.py` writes `REPORT.md`.
 | `kind` | both | `release` or `artifact`; anything else stops the run before it starts (exit 2) |
 | `releases` | `release` | how many of the newest releases (pre-releases included) to read `metrics.json` from; 10 by default |
 | `name`, `branch` | `artifact` | the newest unexpired workflow artifact called `name` from a run on `branch` |
+| `watch` | both | optional: workflow files (a name, or a path under `.github/workflows/`) without a schedule to show under Scheduled jobs (#176) |
 
 Today: cap-tools, finance-tools, my-svelte-app and businessglossary by release, control-tower itself by artifact
 (`metrics` on `main`, written by `metrics.yml` with `scripts/self_metrics.py`).
@@ -241,10 +242,11 @@ SBOMs in [SBOM ingestion](sbom-ingestion.md).
 - When a compare fails, the old file stays and the run fails.
   `scripts/test_collect.py::Deliveries::test_when_a_compare_fails_the_old_file_stays_and_the_run_fails`
 
-### Scheduled jobs (`schedules.json`, `scripts/schedules.py`, #157, #163)
+### Scheduled jobs (`schedules.json`, `scripts/schedules.py`, #157, #163, #176)
 
-Every scheduled GitHub Actions workflow and every Dependabot entry of each repository in `sources.toml`, read from what the repository declares
-(ADR-0001), not from a list kept here. Per repository: `checked_at`, `jobs` and, when it could not be read, `error`.
+Every scheduled GitHub Actions workflow and every Dependabot entry of each repository in `sources.toml`, read from what
+the repository declares (ADR-0001), not from a list kept here; and the workflows without a schedule that its source
+lists under `watch`, the one list kept here, as such a workflow declares no cadence to read. Per repository: `checked_at`, `jobs` and, when it could not be read, `error`.
 Per job: `workflow` and `path`, `schedule` (its cron lines, or a Dependabot entry's interval), `cadence` (in words, or null), `interval_hours` (the
 longest gap the schedule allows, or null), `last_run` (`at`, `conclusion`, `url`; null when it never ran),
 `last_success` (`at`, `url`, or null) and `state`. The repository's workflows are listed through the Actions API; each
@@ -308,6 +310,18 @@ completed scheduled run and the latest successful one are asked for. No YAML par
   latest success, or after 10 pages; what is not found by then is null.
   `scripts/test_schedules.py::Dependabot::test_runs_are_read_a_page_at_a_time_until_each_entry_has_its_latest_run_and_success`
   `scripts/test_schedules.py::Dependabot::test_reading_runs_stops_at_the_cap_and_what_was_not_found_is_none`
+- A workflow listed under its source's `watch` (#176) is a job after the scheduled workflows, marked `watched`, with
+  the events under its `on:` (a name, a list or a mapping, `"on"` or `true` as the key) as its schedule. Its last run
+  is the newest of its latest failed, timed-out and successful runs, on any branch and for any event, so the skipped
+  and cancelled runs that a pull-request workflow mostly has do not hide a failure; it has no interval, so it is never
+  late. One GitHub does not list, or whose file is gone, is `missing`. One that also has a schedule is listed once, as
+  scheduled. `main` reads the lists from `sources.toml`.
+  `scripts/test_schedules.py::Watch::test_triggers_are_read_from_the_on_key_in_each_form`
+  `scripts/test_schedules.py::Watch::test_a_watched_workflow_is_a_job_with_its_triggers_and_its_latest_run_skipped_ones_left_out`
+  `scripts/test_schedules.py::Watch::test_a_watched_workflow_is_never_late_and_one_that_only_skipped_is_ok_without_a_run`
+  `scripts/test_schedules.py::Watch::test_a_watched_workflow_that_is_not_there_is_missing`
+  `scripts/test_schedules.py::Watch::test_a_watched_workflow_that_has_a_schedule_is_listed_once_as_scheduled`
+  `scripts/test_schedules.py::Collect::test_the_watched_workflows_of_each_source_come_from_sources_toml`
 - Each repository is checked once, in the order of `sources.toml`.
   `scripts/test_schedules.py::Collect::test_each_repository_is_checked_once_in_the_order_of_the_sources`
 - A repository that cannot be read keeps its jobs and `checked_at` from the run before, with the error; one never read
@@ -376,8 +390,9 @@ completed scheduled run and the latest successful one are asked for. No YAML par
 ## Out of scope
 
 - Scheduled jobs outside GitHub Actions (the Hetzner backup, Coolify, Cloudflare cron triggers): infra would declare
-  them for the collector to read, a contract that needs its own issue and ADR (#164). Recurring workflows started by an
-  event rather than a schedule (#176), and Dependabot's targeted runs, are not covered.
+  them for the collector to read, a contract that needs its own issue and ADR (#164). A workflow started by an event
+  that is not listed under `watch`, and Dependabot's targeted runs, are not covered; nor is a lateness rule for a
+  watched workflow.
 
 - Pushing from the repositories, or webhooks (ADR-0002).
 - Storing SBOMs or release assets other than `metrics.json`.

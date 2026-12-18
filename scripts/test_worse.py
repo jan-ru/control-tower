@@ -97,6 +97,14 @@ class Jobs(unittest.TestCase):
             {"repo": "jan-ru/b", "workflow": "weekly", "before": "ok", "after": "disabled"},
         ])
 
+    def test_a_watched_workflow_is_named_as_such(self):
+        old, new = schedules(a__docs="ok"), schedules(a__docs="missing")
+        new["repos"]["jan-ru/a"]["jobs"][0]["watched"] = True
+        rows = worse.compare_jobs(old, new)
+        self.assertEqual(rows, [{"repo": "jan-ru/a", "workflow": "docs", "before": "ok", "after": "missing", "watched": True}])
+        self.assertIn("- **jan-ru/a**: watched workflow docs ok → **missing** (REPORT.md, Scheduled jobs)",
+                      worse.body([], {}, {}, "2026-12-10", rows))
+
     def test_a_job_that_stays_failing_or_is_new_raises_nothing(self):
         old = schedules(a__backup="failing")
         new = schedules(a__backup="failing", a__new="failing", c__probe="late")
