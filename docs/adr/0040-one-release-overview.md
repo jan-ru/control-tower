@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-18
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0040: Every release carries an overview PDF from one released generator here, fed by the repository's own files and one curated file, printed from HTML by Chromium
 
-- **Proposed:** 2026-12-18. The C4 model's format (part 7) is open until this is accepted.
+- **Proposed:** 2026-12-18.
+- **Accepted:** 2026-12-18, by the owner's merge of #169. The C4 model's format (part 7) is left to a later ADR.
 - **Component:** a second composite action, `overview/action.yml` (`jan-ru/control-tower/overview`), and the generator
   it runs; each repository's release job and its `docs/overview.toml`
 - **Related:** [ADR-0001](0001-observe-centrally-gate-locally.md) (one implementation, pinned by each repository);
@@ -86,7 +87,10 @@ its processes in BPMN, and one ArchiMate model exists (ft-connector-mssql's `arc
      not one repository's software. An audience may name ArchiMate views to include (part 5), read from the Open Group
      exchange format or Archi's `.archimate` XML; the finance audience is the first to.
 
-   The C4 model's format is open until acceptance. The candidates:
+   **The C4 model's format is left to a later ADR.** The generator reads the model through its own internal form
+   (elements, relationships and views as plain data); that ADR adds the one adapter that fills it from the chosen
+   format, and nothing else in the generator changes. Until then every design page says the model is not there yet,
+   and there are no fiches. The candidates that ADR chooses from:
 
    | Format | Source of truth | Read by the generator | Cost |
    |---|---|---|---|
@@ -95,11 +99,11 @@ its processes in BPMN, and one ArchiMate model exists (ft-connector-mssql's `arc
    | **Mermaid C4** (`C4Context`, `C4Container`) | diagrams only, no model | none: drawn as written | no fiches from a model; its C4 renderer has no legend or tags |
    | **TOML in control-tower** | model only | the generator's own schema | no standard tooling or preview |
 
-   The proposal is **Structurizr DSL**: finance-tools has the model and a parser already, it is the C4 notation's own
-   tool, one workspace holds many software systems with a view each, and it gives the fiches their elements. LikeC4 is
-   the alternative if a ready JSON export is worth a Node step in CI. A check compares the model's relationships between
-   systems with `dependencies.toml`'s edges, so the two cannot drift. A repository whose systems are not in the model
-   yet gets a design page that says so, and no fiches, instead of a failed build.
+   Structurizr DSL and LikeC4 are the two in contention. Structurizr is the C4 notation's own tool, and finance-tools
+   has a model and a parser for it already, but it has one maintainer. LikeC4 has a larger community and a ready JSON
+   export, but adds a Node step and is looser than C4. Whichever is chosen, a check compares the model's relationships
+   between systems with `dependencies.toml`'s edges, so the two cannot drift. A repository whose systems are not in the
+   model yet gets a design page that says so, and no fiches, instead of a failed build.
 8. **Adoption, one repository at a time.** cap-tools first, as it has no overview to migrate: it writes
    `docs/overview.toml`, and its systems join control-tower's model. my-svelte-app second: `build-overview.ts` and
    `src/lib/overview/` go, and `docs/overview.md`'s curated parts move to `docs/overview.toml`. finance-tools last, as
