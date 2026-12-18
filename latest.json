@@ -1,10 +1,10 @@
 [
   {
     "repo": "jan-ru/businessglossary",
-    "commit": "a24205b47ba0ac9561ae15afc154d3002c9ec73e",
-    "ref": "refs/tags/v0.1.4",
-    "measured_at": "2026-12-15T16:42:04+00:00",
-    "file": "jan-ru/businessglossary/_repository/a24205b47ba0ac9561ae15afc154d3002c9ec73e.json"
+    "commit": "a3ac683fbf86bd07a7a5833bdc2327de1673043d",
+    "ref": "refs/tags/v0.1.8",
+    "measured_at": "2026-12-18T05:26:35+00:00",
+    "file": "jan-ru/businessglossary/_repository/a3ac683fbf86bd07a7a5833bdc2327de1673043d.json"
   },
   {
     "repo": "jan-ru/cap-tools",
@@ -15,10 +15,17 @@
   },
   {
     "repo": "jan-ru/control-tower",
-    "commit": "693b80b9b1d9e585c8e9dbb5134013545bed198c",
+    "commit": "44712b4340256dc44c32a762cbff327a6f002428",
     "ref": "refs/heads/main",
-    "measured_at": "2026-12-16T12:59:35Z",
-    "file": "jan-ru/control-tower/_repository/693b80b9b1d9e585c8e9dbb5134013545bed198c.json"
+    "measured_at": "2026-12-17T19:37:40Z",
+    "file": "jan-ru/control-tower/_repository/44712b4340256dc44c32a762cbff327a6f002428.json"
+  },
+  {
+    "repo": "jan-ru/design-tokens",
+    "commit": "cd350a7afed558a4820a67b6d2e05ac3300aa401",
+    "ref": "refs/tags/v0.1.1",
+    "measured_at": "2026-12-17T17:08:00+00:00",
+    "file": "jan-ru/design-tokens/_repository/cd350a7afed558a4820a67b6d2e05ac3300aa401.json"
   },
   {
     "repo": "jan-ru/finance-tools",

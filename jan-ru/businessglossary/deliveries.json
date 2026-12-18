@@ -1,6 +1,6 @@
 {
   "repo": "jan-ru/businessglossary",
-  "checked_at": "2026-12-17T06:40:28Z",
+  "checked_at": "2026-12-18T06:41:36Z",
   "releases": [
     {
       "tag": "v0.1.0",
@@ -91,6 +91,57 @@
         21.8,
         20.8,
         0.0,
+        0.0
+      ]
+    },
+    {
+      "tag": "v0.1.5",
+      "published_at": "2026-12-17T11:43:55Z",
+      "previous": "v0.1.4",
+      "commits": 9,
+      "counted": "repository",
+      "lead_time_hours": [
+        41.5,
+        41.5,
+        22.6,
+        2.0,
+        0.6,
+        0.5,
+        0.2,
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "tag": "v0.1.6",
+      "published_at": "2026-12-17T12:21:40Z",
+      "previous": "v0.1.5",
+      "commits": 2,
+      "counted": "repository",
+      "lead_time_hours": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "tag": "v0.1.7",
+      "published_at": "2026-12-17T17:48:44Z",
+      "previous": "v0.1.6",
+      "commits": 2,
+      "counted": "repository",
+      "lead_time_hours": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "tag": "v0.1.8",
+      "published_at": "2026-12-18T05:25:37Z",
+      "previous": "v0.1.7",
+      "commits": 2,
+      "counted": "repository",
+      "lead_time_hours": [
+        0.1,
         0.0
       ]
     }

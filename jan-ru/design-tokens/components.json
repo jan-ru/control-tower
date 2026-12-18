@@ -1,0 +1,26 @@
+{
+  "repo": "jan-ru/design-tokens",
+  "checked_at": "2026-12-18T06:41:36Z",
+  "releases": [
+    {
+      "tag": "v0.1.1",
+      "graph": true,
+      "totals": {
+        "direct": 0,
+        "transitive": 0,
+        "all": 0
+      },
+      "direct": [],
+      "components": []
+    }
+  ],
+  "totals": [
+    {
+      "tag": "v0.1.1",
+      "published_at": "2026-12-17T17:07:23Z",
+      "direct": 0,
+      "transitive": 0,
+      "all": 0
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-17T06:41:09Z",
+  "generated_at": "2026-12-18T06:42:13Z",
   "repos": {
     "jan-ru/cap-tools": {
-      "checked_at": "2026-12-17T06:41:09Z",
+      "checked_at": "2026-12-18T06:42:13Z",
       "edges": [
         {
           "source": "jan-ru/cap-tools",
@@ -28,7 +28,7 @@
       ]
     },
     "jan-ru/finance-tools": {
-      "checked_at": "2026-12-17T06:41:09Z",
+      "checked_at": "2026-12-18T06:42:13Z",
       "edges": [
         {
           "source": "jan-ru/finance-tools",
@@ -64,11 +64,18 @@
           "kind": "action",
           "detail": ".github/workflows/import-guard.yml",
           "url": "https://github.com/jan-ru/finance-tools/blob/main/.github/workflows/import-guard.yml"
+        },
+        {
+          "source": "jan-ru/finance-tools",
+          "target": "jan-ru/design-tokens",
+          "kind": "python",
+          "detail": "pyproject.toml",
+          "url": "https://github.com/jan-ru/finance-tools/blob/main/pyproject.toml"
         }
       ]
     },
     "jan-ru/my-svelte-app": {
-      "checked_at": "2026-12-17T06:41:09Z",
+      "checked_at": "2026-12-18T06:42:13Z",
       "edges": [
         {
           "source": "jan-ru/my-svelte-app",
@@ -97,11 +104,18 @@
           "kind": "action",
           "detail": ".github/workflows/ci.yml",
           "url": "https://github.com/jan-ru/my-svelte-app/blob/main/.github/workflows/ci.yml"
+        },
+        {
+          "source": "jan-ru/my-svelte-app",
+          "target": "jan-ru/design-tokens",
+          "kind": "npm",
+          "detail": "package.json",
+          "url": "https://github.com/jan-ru/my-svelte-app/blob/main/package.json"
         }
       ]
     },
     "jan-ru/businessglossary": {
-      "checked_at": "2026-12-17T06:41:09Z",
+      "checked_at": "2026-12-18T06:42:13Z",
       "edges": [
         {
           "source": "jan-ru/businessglossary",
@@ -126,16 +140,42 @@
         }
       ]
     },
+    "jan-ru/design-tokens": {
+      "checked_at": "2026-12-18T06:42:13Z",
+      "edges": [
+        {
+          "source": "jan-ru/design-tokens",
+          "target": "jan-ru/.github",
+          "kind": "action",
+          "detail": ".github/workflows/main.yml",
+          "url": "https://github.com/jan-ru/design-tokens/blob/main/.github/workflows/main.yml"
+        },
+        {
+          "source": "jan-ru/design-tokens",
+          "target": "jan-ru/.github",
+          "kind": "action",
+          "detail": ".github/workflows/release-assets.yml",
+          "url": "https://github.com/jan-ru/design-tokens/blob/main/.github/workflows/release-assets.yml"
+        },
+        {
+          "source": "jan-ru/design-tokens",
+          "target": "jan-ru/control-tower",
+          "kind": "action",
+          "detail": ".github/workflows/main.yml",
+          "url": "https://github.com/jan-ru/design-tokens/blob/main/.github/workflows/main.yml"
+        }
+      ]
+    },
     "jan-ru/control-tower": {
-      "checked_at": "2026-12-17T06:41:09Z",
+      "checked_at": "2026-12-18T06:42:13Z",
       "edges": []
     },
     "jan-ru/.github": {
-      "checked_at": "2026-12-17T06:41:09Z",
+      "checked_at": "2026-12-18T06:42:13Z",
       "edges": []
     },
     "jan-ru/a-bos-effect": {
-      "checked_at": "2026-12-17T06:41:09Z",
+      "checked_at": "2026-12-18T06:42:13Z",
       "edges": [
         {
           "source": "jan-ru/a-bos-effect",
@@ -147,7 +187,7 @@
       ]
     },
     "jan-ru/infra": {
-      "checked_at": "2026-12-17T06:41:09Z",
+      "checked_at": "2026-12-18T06:42:13Z",
       "edges": [
         {
           "source": "jan-ru/infra",
@@ -191,6 +231,13 @@
     {
       "source": "jan-ru/control-tower",
       "target": "jan-ru/businessglossary",
+      "kind": "collects",
+      "detail": "metrics.json, sbom.cdx.json",
+      "url": "https://github.com/jan-ru/control-tower/blob/main/sources.toml"
+    },
+    {
+      "source": "jan-ru/control-tower",
+      "target": "jan-ru/design-tokens",
       "kind": "collects",
       "detail": "metrics.json, sbom.cdx.json",
       "url": "https://github.com/jan-ru/control-tower/blob/main/sources.toml"

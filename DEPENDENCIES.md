@@ -1,6 +1,6 @@
 # Third-party dependencies
 
-Generated 2026-12-17 06:42 UTC
+Generated 2026-12-18 06:43 UTC
 
 <sub>Read from each latest release's `sbom.cdx.json` and its dependency graph (docs/adr/0037-direct-dependencies-from-the-sboms-graph.md). Footprint: the components a direct dependency alone brings in, itself included, which leave the artifact with it. A footprint of 0 means another direct dependency also brings it in. This page is shown, never flagged: drift and size are input for decisions, not failures.</sub>
 
@@ -123,21 +123,28 @@ No dependency graph in its SBOM: 336 components in all.
 | vite | 8.3.5 | npm | dev | 0 |
 | vitest | 5.0.5 | npm | dev | 0 |
 
-### businessglossary @ v0.1.4
+### businessglossary @ v0.1.8
 
 3 direct, 6 transitive, 9 in all.
 
 | Package | Version | Ecosystem | Scope | Footprint |
 |---|---|---|---|---|
-| pydantic | 2.14.4 | pypi | runtime | 5 |
-| reportlab | 5.1.3 | pypi | runtime | 3 |
-| pyyaml | 6.0.4 | pypi | runtime | 1 |
+| pydantic | 2.14.4 | pypi | runtime | 0 |
+| pyyaml | 6.0.4 | pypi | runtime | 0 |
+| reportlab | 5.1.3 | pypi | runtime | 0 |
+
+### design-tokens @ v0.1.1
+
+0 direct, 0 transitive, 0 in all.
+
+| Package | Version | Ecosystem | Scope | Footprint |
+|---|---|---|---|---|
 
 ## Version drift
 
-| | Package | cap-tools | finance-tools · education | my-svelte-app | businessglossary |
-|---|---|---|---|---|---|
-| | pydantic (pypi) | | 2.14.4 | | 2.14.4 |
+| | Package | cap-tools | finance-tools · education | my-svelte-app | businessglossary | design-tokens |
+|---|---|---|---|---|---|---|
+| | pydantic (pypi) | | 2.14.4 | | 2.14.4 | |
 
 ### Several versions in one artifact
 
@@ -176,4 +183,11 @@ No dependency graph in its SBOM: 336 components in all.
 
 | Tag | Published | Direct | Transitive | All |
 |---|---|---|---|---|
+| v0.1.8 | 2026-12-18 | 3 | 6 | 9 |
 | v0.1.4 | 2026-12-15 | 3 | 6 | 9 |
+
+### design-tokens
+
+| Tag | Published | Direct | Transitive | All |
+|---|---|---|---|---|
+| v0.1.1 | 2026-12-17 | 0 | 0 | 0 |
