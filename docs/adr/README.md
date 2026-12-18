@@ -44,3 +44,4 @@ lists every ADR with the same status as its file.
 | ADR-0036 | The history branch keeps at least a year, not exactly a year | Accepted | [0036-history-kept-at-least-a-year.md](0036-history-kept-at-least-a-year.md) |
 | ADR-0037 | The direct dependencies and their footprint come from each release SBOM's dependency graph, and a list of its components is stored | Accepted | [0037-direct-dependencies-from-the-sboms-graph.md](0037-direct-dependencies-from-the-sboms-graph.md) |
 | ADR-0038 | Every repository runs one released checker for the feature registry, a composite action tagged by date, with a ratchet on untested statements | Accepted | [0038-one-released-checker.md](0038-one-released-checker.md) |
+| ADR-0039 | Where each repository deploys is declared in dependencies.toml with the workflow that does it, and drawn in the report's dependency graph | Proposed | [0039-deploy-targets.md](0039-deploy-targets.md) |

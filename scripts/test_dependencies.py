@@ -154,6 +154,26 @@ class Build(unittest.TestCase):
         self.assertEqual(len(data["declared"]), 2)
         self.assertEqual([(e["source"], e["target"]) for e in data["redundant"]], [("jan-ru/finance-tools", "jan-ru/businessglossary")])
 
+    def test_a_deploy_is_checked_against_the_workflows_of_its_repository(self):
+        self.config["deploy"] = [
+            {"repo": "jan-ru/my-svelte-app", "target": "Vercel", "what": "the app", "workflow": ".github/workflows/r.yml"},
+            {"repo": "jan-ru/finance-tools", "target": "Coolify", "what": "images", "workflow": ".github/workflows/gone.yml"},
+            {"repo": "jan-ru/elsewhere", "target": "Cloudflare Pages", "what": "docs", "workflow": ".github/workflows/d.yml"}]
+        data = self.build(fake_api(self.trees))
+        self.assertEqual(data["repos"]["jan-ru/my-svelte-app"]["workflows"], [".github/workflows/r.yml"])
+        self.assertEqual([(d["repo"], d["target"], d["found"]) for d in data["deploys"]],
+                         [("jan-ru/elsewhere", "Cloudflare Pages", None), ("jan-ru/finance-tools", "Coolify", False),
+                          ("jan-ru/my-svelte-app", "Vercel", True)])
+        self.assertEqual(data["deploys"][2]["url"], "https://github.com/jan-ru/my-svelte-app/blob/HEAD/.github/workflows/r.yml")
+
+    def test_an_unreadable_repository_keeps_its_last_workflows_for_the_deploy_check(self):
+        self.config["deploy"] = [{"repo": "jan-ru/my-svelte-app", "target": "Vercel", "what": "the app",
+                                  "workflow": ".github/workflows/r.yml"}]
+        (self.history / dep.OUTPUT).write_text(json.dumps(self.build(fake_api(self.trees))))
+        data = self.build(fake_api(self.trees, {"jan-ru/my-svelte-app"}))
+        self.assertIn("error", data["repos"]["jan-ru/my-svelte-app"])
+        self.assertEqual(data["deploys"][0]["found"], True)
+
     def test_the_collector_as_a_source_gets_no_edge_to_itself(self):
         edges = dep.collected_edges("jan-ru/control-tower", ["jan-ru/a", "jan-ru/control-tower"], set())
         self.assertEqual([e.target for e in edges], ["jan-ru/a"])
@@ -211,12 +231,44 @@ class Section(unittest.TestCase):
                       "`dependencies.toml` · [source](https://example.test/logging) |", text)
         self.assertIn("[`.github/workflows/r.yml`](https://github.com/jan-ru/my-svelte-app/blob/main/.github/workflows/r.yml)", text)
 
+    def test_deploy_targets_are_a_subgraph_with_thick_arrows_a_table_and_a_note_when_the_workflow_is_gone(self):
+        config = {"collector": "jan-ru/control-tower",
+                  "deploy": [{"repo": "jan-ru/my-svelte-app", "target": "Cloudflare Pages", "what": "API docs",
+                              "workflow": ".github/workflows/r.yml"},
+                             {"repo": "jan-ru/my-svelte-app", "target": "Vercel", "what": "the app",
+                              "workflow": ".github/workflows/gone.yml"},
+                             {"repo": "jan-ru/cap-tools", "target": "Cloudflare Pages", "what": "docs",
+                              "workflow": ".github/workflows/r.yml"}]}
+        trees = {"jan-ru/my-svelte-app": {".github/workflows/r.yml": "on: push\n"}, "jan-ru/control-tower": {}}
+        data = dep.build(["jan-ru/my-svelte-app"], config, self.history, fake_api(trees), NOW)
+        (self.history / dep.OUTPUT).write_text(json.dumps(data))
+        text = "\n".join(report.dependencies_section(self.history))
+        self.assertIn('n0["cap-tools"]', text)  # a repository named only by a deploy is a node
+        self.assertIn('subgraph deploy_targets["Deploy targets"]', text)
+        self.assertIn('t0(["Cloudflare Pages"])', text)
+        self.assertIn('n0 == "docs" ==> t0', text)
+        self.assertIn('== "the app" ==> t1', text)
+        self.assertIn("my-svelte-app deploys to Vercel through `.github/workflows/gone.yml`, which it no longer has", text)
+        self.assertIn("| jan-ru/my-svelte-app | Vercel | the app | [`.github/workflows/gone.yml`]"
+                      "(https://github.com/jan-ru/my-svelte-app/blob/HEAD/.github/workflows/gone.yml) (missing) |", text)
+        self.assertNotIn("cap-tools deploys", text)  # never read: not checked, no note
+
+    def test_no_deploys_no_subgraph(self):
+        data = dep.build([], {"collector": "jan-ru/control-tower"}, self.history, fake_api({"jan-ru/control-tower": {}}), NOW)
+        (self.history / dep.OUTPUT).write_text(json.dumps(data))
+        text = "\n".join(report.dependencies_section(self.history))
+        self.assertNotIn("Deploy targets", text)
+        self.assertNotIn("thick", text)
+
     def test_the_real_config_parses(self):
         import tomllib
         config = tomllib.loads((dep.ROOT / "dependencies.toml").read_text(encoding="utf-8"))
         self.assertIn("/", config["collector"])
         for e in dep.declared_edges(config):
             self.assertTrue(e.source and e.target and e.detail, e)
+        for d in config["deploy"]:
+            self.assertTrue(d["repo"] and d["target"] and d["what"], d)
+            self.assertTrue(dep.is_workflow(d["workflow"]), d)
 
 
 if __name__ == "__main__":
