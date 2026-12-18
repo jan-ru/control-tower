@@ -5,7 +5,7 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0040: Every release carries an overview PDF from one released generator here, fed by the repository's own files and one curated file, printed from HTML by Chromium
 
-- **Proposed:** 2026-12-18. The C4 model's format and the ArchiMate model's home (part 7) are open until this is accepted.
+- **Proposed:** 2026-12-18. The C4 model's format (part 7) is open until this is accepted.
 - **Component:** a second composite action, `overview/action.yml` (`jan-ru/control-tower/overview`), and the generator
   it runs; each repository's release job and its `docs/overview.toml`
 - **Related:** [ADR-0001](0001-observe-centrally-gate-locally.md) (one implementation, pinned by each repository);
@@ -80,8 +80,8 @@ its processes in BPMN, and one ArchiMate model exists (ft-connector-mssql's `arc
      keep its own model: its design page and fiches are the views of its systems in control-tower's model at the
      action's pinned commit. finance-tools' `docs/architecture/workspace.dsl` moves here; cap-tools and my-svelte-app
      get their systems added here, not in their own repository.
-   - **The ArchiMate model of the business is a-bos's**, in finance-tools' `a-bos/` or in a-bos-effect (which of the
-     two is open until acceptance): actors, business processes and services, and the application services that serve
+   - **The ArchiMate model of the business is a-bos's**, in finance-tools' `a-bos/` for now; it is likely to move to
+     a-bos-effect later, as a-bos does: actors, business processes and services, and the application services that serve
      them, with the BPMN process models beside it. It is not a page of every overview, since it describes the business,
      not one repository's software. An audience may name ArchiMate views to include (part 5), read from the Open Group
      exchange format or Archi's `.archimate` XML; the finance audience is the first to.
@@ -128,4 +128,5 @@ its processes in BPMN, and one ArchiMate model exists (ft-connector-mssql's `arc
   my-svelte-app's `release-overview.md` spec shrinks to its Lighthouse page.
 - control-tower holds the C4 model of every repository's software (part 7) and a check against `dependencies.toml`;
   adding cap-tools' and my-svelte-app's systems to it is new work. finance-tools loses `workspace.dsl` to it.
-- The business is modelled once, in ArchiMate, by a-bos (finance-tools or a-bos-effect), not in each overview.
+- The business is modelled once, in ArchiMate, in finance-tools' `a-bos/` (later likely a-bos-effect), not in each
+  overview. A move changes only where the finance audience's views are read from.
