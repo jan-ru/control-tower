@@ -138,7 +138,7 @@ export const managed: ReadonlyArray<Settings> = [
       "Shared infrastructure for the jan-ru repositories: the Hetzner host, its Docker swarm and the Rivet control plane, with Alchemy and Effect",
     defaultBranch: "main",
     deleteBranchOnMerge: true,
-    requiredChecks: ["features", "Secrets (gitleaks)"]
+    requiredChecks: ["features", "Secrets (gitleaks)", "check"]
   },
   {
     // Created 2026-12-17 (control-tower#154): the SAP Horizon tokens as one released source,
