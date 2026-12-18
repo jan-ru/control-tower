@@ -76,7 +76,7 @@ class Lane:
 @dataclass(frozen=True)
 class Theme:
     title: str
-    adrs: tuple[int, ...]  # record numbers: the leading digits of each record's file name
+    adrs: tuple[int | str, ...]  # record numbers (the leading digits of a file name), or paths where a number is shared
 
 
 @dataclass(frozen=True)
@@ -158,11 +158,12 @@ def curation(text: str) -> tuple[Curation | None, list[str]]:
     themes = []
     for n, raw in enumerate(raw_themes, 1):
         t = _table(f"[[themes]] {n}", raw, _THEME, errors)
-        numbers = [record_number(str(a)) for a in t.get("adrs", [])]
-        if None in numbers:
-            errors.append(f"[[themes]] {n}: `adrs` must list record numbers, such as \"0012\"")
+        entries = [_theme_entry(a) for a in t.get("adrs", [])]
+        if None in entries:
+            errors.append(f"[[themes]] {n}: `adrs` must list record numbers, such as \"0012\", or record paths, such "
+                          f"as \"docs/adr/0012-calver.md\"")
         elif "title" in t and "adrs" in t:
-            themes.append(Theme(t["title"], tuple(n for n in numbers if n is not None)))
+            themes.append(Theme(t["title"], tuple(e for e in entries if e is not None)))
     lanes = []
     for n, lane in enumerate(_tables(doc, "lanes", _LANE, errors), 1):
         if not lane.get("labels") or not all(isinstance(x, str) for x in lane.get("labels", [])):
@@ -229,18 +230,54 @@ def system(repo: str, files: dict[str, str], tower: Path = ROOT) -> System:
     return System(tuple(deploys), tuple(uses), tuple(sorted(used_by, key=lambda e: (e.source.lower(), e.kind))))
 
 
-def decisions(records: Sequence[dict], themes: Sequence[Theme]) -> list[tuple[str, list[dict]]]:
-    """The Decisions page's groups, in order: each theme's accepted records, the other accepted ones, the proposed
-    ones, and those no longer in force (superseded, rejected, deprecated). A group with no record is left out."""
-    by_number: dict[int, dict] = {}
+def _theme_entry(entry: object) -> int | str | None:
+    """A theme's entry: a record path (it has a `/`), or a record number."""
+    if isinstance(entry, str) and "/" in entry:
+        return entry.removesuffix(".md")
+    return record_number(str(entry))
+
+
+def _theme_records(records: Sequence[dict]) -> tuple[dict[int, list[dict]], dict[str, dict]]:
+    """The records by number (a number two series share has several) and by path without `.md`."""
+    by_number: dict[int, list[dict]] = {}
     for r in records:
         if (n := record_number(r["path"])) is not None:
-            by_number.setdefault(n, r)
+            by_number.setdefault(n, []).append(r)
+    return by_number, {r["path"].removesuffix(".md"): r for r in records}
+
+
+def _resolve(entry: int | str, by_number: dict[int, list[dict]], by_path: dict[str, dict]) -> dict | None:
+    if isinstance(entry, str):
+        return by_path.get(entry)
+    found = by_number.get(entry, [])
+    return found[0] if len(found) == 1 else None
+
+
+def theme_errors(records: Sequence[dict], themes: Sequence[Theme]) -> list[str]:
+    """A theme entry that names no record by its path, or a number that several records share: the theme would
+    otherwise show the wrong record, or none, and say nothing."""
+    by_number, by_path = _theme_records(records)
+    errors = []
+    for theme in themes:
+        for entry in theme.adrs:
+            if isinstance(entry, str) and entry not in by_path:
+                errors.append(f"theme {theme.title}: {entry} is no record")
+            elif isinstance(entry, int) and len(found := by_number.get(entry, [])) > 1:
+                paths = ", ".join(r["path"] for r in found)
+                errors.append(f"theme {theme.title}: number {entry} is shared by {paths}; name the record by its path")
+    return errors
+
+
+def decisions(records: Sequence[dict], themes: Sequence[Theme]) -> list[tuple[str, list[dict]]]:
+    """The Decisions page's groups, in order: each theme's accepted records, the other accepted ones, the proposed
+    ones, and those no longer in force (superseded, rejected, deprecated). A group with no record is left out. A theme
+    names a record by its number, or by its path where several records share the number (`theme_errors`)."""
+    by_number, by_path = _theme_records(records)
     accepted = [r for r in records if index.status_kind(r["status"]).lower() == "accepted"]
     themed: set[str] = set()
     groups: list[tuple[str, list[dict]]] = []
     for theme in themes:
-        found = [by_number[n] for n in theme.adrs if n in by_number and by_number[n] in accepted]
+        found = [r for e in theme.adrs if (r := _resolve(e, by_number, by_path)) is not None and r in accepted]
         themed |= {r["path"] for r in found}
         groups.append((theme.title, found))
     other = [r for r in accepted if r["path"] not in themed]
@@ -724,8 +761,9 @@ def build(root: Path, repo: str, tag: str | None, out: Path, pdf: bool = True,
     rel = Release(repo, tag, _git(root, "log", "-1", "--format=%cs", "HEAD").strip(),
                   _git(root, "rev-parse", "HEAD").strip())
     sys_ = system(repo, read_files(root, paths), tower)
-    groups = decisions(index.records(root, paths), cur.themes)
-    errors = []
+    records = index.records(root, paths)
+    groups = decisions(records, cur.themes)
+    errors = theme_errors(records, cur.themes)
     metrics, bom = _json(given.metrics, "metrics.json", errors), _json(given.sbom, "SBOM", errors)
     if given.pages is not None and not given.pages.is_dir():
         errors.append(f"the pages directory given, {given.pages.as_posix()}, is not a directory")
