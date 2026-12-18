@@ -1,0 +1,270 @@
+"""Tests for scripts/schedules.py (docs/specs/collector.md, "Scheduled jobs"). Standard library only, no network:
+python3 -m unittest discover -s scripts
+"""
+
+import contextlib
+import io
+import json
+import tempfile
+import unittest
+import urllib.parse
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest import mock
+
+import collect
+import schedules
+
+NOW = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
+DAY = timedelta(days=1)
+
+
+class Cron(unittest.TestCase):
+    def test_cron_lines_are_read_from_the_workflow_text_quoted_or_not_with_or_without_a_comment(self):
+        text = (
+            "name: x\non:\n  schedule:\n"
+            "    - cron: \"30 6 * * *\" # daily\n"
+            "    - cron: '0 9 * * 6'\n"
+            "    - cron: 0 18 * * 1-5\n"
+            "  workflow_dispatch:\n"
+            "jobs:\n  a:\n    run: echo cron: not this\n"
+        )
+        self.assertEqual(schedules.cron_lines(text), ["30 6 * * *", "0 9 * * 6", "0 18 * * 1-5"])
+
+    def test_a_workflow_without_a_schedule_has_no_cron_lines(self):
+        self.assertEqual(schedules.cron_lines("on:\n  push:\n    branches: [main]\n"), [])
+
+    def test_the_cadence_reads_in_plain_words(self):
+        for line, words in [
+            ("30 6 * * *", "daily at 06:30 UTC"),
+            ("0 6,18 * * *", "daily at 06:00 and 18:00 UTC"),
+            ("0 9 * * 6", "weekly on Saturday at 09:00 UTC"),
+            ("0 8 * * 1-5", "on Monday, Tuesday, Wednesday, Thursday and Friday at 08:00 UTC"),
+            ("0 6 1 * *", "monthly on day 1 at 06:00 UTC"),
+            ("15 * * * *", "hourly at :15"),
+            ("*/10 * * * *", "every 10 minutes"),
+            ("* * * * *", "every minute"),
+            ("0 7 * * 0", "weekly on Sunday at 07:00 UTC"),
+            ("0 7 * * 7", "weekly on Sunday at 07:00 UTC"),
+        ]:
+            with self.subTest(line=line):
+                self.assertEqual(schedules.cadence(line), words)
+
+    def test_a_schedule_with_no_short_description_has_no_cadence(self):
+        self.assertIsNone(schedules.cadence("0 6 1-7 2 1"))
+
+    def test_the_interval_is_the_longest_gap_between_two_runs(self):
+        for lines, gap in [
+            (["30 6 * * *"], DAY),
+            (["0 9 * * 6"], 7 * DAY),
+            (["0 8 * * 1-5"], 3 * DAY),  # Friday to Monday, not the one day between weekdays
+            (["0 6,18 * * *"], timedelta(hours=12)),
+            (["0 6 * * *", "0 7 * * *"], timedelta(hours=23)),  # two lines of one workflow run together
+            (["*/10 * * * *"], timedelta(minutes=10)),
+            (["0 6 1 * *"], 31 * DAY),
+        ]:
+            with self.subTest(lines=lines):
+                self.assertEqual(schedules.longest_gap(lines), gap)
+
+    def test_day_of_month_and_day_of_week_both_restricted_fire_on_either(self):
+        # On the 1st, and on every Monday: never more than a week apart.
+        self.assertLessEqual(schedules.longest_gap(["0 6 1 * 1"]), 7 * DAY)
+
+    def test_a_line_that_cannot_be_read_has_no_interval_or_cadence(self):
+        for line in ["0 6 * *", "61 6 * * *", "0 6 * * MON", "@daily", "0 6 30 2 *"]:  # the last never fires
+            with self.subTest(line=line):
+                self.assertIsNone(schedules.longest_gap([line]))
+                self.assertIsNone(schedules.cadence(line))
+
+
+def run(at, conclusion="success", number=1):
+    return {"at": at, "conclusion": conclusion, "url": f"https://github.com/jan-ru/a/actions/runs/{number}"}
+
+
+class State(unittest.TestCase):
+    CREATED = "2026-11-01T10:00:00+01:00"
+
+    def test_a_run_within_twice_the_interval_that_succeeded_is_ok(self):
+        self.assertEqual(schedules.state("active", run("2026-12-16T06:30:00Z"), self.CREATED, DAY, NOW), "ok")
+
+    def test_no_run_within_twice_the_interval_is_late(self):
+        self.assertEqual(schedules.state("active", run("2026-12-15T12:00:00Z"), self.CREATED, DAY, NOW), "ok")  # exactly twice
+        self.assertEqual(schedules.state("active", run("2026-12-15T11:59:00Z"), self.CREATED, DAY, NOW), "late")
+
+    def test_a_workflow_that_never_ran_is_late_only_twice_the_interval_after_it_was_added(self):
+        self.assertEqual(schedules.state("active", None, "2026-12-11T00:00:00Z", 7 * DAY, NOW), "ok")
+        self.assertEqual(schedules.state("active", None, "2026-11-01T00:00:00Z", 7 * DAY, NOW), "late")
+
+    def test_the_latest_run_that_failed_is_failing(self):
+        for conclusion in ("failure", "timed_out", "startup_failure"):
+            with self.subTest(conclusion=conclusion):
+                self.assertEqual(schedules.state("active", run("2026-12-17T06:30:00Z", conclusion), self.CREATED, DAY, NOW),
+                                 "failing")
+        self.assertEqual(schedules.state("active", run("2026-12-17T06:30:00Z", "cancelled"), self.CREATED, DAY, NOW), "ok")
+
+    def test_late_comes_before_failing(self):
+        self.assertEqual(schedules.state("active", run("2026-12-01T06:30:00Z", "failure"), self.CREATED, DAY, NOW), "late")
+
+    def test_a_disabled_workflow_is_disabled(self):
+        for state in ("disabled_manually", "disabled_inactivity"):
+            with self.subTest(state=state):
+                self.assertEqual(schedules.state(state, run("2026-12-17T06:30:00Z"), self.CREATED, DAY, NOW), "disabled")
+
+    def test_without_an_interval_only_the_latest_run_counts(self):
+        self.assertEqual(schedules.state("active", run("2020-01-01T00:00:00Z"), self.CREATED, None, NOW), "ok")
+        self.assertEqual(schedules.state("active", run("2020-01-01T00:00:00Z", "failure"), self.CREATED, None, NOW), "failing")
+
+
+def not_found(endpoint):
+    return collect.GhError(1, ["gh", "api", endpoint], b"", b"gh: Not Found (HTTP 404)")
+
+
+class FakeActions:
+    """A stand-in for `gh api`: per repository its workflows, their files and their scheduled runs."""
+
+    def __init__(self, repos: dict):
+        self.repos = repos  # repo -> {"workflows": [...], "files": {path: text}, "runs": {id: [run, ...]}} or an exception
+        self.calls = []
+
+    def __call__(self, *args):
+        endpoint = args[-1]
+        self.calls.append(args)
+        path, _, query = endpoint.partition("?")
+        parts = path.split("/")
+        repo = "/".join(parts[1:3])
+        found = self.repos[repo]
+        if isinstance(found, Exception):
+            raise found
+        rest = "/".join(parts[3:])
+        params = urllib.parse.parse_qs(query)
+        if rest == "actions/workflows":
+            return json.dumps({"total_count": len(found["workflows"]), "workflows": found["workflows"]}).encode()
+        if rest.startswith("contents/"):
+            assert "Accept: application/vnd.github.raw+json" in args, args
+            name = urllib.parse.unquote(rest.removeprefix("contents/"))
+            if name not in found["files"]:
+                raise not_found(endpoint)
+            return found["files"][name].encode()
+        if rest.startswith("actions/workflows/") and rest.endswith("/runs"):
+            assert params["event"] == ["schedule"] and params["per_page"] == ["1"], params
+            runs = found["runs"].get(int(parts[5]), [])
+            status = params["status"][0]
+            listed = [r for r in runs if r["status"] == "completed"] if status == "completed" else \
+                [r for r in runs if r.get("conclusion") == status]
+            return json.dumps({"workflow_runs": listed[:1]}).encode()
+        raise AssertionError(f"unexpected call {endpoint}")
+
+
+def workflow(id_, path, state="active", created_at="2026-11-01T10:00:00.000+01:00"):
+    return {"id": id_, "name": Path(path).stem, "path": path, "state": state, "created_at": created_at}
+
+
+def api_run(created_at, conclusion="success", status="completed", number=1):
+    return {"created_at": created_at, "status": status, "conclusion": conclusion,
+            "html_url": f"https://github.com/jan-ru/a/actions/runs/{number}"}
+
+
+WEEKLY = "on:\n  schedule:\n    - cron: '0 9 * * 6' # Saturday 09:00 UTC\n  workflow_dispatch:\n"
+CI = "on:\n  push:\n"
+
+
+class Fetch(unittest.TestCase):
+    def test_only_workflows_with_a_schedule_are_listed_with_their_runs_and_state(self):
+        api = FakeActions({"jan-ru/a": {
+            "workflows": [workflow(1, ".github/workflows/weekly-builds.yml"), workflow(2, ".github/workflows/ci.yml"),
+                          workflow(3, "dynamic/dependabot/dependabot-updates")],
+            "files": {".github/workflows/weekly-builds.yml": WEEKLY, ".github/workflows/ci.yml": CI},
+            "runs": {1: [api_run("2026-12-17T09:00:00Z", status="in_progress", conclusion=None, number=3),
+                         api_run("2026-12-12T09:04:02Z", "failure", number=2),
+                         api_run("2026-12-05T09:03:00Z", number=1)]},
+        }})
+        jobs = schedules.repo_jobs(api, "jan-ru/a", NOW)
+        self.assertEqual(jobs, [{
+            "workflow": "weekly-builds", "path": ".github/workflows/weekly-builds.yml", "schedule": ["0 9 * * 6"],
+            "cadence": "weekly on Saturday at 09:00 UTC", "interval_hours": 168.0,
+            "last_run": {"at": "2026-12-12T09:04:02Z", "conclusion": "failure", "url": "https://github.com/jan-ru/a/actions/runs/2"},
+            "last_success": {"at": "2026-12-05T09:03:00Z", "url": "https://github.com/jan-ru/a/actions/runs/1"},
+            "state": "failing",
+        }])
+        self.assertFalse(any("dynamic" in a[-1] for a in api.calls))  # Dependabot and the like have no workflow file
+
+    def test_a_repository_without_scheduled_workflows_has_no_jobs(self):
+        api = FakeActions({"jan-ru/a": {"workflows": [workflow(2, ".github/workflows/ci.yml")],
+                                        "files": {".github/workflows/ci.yml": CI}, "runs": {}}})
+        self.assertEqual(schedules.repo_jobs(api, "jan-ru/a", NOW), [])
+        api = FakeActions({"jan-ru/a": {"workflows": [], "files": {}, "runs": {}}})
+        self.assertEqual(schedules.repo_jobs(api, "jan-ru/a", NOW), [])
+
+    def test_a_workflow_whose_file_is_gone_is_left_out(self):
+        api = FakeActions({"jan-ru/a": {"workflows": [workflow(1, ".github/workflows/collector.yml")], "files": {}, "runs": {}}})
+        self.assertEqual(schedules.repo_jobs(api, "jan-ru/a", NOW), [])
+
+    def test_a_job_that_never_ran_has_no_runs_and_is_measured_from_when_it_was_added(self):
+        api = FakeActions({"jan-ru/a": {"workflows": [workflow(1, ".github/workflows/w.yml", created_at="2026-12-16T10:00:00Z")],
+                                        "files": {".github/workflows/w.yml": WEEKLY}, "runs": {}}})
+        [job] = schedules.repo_jobs(api, "jan-ru/a", NOW)
+        self.assertEqual((job["last_run"], job["last_success"], job["state"]), (None, None, "ok"))
+
+    def test_a_schedule_that_cannot_be_read_is_kept_as_written_without_cadence_or_interval(self):
+        api = FakeActions({"jan-ru/a": {"workflows": [workflow(1, ".github/workflows/w.yml")],
+                                        "files": {".github/workflows/w.yml": "on:\n  schedule:\n    - cron: '@daily'\n"},
+                                        "runs": {1: [api_run("2026-01-01T00:00:00Z")]}}})
+        [job] = schedules.repo_jobs(api, "jan-ru/a", NOW)
+        self.assertEqual((job["schedule"], job["cadence"], job["interval_hours"], job["state"]), (["@daily"], None, None, "ok"))
+
+
+class Collect(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.history = Path(self.tmp.name)
+
+    def good(self):
+        return {"workflows": [workflow(1, ".github/workflows/w.yml")], "files": {".github/workflows/w.yml": WEEKLY},
+                "runs": {1: [api_run("2026-12-12T09:04:02Z")]}}
+
+    def test_each_repository_is_checked_once_in_the_order_of_the_sources(self):
+        api = FakeActions({"jan-ru/b": self.good(), "jan-ru/a": {"workflows": [], "files": {}, "runs": {}}})
+        doc, errors = schedules.collect(["jan-ru/b", "jan-ru/a", "jan-ru/b"], self.history, api, NOW)
+        self.assertEqual(errors, [])
+        self.assertEqual(list(doc["repos"]), ["jan-ru/b", "jan-ru/a"])
+        self.assertEqual(doc["checked_at"], "2026-12-17T12:00:00Z")
+        self.assertEqual(doc["repos"]["jan-ru/b"]["checked_at"], "2026-12-17T12:00:00Z")
+        self.assertEqual([j["workflow"] for j in doc["repos"]["jan-ru/b"]["jobs"]], ["w"])
+        self.assertEqual(doc["repos"]["jan-ru/a"]["jobs"], [])
+        self.assertEqual(sum(1 for a in api.calls if a[-1].startswith("repos/jan-ru/b/actions/workflows?")), 1)
+
+    def test_a_repository_that_cannot_be_read_keeps_its_jobs_from_the_run_before_and_says_why(self):
+        before, _ = schedules.collect(["jan-ru/a"], self.history, FakeActions({"jan-ru/a": self.good()}), NOW - DAY)
+        (self.history / "schedules.json").write_text(json.dumps(before), encoding="utf-8")
+        doc, errors = schedules.collect(["jan-ru/a"], self.history, FakeActions({"jan-ru/a": not_found("x")}), NOW)
+        entry = doc["repos"]["jan-ru/a"]
+        self.assertEqual(entry["checked_at"], "2026-12-16T12:00:00Z")
+        self.assertEqual([j["workflow"] for j in entry["jobs"]], ["w"])
+        self.assertIn("HTTP 404", entry["error"])
+        self.assertEqual(len(errors), 1)
+        self.assertTrue(errors[0].startswith("jan-ru/a: "))
+
+    def test_a_repository_never_read_has_no_jobs_and_the_error(self):
+        doc, errors = schedules.collect(["jan-ru/a"], self.history, FakeActions({"jan-ru/a": not_found("x")}), NOW)
+        self.assertEqual(doc["repos"]["jan-ru/a"]["jobs"], [])
+        self.assertIsNone(doc["repos"]["jan-ru/a"]["checked_at"])
+        self.assertEqual(len(errors), 1)
+
+    def test_main_writes_schedules_json_and_fails_when_a_repository_could_not_be_read(self):
+        sources = "[[source]]\nrepo = 'jan-ru/a'\nkind = 'release'\n[[source]]\nrepo = 'jan-ru/b'\nkind = 'release'\n"
+        root = self.history / "root"
+        root.mkdir()
+        (root / "sources.toml").write_text(sources, encoding="utf-8")
+        for repos, code in [({"jan-ru/a": self.good(), "jan-ru/b": self.good()}, 0),
+                            ({"jan-ru/a": self.good(), "jan-ru/b": not_found("x")}, 1)]:
+            with self.subTest(code=code), mock.patch.object(schedules, "ROOT", root), \
+                    mock.patch.object(schedules, "GitHub", lambda: FakeActions(repos)), \
+                    contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(schedules.main([str(self.history / "h")]), code)
+                written = json.loads((self.history / "h" / "schedules.json").read_text(encoding="utf-8"))
+                self.assertEqual(list(written["repos"]), ["jan-ru/a", "jan-ru/b"])
+
+
+if __name__ == "__main__":
+    unittest.main()

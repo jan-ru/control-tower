@@ -19,7 +19,7 @@ one's latest figures, releases, delivery and trends, from nothing but what the c
 ## Decisions
 
 - **Reads, never fetches** (ADR-0006). Inputs: `latest.json` and the stored measurements, `releases.json`,
-  `deliveries.json`, `advisories.json`, `components.json`, `dependencies.json`, `run.json`, and `sources.toml` for the
+  `deliveries.json`, `advisories.json`, `components.json`, `dependencies.json`, `schedules.json`, `run.json`, and `sources.toml` for the
   sources and the settings. It cannot show what the collector did not validate.
 - **Not measured is written out** as _not measured_; `0` stays `0` (ADR-0003).
 - **Rewritten every run**, so day-dependent flags (stale, overdue, frozen) stay true.
@@ -70,10 +70,14 @@ root, and writes `HISTORY/REPORT.md`. Settings from `sources.toml`:
 5. **Releases** (ADR-0007): per entry the tag, date, age and commits since with their basis (`in its packages` or
    `whole repository`, plus the package names with no path); one row per source with `missing_metrics`; `_no
    release_` and `_not collected yet_` rows; "checked N days ago" on a status over a day old.
-6. **Performance** (ADR-0010): per artifact, releases in the window, median lead time (hours under 48, else days)
+6. **Scheduled jobs** (#157), only when `schedules.json` exists: per job its repository, workflow, cron lines with
+   their cadence, last run with its conclusion, last success, and state; a row for a repository without scheduled
+   workflows; under the table, why a repository was not read and since when its jobs are kept, and when the jobs were
+   checked, with its age when over a day.
+7. **Performance** (ADR-0010): per artifact, releases in the window, median lead time (hours under 48, else days)
    with its commit count, fix releases as "f of s settled" with a percentage, the window ("last N days", or "since"
    the first counted release), Lighthouse.
-7. **Security** (#13): a note separating exposure from practices, then
+8. **Security** (#13): a note separating exposure from practices, then
    - **Exposure** (ADR-0008, ADR-0011): one row per repository and artifact with its advisories (the current OSV count,
      or the count at measurement with its scanner) and secrets found (🔴 above 0); under it, per artifact with a current
      count, its advisories collapsed (id, package, severity, age and analysis) and those outside GitHub's stated range,
@@ -81,10 +85,10 @@ root, and writes `HISTORY/REPORT.md`. Settings from `sources.toml`:
    - **Practices: OpenSSF Scorecard** (ADR-0005): checks as rows and repositories as columns, "—" for a check not
      decided, the overall score in italics, `Code-Review`, `Contributors` and `CII-Best-Practices` marked not
      actionable, and a note when a repository's last two results came from different Scorecard versions.
-8. **One section per repository and artifact**: ref, commit and time; a table of coverage, tests, type and lint
+9. **One section per repository and artifact**: ref, commit and time; a table of coverage, tests, type and lint
    errors, advisories (counts only; the list is under Security), secrets found, Scorecard and Lighthouse; the gates, collapsed, when there are more than one;
    the packages, with an advisories column only when a package has some; `extra` in small print.
-9. **Trends**: a Mermaid `xychart-beta` line of coverage per repository and artifact, over its newest 30 stored
+10. **Trends**: a Mermaid `xychart-beta` line of coverage per repository and artifact, over its newest 30 stored
    measurements that have coverage.
 
 ## Behaviour
@@ -208,6 +212,25 @@ The advisory cells and flags are in [advisory checks](advisory-checks.md), the D
   `scripts/test_report.py::Report::test_the_missing_row_says_when_the_status_is_frozen`
 - `releases.json` is not a measurement for the trends.
   `scripts/test_report.py::Report::test_releases_json_is_not_a_measurement_for_the_trends`
+
+### Scheduled jobs (#157)
+
+- Each job is a row with its cron lines and cadence, its last run (linked, with its conclusion), its last success and
+  its state; a job that never ran reads "never", and cron lines without a cadence stand alone.
+  `scripts/test_report.py::ScheduledJobs::test_each_job_is_a_row_with_its_schedule_last_run_last_success_and_state`
+  `scripts/test_report.py::ScheduledJobs::test_a_job_that_never_ran_and_a_schedule_without_words_read_as_such`
+- A repository without scheduled workflows has a row saying so; one not read says why and from when its jobs are.
+  `scripts/test_report.py::ScheduledJobs::test_a_repository_without_scheduled_workflows_says_so`
+  `scripts/test_report.py::ScheduledJobs::test_a_repository_not_read_says_why_and_since_when_its_jobs_are_kept`
+- When the jobs were checked is said under the table, with its age when over a day.
+  `scripts/test_report.py::ScheduledJobs::test_a_check_older_than_a_day_says_so`
+- A failing job (with the run and its last success, or "never succeeded"), a late one (since when, or "has never
+  run", with its cadence) and a disabled one are flagged under Needs attention; an ok one is not.
+  `scripts/test_report.py::ScheduledJobs::test_failing_late_and_disabled_jobs_need_attention_and_ok_ones_do_not`
+- Without `schedules.json` there is no section and no such flag; the section comes after Releases and before
+  Performance.
+  `scripts/test_report.py::ScheduledJobs::test_without_schedules_json_there_is_no_section_and_nothing_to_flag`
+  `scripts/test_report.py::ScheduledJobs::test_the_section_comes_after_the_releases_and_before_the_performance`
 
 ### Performance (ADR-0010)
 

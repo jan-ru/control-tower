@@ -881,6 +881,98 @@ class Report(unittest.TestCase):
                 self.assertIn(f"## {report.label(data)}", report.render(history, SOURCES, NOW))
 
 
+class ScheduledJobs(unittest.TestCase):
+    """The Scheduled jobs section and its lines under Needs attention, from schedules.json (scripts/schedules.py)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.history = Path(self.tmp.name)
+
+    def job(self, workflow="weekly-builds", state="ok", last_run=("2026-11-14T09:04:02Z", "success"), last_success="2026-11-14T09:04:02Z",
+            schedule=("0 9 * * 6",), cadence="weekly on Saturday at 09:00 UTC"):
+        return {"workflow": workflow, "path": f".github/workflows/{workflow}.yml", "schedule": list(schedule), "cadence": cadence,
+                "interval_hours": 168.0,
+                "last_run": last_run and {"at": last_run[0], "conclusion": last_run[1], "url": "https://github.com/jan-ru/x/actions/runs/2"},
+                "last_success": last_success and {"at": last_success, "url": "https://github.com/jan-ru/x/actions/runs/1"},
+                "state": state}
+
+    def write(self, repos: dict, checked_at="2026-11-20T06:30:00Z"):
+        doc = {"checked_at": checked_at, "repos": {r: v if "jobs" in v else {"checked_at": checked_at, "jobs": v["list"]}
+                                                    for r, v in repos.items()}}
+        (self.history / "schedules.json").write_text(json.dumps(doc), encoding="utf-8")
+
+    def render(self):
+        return report.render(self.history, SOURCES, NOW)
+
+    def section(self, text):
+        return text.split("## Scheduled jobs")[1].split("\n## ")[0]
+
+    def attention(self, text):
+        return text.split("## Needs attention")[1].split("## Overview")[0]
+
+    def test_each_job_is_a_row_with_its_schedule_last_run_last_success_and_state(self):
+        self.write({"jan-ru/cap-tools": {"list": [self.job()]},
+                    "jan-ru/finance-tools": {"list": [self.job("backup-freshness", "failing", ("2026-11-19T18:10:14Z", "failure"), None,
+                                                               ("0 18 * * *",), "daily at 18:00 UTC")]}})
+        section = self.section(self.render())
+        self.assertIn("| Repository | Workflow | Schedule | Last run | Last success | State |", section)
+        self.assertIn("| cap-tools | weekly-builds | `0 9 * * 6` weekly on Saturday at 09:00 UTC | "
+                      "[2026-11-14 09:04](https://github.com/jan-ru/x/actions/runs/2) success | "
+                      "[2026-11-14 09:04](https://github.com/jan-ru/x/actions/runs/1) | ok |", section)
+        self.assertIn("| finance-tools | backup-freshness | `0 18 * * *` daily at 18:00 UTC | "
+                      "[2026-11-19 18:10](https://github.com/jan-ru/x/actions/runs/2) failure | never | ❌ failing |", section)
+
+    def test_a_job_that_never_ran_and_a_schedule_without_words_read_as_such(self):
+        self.write({"jan-ru/cap-tools": {"list": [self.job(last_run=None, last_success=None, schedule=("0 6 1-7 2 1", "0 7 * * *"),
+                                                           cadence=None)]}})
+        self.assertIn("| cap-tools | weekly-builds | `0 6 1-7 2 1`, `0 7 * * *` | never | never | ok |", self.section(self.render()))
+
+    def test_a_repository_without_scheduled_workflows_says_so(self):
+        self.write({"jan-ru/cap-tools": {"list": []}})
+        self.assertIn("| cap-tools | _no scheduled workflows_ | | | | |", self.section(self.render()))
+
+    def test_a_repository_not_read_says_why_and_since_when_its_jobs_are_kept(self):
+        self.write({"jan-ru/cap-tools": {"checked_at": "2026-11-18T06:30:00Z", "jobs": [self.job()], "error": "gh: Bad | thing (HTTP 500)"}})
+        section = self.section(self.render())
+        self.assertIn("| cap-tools | weekly-builds |", section)
+        self.assertIn("cap-tools: not read in the last run, its jobs are from 2026-11-18: gh: Bad \\| thing (HTTP 500)", section)
+
+    def test_a_check_older_than_a_day_says_so(self):
+        self.write({"jan-ru/cap-tools": {"list": [self.job()]}}, checked_at="2026-11-17T06:30:00Z")
+        self.assertIn("Checked 2026-11-17 06:30 UTC, 3 days ago.", self.section(self.render()))
+
+    def test_failing_late_and_disabled_jobs_need_attention_and_ok_ones_do_not(self):
+        self.write({"jan-ru/cap-tools": {"list": [
+            self.job("a", "failing", ("2026-11-19T18:10:14Z", "failure"), "2026-11-12T18:00:00Z"),
+            self.job("b", "late", ("2026-11-01T09:00:00Z", "success")),
+            self.job("c", "late", None, None),
+            self.job("d", "disabled"),
+            self.job("e", "ok"),
+            self.job("f", "failing", ("2026-11-19T18:10:14Z", "failure"), None),
+        ]}})
+        flags = self.attention(self.render())
+        self.assertIn("❌ **cap-tools**: scheduled job a failed on 2026-11-19 ([run](https://github.com/jan-ru/x/actions/runs/2)), "
+                      "last succeeded 2026-11-12", flags)
+        self.assertIn("❌ **cap-tools**: scheduled job f failed on 2026-11-19 ([run](https://github.com/jan-ru/x/actions/runs/2)), "
+                      "never succeeded", flags)
+        self.assertIn("⏰ **cap-tools**: scheduled job b has not run since 2026-11-01 (weekly on Saturday at 09:00 UTC)", flags)
+        self.assertIn("⏰ **cap-tools**: scheduled job c has never run (weekly on Saturday at 09:00 UTC)", flags)
+        self.assertIn("⚪ **cap-tools**: scheduled job d is disabled in GitHub Actions", flags)
+        self.assertNotIn("job e", flags)
+
+    def test_without_schedules_json_there_is_no_section_and_nothing_to_flag(self):
+        text = self.render()
+        self.assertNotIn("## Scheduled jobs", text)
+        self.assertNotIn("scheduled job", self.attention(text))
+
+    def test_the_section_comes_after_the_releases_and_before_the_performance(self):
+        self.write({"jan-ru/cap-tools": {"list": [self.job()]}})
+        text = self.render()
+        self.assertLess(text.index("## Releases"), text.index("## Scheduled jobs"))
+        self.assertLess(text.index("## Scheduled jobs"), text.index("## Performance"))
+
+
 class Performance(unittest.TestCase):
     """The Performance section (docs/adr/0010-delivery-performance.md)."""
 

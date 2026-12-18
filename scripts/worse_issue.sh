@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # The daily "what got worse" issue (ADR-0028): opens, updates or closes the one open issue labelled what-got-worse.
 #
-#   scripts/worse_issue.sh PREVIOUS_INDEX NEW_INDEX DATE
+#   scripts/worse_issue.sh PREVIOUS_INDEX NEW_INDEX DATE [PREVIOUS_SCHEDULES NEW_SCHEDULES]
 #
+# With the two schedules.json files (scripts/schedules.py), a scheduled job that went from ok to failing, late or
+# disabled is worse too; worse.py leaves the jobs out when either file is missing.
 # Needs `gh` with a token that may write issues (GH_TOKEN), and python3. Without two indexes it does nothing: the first
 # run, or a run whose index step wrote nothing, has nothing to compare.
 #
@@ -13,6 +15,8 @@
 set -euo pipefail
 
 previous=${1:?previous index} new=${2:?new index} today=${3:?date}
+jobs=()
+if [ $# -ge 5 ]; then jobs=(--schedules "$4" "$5"); fi
 label=what-got-worse
 here=$(cd "$(dirname "$0")" && pwd)
 
@@ -22,7 +26,7 @@ if [ ! -f "$previous" ] || [ ! -f "$new" ]; then
 fi
 
 body=$(mktemp)
-python3 "$here/worse.py" "$previous" "$new" --date "$today" > "$body"
+python3 "$here/worse.py" "$previous" "$new" --date "$today" ${jobs[@]+"${jobs[@]}"} > "$body"
 open=$(gh issue list --label "$label" --state open --json number --jq '.[0].number // empty')
 
 if [ -s "$body" ]; then
