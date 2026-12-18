@@ -14,7 +14,8 @@ decision-makers: Jan-Ru Muller (sole maintainer)
   (Python in CI); [ADR-0003](0003-metrics-format-v1.md) ("not measured" is left out);
   [ADR-0039](0039-deploy-targets.md) (where each repository deploys); jan-ru/.github ADR-0001 (the release and its
   `release-assets` artifact); finance-tools ADR-073 and ADR-075 (trains, one overview per audience); my-svelte-app's
-  spec `docs/specs/release-overview.md`
+  spec `docs/specs/release-overview.md`; [ADR-0041](0041-the-business-is-modelled-by-a-bos.md) (ADR-0026 and ADR-0027
+  amended for part 7's business model)
 
 ## Context
 

@@ -163,3 +163,11 @@ Planning lives in GitHub issues and milestones.
 - The planning link's exact form (label or body line), and whether the index reads GitHub issues at all.
 - Business processes (a process hierarchy, BPMN, event logs): [ADR-0027](0027-processes-bpmn-and-event-logs.md),
   which adds a fifth viewpoint, `process`.
+
+## Amended, 2026-12-18: the business is a-bos's model ([ADR-0041](0041-the-business-is-modelled-by-a-bos.md))
+
+Point 7 now draws the software only: repositories, packages, C4 groups, features, contexts, capabilities and spec
+statements, generated here as before. The business layer (actors, roles, business processes, events, services) is
+a-bos's ArchiMate model, kept by hand as its source in finance-tools' `a-bos/`, and linked to this export by
+identifier in both directions. The rejected option "an ArchiMate model as the single source" stands for everything a
+repository's files state, and no longer for the business, which no file states. The rest of this ADR is unchanged.
