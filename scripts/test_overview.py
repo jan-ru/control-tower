@@ -1,6 +1,7 @@
 """Tests for scripts/overview.py, the release overview (docs/adr/0040-one-release-overview.md). Standard library only:
 python3 -m unittest discover -s scripts. Nothing here starts a browser: the print is tested with a stand-in."""
 
+import json
 import os
 import subprocess
 import tempfile
@@ -135,7 +136,7 @@ title = 3
 title = "T"
 adrs = ["none"]
 
-[later]
+[roadmap]
 items = []
 """
         cur, errors = ov.curation(text)
@@ -143,7 +144,7 @@ items = []
         for expected in ("[project] has an unknown key `sumary`", "[project] needs `summary`",
                          "[[audiences]] 1: `title` must be text", "[[audiences]] 1 needs `reader`",
                          "[[audiences]] 1: `id` must be lowercase words joined by hyphens",
-                         "[[themes]] 1: `adrs` must list record numbers", "has an unknown table `later`"):
+                         "[[themes]] 1: `adrs` must list record numbers", "has an unknown table `roadmap`"):
             self.assertTrue(any(expected in error for error in errors), f"{expected!r} not in {errors}")
 
     def test_a_curation_needs_a_project_and_an_audience(self):
@@ -344,6 +345,316 @@ class Build(unittest.TestCase):
         cur, errors = ov.curation((ov.ROOT / ov.CURATION).read_text(encoding="utf-8"))
         self.assertEqual(errors, [])
         self.assertTrue(ov.audiences_for(cur, "2026.12.18"))
+
+
+CHANGELOG = """# Changelog
+
+## [Unreleased]
+
+- Not yet.
+
+## [2026.12.18] — 2026-12-18
+
+### Added
+
+- A **new** page, see [the spec](docs/spec.md) and `overview.py`
+  across two lines.
+  - a nested item
+
+### Fixed
+
+- A bug.
+
+## [2026.12.01] — 2026-12-01
+
+- The first one.
+
+## [2026.11.20] - 2026-11-20
+
+Before that.
+
+[2026.12.18]: https://github.com/jan-ru/cap-tools/releases/tag/2026.12.18
+"""
+
+ROADMAP = GOOD + """
+[[lanes]]
+title = "Now"
+labels = ["lane:now"]
+
+[[lanes]]
+title = "Next"
+labels = ["lane:next", "enhancement"]
+
+[[later]]
+title = "A web version"
+text = "Once the PDF settles."
+
+[[history]]
+date = "2026-05"
+text = "Started as `cap9`."
+"""
+
+METRICS = {
+    "schema_version": 1, "repo": "jan-ru/cap-tools", "commit": "c0ffee" * 6 + "abcd", "ref": "refs/tags/2026.12.18",
+    "measured_at": "2026-12-18T10:00:00Z",
+    "quality": {"coverage_pct": 81.25, "type_errors": 0, "tests": {"passed": 120, "failed": 0, "skipped": 2}},
+    "security": {"vulnerabilities": {"scanner": "osv-scanner", "critical": 0, "high": 1}, "secrets_found": 0,
+                 "scorecard": {"version": "v5.3.0", "score": 7.4, "checks": {}}},
+    "gates": [{"name": "check", "passed": True}, {"name": "e2e", "passed": False}],
+    "packages": [{"name": "cap_aas", "quality": {"coverage_pct": 70}}, {"name": "duck_ui5"}],
+}
+
+SBOM = {"bomFormat": "CycloneDX", "components": [
+    {"name": "a", "licenses": [{"license": {"id": "MIT"}}]},
+    {"name": "b", "licenses": [{"license": {"name": "Custom"}}, {"license": {"id": "MIT"}}]},
+    {"name": "c", "licenses": [{"expression": "Apache-2.0 OR MIT"}]},
+    {"name": "d"},
+]}
+
+
+def issue(number, *labels, pr=False):
+    found = {"number": number, "title": f"Issue {number}", "labels": [{"name": n} for n in labels]}
+    if pr:
+        found["pull_request"] = {}
+    return found
+
+
+def tagged(tmp: Path) -> Path:
+    """A repository with two releases on the main train, one on edu-, and squash merges between."""
+    r = repo(tmp, FULL)
+    git = ["git", "-C", str(r), "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+    subprocess.run([*git, "tag", "2026.12.01"], check=True)
+    subprocess.run([*git, "tag", "edu-2026.12.10"], check=True)
+    for subject in ("Add the roadmap (#12)", "chore: tidy", "Fix `x` (#13)"):
+        subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", subject], check=True)
+    return r
+
+
+class CurationMore(unittest.TestCase):
+    def test_the_roadmap_history_and_changelog_keys_are_read(self):
+        cur, errors = ov.curation(ROADMAP.replace('name = "cap-tools"', 'name = "cap-tools"\nreleases_shown = 2')
+                                  .replace('train = "edu-"', 'train = "edu-"\nchangelog = "docs/edu/CHANGELOG.md"'))
+        self.assertEqual(errors, [])
+        self.assertEqual(cur.lanes, (ov.Lane("Now", ("lane:now",)), ov.Lane("Next", ("lane:next", "enhancement"))))
+        self.assertEqual(cur.later, (("A web version", "Once the PDF settles."),))
+        self.assertEqual(cur.history, (("2026-05", "Started as `cap9`."),))
+        self.assertEqual(cur.releases_shown, 2)
+        self.assertEqual([a.changelog for a in cur.audiences], ["CHANGELOG.md", "docs/edu/CHANGELOG.md"])
+
+    def test_lanes_later_and_history_that_break_the_schema_are_named(self):
+        text = GOOD.replace('name = "cap-tools"', 'name = "cap-tools"\nreleases_shown = 0') + """
+[[lanes]]
+title = "Now"
+labels = []
+
+[[history]]
+text = "no date"
+"""
+        errors = ov.curation(text)[1]
+        for expected in ("[[lanes]] 1: `labels` must list at least one label", "[[history]] 1 needs `date`",
+                         "[project]: `releases_shown` must be 1 or more"):
+            self.assertIn(expected, errors)
+        self.assertIn("[project]: `releases_shown` must be a whole number",
+                      ov.curation(GOOD.replace('name = "cap-tools"', 'name = "cap-tools"\nreleases_shown = "5"'))[1])
+        self.assertIn("docs/overview.toml: `later` must be [[later]] tables",
+                      ov.curation('later = "soon"\n' + GOOD)[1])
+
+
+class Releases(unittest.TestCase):
+    def test_a_changelog_s_released_sections_are_read_newest_first(self):
+        sections = ov.changelog(CHANGELOG)
+        self.assertEqual([(s.version, s.date) for s in sections],
+                         [("2026.12.18", "2026-12-18"), ("2026.12.01", "2026-12-01"), ("2026.11.20", "2026-11-20")])
+        self.assertNotIn("Not yet.", "".join(sections[0].body))
+        self.assertFalse(any("releases/tag" in line for s in sections for line in s.body))
+
+    def test_the_tag_s_section_and_those_before_it_are_shown_up_to_the_curated_number(self):
+        sections = ov.changelog(CHANGELOG)
+        self.assertEqual([s.version for s in ov.releases(sections, "2026.12.18", 2)], ["2026.12.18", "2026.12.01"])
+        self.assertEqual([s.version for s in ov.releases(sections, "2026.12.01", 5)], ["2026.12.01", "2026.11.20"])
+
+    def test_a_tag_with_no_section_or_no_changelog_says_so(self):
+        self.assertIsNone(ov.releases(ov.changelog(CHANGELOG), "2027.01.01", 5))
+        self.assertIn("CHANGELOG.md has no section for 2027.01.01", ov.releases_page(None, "2027.01.01", "CHANGELOG.md", ()))
+        self.assertIn("There is no CHANGELOG.md.", ov.releases_page(None, "2027.01.01", "CHANGELOG.md", (), exists=False))
+
+    def test_a_section_s_headings_items_and_paragraphs_are_rendered(self):
+        page = ov.markdown(ov.changelog(CHANGELOG)[0].body)
+        self.assertIn("<h4>Added</h4>", page)
+        self.assertIn("<li>A <strong>new</strong> page, see the spec and <code>overview.py</code> across two lines. "
+                      "- a nested item</li>", page)
+        self.assertIn("<h4>Fixed</h4><ul><li>A bug.</li></ul>", page)
+        self.assertEqual(ov.markdown(["Before that.", "", "More."]), "<p>Before that.</p><p>More.</p>")
+
+    def test_the_history_before_the_first_release_follows_the_releases(self):
+        page = ov.releases_page(ov.releases(ov.changelog(CHANGELOG), "2026.12.18", 1), "2026.12.18", "CHANGELOG.md",
+                                (("2026-05", "Started as `cap9`."),))
+        self.assertLess(page.index("2026.12.18"), page.index("Before the first release"))
+        self.assertIn("Started as <code>cap9</code>.", page)
+
+
+class Quality(unittest.TestCase):
+    def test_every_figure_measured_is_shown_and_the_rest_reads_not_measured(self):
+        rows = dict(ov.quality(METRICS))
+        self.assertEqual(rows["Tests"], "120 passed, 0 failed, 2 skipped")
+        self.assertEqual(rows["Line coverage"], "81.25 %")
+        self.assertEqual(rows["Type errors"], "0")
+        self.assertIsNone(rows["Lint errors"])
+        self.assertEqual(rows["Known vulnerabilities"], "0 critical, 1 high (osv-scanner)")
+        self.assertEqual(rows["Secrets found"], "0")
+        self.assertEqual(rows["OpenSSF Scorecard"], "7.4 of 10 (v5.3.0)")
+        self.assertNotIn("Lighthouse", rows)
+        page = ov.quality_page(METRICS, None, METRICS["commit"])
+        self.assertIn("<td>Lint errors</td><td><span class='absent'>not measured</span>", page)
+        self.assertIn("<td>Components in the SBOM</td><td><span class='absent'>not measured</span>", page)
+
+    def test_lighthouse_is_shown_only_when_measured(self):
+        rows = dict(ov.quality({"performance": {"lighthouse": {"performance": 0.9, "best_practices": 1}}}))
+        self.assertEqual(rows["Lighthouse"], "performance 0.9, best practices 1")
+
+    def test_without_a_metrics_json_the_page_says_nothing_was_measured(self):
+        page = ov.quality_page(None, None, "abc")
+        self.assertIn("No metrics.json was given", page)
+        self.assertNotIn("<td>0</td>", page)
+
+    def test_a_metrics_json_of_another_commit_is_flagged(self):
+        page = ov.quality_page(METRICS, None, "0" * 40)
+        self.assertIn("This metrics.json measures commit <code>c0ffeec0ffee</code>", page)
+        self.assertNotIn("measures commit", ov.quality_page(METRICS, None, METRICS["commit"]))
+
+    def test_gates_and_packages_are_listed(self):
+        page = ov.quality_page(METRICS, None, METRICS["commit"])
+        self.assertIn("<td>e2e</td><td>failed</td>", page)
+        self.assertIn("<td>cap_aas</td><td><span class='absent'>not measured</span></td><td>70 %</td>", page)
+        self.assertIn("<td>duck_ui5</td>", page)
+
+    def test_an_sbom_s_components_and_distinct_licences_are_counted(self):
+        self.assertEqual(ov.sbom(SBOM), (4, 3))
+        self.assertIsNone(ov.sbom(None))
+        self.assertIn("4, under 3 licences", ov.quality_page(None, (4, 3), "abc"))
+
+
+class Roadmap(unittest.TestCase):
+    def test_open_issues_are_read_a_hundred_at_a_time_without_pull_requests(self):
+        calls = []
+
+        def api(path):
+            calls.append(path)
+            page = int(path.rsplit("=", 1)[1])
+            batch = [issue(n) for n in range(100)] if page == 1 else [issue(100), issue(101, pr=True)]
+            return json.dumps(batch).encode()
+        found = ov.open_issues("jan-ru/cap-tools", api)
+        self.assertEqual(len(found), 101)
+        self.assertEqual(calls, ["repos/jan-ru/cap-tools/issues?state=open&per_page=100&page=1",
+                                 "repos/jan-ru/cap-tools/issues?state=open&per_page=100&page=2"])
+
+    def test_an_issue_is_in_the_first_lane_whose_labels_it_has(self):
+        lanes = (ov.Lane("Now", ("lane:now",)), ov.Lane("Next", ("lane:next", "enhancement")))
+        placed, outside = ov.in_lanes([issue(3, "enhancement", "lane:now"), issue(1, "enhancement"), issue(2, "bug")],
+                                      lanes)
+        self.assertEqual([(t, [i["number"] for i in rs]) for t, rs in placed], [("Now", [3]), ("Next", [1])])
+        self.assertEqual(outside, 1)
+        page = ov.roadmap_page((placed, outside), (None, []), ())
+        self.assertIn("<h3>Now</h3><ul><li>#3 Issue 3</li></ul>", page)
+        self.assertIn("1 other open issue, in no lane.", page)
+        self.assertIn("5 open issues.", ov.roadmap_page(([], 5), (None, []), ()))
+
+    def test_what_was_merged_since_the_train_s_previous_tag_is_listed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = tagged(Path(tmp))
+            self.assertEqual(ov.merged_since(r, "2026.12.18", ""), ("2026.12.01", [(13, "Fix `x`"), (12, "Add the roadmap")]))
+            self.assertEqual(ov.merged_since(r, "edu-2026.12.18", "edu-")[0], "edu-2026.12.10")
+            self.assertEqual(ov.merged_since(r, "2026.12.01", ""), (None, []))
+        page = ov.roadmap_page(([], 0), ("2026.12.01", [(13, "Fix `x`")]), ())
+        self.assertIn("<h3>Merged since 2026.12.01</h3><ul><li>#13 Fix <code>x</code></li></ul>", page)
+        self.assertIn("This is the train's first release.", ov.roadmap_page(([], 0), (None, []), ()))
+
+    def test_a_shallow_checkout_says_why_nothing_merged_is_listed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = tagged(Path(tmp))
+            shallow = Path(tmp) / "shallow"
+            subprocess.run(["git", "clone", "-q", "--depth", "1", r.resolve().as_uri(), str(shallow)], check=True)
+            reason = ov.merged_since(shallow, "2026.12.18", "")
+        self.assertIn("the checkout is shallow", reason)
+        self.assertIn("Not read: the checkout is shallow", ov.roadmap_page(([], 0), reason, ()))
+
+    def test_issues_that_cannot_be_read_are_said_so_and_later_items_close_the_page(self):
+        page = ov.roadmap_page("no GitHub API was given", (None, []), (("A web version", "Once the PDF settles."),))
+        self.assertIn("Not read: no GitHub API was given.", page)
+        self.assertLess(page.index("Not read"), page.index("<h3>Later</h3>"))
+        self.assertIn("Once the PDF settles.", page)
+
+
+class OwnPages(unittest.TestCase):
+    def test_a_repository_s_own_pages_follow_the_common_ones_by_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            (d / "b.html").write_text("<html><body><h2>Lighthouse</h2></body></html>", encoding="utf-8")
+            (d / "a.html").write_text("<h2>Example filing</h2>", encoding="utf-8")
+            (d / "notes.txt").write_text("not a page", encoding="utf-8")
+            pages = ov.extra_pages(d)
+        self.assertEqual(pages, ["<section class='extra'><h2>Example filing</h2></section>",
+                                 "<section class='extra'><h2>Lighthouse</h2></section>"])
+        self.assertEqual(ov.extra_pages(None), [])
+        cur, _ = ov.curation(GOOD)
+        rel = ov.Release("jan-ru/cap-tools", "2026.12.18", "2026-12-18", "abc")
+        doc = ov.document(cur, cur.audiences[0], rel, ov.System((), (), ()), [], ["<section>R</section>", *pages])
+        self.assertLess(doc.index("<h2>Decisions"), doc.index("<section>R</section>"))
+        self.assertLess(doc.index("<section>R</section>"), doc.index("Example filing"))
+
+
+class BuildMore(unittest.TestCase):
+    def test_a_release_with_everything_given_has_every_page(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            files = {**FULL, "docs/overview.toml": ROADMAP, "CHANGELOG.md": CHANGELOG}
+            r, t, out = tagged_with(Path(tmp), files), tower(Path(tmp)), Path(tmp) / "out"
+            (Path(tmp) / "m.json").write_text(json.dumps(METRICS), encoding="utf-8")
+            (Path(tmp) / "s.json").write_text(json.dumps(SBOM), encoding="utf-8")
+            (Path(tmp) / "own").mkdir()
+            (Path(tmp) / "own" / "x.html").write_text("<h2>Own page</h2>", encoding="utf-8")
+            api = lambda path: json.dumps([issue(7, "lane:now")]).encode()
+            given = ov.Given(Path(tmp) / "m.json", Path(tmp) / "s.json", Path(tmp) / "own", api)
+            written, errors = ov.build(r, "jan-ru/cap-tools", "2026.12.18", out, pdf=False, tower=t, given=given)
+            doc = (out / "overview-platform.html").read_text(encoding="utf-8")
+        self.assertEqual(errors, [])
+        headings = ["In the system", "Design", "Decisions", "Releases", "Quality and security", "Roadmap", "Own page"]
+        positions = [doc.index(f"<h2>{h}") for h in headings]
+        self.assertEqual(positions, sorted(positions))
+        for shown in ("A bug.", "120 passed", "4, under 3 licences", "#7 Issue 7", "Merged since 2026.12.01",
+                      "A web version", "Started as <code>cap9</code>."):
+            self.assertIn(shown, doc)
+
+    def test_issues_that_cannot_be_read_do_not_refuse_the_release(self):
+        def api(path):
+            raise RuntimeError("HTTP 403")
+        with tempfile.TemporaryDirectory() as tmp:
+            r, t, out = repo(Path(tmp), FULL), tower(Path(tmp)), Path(tmp) / "out"
+            written, errors = ov.build(r, "jan-ru/cap-tools", "2026.12.18", out, pdf=False, tower=t,
+                                       given=ov.Given(api=api))
+            doc = (out / "overview-platform.html").read_text(encoding="utf-8")
+        self.assertEqual(errors, [])
+        self.assertIn("Not read: the open issues could not be read (RuntimeError).", doc)
+
+    def test_a_given_file_that_cannot_be_read_fails_and_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = repo(Path(tmp), FULL)
+            (Path(tmp) / "bad.json").write_text("{", encoding="utf-8")
+            given = ov.Given(metrics=Path(tmp) / "bad.json", sbom=Path(tmp) / "none.json", pages=Path(tmp) / "bad.json")
+            written, errors = ov.build(r, "jan-ru/cap-tools", "2026.12.18", Path(tmp) / "out", pdf=False, given=given)
+            self.assertFalse((Path(tmp) / "out").exists())
+        self.assertEqual(written, [])
+        self.assertEqual(len(errors), 3)
+        self.assertTrue(errors[0].startswith("the metrics.json given"))
+        self.assertTrue(errors[1].startswith("the SBOM given"))
+        self.assertIn("is not a directory", errors[2])
+
+
+def tagged_with(tmp: Path, files: dict[str, str]) -> Path:
+    r = repo(tmp, files)
+    git = ["git", "-C", str(r), "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+    subprocess.run([*git, "tag", "2026.12.01"], check=True)
+    subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "Add a page (#20)"], check=True)
+    return r
 
 
 if __name__ == "__main__":

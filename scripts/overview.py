@@ -5,10 +5,14 @@
 
 Reads a repository checked out at *root* and its curated `docs/overview.toml`, and writes one overview per audience
 whose train the tag belongs to: `overview-<audience>.html`, printed to `overview-<audience>.pdf` by Playwright's
-Chromium. The pages so far: Cover, In the system, Design and Decisions. What the repository uses and where it deploys
+Chromium. The pages: Cover, In the system, Design, Decisions, Releases, Quality and security, Roadmap, and then the
+repository's own pages (`--pages`). What the repository uses and where it deploys
 come from control-tower's own `dependencies.toml` and `sources.toml` (this checkout, the action's pinned commit) and
 from the repository's own workflows and manifests; the decisions from its records, parsed as the index parses them
-(ADR-0022). The C4 model's format is not decided yet (ADR-0040 part 7), so the design page says the model is not there.
+(ADR-0022); the releases from its changelog; the measures from the release run's metrics.json and SBOM (`--metrics`,
+`--sbom`); the roadmap from its open issues (through `gh api`, GH_TOKEN), its squash-merge history since the train's
+previous tag, and the curation. The C4 model's format is not decided yet (ADR-0040 part 7), so the design page says the
+model is not there, and there are no fiches.
 
 A curation that breaks the schema, or a tag no audience's train matches, fails with every problem named, and nothing
 is written. Standard library only, Python 3.14+, but for the print: Playwright is imported only to print.
@@ -18,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import json
 import os
 import re
 import subprocess
@@ -37,11 +42,15 @@ CALVER = r"\d{4}\.\d{2}\.\d{2}"
 # --- the curated file -----------------------------------------------------------------------------------------------
 
 # Each table's keys: name -> (type, required). Any other key is an error, so a misspelled key is named, not ignored.
-_PROJECT = {"name": (str, True), "summary": (str, True)}
+_PROJECT = {"name": (str, True), "summary": (str, True), "releases_shown": (int, False)}
 _AUDIENCE = {"id": (str, True), "title": (str, True), "reader": (str, True), "train": (str, False),
-             "intro": (str, False), "focus": (list, False)}
+             "intro": (str, False), "focus": (list, False), "changelog": (str, False)}
 _THEME = {"title": (str, True), "adrs": (list, True)}
-_TOP = {"project": dict, "audiences": list, "themes": list}
+_LANE = {"title": (str, True), "labels": (list, True)}
+_LATER = {"title": (str, True), "text": (str, False)}
+_HISTORY = {"date": (str, True), "text": (str, True)}
+_TOP = {"project": dict, "audiences": list, "themes": list, "lanes": list, "later": list, "history": list}
+_KIND = {str: "text", list: "a list", int: "a whole number"}
 _AUDIENCE_ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
@@ -53,6 +62,13 @@ class Audience:
     train: str = ""  # what comes before YYYY.0M.0D in this train's tags: "" for the main train, "edu-" for another
     intro: str = ""
     focus: tuple[str, ...] = ()
+    changelog: str = "CHANGELOG.md"  # the changelog whose sections are this train's releases
+
+
+@dataclass(frozen=True)
+class Lane:
+    title: str
+    labels: tuple[str, ...]  # an open issue with any of these labels is in the lane; the first lane that has it wins
 
 
 @dataclass(frozen=True)
@@ -67,6 +83,10 @@ class Curation:
     summary: str
     audiences: tuple[Audience, ...]
     themes: tuple[Theme, ...] = field(default=())
+    lanes: tuple[Lane, ...] = field(default=())
+    later: tuple[tuple[str, str], ...] = field(default=())  # (title, text): the roadmap's curated *Later* items
+    history: tuple[tuple[str, str], ...] = field(default=())  # (date, text): what came before the first release
+    releases_shown: int = 5  # the tag's release and the ones before it, on the Releases page
 
 
 def _table(where: str, value: object, keys: dict[str, tuple[type, bool]], errors: list[str]) -> dict:
@@ -82,11 +102,20 @@ def _table(where: str, value: object, keys: dict[str, tuple[type, bool]], errors
         if key not in value:
             if required:
                 errors.append(f"{where} needs `{key}`")
-        elif not isinstance(value[key], kind):
-            errors.append(f"{where}: `{key}` must be {'text' if kind is str else 'a list'}")
+        elif not isinstance(value[key], kind) or (kind is int and isinstance(value[key], bool)):
+            errors.append(f"{where}: `{key}` must be {_KIND[kind]}")
         else:
             good[key] = value[key]
     return good
+
+
+def _tables(doc: dict, key: str, keys: dict[str, tuple[type, bool]], errors: list[str]) -> list[dict]:
+    """Each [[key]] table's good keys, in order; a [[key]] that is not a list of tables is an error."""
+    raw = doc.get(key, [])
+    if not isinstance(raw, list):
+        errors.append(f"{CURATION}: `{key}` must be [[{key}]] tables")
+        return []
+    return [_table(f"[[{key}]] {n}", value, keys, errors) for n, value in enumerate(raw, 1)]
 
 
 def curation(text: str) -> tuple[Curation | None, list[str]]:
@@ -118,7 +147,7 @@ def curation(text: str) -> tuple[Curation | None, list[str]]:
             errors.append(f"[[audiences]] {n}: `focus` must list text")
         elif {"id", "title", "reader"} <= a.keys():
             audiences.append(Audience(a["id"], a["title"], a["reader"], a.get("train", ""), a.get("intro", ""),
-                                      tuple(a.get("focus", []))))
+                                      tuple(a.get("focus", [])), a.get("changelog", "CHANGELOG.md")))
     raw_themes = doc.get("themes", [])
     if not isinstance(raw_themes, list):
         errors.append(f"{CURATION}: `themes` must be [[themes]] tables")
@@ -131,9 +160,21 @@ def curation(text: str) -> tuple[Curation | None, list[str]]:
             errors.append(f"[[themes]] {n}: `adrs` must list record numbers, such as \"0012\"")
         elif "title" in t and "adrs" in t:
             themes.append(Theme(t["title"], tuple(n for n in numbers if n is not None)))
+    lanes = []
+    for n, lane in enumerate(_tables(doc, "lanes", _LANE, errors), 1):
+        if not lane.get("labels") or not all(isinstance(x, str) for x in lane.get("labels", [])):
+            errors.append(f"[[lanes]] {n}: `labels` must list at least one label")
+        elif "title" in lane:
+            lanes.append(Lane(lane["title"], tuple(lane["labels"])))
+    later = [(t["title"], t.get("text", "")) for t in _tables(doc, "later", _LATER, errors) if "title" in t]
+    history = [(h["date"], h["text"]) for h in _tables(doc, "history", _HISTORY, errors) if {"date", "text"} <= h.keys()]
+    shown = project.get("releases_shown", 5)
+    if shown < 1:
+        errors.append("[project]: `releases_shown` must be 1 or more")
     if errors:
         return None, errors
-    return Curation(project["name"], project["summary"], tuple(audiences), tuple(themes)), []
+    return Curation(project["name"], project["summary"], tuple(audiences), tuple(themes), tuple(lanes), tuple(later),
+                    tuple(history), shown), []
 
 
 def audiences_for(cur: Curation, tag: str) -> list[Audience]:
@@ -197,14 +238,191 @@ def decisions(records: Sequence[dict], themes: Sequence[Theme]) -> list[tuple[st
     return [(title, rs) for title, rs in groups if rs]
 
 
+@dataclass(frozen=True)
+class Section:
+    """One release's section of a Keep a Changelog file."""
+    version: str
+    date: str
+    body: tuple[str, ...]
+
+
+_SECTION = re.compile(r"## \[([^\]]+)\](.*)")
+_LINK_DEFINITION = re.compile(r"\[[^\]]+\]:\s")
+
+
+def changelog(text: str) -> list[Section]:
+    """The released sections of a changelog, newest first as written: each `## [version] — date` heading and its
+    lines up to the next `## `. `[Unreleased]` and the link definitions at the foot are left out."""
+    found: list[list] = []
+    current: list | None = None
+    for line in text.replace("\r\n", "\n").splitlines():
+        if line.startswith("## "):
+            head = _SECTION.fullmatch(line.rstrip())
+            current = None
+            if head and head.group(1).lower() != "unreleased":
+                date = re.search(r"\d{4}-\d{2}-\d{2}", head.group(2))
+                current = [head.group(1), date.group(0) if date else "", []]
+                found.append(current)
+        elif current is not None and not _LINK_DEFINITION.match(line):
+            current[2].append(line)
+    return [Section(v, d, tuple(body)) for v, d, body in found]
+
+
+def releases(sections: Sequence[Section], tag: str, shown: int) -> list[Section] | None:
+    """The tag's section and the ones before it, at most *shown*; None when the changelog has no section for the tag."""
+    for n, section in enumerate(sections):
+        if section.version == tag:
+            return list(sections[n:n + shown])
+    return None
+
+
+def _count(value: object) -> str | None:
+    return None if value is None else f"{value:g}" if isinstance(value, float) else str(value)
+
+
+def quality(doc: dict | None) -> list[tuple[str, str | None]]:
+    """The Quality and security rows of a metrics.json (ADR-0003): (what, the figure); None where it was not measured,
+    as ADR-0003 omits what was not measured. Lighthouse only when measured, as only a site measures it."""
+    doc = doc or {}
+    q, sec = doc.get("quality", {}), doc.get("security", {})
+    tests = q.get("tests")
+    tests_text = ", ".join(f"{tests[k]} {k}" for k in ("passed", "failed", "skipped") if k in tests) if tests else None
+    coverage = q.get("coverage_pct")
+    vulns = sec.get("vulnerabilities")
+    vulns_text = None
+    if vulns:
+        levels = ", ".join(f"{vulns[k]} {k}" for k in ("critical", "high", "medium", "low") if k in vulns)
+        vulns_text = f"{levels} ({vulns['scanner']})" if vulns.get("scanner") else levels
+    card = sec.get("scorecard")
+    rows = [("Tests", tests_text or None), ("Line coverage", None if coverage is None else f"{coverage:g} %"),
+            ("Type errors", _count(q.get("type_errors"))), ("Lint errors", _count(q.get("lint_errors"))),
+            ("Known vulnerabilities", vulns_text or None), ("Secrets found", _count(sec.get("secrets_found"))),
+            ("OpenSSF Scorecard", None if not card else f"{card['score']:g} of 10 ({card.get('version', '')})".replace(" ()", ""))]
+    lighthouse = doc.get("performance", {}).get("lighthouse")
+    if lighthouse:
+        rows.append(("Lighthouse", ", ".join(f"{k.replace('_', ' ')} {v:g}" for k, v in lighthouse.items())))
+    return rows
+
+
+def sbom(doc: dict | None) -> tuple[int, int] | None:
+    """A CycloneDX SBOM's components and the distinct licences they state; None without an SBOM."""
+    if doc is None:
+        return None
+    components = doc.get("components", [])
+    licences = set()
+    for c in components:
+        for entry in c.get("licenses", []):
+            name = entry.get("expression") or entry.get("license", {}).get("id") or entry.get("license", {}).get("name")
+            if name:
+                licences.add(name)
+    return len(components), len(licences)
+
+
+def open_issues(repo: str, api: Callable[..., bytes]) -> list[dict]:
+    """The repository's open issues, pull requests left out, read a hundred at a time."""
+    found: list[dict] = []
+    for page in range(1, 21):
+        batch = json.loads(api(f"repos/{repo}/issues?state=open&per_page=100&page={page}"))
+        found += [i for i in batch if "pull_request" not in i]
+        if len(batch) < 100:
+            break
+    return found
+
+
+def in_lanes(issues: Sequence[dict], lanes: Sequence[Lane]) -> tuple[list[tuple[str, list[dict]]], int]:
+    """Each lane's open issues, oldest number first, in the first lane whose labels an issue has; and how many open
+    issues are in no lane."""
+    placed: list[tuple[str, list[dict]]] = [(lane.title, []) for lane in lanes]
+    outside = 0
+    for issue in sorted(issues, key=lambda i: i["number"]):
+        names = {label["name"] for label in issue.get("labels", [])}
+        lane = next((n for n, lane in enumerate(lanes) if names & set(lane.labels)), None)
+        if lane is None:
+            outside += 1
+        else:
+            placed[lane][1].append(issue)
+    return placed, outside
+
+
+_MERGED = re.compile(r"(.*) \(#(\d+)\)")
+
+
+def merged_since(root: Path, tag: str, train: str) -> tuple[str | None, list[tuple[int, str]]] | str:
+    """The previous tag of the train and the pull requests merged since, by their squash commits' `(#N)` subjects,
+    newest first; or why they cannot be read (a shallow checkout has neither the tags nor the history)."""
+    if _git(root, "rev-parse", "--is-shallow-repository").strip() == "true":
+        return "the checkout is shallow: check out with fetch-depth: 0 to list what was merged since the last release"
+    pattern = re.compile(re.escape(train) + CALVER)
+    before = sorted(t for t in _git(root, "tag", "--list").split() if pattern.fullmatch(t) and t < tag)
+    if not before:
+        return None, []
+    found = []
+    for subject in _git(root, "log", "--format=%s", f"{before[-1]}..HEAD").splitlines():
+        if (m := _MERGED.fullmatch(subject.strip())) is not None:
+            found.append((int(m.group(2)), m.group(1)))
+    return before[-1], found
+
+
+def extra_pages(directory: Path | None) -> list[str]:
+    """A repository's own pages (ADR-0040 part 6): each `*.html` in *directory*, by name, its body's content as is."""
+    if directory is None or not directory.is_dir():
+        return []
+    pages = []
+    for path in sorted(directory.glob("*.html")):
+        text = path.read_text(encoding="utf-8")
+        body = re.search(r"<body[^>]*>(.*)</body>", text, re.DOTALL | re.IGNORECASE)
+        pages.append(f"<section class='extra'>{body.group(1) if body else text}</section>")
+    return pages
+
+
 # --- the pages ------------------------------------------------------------------------------------------------------
 
 e = html.escape
 
 
 def inline(text: str) -> str:
-    """Escaped text with Markdown's `code` spans, as record titles write them, shown as code."""
-    return re.sub(r"`([^`]+)`", r"<code>\1</code>", e(text))
+    """Escaped text with Markdown's `code` spans shown as code, `**bold**` as bold, and a link as its text."""
+    text = re.sub(r"`([^`]+)`", r"<code>\1</code>", e(text, quote=False))
+    text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
+    return re.sub(r"\[([^\]]+)\]\([^)\s]+\)", r"\1", text)
+
+
+def markdown(lines: Sequence[str]) -> str:
+    """The little Markdown a changelog section uses: `###` headings, top-level `-` items with their indented
+    continuation lines (a nested item joins its parent's text), and paragraphs."""
+    parts: list[str] = []
+    items: list[list[str]] = []
+    para: list[str] = []
+
+    def end_para() -> None:
+        if para:
+            parts.append(f"<p>{inline(' '.join(para))}</p>")
+            para.clear()
+
+    def end_list() -> None:
+        if items:
+            parts.append("<ul>" + "".join(f"<li>{inline(' '.join(i))}</li>" for i in items) + "</ul>")
+            items.clear()
+
+    for line in lines:
+        text = line.strip()
+        if not text:
+            end_para()
+        elif text.startswith("#"):
+            end_para()
+            end_list()
+            parts.append(f"<h4>{inline(text.lstrip('#').strip())}</h4>")
+        elif re.match(r"[-*] ", text) and not line[:1].isspace():
+            end_para()
+            items.append([text[2:]])
+        elif items and line[:1].isspace():
+            items[-1].append(text)
+        else:
+            end_list()
+            para.append(text)
+    end_para()
+    end_list()
+    return "".join(parts)
 
 
 @dataclass(frozen=True)
@@ -264,6 +482,94 @@ def decisions_page(groups: Sequence[tuple[str, list[dict]]]) -> str:
     return "".join(parts)
 
 
+def releases_page(shown: list[Section] | None, tag: str, changelog_path: str, history: Sequence[tuple[str, str]],
+                  exists: bool = True) -> str:
+    parts = ["<section><h2>Releases</h2>"]
+    if not exists:
+        parts.append(f"<p class='absent'>There is no {e(changelog_path)}.</p>")
+    elif shown is None:
+        parts.append(f"<p class='absent'>{e(changelog_path)} has no section for {e(tag)}.</p>")
+    else:
+        for s in shown:
+            date = f" <span class='meta'>{e(s.date)}</span>" if s.date else ""
+            parts.append(f"<div class='release'><h3>{e(s.version)}{date}</h3>{markdown(s.body)}</div>")
+    if history:
+        items = "".join(f"<li><span class='title'>{inline(text)}</span><span class='meta'>{e(date)}</span></li>"
+                        for date, text in history)
+        parts.append(f"<h3>Before the first release</h3><ul class='records'>{items}</ul>")
+    parts.append("</section>")
+    return "".join(parts)
+
+
+NOT_MEASURED = "<span class='absent'>not measured</span>"
+
+
+def quality_page(doc: dict | None, components: tuple[int, int] | None, commit: str) -> str:
+    parts = ["<section><h2>Quality and security</h2>"]
+    if doc is None:
+        parts.append("<p class='absent'>No metrics.json was given to the overview: nothing here was measured.</p>")
+    elif doc.get("commit") and doc["commit"] != commit:
+        parts.append(f"<p class='warn'>This metrics.json measures commit <code>{e(doc['commit'][:12])}</code>, not the "
+                     f"release's <code>{e(commit[:12])}</code>.</p>")
+    rows = "".join(f"<tr><td>{e(what)}</td><td>{e(value) if value is not None else NOT_MEASURED}</td></tr>"
+                   for what, value in quality(doc))
+    if components is not None:
+        rows += f"<tr><td>Components in the SBOM</td><td>{components[0]}, under {components[1]} licences</td></tr>"
+    else:
+        rows += f"<tr><td>Components in the SBOM</td><td>{NOT_MEASURED}</td></tr>"
+    parts.append(f"<table><tr><th>Measure</th><th>At this release</th></tr>{rows}</table>")
+    gates = (doc or {}).get("gates", [])
+    if gates:
+        items = "".join(f"<tr><td>{e(g['name'])}</td><td>{'passed' if g['passed'] else 'failed'}</td></tr>" for g in gates)
+        parts.append(f"<h3>Gates</h3><table><tr><th>Gate</th><th>On this commit</th></tr>{items}</table>")
+    packages = (doc or {}).get("packages", [])
+    if packages:
+        items = ""
+        for pkg in packages:
+            q = pkg.get("quality", {})
+            tests = q.get("tests")
+            t = ", ".join(f"{tests[k]} {k}" for k in ("passed", "failed", "skipped") if k in tests) if tests else None
+            cov = q.get("coverage_pct")
+            items += (f"<tr><td>{e(pkg['name'])}</td><td>{e(t) if t else NOT_MEASURED}</td>"
+                      f"<td>{f'{cov:g} %' if cov is not None else NOT_MEASURED}</td></tr>")
+        parts.append(f"<h3>Packages</h3><table><tr><th>Package</th><th>Tests</th><th>Line coverage</th></tr>{items}"
+                     "</table>")
+    parts.append("</section>")
+    return "".join(parts)
+
+
+def roadmap_page(lanes: tuple[list[tuple[str, list[dict]]], int] | str, merged: tuple | str,
+                 later: Sequence[tuple[str, str]]) -> str:
+    parts = ["<section><h2>Roadmap</h2>"]
+    if isinstance(merged, str):
+        parts.append(f"<h3>Merged since the last release</h3><p class='absent'>Not read: {e(merged)}.</p>")
+    else:
+        previous, prs = merged
+        if previous is None:
+            parts.append("<h3>Merged since the last release</h3><p>This is the train's first release.</p>")
+        else:
+            items = "".join(f"<li>#{n} {inline(title)}</li>" for n, title in prs) or "<li>Nothing.</li>"
+            parts.append(f"<h3>Merged since {e(previous)}</h3><ul>{items}</ul>")
+    if isinstance(lanes, str):
+        parts.append(f"<h3>Open issues</h3><p class='absent'>Not read: {e(lanes)}.</p>")
+    else:
+        placed, outside = lanes
+        for title, issues in placed:
+            items = "".join(f"<li>#{i['number']} {inline(i['title'])}</li>" for i in issues) or "<li>None open.</li>"
+            parts.append(f"<h3>{e(title)}</h3><ul>{items}</ul>")
+        word = "issue" if outside == 1 else "issues"
+        if placed:
+            parts.append(f"<p class='meta'>{outside} other open {word}, in no lane.</p>")
+        else:
+            parts.append(f"<h3>Open issues</h3><p>{outside} open {word}.</p>")
+    if later:
+        items = "".join(f"<li><span class='title'>{inline(t)}</span>"
+                        f"{f'<span class=meta>{inline(x)}</span>' if x else ''}</li>" for t, x in later)
+        parts.append(f"<h3>Later</h3><ul class='records'>{items}</ul>")
+    parts.append("</section>")
+    return "".join(parts)
+
+
 STYLE = """
 @page { size: A4; margin: 18mm 16mm; }
 body { font: 10.5pt/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1f2328; margin: 0; }
@@ -279,14 +585,18 @@ th { border-bottom: 1px solid #1f2328; } td { border-bottom: 1px solid #d0d7de; 
 ul.records { list-style: none; padding: 0; }
 ul.records li { padding: 1mm 0; border-bottom: 1px solid #eaeef2; break-inside: avoid; }
 ul.records .meta { display: block; color: #59636e; font-size: 9pt; }
-.absent { color: #59636e; font-style: italic; }
+.absent { color: #59636e; font-style: italic; } .warn { color: #9a6700; }
+.meta { color: #59636e; font-size: 9pt; } h4 { font-size: 10.5pt; margin: 3mm 0 1mm; }
+.release { break-inside: avoid-page; } li { break-inside: avoid; }
 code { font-size: 9pt; }
 """
 
 
-def document(cur: Curation, audience: Audience, rel: Release, sys_: System, groups: Sequence) -> str:
-    """One audience's overview as one self-contained HTML page: no script, no font or style from elsewhere."""
-    pages = [cover(cur, audience, rel), in_the_system(sys_), design(), decisions_page(groups)]
+def document(cur: Curation, audience: Audience, rel: Release, sys_: System, groups: Sequence,
+             later_pages: Sequence[str] = ()) -> str:
+    """One audience's overview as one self-contained HTML page: the common pages in ADR-0040's order, then the
+    repository's own. No script, and no font or style from elsewhere but what a repository's own page brings."""
+    pages = [cover(cur, audience, rel), in_the_system(sys_), design(), decisions_page(groups), *later_pages]
     return (f"<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>{e(audience.title)} {e(rel.tag)}"
             f"</title><style>{STYLE}</style></head><body>{''.join(pages)}</body></html>")
 
@@ -324,8 +634,27 @@ def read_files(root: Path, paths: Sequence[str]) -> dict[str, str]:
     return found
 
 
+@dataclass(frozen=True)
+class Given:
+    """What the release job hands the overview besides the checkout: each optional."""
+    metrics: Path | None = None  # the release run's metrics.json
+    sbom: Path | None = None  # its sbom.cdx.json
+    pages: Path | None = None  # a directory of the repository's own pages, *.html
+    api: Callable[..., bytes] | None = None  # `gh api`, for the open issues; None: they are not read
+
+
+def _json(path: Path | None, what: str, errors: list[str]) -> dict | None:
+    if path is None:
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        errors.append(f"the {what} given, {path.as_posix()}, cannot be read: {error}")
+        return None
+
+
 def build(root: Path, repo: str, tag: str, out: Path, pdf: bool = True,
-          playwright: Callable | None = None, tower: Path = ROOT) -> tuple[list[Path], list[str]]:
+          playwright: Callable | None = None, tower: Path = ROOT, given: Given = Given()) -> tuple[list[Path], list[str]]:
     """Write each audience's overview for *tag* into *out*; the files written, or the errors and nothing written."""
     path = root / CURATION
     if not path.is_file():
@@ -342,11 +671,31 @@ def build(root: Path, repo: str, tag: str, out: Path, pdf: bool = True,
                   _git(root, "rev-parse", "HEAD").strip())
     sys_ = system(repo, read_files(root, paths), tower)
     groups = decisions(index.records(root, paths), cur.themes)
+    errors = []
+    metrics, bom = _json(given.metrics, "metrics.json", errors), _json(given.sbom, "SBOM", errors)
+    if given.pages is not None and not given.pages.is_dir():
+        errors.append(f"the pages directory given, {given.pages.as_posix()}, is not a directory")
+    if errors:
+        return [], errors
+    lanes: tuple | str = "no GitHub API was given"
+    if given.api is not None:
+        try:
+            lanes = in_lanes(open_issues(repo, given.api), cur.lanes)
+        except Exception as error:  # the page says so; the release is not refused for its roadmap
+            lanes = f"the open issues could not be read ({type(error).__name__})"
+            print(f"overview: {lanes}", file=sys.stderr)
+    own = extra_pages(given.pages)
     out.mkdir(parents=True, exist_ok=True)
     written = []
     for audience in chosen:
+        log = root / audience.changelog
+        sections = changelog(log.read_text(encoding="utf-8")) if log.is_file() else []
+        later_pages = [releases_page(releases(sections, tag, cur.releases_shown), tag, audience.changelog, cur.history,
+                                     log.is_file()),
+                       quality_page(metrics, sbom(bom), rel.commit),
+                       roadmap_page(lanes, merged_since(root, tag, audience.train), cur.later), *own]
         page = out / f"overview-{audience.id}.html"
-        page.write_text(document(cur, audience, rel, sys_, groups), encoding="utf-8")
+        page.write_text(document(cur, audience, rel, sys_, groups, later_pages), encoding="utf-8")
         written.append(page)
         if pdf:
             print_pdf(page, page.with_suffix(".pdf"), playwright)
@@ -361,11 +710,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--tag", default=os.environ.get("GITHUB_REF_NAME", ""), help="the release tag")
     parser.add_argument("--out", default="overview", help="the directory to write into")
     parser.add_argument("--no-pdf", action="store_true", help="write the HTML only")
+    parser.add_argument("--metrics", type=Path, help="the release run's metrics.json")
+    parser.add_argument("--sbom", type=Path, help="the release run's sbom.cdx.json")
+    parser.add_argument("--pages", type=Path, help="a directory of the repository's own pages")
+    parser.add_argument("--no-issues", action="store_true", help="do not read the open issues through gh")
     args = parser.parse_args(argv)
     if not args.repo or not args.tag:
         print("overview: --repo and --tag are needed (or GITHUB_REPOSITORY and GITHUB_REF_NAME)", file=sys.stderr)
         return 2
-    written, errors = build(Path(args.root), args.repo, args.tag, Path(args.out), pdf=not args.no_pdf)
+    from collect import gh  # gh api, with GH_TOKEN
+    given = Given(args.metrics, args.sbom, args.pages, None if args.no_issues else gh)
+    written, errors = build(Path(args.root), args.repo, args.tag, Path(args.out), pdf=not args.no_pdf, given=given)
     for error in errors:
         print(f"overview: {error}", file=sys.stderr)
     for path in written:
