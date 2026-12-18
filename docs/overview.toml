@@ -13,7 +13,7 @@ reader = "For the maintainer: what control-tower is, where it sits in the system
 
 [[themes]]
 title = "Observing the repositories"
-adrs = ["0001", "0002", "0003", "0010", "0015", "0019", "0028", "0037"]
+adrs = ["0001", "0002", "0003", "0010", "0015", "0028", "0035", "0037"]
 
 [[themes]]
 title = "Checks each repository runs"

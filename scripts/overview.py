@@ -202,6 +202,11 @@ def decisions(records: Sequence[dict], themes: Sequence[Theme]) -> list[tuple[st
 e = html.escape
 
 
+def inline(text: str) -> str:
+    """Escaped text with Markdown's `code` spans, as record titles write them, shown as code."""
+    return re.sub(r"`([^`]+)`", r"<code>\1</code>", e(text))
+
+
 @dataclass(frozen=True)
 class Release:
     repo: str
@@ -251,7 +256,7 @@ def decisions_page(groups: Sequence[tuple[str, list[dict]]]) -> str:
     if not groups:
         parts.append("<p class='absent'>No decision records.</p>")
     for title, rs in groups:
-        items = "".join(f"<li><span class='title'>{e(r['title'] or r['path'])}</span>"
+        items = "".join(f"<li><span class='title'>{inline(r['title'] or r['path'])}</span>"
                         f"<span class='meta'>{e(r['status'])}{' · ' + e(r['date']) if r['date'] else ''}</span></li>"
                         for r in rs)
         parts.append(f"<h3>{e(title)}</h3><ul class='records'>{items}</ul>")
@@ -271,7 +276,8 @@ h3 { font-size: 12pt; margin-top: 6mm; }
 .cover dt { color: #59636e; } .cover dd { margin: 0; }
 table { border-collapse: collapse; width: 100%; } th, td { text-align: left; padding: 1.5mm 2mm; vertical-align: top; }
 th { border-bottom: 1px solid #1f2328; } td { border-bottom: 1px solid #d0d7de; }
-ul.records { list-style: none; padding: 0; } ul.records li { padding: 1mm 0; border-bottom: 1px solid #eaeef2; }
+ul.records { list-style: none; padding: 0; }
+ul.records li { padding: 1mm 0; border-bottom: 1px solid #eaeef2; break-inside: avoid; }
 ul.records .meta { display: block; color: #59636e; font-size: 9pt; }
 .absent { color: #59636e; font-style: italic; }
 code { font-size: 9pt; }

@@ -235,6 +235,11 @@ class Pages(unittest.TestCase):
         self.assertNotIn("<script", doc)
         self.assertNotIn("http", doc)  # nothing fetched from elsewhere: the PDF prints offline
 
+    def test_a_record_title_s_code_spans_are_shown_as_code_and_the_rest_escaped(self):
+        page = ov.decisions_page([("T", [{"path": "p", "title": "Lists `features.toml` & <more>", "status": "Accepted",
+                                          "date": ""}])])
+        self.assertIn("Lists <code>features.toml</code> &amp; &lt;more&gt;", page)
+
     def test_the_design_page_says_the_model_is_not_there_yet(self):
         self.assertIn("The C4 model is not there yet", ov.design())
 

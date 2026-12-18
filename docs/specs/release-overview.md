@@ -92,11 +92,13 @@ adrs = ["0001", "0012"]            # record numbers, the leading digits of the f
 - Decisions groups the records, parsed as the index parses them (a README is not one): each theme's accepted records
   in the theme's order, the other accepted ones, the proposed ones, and those no longer in force (superseded, rejected,
   deprecated). A theme lists only accepted records, a group with none is left out, and without themes the accepted
-  records are one group. A record's number is the leading digits of its file name, `ADR-` dropped.
+  records are one group. A record's number is the leading digits of its file name, `ADR-` dropped. A title's
+  `code` spans are shown as code.
   `scripts/test_overview.py::Decisions::test_accepted_records_are_grouped_by_theme_then_the_rest`
   `scripts/test_overview.py::Decisions::test_a_theme_lists_only_accepted_records_and_an_empty_group_is_left_out`
   `scripts/test_overview.py::Decisions::test_without_themes_the_accepted_records_are_one_group`
   `scripts/test_overview.py::Decisions::test_a_record_number_is_read_from_a_file_name_or_a_theme_entry`
+  `scripts/test_overview.py::Pages::test_a_record_title_s_code_spans_are_shown_as_code_and_the_rest_escaped`
 - The HTML is printed to an A4 PDF by Chromium through Playwright, with backgrounds; Playwright is needed only to
   print.
   `scripts/test_overview.py::Printing::test_the_html_is_printed_to_an_a4_pdf_by_chromium`
