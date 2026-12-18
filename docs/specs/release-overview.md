@@ -62,7 +62,8 @@ changelog = "CHANGELOG.md"         # optional: the changelog of this train's rel
 
 [[themes]]                         # optional: the Decisions page's groups, in order
 title = "Releases"
-adrs = ["0001", "0012"]            # record numbers, the leading digits of the file name; "ADR-0012" also reads
+adrs = ["0001", "0012"]            # record numbers, the leading digits of the file name; "ADR-0012" also reads;
+                                   # a record path ("docs/adr/0012-calver.md") where two series share a number
 
 [[lanes]]                          # optional: the roadmap's lanes of open issues, in order
 title = "Now"
@@ -128,6 +129,12 @@ text = "Started as cap9."
   `scripts/test_overview.py::Decisions::test_a_theme_lists_only_accepted_records_and_an_empty_group_is_left_out`
   `scripts/test_overview.py::Decisions::test_without_themes_the_accepted_records_are_one_group`
   `scripts/test_overview.py::Decisions::test_a_record_number_is_read_from_a_file_name_or_a_theme_entry`
+- A theme may name a record by its path, with or without `.md`, where two series of records share its number (a
+  repository's ADRs and a part's own, such as finance-tools' and a-bos's). A number that several records share, or a
+  path that is no record, fails the build with the theme and the records named, and nothing is written, rather than
+  showing one of them, or none, without a word.
+  `scripts/test_overview.py::Decisions::test_a_theme_names_a_record_by_path_where_two_series_share_its_number`
+  `scripts/test_overview.py::Decisions::test_a_shared_number_or_a_path_of_no_record_in_a_theme_is_named`
   `scripts/test_overview.py::Pages::test_a_record_title_s_code_spans_are_shown_as_code_and_the_rest_escaped`
 - The roadmap, lanes, *Later* items, history, `releases_shown` and a train's own changelog are read from the
   curation; lanes without labels, a history entry without a date, a `releases_shown` below 1 or not a whole number,

@@ -199,6 +199,24 @@ class Decisions(unittest.TestCase):
         groups = ov.decisions(self.RECORDS[:3], [])
         self.assertEqual([t for t, _ in groups], ["Decisions in force"])
 
+    def test_a_theme_names_a_record_by_path_where_two_series_share_its_number(self):
+        records = [*self.RECORDS, {"path": "a-bos/docs/adr/ADR-0002-events.md", "title": "a-bos ADR-0002",
+                                   "status": "Proposed", "date": ""}]
+        groups = ov.decisions(records, [ov.Theme("Releases", ("docs/adr/0002-changelog", 1))])
+        self.assertEqual(groups[0], ("Releases", [records[1], records[0]]))
+        self.assertEqual(ov.theme_errors(records, [ov.Theme("Releases", ("docs/adr/0002-changelog", 1))]), [])
+
+    def test_a_shared_number_or_a_path_of_no_record_in_a_theme_is_named(self):
+        records = [*self.RECORDS, {"path": "a-bos/docs/adr/ADR-0002-events.md", "title": "a-bos ADR-0002",
+                                   "status": "Proposed", "date": ""}]
+        themes = [ov.Theme("Releases", (2, "docs/adr/0009-none"))]
+        self.assertEqual(ov.theme_errors(records, themes), [
+            "theme Releases: number 2 is shared by docs/adr/0002-changelog.md, a-bos/docs/adr/ADR-0002-events.md; "
+            "name the record by its path",
+            "theme Releases: docs/adr/0009-none is no record",
+        ])
+        self.assertEqual(ov.decisions(records, themes)[0][0], "Other decisions in force")
+
     def test_a_record_number_is_read_from_a_file_name_or_a_theme_entry(self):
         self.assertEqual(ov.record_number("docs/adr/0040-one-release-overview.md"), 40)
         self.assertEqual(ov.record_number("ADR-075"), 75)
