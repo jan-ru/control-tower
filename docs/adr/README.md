@@ -1,8 +1,10 @@
 # Design decisions
 
 One decision per ADR. A changed decision is a new ADR that supersedes the old one, which stays with its status set to
-`Superseded by ADR-N`. Status is one of `Proposed`, `Accepted`, `Deprecated` or `Superseded by ADR-N`, and this table
-lists every ADR with the same status as its file.
+`Superseded by ADR-N`. A change to some points of a decision whose other points stand is a new ADR that amends it: the
+old one keeps its status and gains an `Amended` section naming the points and the new ADR. Status is one of
+`Proposed`, `Accepted`, `Deprecated` or `Superseded by ADR-N`, and this table lists every ADR with the same status as
+its file.
 
 | ADR | Title | Status | File |
 |---|---|---|---|
@@ -46,3 +48,4 @@ lists every ADR with the same status as its file.
 | ADR-0038 | Every repository runs one released checker for the feature registry, a composite action tagged by date, with a ratchet on untested statements | Accepted | [0038-one-released-checker.md](0038-one-released-checker.md) |
 | ADR-0039 | Where each repository deploys is declared in dependencies.toml with the workflow that does it, and drawn in the report's dependency graph | Proposed | [0039-deploy-targets.md](0039-deploy-targets.md) |
 | ADR-0040 | Every release carries an overview PDF from one released generator here, fed by the repository's own files and one curated file, printed from HTML by Chromium | Accepted | [0040-one-release-overview.md](0040-one-release-overview.md) |
+| ADR-0041 | The business is modelled in ArchiMate by a-bos, as a source; control-tower's ArchiMate export draws the software and names the business by id | Accepted | [0041-the-business-is-modelled-by-a-bos.md](0041-the-business-is-modelled-by-a-bos.md) |
