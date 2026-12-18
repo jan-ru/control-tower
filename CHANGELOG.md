@@ -5,6 +5,12 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ## [Unreleased]
 
+### Added
+
+- **Dependabot in Scheduled jobs** (#163): each entry of a repository's `dependabot.yml` is a scheduled job in the
+  report, with its schedule, its latest full update run and success, and its state, so a Dependabot entry that stops
+  running or keeps failing is flagged under Needs attention and in what got worse.
+
 ## [2026.12.18] — 2026-12-18
 
 The first release, a month after the repository began (as `jan-ru/system-health`, 2026-11-19): 41 decision records and
