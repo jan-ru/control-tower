@@ -5,7 +5,7 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0040: Every release carries an overview PDF from one released generator here, fed by the repository's own files and one curated file, printed from HTML by Chromium
 
-- **Proposed:** 2026-12-18. The C4 model's format (part 7) is open until this is accepted.
+- **Proposed:** 2026-12-18. The C4 model's format and the ArchiMate model's home (part 7) are open until this is accepted.
 - **Component:** a second composite action, `overview/action.yml` (`jan-ru/control-tower/overview`), and the generator
   it runs; each repository's release job and its `docs/overview.toml`
 - **Related:** [ADR-0001](0001-observe-centrally-gate-locally.md) (one implementation, pinned by each repository);
@@ -36,7 +36,8 @@ issues, and the services each repository uses. control-tower already reads most 
 `index.json` parses ADRs, features and specs (ADR-0022), the report reads the metrics and SBOMs, and `dependencies.toml`
 declares the edges and deploy targets (ADR-0039). Only the C4 model is not common: finance-tools has a Structurizr
 `docs/architecture/workspace.dsl`, cap-tools describes its C4 in prose, and my-svelte-app draws Mermaid flowcharts in
-`docs/overview.md`.
+`docs/overview.md`. The business those systems serve is a different model: finance-tools' a-bos and a-bos-effect keep
+its processes in BPMN, and one ArchiMate model exists (ft-connector-mssql's `architecture.archimate`).
 
 ## Decision
 
@@ -71,24 +72,40 @@ declares the edges and deploy targets (ADR-0039). Only the C4 model is not commo
 6. **A repository may add its own pages.** A page that only one repository has (finance-tools' example filing,
    my-svelte-app's Lighthouse table) is HTML the release job writes into a directory the action is given, placed after
    the common pages. The common pages are not changed per repository.
-7. **The C4 model: one format, open until acceptance.** The design page and the fiches need a model (elements and
-   relationships), not only a picture. The candidates:
+7. **Two models, each with one owner.** The design page and the fiches need a model (elements and relationships), not
+   only a picture, and the software and the business it serves are modelled apart:
+
+   - **The C4 model of the software system is control-tower's.** One model holds every repository's software systems
+     and containers, next to `dependencies.toml`, which already declares their edges (ADR-0039). A repository does not
+     keep its own model: its design page and fiches are the views of its systems in control-tower's model at the
+     action's pinned commit. finance-tools' `docs/architecture/workspace.dsl` moves here; cap-tools and my-svelte-app
+     get their systems added here, not in their own repository.
+   - **The ArchiMate model of the business is a-bos's**, in finance-tools' `a-bos/` or in a-bos-effect (which of the
+     two is open until acceptance): actors, business processes and services, and the application services that serve
+     them, with the BPMN process models beside it. It is not a page of every overview, since it describes the business,
+     not one repository's software. An audience may name ArchiMate views to include (part 5), read from the Open Group
+     exchange format or Archi's `.archimate` XML; the finance audience is the first to.
+
+   The C4 model's format is open until acceptance. The candidates:
 
    | Format | Source of truth | Read by the generator | Cost |
    |---|---|---|---|
-   | **Structurizr DSL** (`workspace.dsl`) | model and views; the C4 notation's own tool | a subset parser in Python (finance-tools' `collect/architecture.py` already reads it), or the Structurizr CLI's `export -format json` (Java) | cap-tools and my-svelte-app write one; the layout is drawn by the generator |
-   | **LikeC4** (`*.c4`) | model and views, a DSL like Structurizr's | `likec4 export json` (Node); it can also export PNG through Playwright | a Node tool in CI; finance-tools converts its model |
+   | **Structurizr DSL** (`workspace.dsl`) | model and views; the C4 notation's own tool | a subset parser in Python (finance-tools' `collect/architecture.py` already reads it), or the Structurizr CLI's `export -format json` (Java) | the layout is drawn by the generator |
+   | **LikeC4** (`*.c4`) | model and views, a DSL like Structurizr's | `likec4 export json` (Node); it can also export PNG through Playwright | a Node tool in CI; finance-tools' model is converted |
    | **Mermaid C4** (`C4Context`, `C4Container`) | diagrams only, no model | none: drawn as written | no fiches from a model; its C4 renderer has no legend or tags |
-   | **TOML in `overview.toml`** | model only | the generator's own schema | no standard tooling or preview; every repository writes its model by hand |
+   | **TOML in control-tower** | model only | the generator's own schema | no standard tooling or preview |
 
    The proposal is **Structurizr DSL**: finance-tools has the model and a parser already, it is the C4 notation's own
-   tool, and it gives the fiches their elements. LikeC4 is the alternative if a ready JSON export is worth a Node step in
-   CI. A repository without a model yet gets a design page that says so, and no fiches, instead of a failed build.
+   tool, one workspace holds many software systems with a view each, and it gives the fiches their elements. LikeC4 is
+   the alternative if a ready JSON export is worth a Node step in CI. A check compares the model's relationships between
+   systems with `dependencies.toml`'s edges, so the two cannot drift. A repository whose systems are not in the model
+   yet gets a design page that says so, and no fiches, instead of a failed build.
 8. **Adoption, one repository at a time.** cap-tools first, as it has no overview to migrate: it writes
-   `docs/overview.toml` and its model. my-svelte-app second: `build-overview.ts` and `src/lib/overview/` go, and
-   `docs/overview.md`'s curated parts move to `docs/overview.toml`. finance-tools last, as it has the most:
-   `ft-overview`'s three audiences, its fiches and its example page (part 6). `ft-overview` and `build-overview.ts` are
-   deleted when their repository moves.
+   `docs/overview.toml`, and its systems join control-tower's model. my-svelte-app second: `build-overview.ts` and
+   `src/lib/overview/` go, and `docs/overview.md`'s curated parts move to `docs/overview.toml`. finance-tools last, as
+   it has the most: `ft-overview`'s three audiences, its fiches, its example page (part 6) and its `workspace.dsl`,
+   which moves into control-tower's model. `ft-overview` and `build-overview.ts` are deleted when their repository
+   moves.
 
 ## Alternatives ruled out
 
@@ -109,4 +126,6 @@ declares the edges and deploy targets (ADR-0039). Only the C4 model is not commo
   spec for the generator with tests citing every statement (ADR-0016).
 - finance-tools records in its own ADR that `ft-overview` is replaced and how ADR-075's audiences map to part 5;
   my-svelte-app's `release-overview.md` spec shrinks to its Lighthouse page.
-- Whatever part 7 decides, cap-tools and my-svelte-app write a C4 model, which is new work for each.
+- control-tower holds the C4 model of every repository's software (part 7) and a check against `dependencies.toml`;
+  adding cap-tools' and my-svelte-app's systems to it is new work. finance-tools loses `workspace.dsl` to it.
+- The business is modelled once, in ArchiMate, by a-bos (finance-tools or a-bos-effect), not in each overview.
