@@ -98,3 +98,11 @@ checks the names (`event_names`); cap-tools' `archi_bpmn` maps ArchiMate busines
 - The exact namespace and attribute for task-to-feature links, after checking which tools keep it.
 - Where OCEL logs are written in each runtime, and which process mining tool reads them.
 - Whether conformance results (fitness, deviations) come back to the browser as numbers, without the log.
+
+## Amended, 2026-12-18: the process hierarchy and the business processes are a-bos's ([ADR-0041](0041-the-business-is-modelled-by-a-bos.md))
+
+Point 2: the top of the process hierarchy lives in a-bos (finance-tools' `a-bos/`, later likely a-bos-effect), not in
+control-tower's `processes.toml`, which is not created; `part_of` still links upward and the index still checks it.
+Point 8: business processes and activities are elements of a-bos's ArchiMate model, with this ADR's activity ids as
+their identifiers; control-tower's export generates only the features that automate them, serving each activity by
+its id. Points 1 and 3 to 7 are unchanged: BPMN is a source, kept in the repository that owns the process.

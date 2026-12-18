@@ -6,10 +6,19 @@ name: Metrics
 # `gates`, and the file is still written. The required checks stay in validate.yml and github-config.yml.
 #
 # A pull request builds and checks the file without uploading it, so a change here shows before it reaches main.
+#
+# A release (jan-ru/.github ADR-0001; README, Releasing): a person pushes a CalVer tag (YYYY.0M.0D) on a release PR's
+# merge commit. The same job measures the tag, then writes the SBOM of github-config's pnpm-lock.yaml and prints
+# control-tower's own release overview (./overview, ADR-0040), and hands the three over as the artifact
+# `release-assets`. `release` calls the shared workflow, which refuses the tag unless main's ruleset and the PR's checks
+# make it green, takes the notes from the tag's section of CHANGELOG.md, and creates a full release with the assets.
+# A failed step after metrics.json fails the job, so the tag gets no release. Nothing deploys: control-tower runs from
+# its scheduled workflows on main, and other repositories pin its actions by a released tag's commit.
 on:
   pull_request:
   push:
     branches: [main]
+    tags: ["20[0-9][0-9].[0-9][0-9].[0-9][0-9]"]
 
 permissions:
   contents: read
@@ -17,14 +26,26 @@ permissions:
 jobs:
   metrics:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: read # the release overview's open issues
     env:
       COVERAGE: pipx run --spec coverage==7.18.0 coverage
       CHECK: pipx run check-jsonschema==0.40.0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0 # at a tag, the overview's previous release and what was merged since
           persist-credentials: false
+      # The secrets in the files tracked at this commit (docs/adr/0011-secret-scanning.md), with jan-ru/.github's shared
+      # gitleaks action, straight after the checkout, before any step writes into the tree. A failed scan leaves the
+      # count empty, which self_metrics.py leaves out; it never stops the file.
+      - id: secrets
+        continue-on-error: true
+        uses: jan-ru/.github/actions/gitleaks@41584c334569a7e2c48df83759dee2fa9ae60a12 # 2026.12.08
+        with:
+          scan: tree
       # Python 3.14, the floor for every repository: not the runner's default python3.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -63,15 +84,64 @@ jobs:
           SCHEMA: ${{ steps.schema.outcome }}
           TESTS: ${{ steps.tests.outcome }}
           GITHUB_CONFIG: ${{ steps.github-config.outcome }}
+          SECRETS_FOUND: ${{ steps.secrets.outputs.count }}
         run: |
           python3 scripts/self_metrics.py reports --gate "schema examples=$SCHEMA" --gate "tests=$TESTS" \
-            --gate "github-config=$GITHUB_CONFIG" > metrics.json
+            --gate "github-config=$GITHUB_CONFIG" --secrets-found "$SECRETS_FOUND" > metrics.json
           $CHECK --schemafile schema/metrics.v1.schema.json metrics.json
           cat metrics.json
-      - if: github.event_name == 'push'
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: metrics
           path: metrics.json
           retention-days: 90
           if-no-files-found: error
+      # At a tag: every dependency in github-config's pnpm-lock.yaml, the only lockfile (scripts/ is the standard
+      # library), with nothing installed for it. pnpm 10 has no `sbom` command, so a pinned pnpm 12 runs it with
+      # version switching off, as in infra's and my-svelte-app's release workflows.
+      - name: sbom.cdx.json
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          npm_config_manage_package_manager_versions: "false"
+        run: |
+          (cd github-config && pnpm dlx pnpm@12.26.0 sbom --sbom-format cyclonedx --lockfile-only) > sbom.cdx.json
+          jq -e '.bomFormat == "CycloneDX"' sbom.cdx.json > /dev/null
+          echo "sbom.cdx.json: $(jq '.components | length' sbom.cdx.json) components"
+      - name: The release overview
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: ./overview
+        with:
+          out: ${{ runner.temp }}/release-overview
+          metrics: metrics.json
+          sbom: sbom.cdx.json
+      - name: release-assets
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          mkdir -p "$RUNNER_TEMP/release-assets"
+          cp metrics.json sbom.cdx.json "$RUNNER_TEMP/release-assets/"
+          cp "$RUNNER_TEMP/release-overview/overview-platform.pdf" \
+            "$RUNNER_TEMP/release-assets/control-tower-release-overview-$GITHUB_REF_NAME.pdf"
+      # The one artifact the shared workflow attaches (ADR-0001 part 6).
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-assets
+          path: ${{ runner.temp }}/release-assets/
+          if-no-files-found: error
+          overwrite: true # a re-run uploads the same name again
+
+  release:
+    name: release (jan-ru/.github ADR-0001)
+    needs: metrics
+    if: startsWith(github.ref, 'refs/tags/')
+    uses: jan-ru/.github/.github/workflows/release.yml@41584c334569a7e2c48df83759dee2fa9ae60a12 # 2026.12.08
+    with:
+      changelog: CHANGELOG.md
+      latest: true
+      assets-artifact: release-assets
+    permissions:
+      contents: write
+      pull-requests: read
+      checks: read
+      statuses: read

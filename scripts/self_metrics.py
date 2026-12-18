@@ -18,7 +18,11 @@ report missing it is left out, as a figure over one package would claim more tha
 dependencies (the scripts are standard library only). The gates are given as --gate NAME=OUTCOME, a step's outcome;
 `success` passed, anything else did not.
 
-Usage: python3 scripts/self_metrics.py REPORTS [--gate NAME=OUTCOME ...] > metrics.json
+The secrets found are given as --secrets-found N, the count gitleaks found in the files tracked at the measured commit
+(docs/adr/0011-secret-scanning.md). It is the repository's, written in the top-level `security` object and never in a
+package's (ADR-0005). Empty, which is what a failed scan leaves, means not measured: the field is left out, never 0.
+
+Usage: python3 scripts/self_metrics.py REPORTS [--gate NAME=OUTCOME ...] [--secrets-found N] > metrics.json
 The commit, ref and run come from GitHub Actions' environment (GITHUB_REPOSITORY, GITHUB_SHA, GITHUB_REF,
 GITHUB_HEAD_REF on a pull request, GITHUB_SERVER_URL, GITHUB_RUN_ID).
 
@@ -71,8 +75,10 @@ def ref(env: Mapping[str, str]) -> str:
     return env["GITHUB_REF"]
 
 
-def compose(reports: Mapping[str, dict | None], gates: list[tuple[str, str]], env: Mapping[str, str], now: datetime) -> dict:
-    """metrics.json from the reports by file name (None: missing), the gates as (name, outcome) and the CI environment."""
+def compose(reports: Mapping[str, dict | None], gates: list[tuple[str, str]], env: Mapping[str, str], now: datetime,
+            secrets_found: int | None = None) -> dict:
+    """metrics.json from the reports by file name (None: missing), the gates as (name, outcome), the CI environment and
+    the secrets gitleaks found in the tree (None: not measured)."""
     scripts, config = {}, {}
     scripts_lines = config_lines = None
     if reports.get("unittest.json") is not None:
@@ -110,6 +116,8 @@ def compose(reports: Mapping[str, dict | None], gates: list[tuple[str, str]], en
         vulnerabilities = pnpm_vulnerabilities(reports["pnpm-audit.json"])
         doc["security"] = {"vulnerabilities": vulnerabilities}
         packages[1]["security"] = {"vulnerabilities": vulnerabilities}
+    if secrets_found is not None:
+        doc.setdefault("security", {})["secrets_found"] = secrets_found
     if gates:
         doc["gates"] = [{"name": name, "passed": outcome == "success"} for name, outcome in gates]
     doc["packages"] = packages
@@ -123,13 +131,24 @@ def gate(text: str) -> tuple[str, str]:
     return name, outcome
 
 
+def secrets_count(text: str) -> int | None:
+    """--secrets-found: a count of 0 or more, or None for an empty value (the scan failed: not measured)."""
+    if text == "":
+        return None
+    if not text.isdigit():
+        raise argparse.ArgumentTypeError(f"not a count: {text!r}")
+    return int(text)
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("reports", type=Path)
     parser.add_argument("--gate", type=gate, action="append", default=[])
+    parser.add_argument("--secrets-found", type=secrets_count, default=None)
     args = parser.parse_args(argv[1:])
     names = ("unittest.json", "coverage.json", "vitest.json", VITEST_COVERAGE, "pnpm-audit.json")
-    doc = compose({n: read(args.reports, n) for n in names}, args.gate, os.environ, datetime.now(timezone.utc))
+    doc = compose({n: read(args.reports, n) for n in names}, args.gate, os.environ, datetime.now(timezone.utc),
+                  args.secrets_found)
     print(json.dumps(doc, indent=2))
     return 0
 

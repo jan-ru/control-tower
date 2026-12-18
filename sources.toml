@@ -59,8 +59,8 @@ releases = 10
 
 [[source]]
 # control-tower itself, measured on every push to main by .github/workflows/metrics.yml (scripts/self_metrics.py).
-# Public, so the collector's token reads its artifacts without being granted this repository. It does not release, so
-# the Releases section shows "no release" for it and does not flag it.
+# Public, so the collector's token reads its artifacts without being granted this repository. It releases from
+# 2026.12.18 (README, Releasing); the daily figures stay main's.
 repo = "jan-ru/control-tower"
 kind = "artifact"
 name = "metrics"
@@ -89,9 +89,9 @@ branch = "main"
 
 [[source]]
 # Private. The shared infrastructure for the jan-ru repositories: the Hetzner host, its Docker swarm and the Rivet
-# control plane, declared with Alchemy and Effect. In the system's scope since 2026-12-10. It neither releases nor
-# publishes metrics.json yet, so the report shows it as "nothing published" until a `metrics` artifact from main exists.
+# control plane, declared with Alchemy and Effect. In the system's scope since 2026-12-10. Releases from CalVer tags,
+# made by hand; its own release-assets.yml attaches metrics.json and sbom.cdx.json (infra#8). Until its first release
+# the report shows it as "nothing published".
 repo = "jan-ru/infra"
-kind = "artifact"
-name = "metrics"
-branch = "main"
+kind = "release"
+releases = 10

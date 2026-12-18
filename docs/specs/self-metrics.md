@@ -1,10 +1,10 @@
 # Self-metrics: control-tower's own metrics.json
 
-- **Date:** 2026-12-09, repository coverage 2026-12-14 (#122)
+- **Date:** 2026-12-09, repository coverage 2026-12-14 (#122), secrets found 2026-12-18
 - **Status:** implemented. `metrics.yml` builds the file on every pull request and push to `main`; the collector
   pulls it from the `metrics` artifact on `main` (`sources.toml`, kind `artifact`)
 - **Decision records:** [ADR-0003](../adr/0003-metrics-format-v1.md) (the format it follows; the packages are
-  ADR-0004's)
+  ADR-0004's), [ADR-0011](../adr/0011-secret-scanning.md) (the secrets found, and the pull request check)
 - **Code:** [`scripts/self_metrics.py`](../../scripts/self_metrics.py),
   [`scripts/unittest_json.py`](../../scripts/unittest_json.py),
   [`.github/workflows/metrics.yml`](../../.github/workflows/metrics.yml); tests in
@@ -20,9 +20,13 @@ the schema, published where the collector already looks.
 ## Decisions
 
 - **Measured, not a gate.** Each measuring step may fail; its outcome becomes a gate and the file is still written.
-  `metrics.yml` says the required checks stay in `validate.yml` and `github-config.yml`; the ruleset requires only
-  `validate` (see [github-config](github-config.md)'s gaps).
+  `metrics.yml` says the required checks stay in `validate.yml` and `github-config.yml`; the ruleset requires
+  `validate` and `Secrets (gitleaks)` (see [github-config](github-config.md)'s gaps).
 - **A missing report leaves its figure out** (ADR-0003), never 0.
+- **Secrets found are the repository's** (ADR-0011, ADR-0005): gitleaks over the files tracked at the measured
+  commit, in the top-level `security` only. A failed scan leaves the field out; 0 is a measurement and is written.
+  The gate is `validate.yml`'s `Secrets (gitleaks)` job on each pull request's own commits, as in every other
+  repository; the count is measured, not a gate.
 - **Repository coverage over every measured line.** Covered lines of both packages over all their lines, never an
   average of the two percentages (ADR-0004). It is written only when both packages measured coverage: a figure over
   one package would claim more than was measured.
@@ -38,6 +42,7 @@ the schema, published where the collector already looks.
 | line coverage | `vitest-coverage/coverage-summary.json` (@vitest/coverage-v8's `json-summary`, every file under `src/`), covered over total lines, rounded to 0.1 | `packages[github-config].quality.coverage_pct` |
 | line coverage | both coverage reports: coverage.py's `covered_lines` and `num_statements` with Vitest's `lines.covered` and `lines.total`, rounded to 0.1 | `quality.coverage_pct` |
 | advisories | `pnpm-audit.json` (`pnpm audit --json`; `moderate` as `medium`), scanner `pnpm-audit` | `security.vulnerabilities` and `packages[github-config].security` |
+| secrets found | `--secrets-found N`: the count jan-ru/.github's gitleaks action (`scan: tree`, `.gitleaks.toml`) found; empty is not measured | `security.secrets_found` |
 | gates | `--gate NAME=OUTCOME`; passed only on `success` | `gates` |
 
 Identity comes from Actions' environment: `GITHUB_REPOSITORY`, `GITHUB_SHA`, `GITHUB_REF` (on a pull request, whose
@@ -53,16 +58,25 @@ after writing the file, and 2 on bad usage.
 
 On every pull request and push to `main`, 10-minute timeout, Python 3.14 and Node 24:
 
-1. `schema`: `scripts/validate.sh` (continue on error).
-2. `tests`: `unittest_json.py` under coverage.py 7.18.0 (`--source=scripts`, `scripts/test_*.py` omitted), with
+1. `secrets`: jan-ru/.github's gitleaks action with `scan: tree`, straight after the checkout, before any step writes
+   into the tree (continue on error).
+2. `schema`: `scripts/validate.sh` (continue on error).
+3. `tests`: `unittest_json.py` under coverage.py 7.18.0 (`--source=scripts`, `scripts/test_*.py` omitted), with
    `CHECK_REAL=1`; then `coverage json` (continue on error).
-3. `github-config`: `pnpm typecheck` and Vitest with the JSON reporter and coverage on (`json-summary` into
+4. `github-config`: `pnpm typecheck` and Vitest with the JSON reporter and coverage on (`json-summary` into
    `reports/vitest-coverage/`; the provider and `src/**/*.ts` are set in `github-config/vitest.config.ts`) (continue
    on error).
-4. `pnpm audit --json > pnpm-audit.json || true`.
-5. `self_metrics.py reports --gate "schema examples=…" --gate "tests=…" --gate "github-config=…"`, then
-   `check-jsonschema` over the result.
-6. On a push only, upload `metrics.json` as the artifact `metrics`, kept 90 days.
+5. `pnpm audit --json > pnpm-audit.json || true`.
+6. `self_metrics.py reports --gate "schema examples=…" --gate "tests=…" --gate "github-config=…" --secrets-found …`,
+   then `check-jsonschema` over the result.
+7. On a push to `main` only, upload `metrics.json` as the artifact `metrics`, kept 90 days.
+
+At a pushed release tag (`YYYY.0M.0D`) the same job, with the history checked out (`fetch-depth: 0`), then writes
+`sbom.cdx.json` from github-config's `pnpm-lock.yaml` (pnpm 12.26.0 through `pnpm dlx`), prints control-tower's own
+release overview with `./overview`, and uploads the three as the artifact `release-assets`. The job `release` calls
+jan-ru/.github's shared release workflow, pinned by commit, which attaches them to a full release (the README's
+*Releasing*). None of these steps may fail without failing the job, so a tag whose assets are not all written gets
+no release.
 
 ## Behaviour
 
@@ -101,6 +115,23 @@ Each statement cites the tests that prove it (ADR-0016): `python3 -m unittest di
 - `metrics.yml` runs Vitest with coverage on, writes the file whatever the outcomes of its three steps marked
   continue-on-error, checks it against the schema, and uploads it only on a push.
   `scripts/test_self_metrics.py::Workflow::test_metrics_yml_writes_the_file_whatever_its_steps_did_checks_it_and_uploads_it_only_on_a_push`
+- The secrets found are written in the top-level `security` only, never a package's, beside the advisories or alone;
+  0 is written, and no count leaves the field out.
+  `scripts/test_self_metrics.py::Compose::test_the_secrets_found_are_the_repositorys_and_none_is_not_measured`
+- `--secrets-found` takes a count of 0 or more; an empty value, what a failed scan leaves, is not measured and leaves
+  the field out.
+  `scripts/test_self_metrics.py::Compose::test_a_secrets_found_argument_is_a_count_and_empty_is_not_measured`
+  `scripts/test_self_metrics.py::Main::test_an_empty_secrets_found_from_a_failed_scan_leaves_the_field_out`
+- At a release tag, `metrics.yml` writes the SBOM, the release overview and the artifact `release-assets` after
+  `metrics.json`, none of them allowed to fail, and only then does `release` call the shared release workflow, pinned
+  by commit, with the changelog and that artifact; `metrics` is uploaded only from `main`.
+  `scripts/test_self_metrics.py::Workflow::test_metrics_yml_releases_a_tag_with_its_metrics_sbom_and_overview_through_the_shared_workflow`
+- `metrics.yml` counts the secrets in the tree with the shared gitleaks action straight after the checkout, as a
+  step that may fail, and passes the count to `self_metrics.py`.
+  `scripts/test_self_metrics.py::Workflow::test_metrics_yml_counts_the_secrets_in_the_tree_right_after_the_checkout_and_passes_the_count_on`
+- `validate.yml`'s `Secrets (gitleaks)` job scans a pull request's own commits, base to head, with the shared action,
+  and github-config requires it on `main`.
+  `scripts/test_self_metrics.py::Workflow::test_validate_yml_checks_a_pull_requests_commits_for_secrets_under_the_required_name`
 
 ## Known gaps (as found on 2026-12-09)
 
@@ -115,7 +146,8 @@ Each statement cites the tests that prove it (ADR-0016): `python3 -m unittest di
 - **`scripts` is every script's tests,** not only "the collector and the report" as `self_metrics.py` and
   `metrics.yml` say: `unittest discover` and `--source=scripts` take in `features.py`, `index.py`, `ct.py`, the
   browser's tests and the rest.
-- control-tower measures neither Scorecard (ADR-0009) nor secrets (ADR-0011), nor lint or type errors, for itself.
+- control-tower measures neither Scorecard (ADR-0009) nor lint or type errors for itself. Its secrets are counted on
+  every push to `main`, not at a release, because it does not release.
 - The schema check is skipped in `test_self_metrics.py` unless both `CHECK_REAL` and `CHECK` are set.
 
 ## Out of scope

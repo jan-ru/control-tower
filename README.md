@@ -56,6 +56,7 @@ The collector and the history follow [ADR-0002](docs/adr/0002-pull-metrics-do-no
 | [`scripts/self_metrics.py`](scripts/self_metrics.py), [`metrics.yml`](.github/workflows/metrics.yml) | control-tower's own `metrics.json`, built on every push to main and collected like any other source's: the tests and line coverage of `scripts/` and of github-config, github-config's advisories, a coverage figure for the whole repository over the lines of both, and the outcomes of the schema, test and github-config steps; [spec](docs/specs/self-metrics.md) |
 | [`history` branch](../../tree/history) | What was collected: `<owner>/<repo>/<artifact>/<commit>.json` (`_repository` when the file names no artifact), `latest.json`, the newest per repository and artifact, `<owner>/<repo>/releases.json`, each repository's release status (latest release per artifact and the commits since it, plus `missing_metrics`: releases after the first one with a `metrics.json` that published none, [ADR-0007](docs/adr/0007-release-status.md)), `<owner>/<repo>/advisories.json`, the current advisories of each latest release with an SBOM ([ADR-0008](docs/adr/0008-current-advisories.md)), with the repository's own "not affected" analyses from the SBOM's VEX ([ADR-0013](docs/adr/0013-recorded-not-affected-analyses.md)), `<owner>/<repo>/deliveries.json`, each artifact's releases since its first with a `metrics.json` and the lead time of each commit in them ([ADR-0010](docs/adr/0010-delivery-performance.md)), `<owner>/<repo>/components.json`, each latest release's direct dependencies, their footprint and its components, with one totals row per release read ([ADR-0037](docs/adr/0037-direct-dependencies-from-the-sboms-graph.md)), `run.json`, the last collection's start, finish and seconds, overall and per source and phase, with its Actions run, `REPORT.md` and `DEPENDENCIES.md`. Written by [`collect.yml`](.github/workflows/collect.yml) daily; on its own branch because main takes changes only through pull requests |
 | [`features.toml`](features.toml), [`scripts/features.py`](scripts/features.py) | The features: each owns its files, and its spec's statements cite the tests that prove them; a file no feature owns fails CI ([ADR-0016](docs/adr/0016-feature-registry.md)); [spec](docs/specs/feature-registry.md) |
+| [`overview/action.yml`](overview/action.yml), [`scripts/overview.py`](scripts/overview.py) | The release overview every repository's release carries ([ADR-0040](docs/adr/0040-one-release-overview.md)): one PDF per audience of the tag's train, from the repository's files and its `docs/overview.toml`, printed from HTML by Chromium; with its releases, measures and roadmap, and a repository's own pages; [spec](docs/specs/release-overview.md) |
 | [`scripts/index.py`](scripts/index.py) | One index of every repository read for the dependency graph: workspaces, packages, modules, features, spec statements and tests, with metrics such as features without a spec and tests no spec cites, and each repository's size in non-blank lines of code without tests, stored as `index.json` (version 3) on `history` ([ADR-0017](docs/adr/0017-cross-repo-index.md), as changed by [ADR-0019](docs/adr/0019-index-lists-only-uncited-tests.md) and [ADR-0035](docs/adr/0035-size-is-lines-of-code-without-tests.md)); [spec](docs/specs/index.md) |
 | [`scripts/worse.py`](scripts/worse.py), [`scripts/worse_issue.sh`](scripts/worse_issue.sh) | What got worse between the index before a collection and the one it writes: one issue labelled `what-got-worse`, opened, updated or closed by [`collect.yml`](.github/workflows/collect.yml) after each collection ([ADR-0028](docs/adr/0028-the-quality-loop.md)); [spec](docs/specs/what-got-worse.md) |
 | [`scripts/ct.py`](scripts/ct.py) | `ct`, the index from the command line, as text or `--json` for agents: `ct show finance-tools/fintran --specs`, `ct gaps`, `ct find camt053` ([ADR-0018](docs/adr/0018-ct-cli.md)); [spec](docs/specs/ct.md) |
@@ -87,12 +88,32 @@ python3 scripts/ct.py gaps                       # read index.json (from history
 python3 -m http.server -d browser                # the browser at localhost:8000 (?index=<url> for another index)
 ```
 
+## Releasing
+
+control-tower releases as jan-ru/.github ADR-0001 says, so other repositories pin its actions (the feature check,
+`overview/`) to a released tag's commit, which Dependabot moves:
+
+1. In a PR, rename `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) to `## [YYYY.0M.0D] — YYYY-MM-DD`, with a fresh
+   `## [Unreleased]` above it, and merge it once its checks are green.
+2. Tag the merge commit on `main` and push the tag:
+
+   ```sh
+   git switch main && git pull --ff-only
+   git tag -a YYYY.0M.0D -m YYYY.0M.0D && git push origin YYYY.0M.0D
+   ```
+
+The tag runs [`metrics.yml`](.github/workflows/metrics.yml): it measures the tag, writes `metrics.json`, the SBOM of
+github-config's lockfile and control-tower's own release overview, and the shared release workflow creates the release
+with all three, its notes from the tag's section of the changelog. A failed step after `metrics.json` leaves the tag
+without a release: delete it (`git push origin :refs/tags/YYYY.0M.0D`), fix the cause in a PR and tag again. A tag that
+has a release is never moved; one release a day at most.
+
 ## Status
 
 The decisions, the format, the collector and the report are in place. cap-tools, finance-tools (both trains),
 my-svelte-app and businessglossary publish a `metrics.json` and an SBOM (`sbom.cdx.json`) with each release; cap-tools
 attaches the SBOM from 2026.12.08. control-tower measures itself on every push to main (`metrics.yml`) and is a source like
-the others. jan-ru/.github, a-bos-effect and infra are sources too, and publish nothing yet; the report shows them as
+the others; it releases from 2026.12.18 ([Releasing](#releasing)). jan-ru/.github, a-bos-effect and infra are sources too, and publish nothing yet; the report shows them as
 "nothing published".
 
 my-svelte-app, businessglossary, control-tower itself, jan-ru/.github and a-bos-effect are the public sources.
