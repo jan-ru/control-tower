@@ -4,7 +4,7 @@
 # feature (docs/adr/0022-decisions-in-the-index.md); a record about the whole repository (ADR-0001) is named by none.
 
 # Not code: documentation, whose links are not checked here.
-ignore = ["README.md", "SECURITY.md", "docs/**", ".gitignore"]
+ignore = ["README.md", "SECURITY.md", "CHANGELOG.md", "docs/**", ".gitignore"]
 
 [[feature]]
 id = "metrics-format"
