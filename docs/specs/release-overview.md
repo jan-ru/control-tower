@@ -36,6 +36,7 @@ steps:
       metrics: release-assets/metrics.json
       sbom: release-assets/sbom.cdx.json
       pages: overview-pages        # optional: the repository's own pages, *.html
+      # preview: "true"            # on a pull request: a preview of the commit, for every audience, no tag
 ```
 
 The action sets up Python 3.14 and Playwright's Chromium, and runs `scripts/overview.py` with the tag (`tag`, default
@@ -70,6 +71,10 @@ labels = ["lane:now"]              # an issue with any of them; the first lane t
 [[later]]                          # optional: what is planned but has no issue yet
 title = "A web version"
 text = "Optional: a line on it."
+lane = "Now"                       # optional: shown in that lane; without, at the page's end
+
+[intros]                           # optional: a common page's opening paragraph
+decisions = "Four ideas recur: ..."  # also in_the_system, design, releases, quality, roadmap
 
 [[history]]                        # optional: what came before the first release
 date = "2026-05"
@@ -168,6 +173,24 @@ text = "Started as cap9."
   pages directory that is not one, fails with each named, and nothing is written.
   `scripts/test_overview.py::BuildMore::test_a_release_with_everything_given_has_every_page`
   `scripts/test_overview.py::BuildMore::test_a_given_file_that_cannot_be_read_fails_and_writes_nothing`
+- A page's intro, from `[intros]`, opens it; a key for a page that does not exist is named.
+  `scripts/test_overview.py::Intros::test_a_page_s_intro_is_read_and_opens_the_page`
+  `scripts/test_overview.py::Intros::test_an_intro_for_a_page_that_does_not_exist_is_named`
+- A *Later* item with a lane is shown in that lane, after its open issues, and the others at the page's end; a lane
+  that no `[[lanes]]` title names is named.
+  `scripts/test_overview.py::LaterLanes::test_a_later_item_with_a_lane_is_shown_in_that_lane_and_the_rest_at_the_end`
+  `scripts/test_overview.py::LaterLanes::test_a_later_item_whose_issues_were_not_read_is_still_shown`
+  `scripts/test_overview.py::LaterLanes::test_a_later_item_in_a_lane_that_does_not_exist_is_named`
+- A preview (`--preview`, the action's `preview`) is of the checked-out commit, for every audience: the cover says it
+  is not a release, Releases shows the newest released sections, and the roadmap reads what was merged since the
+  train's newest tag. The previous tag is always one the commit contains.
+  `scripts/test_overview.py::Preview::test_a_preview_is_of_the_commit_for_every_audience`
+  `scripts/test_overview.py::Preview::test_a_preview_reads_what_was_merged_since_the_train_s_newest_tag`
+  `scripts/test_overview.py::Preview::test_a_tag_the_commit_does_not_contain_is_not_the_previous_release`
+  `scripts/test_overview.py::Preview::test_the_command_line_takes_preview_instead_of_a_tag`
+- Every printed page has a footer: the project, the tag (or the previewed commit) and the audience, and the page
+  number of the page count.
+  `scripts/test_overview.py::Footer::test_every_page_has_a_footer_with_the_release_and_the_page_number`
 - The HTML is printed to an A4 PDF by Chromium through Playwright, with backgrounds; Playwright is needed only to
   print.
   `scripts/test_overview.py::Printing::test_the_html_is_printed_to_an_a4_pdf_by_chromium`
