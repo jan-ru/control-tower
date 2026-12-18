@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-18
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
@@ -7,6 +7,7 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 
 - **Proposed:** 2026-12-18, after ADR-0040 part 7 gave the C4 model of the software to control-tower and the
   ArchiMate model of the business to a-bos, which ADR-0026 point 7 and ADR-0027 points 2 and 8 had placed here.
+- **Accepted:** 2026-12-18, by the owner's merge of #172.
 - **Component:** the ArchiMate export of ADR-0026 point 7 and the process hierarchy of ADR-0027 point 2, neither built
   yet; a-bos's model in finance-tools' `a-bos/`
 - **Related:** amends [ADR-0026](0026-views-over-features.md) (point 7 and its rejected option "an ArchiMate model as
