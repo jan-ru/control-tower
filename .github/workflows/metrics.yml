@@ -25,6 +25,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # The secrets in the files tracked at this commit (docs/adr/0011-secret-scanning.md), with jan-ru/.github's shared
+      # gitleaks action, straight after the checkout, before any step writes into the tree. A failed scan leaves the
+      # count empty, which self_metrics.py leaves out; it never stops the file.
+      - id: secrets
+        continue-on-error: true
+        uses: jan-ru/.github/actions/gitleaks@41584c334569a7e2c48df83759dee2fa9ae60a12 # 2026.12.08
+        with:
+          scan: tree
       # Python 3.14, the floor for every repository: not the runner's default python3.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -63,9 +71,10 @@ jobs:
           SCHEMA: ${{ steps.schema.outcome }}
           TESTS: ${{ steps.tests.outcome }}
           GITHUB_CONFIG: ${{ steps.github-config.outcome }}
+          SECRETS_FOUND: ${{ steps.secrets.outputs.count }}
         run: |
           python3 scripts/self_metrics.py reports --gate "schema examples=$SCHEMA" --gate "tests=$TESTS" \
-            --gate "github-config=$GITHUB_CONFIG" > metrics.json
+            --gate "github-config=$GITHUB_CONFIG" --secrets-found "$SECRETS_FOUND" > metrics.json
           $CHECK --schemafile schema/metrics.v1.schema.json metrics.json
           cat metrics.json
       - if: github.event_name == 'push'

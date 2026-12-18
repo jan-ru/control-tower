@@ -113,3 +113,13 @@ The maintainer revoked both Context7 keys from the scan on 2026-11-26: the live 
 `duck_ui5/.vscode/settings.json` (removed from the tree in cap-tools#216) and the older one in the history of
 finance-tools' `.kiro/settings/mcp.json` files. They stay readable in those histories, but no longer work. Their
 replacement is kept only in the maintainer's user-level Claude Code configuration, outside every repository.
+
+## Clarification, 2026-12-18: control-tower scans itself
+
+control-tower was left out: the one-time scan covered the three sources then, and control-tower does not release, so
+step 3's "release run" had no counterpart and its row read "not measured". It now follows the decision as a source
+like any other. Its `metrics.yml`, which builds its `metrics.json` on every push to `main`, counts the tree with
+jan-ru/.github's shared gitleaks action straight after the checkout (step 3, at the measured commit instead of a tag);
+`validate.yml` gains the `Secrets (gitleaks)` check on each pull request's commits (step 2), which its ruleset requires;
+and `.gitleaks.toml` holds the default rules and no allowlist (step 4). Step 8 needed nothing: gitleaks 8.30.1 found no
+secret in its tree or its history on 2026-12-18.

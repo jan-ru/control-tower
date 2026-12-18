@@ -75,8 +75,8 @@ code = ["scripts/report.py", "scripts/test_report.py"]
 id = "self-metrics"
 name = "control-tower's own metrics.json"
 spec = "docs/specs/self-metrics.md"
-adrs = ["docs/adr/0003-metrics-format-v1.md"]
-code = ["scripts/self_metrics.py", "scripts/test_self_metrics.py", "scripts/unittest_json.py",
+adrs = ["docs/adr/0003-metrics-format-v1.md", "docs/adr/0011-secret-scanning.md"]
+code = ["scripts/self_metrics.py", "scripts/test_self_metrics.py", "scripts/unittest_json.py", ".gitleaks.toml",
         ".github/workflows/metrics.yml"]
 
 [[feature]]
