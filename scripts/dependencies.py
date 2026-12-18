@@ -16,6 +16,10 @@ another of the maintainer's repositories: one whose owner owns a repository read
 - **declared** in dependencies.toml (`[[edge]]`): what no file states, such as a repository whose content was drawn
   from another. A declared edge that is also found is listed in `redundant`, so it can be removed there.
 
+Where each repository deploys is declared in dependencies.toml too (`[[deploy]]`, docs/adr/0039-deploy-targets.md), with
+the workflow that deploys it. A deploy whose workflow is no longer among the repository's workflows is marked
+`found: false`, so the report says to fix or drop it; `null` when the repository was never read.
+
 Every edge points from the repository that depends to the one it depends on. A repository that cannot be read keeps the
 edges found in it by the last run that could, with that run's date, and the run exits 1 after writing everything else.
 
@@ -44,6 +48,16 @@ GITHUB_URL = re.compile(r"(?:github\.com[/:]|^github:)([A-Za-z0-9-]+)/([A-Za-z0-
 NPM_SHORTHAND = re.compile(r"^([A-Za-z0-9-]+)/([A-Za-z0-9._-]+)(?:#.*)?$")  # npm reads `owner/repo` as a GitHub repo
 USES = re.compile(r"^\s*(?:-\s*)?uses:\s*[\"']?([^\s\"'#]+)", re.MULTILINE)
 NPM_SECTIONS = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
+
+
+@dataclass(frozen=True)
+class Deploy:
+    repo: str  # the repository that deploys
+    target: str  # where it runs: a platform or host, not a repository
+    detail: str  # what is deployed
+    workflow: str  # the workflow that deploys it, a path in repo
+    url: str = ""  # the workflow on GitHub
+    found: bool | None = None  # whether repo has that workflow; None when repo was never read
 
 
 @dataclass(frozen=True)
@@ -122,10 +136,15 @@ def from_gitmodules(text: str) -> Iterator[str]:
             yield repo
 
 
+def is_workflow(path: str) -> bool:
+    p = PurePosixPath(path)
+    return p.parent.as_posix() == ".github/workflows" and p.suffix in (".yml", ".yaml")
+
+
 def parser_for(path: str) -> Callable[[str], Iterator[tuple[str, str]]] | None:
     """How to read a file at path for edges, as (owner/repo, kind) pairs; None for a file that states none."""
     p = PurePosixPath(path)
-    if (p.parent.as_posix() == ".github/workflows" and p.suffix in (".yml", ".yaml")) or p.name in ("action.yml", "action.yaml"):
+    if is_workflow(path) or p.name in ("action.yml", "action.yaml"):
         return from_uses
     kinded: dict[str, tuple[Callable[[str], Iterator[str]], str]] = {
         "package.json": (from_package_json, "npm"),
@@ -165,6 +184,17 @@ def declared_edges(config: dict) -> list[Edge]:
     return [Edge(e["from"], e["to"], "declared", e.get("label", ""), e.get("url", "")) for e in config.get("edge", [])]
 
 
+def deploys(config: dict, repos_read: dict[str, dict]) -> list[Deploy]:
+    """The declared deploy targets, each checked against the workflows last read from its repository."""
+    result = []
+    for d in config.get("deploy", []):
+        read = repos_read.get(d["repo"], {})
+        found = d["workflow"] in read["workflows"] if "workflows" in read else None
+        url = f"https://github.com/{d['repo']}/blob/HEAD/{urllib.parse.quote(d['workflow'])}"
+        result.append(Deploy(d["repo"], d["target"], d.get("what", ""), d["workflow"], url, found))
+    return sorted(result, key=lambda d: (d.repo.lower(), d.target.lower(), d.detail))
+
+
 def redundant(declared: list[Edge], found: list[Edge]) -> list[Edge]:
     """Declared edges that a file or the collector now states, which dependencies.toml can drop."""
     pairs = {(e.source.lower(), e.target.lower()) for e in found}
@@ -197,10 +227,13 @@ def scan(repos: list[str], api: Callable[..., bytes], previous: dict, now: datet
         except Exception as error:  # one unreadable repository must not hold back the others
             old = previous.get(repo, {})
             result[repo] = {"checked_at": old.get("checked_at"), "edges": old.get("edges", []), "error": str(error)}
+            if "workflows" in old:
+                result[repo]["workflows"] = old["workflows"]
             continue
         url = f"https://github.com/{repo}/blob/{urllib.parse.quote(branch, safe='')}"
         result[repo] = {"checked_at": f"{now:%Y-%m-%dT%H:%M:%SZ}",
-                        "edges": [asdict(e) for e in found_edges(repo, files, known, owners, url)]}
+                        "edges": [asdict(e) for e in found_edges(repo, files, known, owners, url)],
+                        "workflows": sorted(p for p in files if is_workflow(p))}
     return result
 
 
@@ -220,6 +253,7 @@ def build(sources: list[str], config: dict, history: Path, api: Callable[..., by
         "collected": [asdict(e) for e in collected],
         "declared": [asdict(e) for e in declared],
         "redundant": [asdict(e) for e in redundant(declared, found + collected)],
+        "deploys": [asdict(d) for d in deploys(config, repos_read)],
     }
 
 
@@ -232,7 +266,8 @@ def main() -> int:
     (history / OUTPUT).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     failed = {r: v["error"] for r, v in data["repos"].items() if "error" in v}
     edges = sum(len(v["edges"]) for v in data["repos"].values())
-    print(f"Wrote {history / OUTPUT}: {edges} found, {len(data['collected'])} collected, {len(data['declared'])} declared")
+    print(f"Wrote {history / OUTPUT}: {edges} found, {len(data['collected'])} collected, {len(data['declared'])} declared, "
+          f"{len(data['deploys'])} deploys")
     for repo, error in failed.items():
         print(f"{repo}: not read, kept the edges of {data['repos'][repo]['checked_at'] or 'no earlier run'}: {error}",
               file=sys.stderr)

@@ -59,7 +59,7 @@ code = ["scripts/components.py", "scripts/test_components.py", "scripts/third_pa
 id = "dependency-graph"
 name = "How the repositories depend on each other"
 spec = "docs/specs/dependency-graph.md"
-adrs = ["docs/adr/0015-dependency-graph.md"]
+adrs = ["docs/adr/0015-dependency-graph.md", "docs/adr/0039-deploy-targets.md"]
 code = ["scripts/dependencies.py", "scripts/test_dependencies.py", "dependencies.toml", "scripts/report.py"]
 
 [[feature]]

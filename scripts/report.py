@@ -38,8 +38,10 @@ to its Lighthouse score. Nothing there is flagged.
 
 "Dependencies" draws how the repositories depend on each other, from the dependencies.json that
 scripts/dependencies.py stored (docs/adr/0015-dependency-graph.md): edges stated in files and read by the collector as
-solid arrows, edges declared in dependencies.toml as dashed ones, each listed with where it is stated. It notes a
-repository that could not be read and a declared edge that a file now states. Nothing there is flagged.
+solid arrows, edges declared in dependencies.toml as dashed ones, each listed with where it is stated, and where each
+repository deploys (dependencies.toml `[[deploy]]`, docs/adr/0039-deploy-targets.md) as thick arrows into a "Deploy
+targets" box, listed with the workflow that deploys. It notes a repository that could not be read, a declared edge that
+a file now states and a deploy whose workflow is gone. Nothing there is flagged.
 
 "Releases" shows the status the collector stored in <owner>/<name>/releases.json, which it reads and does not refresh.
 
@@ -771,14 +773,17 @@ def mermaid_text(text: str) -> str:
 
 
 def dependencies_section(history: Path) -> list[str]:
-    """The graph of how the repositories depend on each other, from dependencies.json (docs/adr/0015-dependency-graph.md)."""
+    """The graph of how the repositories depend on each other and where they deploy, from dependencies.json
+    (docs/adr/0015-dependency-graph.md, docs/adr/0039-deploy-targets.md)."""
     path = history / "dependencies.json"
     if not path.exists():
         return []
     data = json.loads(path.read_text(encoding="utf-8"))
     found = [e for r in data["repos"].values() for e in r["edges"]]
     edges = found + data["collected"] + data["declared"]
-    names = sorted({*data["repos"], *(e["source"] for e in edges), *(e["target"] for e in edges)}, key=str.lower)
+    deploys = data.get("deploys", [])
+    names = sorted({*data["repos"], *(e["source"] for e in edges), *(e["target"] for e in edges),
+                    *(d["repo"] for d in deploys)}, key=str.lower)
     one_owner = len({n.split("/")[0] for n in names}) == 1
     node = {n: f"n{i}" for i, n in enumerate(names)}
 
@@ -796,15 +801,20 @@ def dependencies_section(history: Path) -> list[str]:
             out.append(f'    {node[source]} -. "{text}" .-> {node[target]}')
         else:
             out.append(f'    {node[source]} -- "{text}" --> {node[target]}')
+    out += deploy_graph(deploys, node)
     out += ["```", "",
             "<sub>An arrow points from a repository to what it depends on. Solid: stated in its files or read by the "
-            "collector; dashed: declared in `dependencies.toml`, which no file states.</sub>", ""]
+            "collector; dashed: declared in `dependencies.toml`, which no file states"
+            + ("; thick: where a repository deploys, declared in `dependencies.toml` with the workflow that does it"
+               if deploys else "") + ".</sub>", ""]
 
     notes = [f"- **{r}** could not be read; its edges are from "
              f"{v['checked_at'][:10] if v.get('checked_at') else 'no earlier run (none shown)'}: {cell(v['error'])}"
              for r, v in sorted(data["repos"].items()) if "error" in v]
     notes += [f"- {e['source']} → {e['target']} is declared in `dependencies.toml` and now stated by a file or the "
               "collector: drop it there." for e in data.get("redundant", [])]
+    notes += [f"- {d['repo']} deploys to {d['target']} through `{d['workflow']}`, which it no longer has: fix or drop "
+              "the deploy in `dependencies.toml`." for d in deploys if d.get("found") is False]
     out += [*notes, *([""] if notes else [])]
 
     out += ["| From | To | How | Where |", "|---|---|---|---|"]
@@ -817,7 +827,29 @@ def dependencies_section(history: Path) -> list[str]:
         kind = "declared" if e["kind"] == "declared" else "collected" if e["kind"] == "collects" else DEPENDENCY_KINDS.get(e["kind"], e["kind"])
         what = f"{kind}: {e['detail']}" if e["kind"] in ("declared", "collects") else kind
         out.append(f"| {e['source']} | {e['target']} | {cell(what)} | {where} |")
-    return [*out, ""]
+    out.append("")
+    if deploys:
+        out += ["| Repository | Deploys to | What | Workflow |", "|---|---|---|---|"]
+        out += [f"| {d['repo']} | {cell(d['target'])} | {cell(d['detail'])} | [`{cell(d['workflow'])}`]({d['url']})"
+                f"{' (missing)' if d.get('found') is False else ''} |" for d in deploys]
+        out.append("")
+    return out
+
+
+def deploy_graph(deploys: list[dict], node: dict[str, str]) -> list[str]:
+    """The deploy targets as one subgraph of rounded nodes, and a thick arrow per repository and target."""
+    if not deploys:
+        return []
+    targets = {t: f"t{i}" for i, t in enumerate(sorted({d["target"] for d in deploys}, key=str.lower))}
+    out = ['    subgraph deploy_targets["Deploy targets"]']
+    out += [f'        {tid}(["{mermaid_text(t)}"])' for t, tid in targets.items()]
+    out.append("    end")
+    pairs: dict[tuple[str, str], list[str]] = {}
+    for d in deploys:
+        pairs.setdefault((d["repo"], d["target"]), []).append(d["detail"])
+    for (repo, target), what in sorted(pairs.items(), key=lambda p: (p[0][0].lower(), p[0][1].lower())):
+        out.append(f'    {node[repo]} == "{mermaid_text(", ".join(dict.fromkeys(what)))}" ==> {targets[target]}')
+    return out
 
 
 def third_party_line(history: Path) -> list[str]:
