@@ -118,3 +118,11 @@ spec = "docs/specs/browser.md"
 adrs = ["docs/adr/0021-static-browser.md", "docs/adr/0022-decisions-in-the-index.md",
         "docs/adr/0024-first-cut-features.md"]
 code = ["browser/**", "scripts/test_browser.py", "scripts/ct.py"]
+
+[[feature]]
+id = "release-overview"
+name = "The overview PDF every repository's release carries, per audience"
+spec = "docs/specs/release-overview.md"
+adrs = ["docs/adr/0040-one-release-overview.md", "docs/adr/0022-decisions-in-the-index.md",
+        "docs/adr/0015-dependency-graph.md", "docs/adr/0039-deploy-targets.md"]
+code = ["overview/action.yml", "scripts/overview.py", "scripts/test_overview.py", ".github/workflows/validate.yml"]
