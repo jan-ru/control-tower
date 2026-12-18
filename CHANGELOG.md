@@ -11,6 +11,13 @@ format. A release renames that heading to the tag; how is in the README's [Relea
   report, with its schedule, its latest full update run and success, and its state, so a Dependabot entry that stops
   running or keeps failing is flagged under Needs attention and in what got worse.
 
+### Fixed
+
+- **A release overview's theme names the record it means.** A theme listed a record by number, and where two
+  series share a number (finance-tools' ADR-009 and a-bos's ADR-0009) it showed the first found, or nothing, without
+  a word. A theme may now name a record by its path, and a shared number or a path that is no record fails the build
+  with the records named.
+
 ## [2026.12.18] — 2026-12-18
 
 The first release, a month after the repository began (as `jan-ru/system-health`, 2026-11-19): 41 decision records and
