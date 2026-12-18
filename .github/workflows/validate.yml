@@ -1,8 +1,9 @@
 name: Validate the metrics schema
 
 # Runs scripts/validate.sh: the schema is a valid JSON Schema, examples/valid/ validates and every file in
-# examples/invalid/ is rejected (docs/adr/0003-metrics-format-v1.md). The job name `validate` is what a ruleset on
-# main would require.
+# examples/invalid/ is rejected (docs/adr/0003-metrics-format-v1.md), and on a pull request that its commits hold no
+# secrets (docs/adr/0011-secret-scanning.md). `validate` and `Secrets (gitleaks)` are what the ruleset on main requires
+# (github-config/src/Repos.ts).
 on:
   pull_request:
   push:
@@ -33,6 +34,26 @@ jobs:
         env:
           CHECK: pipx run check-jsonschema==0.40.0
           CHECK_REAL: "1"
+
+  # No secrets in a pull request's own commits (docs/adr/0011-secret-scanning.md, step 2), with jan-ru/.github's shared
+  # gitleaks action, as in every other repository. Any finding fails it. Only on a pull request: a push to main carries
+  # the commits its pull request was already checked on.
+  secrets:
+    name: Secrets (gitleaks)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the pull request's base and head commits
+          persist-credentials: false
+      - name: No secrets in this pull request's commits
+        uses: jan-ru/.github/actions/gitleaks@41584c334569a7e2c48df83759dee2fa9ae60a12 # 2026.12.08
+        with:
+          scan: commits
+          base: ${{ github.event.pull_request.base.sha }}
+          head: ${{ github.event.pull_request.head.sha }}
 
   # The same scripts on Python 3.15, ahead of moving the floor from 3.14. Not a required check: the floor stays 3.14
   # until every Python repository can move (finance-tools and syncdb wait on connectorx and nautilus-trader).

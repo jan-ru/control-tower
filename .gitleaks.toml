@@ -1,0 +1,7 @@
+# gitleaks configuration (docs/adr/0011-secret-scanning.md). Both scans read it: the count over the tree in
+# .github/workflows/metrics.yml and the pull request check in .github/workflows/validate.yml, through jan-ru/.github's
+# shared gitleaks action. The default rules, and no allowlist: the tree and the history had no findings on 2026-12-18
+# (gitleaks 8.30.1). Every allowlist added here says why its matches are not secrets; a change here is a change to a
+# gate and goes through review like one.
+[extend]
+useDefault = true

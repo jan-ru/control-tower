@@ -95,25 +95,51 @@ class Compose(unittest.TestCase):
             with self.subTest(bad), self.assertRaises(Exception):
                 self_metrics.gate(bad)
 
+    def test_the_secrets_found_are_the_repositorys_and_none_is_not_measured(self):
+        doc = self_metrics.compose(ALL, [], ENV, NOW, secrets_found=0)
+        self.assertEqual(doc["security"]["secrets_found"], 0)  # 0 is a measurement, and is written
+        self.assertEqual(doc["security"]["vulnerabilities"]["scanner"], "pnpm-audit")
+        self.assertNotIn("secrets_found", doc["packages"][1]["security"])  # never a package's (ADR-0005)
+        self.assertEqual(self_metrics.compose({}, [], ENV, NOW, secrets_found=3)["security"], {"secrets_found": 3})
+        self.assertNotIn("secrets_found", self_metrics.compose(ALL, [], ENV, NOW)["security"])
+        self.assertNotIn("security", self_metrics.compose({}, [], ENV, NOW, secrets_found=None))
+
+    def test_a_secrets_found_argument_is_a_count_and_empty_is_not_measured(self):
+        self.assertEqual(self_metrics.secrets_count("0"), 0)
+        self.assertEqual(self_metrics.secrets_count("12"), 12)
+        self.assertIsNone(self_metrics.secrets_count(""))
+        for bad in ("-1", "two", "1.5", " 3"):
+            with self.subTest(bad), self.assertRaises(Exception):
+                self_metrics.secrets_count(bad)
+
 
 class Main(unittest.TestCase):
+    def run_script(self, reports: Path, *args: str) -> dict:
+        out = subprocess.run([sys.executable, str(Path(__file__).with_name("self_metrics.py")), str(reports), *args],
+                             capture_output=True, text=True, env={**os.environ, **ENV}, check=True)
+        return json.loads(out.stdout)
+
     def test_reads_the_reports_directory_and_validates_against_the_schema(self):
         with tempfile.TemporaryDirectory() as tmp:
             reports = Path(tmp)
             for name, content in ALL.items():
                 (reports / name).parent.mkdir(exist_ok=True)
                 (reports / name).write_text(json.dumps(content), encoding="utf-8")
-            out = subprocess.run([sys.executable, str(Path(__file__).with_name("self_metrics.py")), str(reports), "--gate", "tests=success"],
-                                 capture_output=True, text=True, env={**os.environ, **ENV}, check=True)
-            doc = json.loads(out.stdout)
+            doc = self.run_script(reports, "--gate", "tests=success", "--secrets-found", "0")
             self.assertEqual(doc["packages"][0]["quality"]["coverage_pct"], 90.9)
             self.assertEqual(doc["quality"]["coverage_pct"], 89.7)
+            self.assertEqual(doc["security"]["secrets_found"], 0)
             check = os.environ.get("CHECK")
             if os.environ.get("CHECK_REAL") and check:
                 path = reports / "metrics.json"
-                path.write_text(out.stdout, encoding="utf-8")
+                path.write_text(json.dumps(doc), encoding="utf-8")
                 schema = Path(__file__).resolve().parent.parent / "schema" / "metrics.v1.schema.json"
                 subprocess.run([*check.split(), "--schemafile", str(schema), str(path)], check=True, capture_output=True)
+
+    def test_an_empty_secrets_found_from_a_failed_scan_leaves_the_field_out(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            doc = self.run_script(Path(tmp), "--secrets-found", "")
+            self.assertNotIn("security", doc)
 
 
 class UnittestJson(unittest.TestCase):
@@ -178,6 +204,33 @@ class Workflow(unittest.TestCase):
         self.assertIn("path: metrics.json", upload)
         later = list(steps)[list(steps).index("metrics.json"):]
         self.assertFalse(any("continue-on-error" in steps[k] for k in later))  # the check's failure fails the job
+
+    def test_metrics_yml_counts_the_secrets_in_the_tree_right_after_the_checkout_and_passes_the_count_on(self):
+        steps = self.steps()
+        names = list(steps)
+        self.assertIn("actions/checkout@", names[0])
+        self.assertEqual(names[1], "secrets")  # before any step writes into the tree (ADR-0011, step 3)
+        scan = steps["secrets"]
+        self.assertIn("continue-on-error: true", scan)  # a failed scan never stops the file
+        self.assertIn("uses: jan-ru/.github/actions/gitleaks@", scan)
+        self.assertIn("scan: tree", scan)
+        write = steps["metrics.json"]
+        self.assertIn("SECRETS_FOUND: ${{ steps.secrets.outputs.count }}", write)
+        self.assertIn('--secrets-found "$SECRETS_FOUND"', write)
+
+    def test_validate_yml_checks_a_pull_requests_commits_for_secrets_under_the_required_name(self):
+        text = (ROOT / ".github" / "workflows" / "validate.yml").read_text(encoding="utf-8")
+        job = text.split("\n  secrets:\n", 1)[1].split("\n\n  #", 1)[0]
+        self.assertIn("name: Secrets (gitleaks)", job)
+        self.assertIn("if: github.event_name == 'pull_request'", job)
+        self.assertIn("fetch-depth: 0", job)
+        self.assertIn("uses: jan-ru/.github/actions/gitleaks@", job)
+        self.assertIn("scan: commits", job)
+        self.assertIn("base: ${{ github.event.pull_request.base.sha }}", job)
+        self.assertIn("head: ${{ github.event.pull_request.head.sha }}", job)
+        repos = (ROOT / "github-config" / "src" / "Repos.ts").read_text(encoding="utf-8")
+        entry = repos.split('name: "control-tower"', 1)[1].split("}", 1)[0]
+        self.assertIn('requiredChecks: ["validate", "Secrets (gitleaks)"]', entry)
 
 
 if __name__ == "__main__":

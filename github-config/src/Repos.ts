@@ -121,7 +121,7 @@ export const managed: ReadonlyArray<Settings> = [
       "Cross-repo quality, security and performance indicators: one metrics format, collected centrally; gates stay in each repo",
     defaultBranch: "main",
     deleteBranchOnMerge: true,
-    requiredChecks: ["validate"]
+    requiredChecks: ["validate", "Secrets (gitleaks)"]
   },
   {
     name: "syncdb",
