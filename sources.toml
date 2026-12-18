@@ -6,6 +6,11 @@
 #
 # A source that has published nothing yet is reported as such and is not an error.
 #
+# watch (optional): workflow files of the source, without a schedule, that run again and again on an event (a pull
+# request, a push) and should be noticed when they fail (#176). Each is a row under Scheduled jobs with its latest run
+# that failed, timed out or succeeded; one that is not there is flagged as missing. A file name, or its path under
+# .github/workflows/.
+#
 # release_overdue_days: the report flags a repository, or one of its artifacts, whose latest release is more than
 # this many whole days old (docs/adr/0007-release-status.md). A repository that has never released is shown as "no release" and
 # is not flagged. Left out, it is 28.
@@ -28,6 +33,8 @@ fix_release_days = 2
 repo = "jan-ru/cap-tools"
 kind = "release"
 releases = 10
+# Writes the docs on each Dependabot pull request; it failed on every one from 2026-12-07 to 2026-12-15 unnoticed (#157).
+watch = ["dependabot-quality-docs.yml"]
 
 [[source]]
 repo = "jan-ru/finance-tools"

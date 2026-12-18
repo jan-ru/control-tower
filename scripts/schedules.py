@@ -17,9 +17,13 @@ Each entry of the repository's `.github/dependabot.yml` is a job too (#163): its
 are Dependabot's full update runs for that ecosystem and those directories, not the targeted ones that rebase or
 recreate one pull request or open a security update.
 
-What each repository declares is read, not a list kept here (ADR-0001). Jobs outside GitHub Actions are not covered. A
-repository that cannot be read keeps its jobs from the run before, with the error, and the script exits 1 after
-writing; 0 otherwise. Reads with the collector's token (Actions: read, Contents: read). Standard library only.
+A workflow without a schedule is a job only when its source in sources.toml lists it under `watch` (#176): a list kept
+here, as such a workflow declares no cadence; its latest run that failed, timed out or succeeded counts (skipped and
+cancelled ones do not), on any branch, and it is never late. One that is not there is `missing`.
+
+Otherwise what each repository declares is read, not a list kept here (ADR-0001). Jobs outside GitHub Actions are not
+covered. A repository that cannot be read keeps its jobs from the run before, with the error, and the script exits 1
+after writing; 0 otherwise. Reads with the collector's token (Actions: read, Contents: read). Standard library only.
 """
 
 from __future__ import annotations
@@ -344,6 +348,66 @@ def dependabot_jobs(api: Callable[..., bytes], repo: str, workflows: Sequence[di
     return jobs
 
 
+# --- watched workflows -----------------------------------------------------------------------------------------------
+
+WATCHED_CONCLUSIONS = ("failure", "timed_out", "success")  # a skipped or cancelled run says nothing about the workflow
+ON_KEY = re.compile(r"""^(?:on|"on"|'on'|true):(.*)$""")  # top-level only; YAML 1.1 reads a bare `on` as true
+
+
+def triggers(text: str) -> list[str]:
+    """The events under a workflow's `on:`, in any of its three forms (a name, a list, a mapping); none without one."""
+    lines = [_strip_comment(line) for line in text.splitlines()]
+    for i, line in enumerate(lines):
+        match = ON_KEY.match(line)
+        if not match:
+            continue
+        if match[1].strip():
+            return [_scalar(e) for e in match[1].strip().strip("[]").split(",") if e.strip()]
+        events, indent = [], None
+        for child in lines[i + 1:]:
+            if not child.strip():
+                continue
+            depth = len(child) - len(child.lstrip())
+            if depth == 0:
+                break
+            indent = depth if indent is None else indent
+            if depth == indent:
+                body = child.strip()
+                events.append(_scalar(body[2:]) if body.startswith("- ") else body.split(":")[0].strip())
+        return events
+    return []
+
+
+def watched_path(name: str) -> str:
+    return name if name.startswith(WORKFLOWS) else WORKFLOWS + name
+
+
+def watched_job(api: Callable[..., bytes], repo: str, path: str, workflow: dict | None, now: datetime) -> dict:
+    """A declared workflow (#176) as a job: its latest run that failed, timed out or succeeded, on any branch and for
+    any event; never late, as it has no interval. `missing` when GitHub does not list it or its file is gone."""
+    job = {"workflow": Path(path).stem, "path": path, "schedule": [], "cadence": None, "interval_hours": None,
+           "last_run": None, "last_success": None, "state": "missing", "watched": True}
+    if workflow is None:
+        return job
+    try:
+        text = api("-H", "Accept: application/vnd.github.raw+json", f"repos/{repo}/contents/{urllib.parse.quote(path)}")
+    except subprocess.CalledProcessError as error:
+        if is_not_found(error):
+            return job
+        raise
+    latest = {}
+    for conclusion in WATCHED_CONCLUSIONS:
+        runs = json.loads(api(f"repos/{repo}/actions/workflows/{workflow['id']}/runs?status={conclusion}&per_page=1"))
+        found = runs.get("workflow_runs") or []
+        if found:
+            latest[conclusion] = found[0]
+    newest = max(latest.values(), key=lambda r: instant(r["created_at"]), default=None)
+    last_run = _run(newest)
+    return {**job, "schedule": triggers(text.decode("utf-8", errors="replace")), "last_run": last_run,
+            "last_success": _run(latest.get("success"), conclusion=False),
+            "state": state(workflow["state"], last_run, workflow["created_at"], None, now)}
+
+
 # --- GitHub ----------------------------------------------------------------------------------------------------------
 
 
@@ -353,9 +417,9 @@ def _latest(api: Callable[..., bytes], repo: str, workflow_id: int, status: str)
     return found[0] if found else None
 
 
-def repo_jobs(api: Callable[..., bytes], repo: str, now: datetime) -> list[dict]:
-    """The scheduled workflows of one repository, by path, then its Dependabot entries. Raises what the API raises,
-    except a file that is gone."""
+def repo_jobs(api: Callable[..., bytes], repo: str, now: datetime, watch: Sequence[str] = ()) -> list[dict]:
+    """The scheduled workflows of one repository, by path, then the workflows its source watches (those without a
+    schedule), then its Dependabot entries. Raises what the API raises, except a file that is gone."""
     listing = json.loads(api(f"repos/{repo}/actions/workflows?per_page=100"))
     jobs = []
     for workflow in sorted(listing.get("workflows", []), key=lambda w: w["path"]):
@@ -386,6 +450,11 @@ def repo_jobs(api: Callable[..., bytes], repo: str, now: datetime) -> list[dict]
             "last_success": success and {"at": success["created_at"], "url": success["html_url"]},
             "state": state(workflow["state"], last_run, workflow["created_at"], gap, now),
         })
+    by_path = {w["path"]: w for w in listing.get("workflows", [])}
+    scheduled = {j["path"] for j in jobs}
+    for path in dict.fromkeys(watched_path(name) for name in watch):
+        if path not in scheduled:
+            jobs.append(watched_job(api, repo, path, by_path.get(path), now))
     return jobs + dependabot_jobs(api, repo, listing.get("workflows", []), now)
 
 
@@ -393,7 +462,8 @@ def stamp(moment: datetime) -> str:
     return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def collect(repos: Sequence[str], history: Path, api: Callable[..., bytes], now: datetime) -> tuple[dict, list[str]]:
+def collect(repos: Sequence[str], history: Path, api: Callable[..., bytes], now: datetime,
+            watch: dict[str, Sequence[str]] | None = None) -> tuple[dict, list[str]]:
     """schedules.json's content, and an error per repository that could not be read (its jobs kept from before)."""
     path = history / OUTPUT
     try:
@@ -404,7 +474,7 @@ def collect(repos: Sequence[str], history: Path, api: Callable[..., bytes], now:
     errors = []
     for repo in dict.fromkeys(repos):
         try:
-            doc["repos"][repo] = {"checked_at": stamp(now), "jobs": repo_jobs(api, repo, now)}
+            doc["repos"][repo] = {"checked_at": stamp(now), "jobs": repo_jobs(api, repo, now, (watch or {}).get(repo, ()))}
         except Exception as error:  # noqa: BLE001 (one unreadable repository must not lose the others)
             old = before.get(repo) or {}
             doc["repos"][repo] = {"checked_at": old.get("checked_at"), "jobs": old.get("jobs", []), "error": str(error)}
@@ -415,12 +485,15 @@ def collect(repos: Sequence[str], history: Path, api: Callable[..., bytes], now:
 def main(argv: Sequence[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else list(argv)
     history = Path(args[0]).resolve() if args else ROOT / "history"
-    repos = [s["repo"] for s in tomllib.loads((ROOT / "sources.toml").read_text(encoding="utf-8"))["source"]]
-    doc, errors = collect(repos, history, GitHub(), datetime.now(timezone.utc))
+    sources = tomllib.loads((ROOT / "sources.toml").read_text(encoding="utf-8"))["source"]
+    watch: dict[str, list[str]] = {}
+    for source in sources:
+        watch.setdefault(source["repo"], []).extend(source.get("watch", []))
+    doc, errors = collect([s["repo"] for s in sources], history, GitHub(), datetime.now(timezone.utc), watch)
     history.mkdir(parents=True, exist_ok=True)
     (history / OUTPUT).write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
     jobs = [j for r in doc["repos"].values() for j in r["jobs"]]
-    states = ", ".join(f"{sum(j['state'] == s for j in jobs)} {s}" for s in ("ok", "late", "failing", "disabled"))
+    states = ", ".join(f"{sum(j['state'] == s for j in jobs)} {s}" for s in ("ok", "late", "failing", "disabled", "missing"))
     print(f"Wrote {history / OUTPUT}: {len(jobs)} scheduled jobs ({states})")
     for error in errors:
         print(error, file=sys.stderr)

@@ -600,7 +600,7 @@ def _run_link(run: dict | None) -> str:
     return f"[{instant(run['at']):%Y-%m-%d %H:%M}]({run['url']})" if run else "never"
 
 
-STATE_TEXT = {"ok": "ok", "late": "⏰ late", "failing": "❌ failing", "disabled": "⚪ disabled"}
+STATE_TEXT = {"ok": "ok", "late": "⏰ late", "failing": "❌ failing", "disabled": "⚪ disabled", "missing": "❓ missing"}
 
 
 def schedules_section(schedules: dict | None, now: datetime) -> list[str]:
@@ -624,28 +624,32 @@ def schedules_section(schedules: dict | None, now: datetime) -> list[str]:
             notes.append(f"{name}: not read in the last run, its jobs are from {kept}: {cell(entry['error'])}")
     checked = instant(schedules["checked_at"])
     age = f", {days_text((now - checked).days)} ago" if now - checked > timedelta(days=1) else ""
-    notes.append(f"Checked {checked:%Y-%m-%d %H:%M} UTC{age}. Scheduled GitHub Actions workflows and Dependabot entries "
+    notes.append(f"Checked {checked:%Y-%m-%d %H:%M} UTC{age}. Scheduled GitHub Actions workflows, the workflows watched "
+                 "in sources.toml (latest run that failed, timed out or succeeded; never late) and Dependabot entries "
                  "(their full update runs) of each repository in sources.toml; late is no scheduled run for twice the "
                  "longest gap its schedule allows.")
     return [*out, "", *[f"<sub>{n}</sub>" for n in notes], ""]
 
 
 def schedule_flags(schedules: dict | None) -> list[str]:
-    """A line under Needs attention for each scheduled job that is failing, late or disabled."""
+    """A line under Needs attention for each job that is failing, late, disabled or missing."""
     flags = []
     for repo, entry in (schedules or {"repos": {}})["repos"].items():
         name = repo.split("/")[1]
         for j in entry["jobs"]:
             job, run, every = cell(j["workflow"]), j["last_run"], cell(j.get("cadence") or ", ".join(j["schedule"]))
+            kind = "watched workflow" if j.get("watched") else "scheduled job"
             if j["state"] == "failing":
                 success = j["last_success"]
                 since = f"last succeeded {instant(success['at']):%Y-%m-%d}" if success else "never succeeded"
-                flags.append(f"❌ **{name}**: scheduled job {job} failed on {instant(run['at']):%Y-%m-%d} ([run]({run['url']})), {since}")
+                flags.append(f"❌ **{name}**: {kind} {job} failed on {instant(run['at']):%Y-%m-%d} ([run]({run['url']})), {since}")
             elif j["state"] == "late":
                 ran = f"has not run since {instant(run['at']):%Y-%m-%d}" if run else "has never run"
-                flags.append(f"⏰ **{name}**: scheduled job {job} {ran} ({every})")
+                flags.append(f"⏰ **{name}**: {kind} {job} {ran} ({every})")
             elif j["state"] == "disabled":
-                flags.append(f"⚪ **{name}**: scheduled job {job} is disabled in GitHub Actions")
+                flags.append(f"⚪ **{name}**: {kind} {job} is disabled in GitHub Actions")
+            elif j["state"] == "missing":
+                flags.append(f"❓ **{name}**: {kind} {job} is not in GitHub Actions (`watch` in sources.toml)")
     return flags
 
 

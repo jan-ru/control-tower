@@ -145,6 +145,12 @@ class FakeActions:
             if name not in found["files"]:
                 raise not_found(endpoint)
             return found["files"][name].encode()
+        if rest.startswith("actions/workflows/") and rest.endswith("/runs") and "event" not in params \
+                and params["status"] != ["completed"]:
+            # a watched workflow's runs: its latest of one conclusion, whatever the event
+            assert params["per_page"] == ["1"], params
+            runs = [r for r in found["runs"].get(int(parts[5]), []) if r.get("conclusion") == params["status"][0]]
+            return json.dumps({"workflow_runs": runs[:1]}).encode()
         if rest.startswith("actions/workflows/") and rest.endswith("/runs") and "event" not in params:
             # Dependabot's runs: event `dynamic`, listed newest first a page at a time and matched by their title
             assert params["status"] == ["completed"] and params["per_page"] == ["100"], params
@@ -402,6 +408,73 @@ class Dependabot(unittest.TestCase):
         self.assertEqual((job["path"], job["state"]), (".github/dependabot.yaml", "ok"))
 
 
+DOCS = """\
+name: Dependabot quality docs
+"on":
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  docs:
+    if: github.actor == 'dependabot[bot]'
+"""
+
+
+class Watch(unittest.TestCase):
+    def test_triggers_are_read_from_the_on_key_in_each_form(self):
+        for text, expected in [
+            (DOCS, ["pull_request", "workflow_dispatch"]),
+            ("on: push\njobs:\n", ["push"]),
+            ("on: [push, 'pull_request']  # both\njobs:\n", ["push", "pull_request"]),
+            ("true:\n  - push\n  - release\njobs:\n", ["push", "release"]),
+            ("on:\n  schedule:\n    - cron: '0 5 * * *'\n  push:\n", ["schedule", "push"]),
+            ("jobs:\n  a:\n    on: not this\n", []),
+        ]:
+            with self.subTest(text=text):
+                self.assertEqual(schedules.triggers(text), expected)
+
+    def test_a_watched_workflow_is_a_job_with_its_triggers_and_its_latest_run_skipped_ones_left_out(self):
+        # cap-tools, 2026-12-18: skipped on every pull request since its last failures on Dependabot's of 12-15
+        runs = [api_run(f"2026-12-18T{h:02d}:00:00Z", "skipped", number=100 + h) for h in range(10, 20)]
+        runs += [api_run("2026-12-15T05:17:37Z", "failure", number=3), api_run("2026-12-15T05:13:43Z", "failure", number=2),
+                 api_run("2026-12-01T05:10:00Z", number=1)]
+        api = FakeActions({"jan-ru/a": {"workflows": [workflow(5, ".github/workflows/dependabot-quality-docs.yml")],
+                                        "files": {".github/workflows/dependabot-quality-docs.yml": DOCS}, "runs": {5: runs}}})
+        [job] = schedules.repo_jobs(api, "jan-ru/a", NOW, watch=["dependabot-quality-docs.yml"])
+        self.assertEqual(job, {
+            "workflow": "dependabot-quality-docs", "path": ".github/workflows/dependabot-quality-docs.yml",
+            "schedule": ["pull_request", "workflow_dispatch"], "cadence": None, "interval_hours": None,
+            "last_run": {"at": "2026-12-15T05:17:37Z", "conclusion": "failure", "url": "https://github.com/jan-ru/a/actions/runs/3"},
+            "last_success": {"at": "2026-12-01T05:10:00Z", "url": "https://github.com/jan-ru/a/actions/runs/1"},
+            "state": "failing", "watched": True,
+        })
+
+    def test_a_watched_workflow_is_never_late_and_one_that_only_skipped_is_ok_without_a_run(self):
+        for runs, last in [([api_run("2025-01-01T00:00:00Z")], "2025-01-01T00:00:00Z"),
+                           ([api_run("2026-12-17T00:00:00Z", "skipped"), api_run("2026-12-16T00:00:00Z", "cancelled")], None)]:
+            with self.subTest(last=last):
+                api = FakeActions({"jan-ru/a": {"workflows": [workflow(5, ".github/workflows/docs.yml")],
+                                                "files": {".github/workflows/docs.yml": DOCS}, "runs": {5: runs}}})
+                [job] = schedules.repo_jobs(api, "jan-ru/a", NOW, watch=[".github/workflows/docs.yml"])
+                self.assertEqual(((job["last_run"] or {}).get("at"), job["state"]), (last, "ok"))
+
+    def test_a_watched_workflow_that_is_not_there_is_missing(self):
+        gone = {"workflows": [workflow(5, ".github/workflows/docs.yml")], "files": {}, "runs": {}}  # GitHub still lists it
+        never = {"workflows": [], "files": {}, "runs": {}}
+        for repo in (gone, never):
+            with self.subTest(listed=bool(repo["workflows"])):
+                [job] = schedules.repo_jobs(FakeActions({"jan-ru/a": repo}), "jan-ru/a", NOW, watch=["docs.yml"])
+                self.assertEqual(job, {"workflow": "docs", "path": ".github/workflows/docs.yml", "schedule": [], "cadence": None,
+                                       "interval_hours": None, "last_run": None, "last_success": None, "state": "missing",
+                                       "watched": True})
+
+    def test_a_watched_workflow_that_has_a_schedule_is_listed_once_as_scheduled(self):
+        api = FakeActions({"jan-ru/a": {"workflows": [workflow(1, ".github/workflows/w.yml")],
+                                        "files": {".github/workflows/w.yml": WEEKLY}, "runs": {1: [api_run("2026-12-12T09:04:02Z")]}}})
+        jobs = schedules.repo_jobs(api, "jan-ru/a", NOW, watch=["w.yml"])
+        self.assertEqual([(j["workflow"], "watched" in j) for j in jobs], [("w", False)])
+
+
 class Collect(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -439,6 +512,20 @@ class Collect(unittest.TestCase):
         self.assertEqual(doc["repos"]["jan-ru/a"]["jobs"], [])
         self.assertIsNone(doc["repos"]["jan-ru/a"]["checked_at"])
         self.assertEqual(len(errors), 1)
+
+    def test_the_watched_workflows_of_each_source_come_from_sources_toml(self):
+        sources = ("[[source]]\nrepo = 'jan-ru/a'\nkind = 'release'\nwatch = ['docs.yml']\n"
+                   "[[source]]\nrepo = 'jan-ru/b'\nkind = 'release'\n")
+        root = self.history / "root"
+        root.mkdir()
+        (root / "sources.toml").write_text(sources, encoding="utf-8")
+        repos = {"jan-ru/a": {"workflows": [], "files": {}, "runs": {}}, "jan-ru/b": {"workflows": [], "files": {}, "runs": {}}}
+        with mock.patch.object(schedules, "ROOT", root), mock.patch.object(schedules, "GitHub", lambda: FakeActions(repos)), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(schedules.main([str(self.history / "h")]), 0)
+        written = json.loads((self.history / "h" / "schedules.json").read_text(encoding="utf-8"))
+        self.assertEqual([j["state"] for j in written["repos"]["jan-ru/a"]["jobs"]], ["missing"])
+        self.assertEqual(written["repos"]["jan-ru/b"]["jobs"], [])
 
     def test_main_writes_schedules_json_and_fails_when_a_repository_could_not_be_read(self):
         sources = "[[source]]\nrepo = 'jan-ru/a'\nkind = 'release'\n[[source]]\nrepo = 'jan-ru/b'\nkind = 'release'\n"

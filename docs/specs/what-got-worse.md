@@ -48,14 +48,16 @@ scripts/worse_issue.sh OLD_INDEX NEW_INDEX DATE [OLD_SCHEDULES NEW_SCHEDULES]   
   then what got better; when nothing got worse there is no body, even if something got better.
   `scripts/test_worse.py::Body::test_the_body_lists_each_worse_number_with_its_old_and_new_value_and_where_to_look_then_what_got_better`
   `scripts/test_worse.py::Body::test_nothing_worse_is_no_body_even_when_something_got_better`
-- A scheduled job (`schedules.json`, #157) that was `ok` and is now `failing`, `late` or `disabled` is worse; one
-  that is `ok` again is better. A job that stays in its state, moves between two states other than `ok`, or is new
-  raises nothing, like a gap that was there before; a job that is only better is no body.
+- A scheduled job (`schedules.json`, #157) that was `ok` and is now `failing`, `late`, `disabled` or `missing` is
+  worse (a watched workflow, #176, is named as one); one that is `ok` again is better. A job that stays in its state,
+  moves between two states other than `ok`, or is new raises nothing, like a gap that was there before; a job that is
+  only better is no body.
   `scripts/test_worse.py::Jobs::test_a_job_that_was_ok_and_is_not_is_worse_and_one_that_is_ok_again_is_better`
   `scripts/test_worse.py::Jobs::test_a_job_that_stays_failing_or_is_new_raises_nothing`
   `scripts/test_worse.py::Jobs::test_a_change_between_two_states_that_are_not_ok_is_not_compared`
   `scripts/test_worse.py::Jobs::test_a_job_that_got_worse_is_in_the_body_even_when_no_number_did`
   `scripts/test_worse.py::Jobs::test_a_job_that_is_only_better_is_no_body`
+  `scripts/test_worse.py::Jobs::test_a_watched_workflow_is_named_as_such`
 - `worse.py --schedules` compares the jobs only when both files exist; `worse_issue.sh` passes them as its fourth and
   fifth arguments, and `collect.yml` gives it the schedules from before the run and the new ones.
   `scripts/test_worse.py::Jobs::test_main_compares_the_jobs_when_given_both_files_and_skips_them_when_one_is_missing`

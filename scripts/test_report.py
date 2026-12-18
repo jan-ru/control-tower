@@ -911,6 +911,21 @@ class ScheduledJobs(unittest.TestCase):
     def attention(self, text):
         return text.split("## Needs attention")[1].split("## Overview")[0]
 
+    def test_a_watched_workflow_reads_as_such_and_a_missing_one_needs_attention(self):
+        watched = {**self.job("dependabot-quality-docs", "failing", ("2026-11-15T05:17:37Z", "failure"), "2026-11-01T05:10:00Z",
+                              ("pull_request", "workflow_dispatch"), None), "interval_hours": None, "watched": True}
+        missing = {**self.job("docs", "missing", None, None, (), None), "interval_hours": None, "watched": True}
+        self.write({"jan-ru/cap-tools": {"list": [watched, missing]}})
+        text = self.render()
+        self.assertIn("| cap-tools | dependabot-quality-docs | `pull_request`, `workflow_dispatch` | "
+                      "[2026-11-15 05:17](https://github.com/jan-ru/x/actions/runs/2) failure | "
+                      "[2026-11-01 05:10](https://github.com/jan-ru/x/actions/runs/1) | ❌ failing |", self.section(text))
+        self.assertIn("| cap-tools | docs |  | never | never | ❓ missing |", self.section(text))
+        flags = self.attention(text)
+        self.assertIn("❌ **cap-tools**: watched workflow dependabot-quality-docs failed on 2026-11-15 "
+                      "([run](https://github.com/jan-ru/x/actions/runs/2)), last succeeded 2026-11-01", flags)
+        self.assertIn("❓ **cap-tools**: watched workflow docs is not in GitHub Actions (`watch` in sources.toml)", flags)
+
     def test_each_job_is_a_row_with_its_schedule_last_run_last_success_and_state(self):
         self.write({"jan-ru/cap-tools": {"list": [self.job()]},
                     "jan-ru/finance-tools": {"list": [self.job("backup-freshness", "failing", ("2026-11-19T18:10:14Z", "failure"), None,
