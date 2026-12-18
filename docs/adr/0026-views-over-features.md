@@ -171,3 +171,13 @@ statements, generated here as before. The business layer (actors, roles, busines
 a-bos's ArchiMate model, kept by hand as its source in finance-tools' `a-bos/`, and linked to this export by
 identifier in both directions. The rejected option "an ArchiMate model as the single source" stands for everything a
 repository's files state, and no longer for the business, which no file states. The rest of this ADR is unchanged.
+
+## Amended, 2026-12-18: the top of the capability map is a-bos's ([ADR-0043](0043-the-top-of-the-capability-map-is-a-bos.md))
+
+Point 4: the top of the capability map, the capabilities above any one repository, are Capability elements of a-bos's
+ArchiMate model, not control-tower's `capabilities.toml`, which is not created. A repository still declares its own
+capabilities in its value view and links each upward with `part_of`; the index reads a-bos's capabilities by id to
+roll coverage up the tree, and reports a parent it cannot find. Point 7: the export generates a repository's
+capabilities and names a parent in a-bos by its identifier, without drawing it. The first step under "Not decided
+here" becomes a value view with one repository's capabilities, linked to a-bos's model. The rest of this ADR is
+unchanged.
