@@ -1,12 +1,12 @@
 # Release overview: one PDF per audience with every release, from one generator here
 
 - **Date:** 2026-12-18
-- **Status:** first part: the curation's schema, the Cover, In the system, Design and Decisions pages, and the print.
-  The Releases, Quality and security, and Roadmap pages, the fiches and a repository's own pages follow; the design
-  page waits on the C4 model's format (ADR-0040 part 7).
+- **Status:** every common page but the fiches, a repository's own pages, and the print. The design page and the
+  fiches wait on the C4 model's format (ADR-0040 part 7).
 - **Decision record:** [ADR-0040](../adr/0040-one-release-overview.md); what it reads:
   [ADR-0022](../adr/0022-decisions-in-the-index.md) (decision records), [ADR-0015](../adr/0015-dependency-graph.md) and
-  [ADR-0039](../adr/0039-deploy-targets.md) (edges and deploy targets)
+  [ADR-0039](../adr/0039-deploy-targets.md) (edges and deploy targets), [ADR-0003](../adr/0003-metrics-format-v1.md)
+  (the metrics, and "not measured")
 - **Code:** [`scripts/overview.py`](../../scripts/overview.py), tests in
   [`scripts/test_overview.py`](../../scripts/test_overview.py); run by
   [`overview/action.yml`](../../overview/action.yml) in each repository's release job, and on every change here in
@@ -21,17 +21,27 @@ my-svelte-app and cap-tools stop keeping a generator each.
 ## Running it in another repository
 
 ```yaml
-- uses: actions/checkout@<sha> # v7.0.1, the tagged commit
-  with:
-    persist-credentials: false
-- uses: jan-ru/control-tower/overview@<sha> # 2026.12.DD
-  with:
-    out: release-assets   # the directory the release job uploads; default `overview`
+permissions:
+  contents: read
+  issues: read                     # the roadmap's open issues
+steps:
+  - uses: actions/checkout@<sha> # v7.0.1, the tagged commit
+    with:
+      fetch-depth: 0               # the previous tag and what was merged since
+      persist-credentials: false
+  # ... the steps that write metrics.json and sbom.cdx.json
+  - uses: jan-ru/control-tower/overview@<sha> # 2026.12.DD
+    with:
+      out: release-assets          # the directory the release job uploads; default `overview`
+      metrics: release-assets/metrics.json
+      sbom: release-assets/sbom.cdx.json
+      pages: overview-pages        # optional: the repository's own pages, *.html
 ```
 
 The action sets up Python 3.14 and Playwright's Chromium, and runs `scripts/overview.py` with the tag (`tag`, default
-the pushed ref) and the repository (`root`, default `.`). Locally, with a control-tower checkout beside the repository:
-`python3 ../control-tower/scripts/overview.py --repo jan-ru/<name> --tag 2026.12.18 --no-pdf` writes the HTML only.
+the pushed ref), the repository (`root`, default `.`), the files given, and `token` (default the job's) for the open
+issues. Locally, with a control-tower checkout beside the repository: `python3 ../control-tower/scripts/overview.py
+--repo jan-ru/<name> --tag 2026.12.18 --no-pdf` writes the HTML only; `--no-issues` skips `gh api`.
 
 ## The curation: `docs/overview.toml`
 
@@ -47,11 +57,26 @@ reader = "Who it is for, on the cover."
 train = ""                         # optional: what comes before YYYY.0M.0D in its tags, such as "edu-"
 intro = "Optional: a paragraph on the cover."
 focus = []                         # optional: the systems in its focus, for the fiches to come
+changelog = "CHANGELOG.md"         # optional: the changelog of this train's releases
 
 [[themes]]                         # optional: the Decisions page's groups, in order
 title = "Releases"
 adrs = ["0001", "0012"]            # record numbers, the leading digits of the file name; "ADR-0012" also reads
+
+[[lanes]]                          # optional: the roadmap's lanes of open issues, in order
+title = "Now"
+labels = ["lane:now"]              # an issue with any of them; the first lane that has it wins
+
+[[later]]                          # optional: what is planned but has no issue yet
+title = "A web version"
+text = "Optional: a line on it."
+
+[[history]]                        # optional: what came before the first release
+date = "2026-05"
+text = "Started as cap9."
 ```
+
+`[project]` may also set `releases_shown`, the releases on the Releases page (default 5).
 
 ## Behaviour
 
@@ -77,9 +102,9 @@ adrs = ["0001", "0012"]            # record numbers, the leading digits of the f
   `scripts/test_overview.py::Build::test_a_missing_curation_fails_and_names_itself`
   `scripts/test_overview.py::Build::test_a_broken_curation_or_a_tag_of_no_train_writes_nothing`
   `scripts/test_overview.py::Build::test_the_command_line_needs_a_repository_and_a_tag`
-- The pages are, in order: Cover (the audience's title and reader, the project's summary, the tag, the tagged commit's
-  date and the commit), In the system, Design and Decisions. Everything shown is escaped, and the page fetches nothing
-  from elsewhere, so it prints offline.
+- The common pages are, in order: Cover (the audience's title and reader, the project's summary, the tag, the tagged
+  commit's date and the commit), In the system, Design, Decisions, Releases, Quality and security, and Roadmap.
+  Everything shown is escaped, and the page fetches nothing from elsewhere, so it prints offline.
   `scripts/test_overview.py::Pages::test_the_document_has_the_pages_in_order_and_escapes_what_it_shows`
 - In the system shows where the repository deploys and what it is declared to use, from control-tower's
   `dependencies.toml` and `sources.toml` at the action's commit; what it uses that its own workflows and manifests
@@ -99,13 +124,55 @@ adrs = ["0001", "0012"]            # record numbers, the leading digits of the f
   `scripts/test_overview.py::Decisions::test_without_themes_the_accepted_records_are_one_group`
   `scripts/test_overview.py::Decisions::test_a_record_number_is_read_from_a_file_name_or_a_theme_entry`
   `scripts/test_overview.py::Pages::test_a_record_title_s_code_spans_are_shown_as_code_and_the_rest_escaped`
+- The roadmap, lanes, *Later* items, history, `releases_shown` and a train's own changelog are read from the
+  curation; lanes without labels, a history entry without a date, a `releases_shown` below 1 or not a whole number,
+  and such a key that is not a list of tables are named.
+  `scripts/test_overview.py::CurationMore::test_the_roadmap_history_and_changelog_keys_are_read`
+  `scripts/test_overview.py::CurationMore::test_lanes_later_and_history_that_break_the_schema_are_named`
+- Releases reads the audience's changelog in the Keep a Changelog form: each `## [version]` section with its date,
+  newest first, `[Unreleased]` and the link definitions left out. It shows the tag's section and the ones before it, up
+  to `releases_shown`, then the curated history before the first release. A tag with no section, or no changelog, is
+  said so.
+  `scripts/test_overview.py::Releases::test_a_changelog_s_released_sections_are_read_newest_first`
+  `scripts/test_overview.py::Releases::test_the_tag_s_section_and_those_before_it_are_shown_up_to_the_curated_number`
+  `scripts/test_overview.py::Releases::test_a_tag_with_no_section_or_no_changelog_says_so`
+  `scripts/test_overview.py::Releases::test_the_history_before_the_first_release_follows_the_releases`
+- A section's Markdown is rendered as the changelogs write it: headings, top-level items with their continuation lines
+  (a nested item joins its parent), paragraphs, code spans, bold, and a link as its text.
+  `scripts/test_overview.py::Releases::test_a_section_s_headings_items_and_paragraphs_are_rendered`
+- Quality and security shows the release run's metrics.json (ADR-0003): tests, line coverage, type and lint errors,
+  known vulnerabilities with their scanner, secrets found and the Scorecard score, each that is absent reading "not
+  measured"; Lighthouse only when measured; the gates and the packages. Without a metrics.json it says nothing was
+  measured, and one that measures another commit than the release's is flagged.
+  `scripts/test_overview.py::Quality::test_every_figure_measured_is_shown_and_the_rest_reads_not_measured`
+  `scripts/test_overview.py::Quality::test_lighthouse_is_shown_only_when_measured`
+  `scripts/test_overview.py::Quality::test_without_a_metrics_json_the_page_says_nothing_was_measured`
+  `scripts/test_overview.py::Quality::test_a_metrics_json_of_another_commit_is_flagged`
+  `scripts/test_overview.py::Quality::test_gates_and_packages_are_listed`
+- The SBOM gives the number of components and of distinct licences they state.
+  `scripts/test_overview.py::Quality::test_an_sbom_s_components_and_distinct_licences_are_counted`
+- Roadmap lists what was merged since the train's previous tag, from the squash merges' `(#N)` subjects; the train's
+  first release says so, and a shallow checkout says why nothing is listed. Then the open issues (pull requests left
+  out, read a hundred at a time) by lane, each in the first lane whose labels it has, with how many are in no lane, or
+  only how many are open when there are no lanes; then the curated *Later* items.
+  `scripts/test_overview.py::Roadmap::test_what_was_merged_since_the_train_s_previous_tag_is_listed`
+  `scripts/test_overview.py::Roadmap::test_a_shallow_checkout_says_why_nothing_merged_is_listed`
+  `scripts/test_overview.py::Roadmap::test_open_issues_are_read_a_hundred_at_a_time_without_pull_requests`
+  `scripts/test_overview.py::Roadmap::test_an_issue_is_in_the_first_lane_whose_labels_it_has`
+  `scripts/test_overview.py::Roadmap::test_issues_that_cannot_be_read_are_said_so_and_later_items_close_the_page`
+- Open issues that cannot be read do not refuse the release: the roadmap says they were not read.
+  `scripts/test_overview.py::BuildMore::test_issues_that_cannot_be_read_do_not_refuse_the_release`
+- A repository's own pages, each `*.html` of the directory given, by name, follow the common pages as they are.
+  `scripts/test_overview.py::OwnPages::test_a_repository_s_own_pages_follow_the_common_ones_by_name`
+- With everything given, an overview has every page in order; a metrics.json or SBOM given that cannot be read, or a
+  pages directory that is not one, fails with each named, and nothing is written.
+  `scripts/test_overview.py::BuildMore::test_a_release_with_everything_given_has_every_page`
+  `scripts/test_overview.py::BuildMore::test_a_given_file_that_cannot_be_read_fails_and_writes_nothing`
 - The HTML is printed to an A4 PDF by Chromium through Playwright, with backgrounds; Playwright is needed only to
   print.
   `scripts/test_overview.py::Printing::test_the_html_is_printed_to_an_a4_pdf_by_chromium`
 
 ## Out of scope, for now
 
-- The Releases, Quality and security, and Roadmap pages, the fiches and a repository's own pages (ADR-0040 parts 3 and
-  6): the next part.
-- The C4 model and its views on the Design page: after the later ADR that chooses its format. The ArchiMate views an
+- The C4 model, its views on the Design page and the fiches: after the later ADR that chooses its format. The ArchiMate views an
   audience may name come with the finance audience.
