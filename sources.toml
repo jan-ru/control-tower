@@ -59,8 +59,8 @@ releases = 10
 
 [[source]]
 # control-tower itself, measured on every push to main by .github/workflows/metrics.yml (scripts/self_metrics.py).
-# Public, so the collector's token reads its artifacts without being granted this repository. It does not release, so
-# the Releases section shows "no release" for it and does not flag it.
+# Public, so the collector's token reads its artifacts without being granted this repository. It releases from
+# 2026.12.18 (README, Releasing); the daily figures stay main's.
 repo = "jan-ru/control-tower"
 kind = "artifact"
 name = "metrics"

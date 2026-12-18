@@ -88,12 +88,32 @@ python3 scripts/ct.py gaps                       # read index.json (from history
 python3 -m http.server -d browser                # the browser at localhost:8000 (?index=<url> for another index)
 ```
 
+## Releasing
+
+control-tower releases as jan-ru/.github ADR-0001 says, so other repositories pin its actions (the feature check,
+`overview/`) to a released tag's commit, which Dependabot moves:
+
+1. In a PR, rename `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) to `## [YYYY.0M.0D] — YYYY-MM-DD`, with a fresh
+   `## [Unreleased]` above it, and merge it once its checks are green.
+2. Tag the merge commit on `main` and push the tag:
+
+   ```sh
+   git switch main && git pull --ff-only
+   git tag -a YYYY.0M.0D -m YYYY.0M.0D && git push origin YYYY.0M.0D
+   ```
+
+The tag runs [`metrics.yml`](.github/workflows/metrics.yml): it measures the tag, writes `metrics.json`, the SBOM of
+github-config's lockfile and control-tower's own release overview, and the shared release workflow creates the release
+with all three, its notes from the tag's section of the changelog. A failed step after `metrics.json` leaves the tag
+without a release: delete it (`git push origin :refs/tags/YYYY.0M.0D`), fix the cause in a PR and tag again. A tag that
+has a release is never moved; one release a day at most.
+
 ## Status
 
 The decisions, the format, the collector and the report are in place. cap-tools, finance-tools (both trains),
 my-svelte-app and businessglossary publish a `metrics.json` and an SBOM (`sbom.cdx.json`) with each release; cap-tools
 attaches the SBOM from 2026.12.08. control-tower measures itself on every push to main (`metrics.yml`) and is a source like
-the others. jan-ru/.github, a-bos-effect and infra are sources too, and publish nothing yet; the report shows them as
+the others; it releases from 2026.12.18 ([Releasing](#releasing)). jan-ru/.github, a-bos-effect and infra are sources too, and publish nothing yet; the report shows them as
 "nothing published".
 
 my-svelte-app, businessglossary, control-tower itself, jan-ru/.github and a-bos-effect are the public sources.
