@@ -1,0 +1,24 @@
+# control-tower's release overview (docs/adr/0040-one-release-overview.md, spec docs/specs/release-overview.md): what
+# scripts/overview.py reads besides the repository itself. validate.yml builds it on every change, as every other
+# repository's release job will through overview/action.yml.
+
+[project]
+name = "control-tower"
+summary = "Observes every repository centrally and gives each the checks it gates on locally: the daily metrics report, the dependency graph, the feature registry check and the release overview."
+
+[[audiences]]
+id = "platform"
+title = "control-tower release overview"
+reader = "For the maintainer: what control-tower is, where it sits in the system and what it has decided."
+
+[[themes]]
+title = "Observing the repositories"
+adrs = ["0001", "0002", "0003", "0010", "0015", "0019", "0028", "0037"]
+
+[[themes]]
+title = "Checks each repository runs"
+adrs = ["0011", "0016", "0020", "0038", "0040"]
+
+[[themes]]
+title = "Configuration as code"
+adrs = ["0012", "0025"]

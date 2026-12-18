@@ -1,0 +1,45 @@
+# The release overview (docs/adr/0040-one-release-overview.md, spec docs/specs/release-overview.md) as a composite
+# action, so every repository prints its overview with one released generator, scripts/overview.py:
+#
+#     - uses: actions/checkout@<sha> # the tagged commit, as the release job already checks out
+#     - uses: jan-ru/control-tower/overview@<sha> # 2026.12.DD
+#       with:
+#         out: release-assets # the directory the release job uploads as its artifact
+#
+# Pin it by commit with the release tag as a comment, as the feature checker (ADR-0038). It needs the checked-out
+# repository with its git index and its docs/overview.toml; it sets up its own Python and Playwright's Chromium.
+name: Release overview
+description: One overview PDF per audience of the tag's train, from the repository's files and docs/overview.toml.
+inputs:
+  root:
+    description: The repository, relative to the workspace.
+    default: "."
+  tag:
+    description: The release tag; its train chooses the audiences (YYYY.0M.0D, or a prefix such as edu-).
+    default: ${{ github.ref_name }}
+  out:
+    description: The directory the overviews are written into, as overview-<audience>.html and .pdf.
+    default: overview
+outputs:
+  dir:
+    description: The directory the overviews were written into.
+    value: ${{ inputs.out }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: "3.14"
+    - name: Chromium
+      shell: bash
+      run: |
+        python3 -m pip install --disable-pip-version-check --quiet playwright==1.66.0
+        python3 -m playwright install --with-deps chromium
+    - name: Overview
+      shell: bash
+      env:
+        ROOT: ${{ inputs.root }}
+        TAG: ${{ inputs.tag }}
+        OUT: ${{ inputs.out }}
+        REPO: ${{ github.repository }}
+      run: python3 "$GITHUB_ACTION_PATH/../scripts/overview.py" --root "$ROOT" --repo "$REPO" --tag "$TAG" --out "$OUT"

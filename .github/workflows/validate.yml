@@ -35,6 +35,29 @@ jobs:
           CHECK: pipx run check-jsonschema==0.40.0
           CHECK_REAL: "1"
 
+  # control-tower's own release overview (docs/adr/0040-one-release-overview.md), printed through the composite action
+  # every other repository's release job uses (overview/action.yml), so the action and Chromium's print are exercised
+  # on each change. The tag is today's date in the main train's form; the PDF is kept as an artifact to look at.
+  overview:
+    name: Release overview
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: tag
+        run: echo "tag=$(date -u +%Y.%m.%d)" >> "$GITHUB_OUTPUT"
+      - uses: ./overview
+        with:
+          tag: ${{ steps.tag.outputs.tag }}
+          out: release-overview # not overview/, which is the action itself
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: overview
+          path: release-overview/
+          if-no-files-found: error
+
   # No secrets in a pull request's own commits (docs/adr/0011-secret-scanning.md, step 2), with jan-ru/.github's shared
   # gitleaks action, as in every other repository. Any finding fails it. Only on a pull request: a push to main carries
   # the commits its pull request was already checked on.
