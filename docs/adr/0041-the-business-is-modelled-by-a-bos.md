@@ -94,3 +94,9 @@ no business model at all; they are costs to keep low. None of the parts changed 
   classify features, which are control-tower's, but describe what the business can do.
 - The format a-bos edits (Archi's `.archimate` or the Exchange Format) and its check: finance-tools' decision.
 - When a-bos-effect takes the model over.
+
+## Amended, 2026-12-18: the top of the capability map is a-bos's too ([ADR-0043](0043-the-top-of-the-capability-map-is-a-bos.md))
+
+The first point under "Not decided here" is decided: the top of the capability map moves to a-bos, as Capability
+elements of its model, as point 4 does for the top of the process hierarchy. A repository's own capabilities stay in
+its value view and link up to a-bos's by id. The rest of this ADR is unchanged.
