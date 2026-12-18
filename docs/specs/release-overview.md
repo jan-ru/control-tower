@@ -154,8 +154,10 @@ text = "Started as cap9."
   `scripts/test_overview.py::Quality::test_without_a_metrics_json_the_page_says_nothing_was_measured`
   `scripts/test_overview.py::Quality::test_a_metrics_json_of_another_commit_is_flagged`
   `scripts/test_overview.py::Quality::test_gates_and_packages_are_listed`
-- The SBOM gives the number of components and of distinct licences they state.
+- The SBOM gives the number of components, of distinct licences they state, and of components that state none; an
+  SBOM that records no licence at all says so instead of counting none.
   `scripts/test_overview.py::Quality::test_an_sbom_s_components_and_distinct_licences_are_counted`
+  `scripts/test_overview.py::Quality::test_an_sbom_that_records_no_licences_says_so_instead_of_counting_none`
 - Roadmap lists what was merged since the train's previous tag, from the squash merges' `(#N)` subjects; the train's
   first release says so, and a shallow checkout says why nothing is listed. Then the open issues (pull requests left
   out, read a hundred at a time) by lane, each in the first lane whose labels it has, with how many are in no lane, or
