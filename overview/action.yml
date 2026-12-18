@@ -22,6 +22,9 @@ inputs:
   tag:
     description: The release tag; its train chooses the audiences (YYYY.0M.0D, or a prefix such as edu-).
     default: ${{ github.ref_name }}
+  preview:
+    description: "true: a preview of the checked-out commit for every audience, as a pull request shows it; no tag."
+    default: "false"
   out:
     description: The directory the overviews are written into, as overview-<audience>.html and .pdf.
     default: overview
@@ -61,10 +64,12 @@ runs:
         METRICS: ${{ inputs.metrics }}
         SBOM: ${{ inputs.sbom }}
         PAGES: ${{ inputs.pages }}
+        PREVIEW: ${{ inputs.preview }}
         REPO: ${{ github.repository }}
         GH_TOKEN: ${{ inputs.token }}
       run: |
-        args=(--root "$ROOT" --repo "$REPO" --tag "$TAG" --out "$OUT")
+        args=(--root "$ROOT" --repo "$REPO" --out "$OUT")
+        if [ "$PREVIEW" = true ]; then args+=(--preview); else args+=(--tag "$TAG"); fi
         if [ -n "$METRICS" ]; then args+=(--metrics "$METRICS"); fi
         if [ -n "$SBOM" ]; then args+=(--sbom "$SBOM"); fi
         if [ -n "$PAGES" ]; then args+=(--pages "$PAGES"); fi

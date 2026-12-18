@@ -37,7 +37,7 @@ jobs:
 
   # control-tower's own release overview (docs/adr/0040-one-release-overview.md), printed through the composite action
   # every other repository's release job uses (overview/action.yml), so the action and Chromium's print are exercised
-  # on each change. The tag is today's date in the main train's form; the PDF is kept as an artifact to look at.
+  # on each change, as the preview a pull request shows; the PDF is kept as an artifact to look at.
   overview:
     name: Release overview
     runs-on: ubuntu-latest
@@ -50,11 +50,9 @@ jobs:
         with:
           fetch-depth: 0 # the tags and history the roadmap's "merged since" reads
           persist-credentials: false
-      - id: tag
-        run: echo "tag=$(date -u +%Y.%m.%d)" >> "$GITHUB_OUTPUT"
       - uses: ./overview
         with:
-          tag: ${{ steps.tag.outputs.tag }}
+          preview: "true"
           out: release-overview # not overview/, which is the action itself
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

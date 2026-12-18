@@ -436,7 +436,7 @@ class CurationMore(unittest.TestCase):
                                   .replace('train = "edu-"', 'train = "edu-"\nchangelog = "docs/edu/CHANGELOG.md"'))
         self.assertEqual(errors, [])
         self.assertEqual(cur.lanes, (ov.Lane("Now", ("lane:now",)), ov.Lane("Next", ("lane:next", "enhancement"))))
-        self.assertEqual(cur.later, (("A web version", "Once the PDF settles."),))
+        self.assertEqual(cur.later, (("A web version", "Once the PDF settles.", ""),))
         self.assertEqual(cur.history, (("2026-05", "Started as `cap9`."),))
         self.assertEqual(cur.releases_shown, 2)
         self.assertEqual([a.changelog for a in cur.audiences], ["CHANGELOG.md", "docs/edu/CHANGELOG.md"])
@@ -579,7 +579,7 @@ class Roadmap(unittest.TestCase):
         self.assertIn("Not read: the checkout is shallow", ov.roadmap_page(([], 0), reason, ()))
 
     def test_issues_that_cannot_be_read_are_said_so_and_later_items_close_the_page(self):
-        page = ov.roadmap_page("no GitHub API was given", (None, []), (("A web version", "Once the PDF settles."),))
+        page = ov.roadmap_page("no GitHub API was given", (None, []), (("A web version", "Once the PDF settles.", ""),))
         self.assertIn("Not read: no GitHub API was given.", page)
         self.assertLess(page.index("Not read"), page.index("<h3>Later</h3>"))
         self.assertIn("Once the PDF settles.", page)
@@ -647,6 +647,91 @@ class BuildMore(unittest.TestCase):
         self.assertTrue(errors[0].startswith("the metrics.json given"))
         self.assertTrue(errors[1].startswith("the SBOM given"))
         self.assertIn("is not a directory", errors[2])
+
+
+class Intros(unittest.TestCase):
+    def test_a_page_s_intro_is_read_and_opens_the_page(self):
+        cur, errors = ov.curation(GOOD + '\n[intros]\ndecisions = "Four ideas recur."\nroadmap = "Ideas, not `promises`."\n')
+        self.assertEqual(errors, [])
+        self.assertEqual(cur.intros, {"decisions": "Four ideas recur.", "roadmap": "Ideas, not `promises`."})
+        rel = ov.Release("jan-ru/cap-tools", "2026.12.18", "2026-12-18", "abc")
+        doc = ov.document(cur, cur.audiences[0], rel, ov.System((), (), ()), [])
+        self.assertIn("<h2>Decisions</h2><p class='intro'>Four ideas recur.</p>", doc)
+        page = ov.roadmap_page(([], 0), (None, []), (), cur.intros["roadmap"])
+        self.assertIn("<h2>Roadmap</h2><p class='intro'>Ideas, not <code>promises</code>.</p>", page)
+        self.assertNotIn("class='intro'", ov.design())
+
+    def test_an_intro_for_a_page_that_does_not_exist_is_named(self):
+        errors = ov.curation(GOOD + '\n[intros]\nlandscape = "x"\n')[1]
+        self.assertIn("[intros] has an unknown key `landscape`", errors)
+
+
+class LaterLanes(unittest.TestCase):
+    def test_a_later_item_with_a_lane_is_shown_in_that_lane_and_the_rest_at_the_end(self):
+        cur, errors = ov.curation(ROADMAP + '\n[[later]]\ntitle = "DCF valuation"\nlane = "Next"\n')
+        self.assertEqual(errors, [])
+        self.assertEqual(cur.later[1], ("DCF valuation", "", "Next"))
+        page = ov.roadmap_page(([("Now", []), ("Next", [issue(4)])], 0), (None, []), cur.later)
+        self.assertIn("<h3>Next</h3><ul><li>#4 Issue 4</li></ul><h4>Later</h4><ul class='records'>"
+                      "<li><span class='title'>DCF valuation</span></li></ul>", page)
+        self.assertLess(page.index("DCF valuation"), page.index("<h3>Later</h3>"))
+        self.assertIn("A web version", page[page.index("<h3>Later</h3>"):])
+
+    def test_a_later_item_whose_issues_were_not_read_is_still_shown(self):
+        later = (("DCF valuation", "", "Next"),)
+        self.assertIn("DCF valuation", ov.roadmap_page("no GitHub API was given", (None, []), later))
+
+    def test_a_later_item_in_a_lane_that_does_not_exist_is_named(self):
+        errors = ov.curation(ROADMAP + '\n[[later]]\ntitle = "x"\nlane = "Someday"\n')[1]
+        self.assertIn("[[later]] 2: `lane` Someday is no [[lanes]] title", errors)
+
+
+class Preview(unittest.TestCase):
+    def test_a_preview_is_of_the_commit_for_every_audience(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            files = {**FULL, "CHANGELOG.md": CHANGELOG}
+            r, t, out = tagged_with(Path(tmp), files), tower(Path(tmp)), Path(tmp) / "out"
+            written, errors = ov.build(r, "jan-ru/cap-tools", None, out, pdf=False, tower=t)
+            doc = (out / "overview-platform.html").read_text(encoding="utf-8")
+        self.assertEqual(errors, [])
+        self.assertEqual([p.name for p in written], ["overview-platform.html", "overview-education.html"])
+        self.assertIn("<dd>Preview, not a release</dd>", doc)
+        self.assertIn("<h3>2026.12.18", doc)  # the newest released sections
+        self.assertIn("Merged since 2026.12.01", doc)
+        self.assertIn("#20 Add a page", doc)
+
+    def test_a_preview_reads_what_was_merged_since_the_train_s_newest_tag(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = tagged(Path(tmp))
+            self.assertEqual(ov.merged_since(r, None, ""), ("2026.12.01", [(13, "Fix `x`"), (12, "Add the roadmap")]))
+        self.assertEqual(ov.releases(ov.changelog(CHANGELOG), None, 2)[0].version, "2026.12.18")
+
+    def test_a_tag_the_commit_does_not_contain_is_not_the_previous_release(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = tagged(Path(tmp))
+            git = ["git", "-C", str(r), "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+            subprocess.run([*git, "checkout", "-q", "-b", "side", "2026.12.01"], check=True)
+            subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "side (#99)"], check=True)
+            subprocess.run([*git, "tag", "2026.12.15"], check=True)
+            subprocess.run([*git, "checkout", "-q", "-"], check=True)
+            self.assertEqual(ov.merged_since(r, "2026.12.18", "")[0], "2026.12.01")
+
+    def test_the_command_line_takes_preview_instead_of_a_tag(self):
+        self.assertEqual(ov.main(["--repo", "jan-ru/cap-tools", "--tag", ""]), 2)
+
+
+class Footer(unittest.TestCase):
+    def test_every_page_has_a_footer_with_the_release_and_the_page_number(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            page = Path(tmp) / "o.html"
+            page.write_text("<p>x</p>", encoding="utf-8")
+            fake = FakePlaywright()
+            ov.print_pdf(page, Path(tmp) / "o.pdf", fake, "cap-tools · 2026.12.18 · <platform>")
+        options = fake.log[2][1]
+        self.assertTrue(options["display_header_footer"])
+        self.assertIn("cap-tools · 2026.12.18 · &lt;platform&gt;", options["footer_template"])
+        self.assertIn("class='pageNumber'", options["footer_template"])
+        self.assertIn("class='totalPages'", options["footer_template"])
 
 
 def tagged_with(tmp: Path, files: dict[str, str]) -> Path:
