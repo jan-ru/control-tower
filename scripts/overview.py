@@ -320,18 +320,28 @@ def quality(doc: dict | None) -> list[tuple[str, str | None]]:
     return rows
 
 
-def sbom(doc: dict | None) -> tuple[int, int] | None:
-    """A CycloneDX SBOM's components and the distinct licences they state; None without an SBOM."""
+def sbom(doc: dict | None) -> tuple[int, int, int] | None:
+    """A CycloneDX SBOM's components, the distinct licences they state, and how many components state none; None
+    without an SBOM."""
     if doc is None:
         return None
     components = doc.get("components", [])
-    licences = set()
+    licences, without = set(), 0
     for c in components:
-        for entry in c.get("licenses", []):
-            name = entry.get("expression") or entry.get("license", {}).get("id") or entry.get("license", {}).get("name")
-            if name:
-                licences.add(name)
-    return len(components), len(licences)
+        names = {entry.get("expression") or entry.get("license", {}).get("id") or entry.get("license", {}).get("name")
+                 for entry in c.get("licenses", [])} - {None, ""}
+        licences |= names
+        without += not names
+    return len(components), len(licences), without
+
+
+def _components(counted: tuple[int, int, int]) -> str:
+    """The SBOM row: an SBOM that records no licence says so, instead of counting none."""
+    components, licences, without = counted
+    if components and without == components:
+        return f"{components}; the SBOM records no licences"
+    text = f"{components}, under {licences} {'licence' if licences == 1 else 'licences'}"
+    return text + (f"; {without} record none" if without else "")
 
 
 def open_issues(repo: str, api: Callable[..., bytes]) -> list[dict]:
@@ -527,7 +537,7 @@ def releases_page(shown: list[Section] | None, tag: str | None, changelog_path: 
 NOT_MEASURED = "<span class='absent'>not measured</span>"
 
 
-def quality_page(doc: dict | None, components: tuple[int, int] | None, commit: str, intro: str = "") -> str:
+def quality_page(doc: dict | None, components: tuple[int, int, int] | None, commit: str, intro: str = "") -> str:
     parts = ["<section><h2>Quality and security</h2>", _intro(intro)]
     if doc is None:
         parts.append("<p class='absent'>No metrics.json was given to the overview: nothing here was measured.</p>")
@@ -537,7 +547,7 @@ def quality_page(doc: dict | None, components: tuple[int, int] | None, commit: s
     rows = "".join(f"<tr><td>{e(what)}</td><td>{e(value) if value is not None else NOT_MEASURED}</td></tr>"
                    for what, value in quality(doc))
     if components is not None:
-        rows += f"<tr><td>Components in the SBOM</td><td>{components[0]}, under {components[1]} licences</td></tr>"
+        rows += f"<tr><td>Components in the SBOM</td><td>{e(_components(components))}</td></tr>"
     else:
         rows += f"<tr><td>Components in the SBOM</td><td>{NOT_MEASURED}</td></tr>"
     parts.append(f"<table><tr><th>Measure</th><th>At this release</th></tr>{rows}</table>")

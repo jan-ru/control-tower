@@ -529,9 +529,17 @@ class Quality(unittest.TestCase):
         self.assertIn("<td>duck_ui5</td>", page)
 
     def test_an_sbom_s_components_and_distinct_licences_are_counted(self):
-        self.assertEqual(ov.sbom(SBOM), (4, 3))
+        self.assertEqual(ov.sbom(SBOM), (4, 3, 1))
         self.assertIsNone(ov.sbom(None))
-        self.assertIn("4, under 3 licences", ov.quality_page(None, (4, 3), "abc"))
+        self.assertIn("4, under 3 licences; 1 record none", ov.quality_page(None, (4, 3, 1), "abc"))
+        self.assertIn("<td>2, under 1 licence</td>", ov.quality_page(None, (2, 1, 0), "abc"))
+
+    def test_an_sbom_that_records_no_licences_says_so_instead_of_counting_none(self):
+        bom = {"bomFormat": "CycloneDX", "components": [{"name": "a"}, {"name": "b", "licenses": []}]}
+        self.assertEqual(ov.sbom(bom), (2, 0, 2))
+        page = ov.quality_page(None, ov.sbom(bom), "abc")
+        self.assertIn("<td>2; the SBOM records no licences</td>", page)
+        self.assertNotIn("under 0 licences", page)
 
 
 class Roadmap(unittest.TestCase):
