@@ -145,6 +145,12 @@ class FakeActions:
             if name not in found["files"]:
                 raise not_found(endpoint)
             return found["files"][name].encode()
+        if rest.startswith("actions/workflows/") and rest.endswith("/runs") and "event" not in params:
+            # Dependabot's runs: event `dynamic`, listed newest first a page at a time and matched by their title
+            assert params["status"] == ["completed"] and params["per_page"] == ["100"], params
+            runs = [r for r in found["runs"].get(int(parts[5]), []) if r["status"] == "completed"]
+            page = int(params["page"][0])
+            return json.dumps({"workflow_runs": runs[(page - 1) * 100:page * 100]}).encode()
         if rest.startswith("actions/workflows/") and rest.endswith("/runs"):
             assert params["event"] == ["schedule"] and params["per_page"] == ["1"], params
             runs = found["runs"].get(int(parts[5]), [])
@@ -152,6 +158,9 @@ class FakeActions:
             listed = [r for r in runs if r["status"] == "completed"] if status == "completed" else \
                 [r for r in runs if r.get("conclusion") == status]
             return json.dumps({"workflow_runs": listed[:1]}).encode()
+        if rest == "commits":
+            assert params["path"] == [".github/dependabot.yml"] and params["per_page"] == ["1"], params
+            return json.dumps([{"commit": {"committer": {"date": d}}} for d in found.get("commits", [])][:1]).encode()
         raise AssertionError(f"unexpected call {endpoint}")
 
 
@@ -159,8 +168,8 @@ def workflow(id_, path, state="active", created_at="2026-11-01T10:00:00.000+01:0
     return {"id": id_, "name": Path(path).stem, "path": path, "state": state, "created_at": created_at}
 
 
-def api_run(created_at, conclusion="success", status="completed", number=1):
-    return {"created_at": created_at, "status": status, "conclusion": conclusion,
+def api_run(created_at, conclusion="success", status="completed", number=1, title="w"):
+    return {"created_at": created_at, "status": status, "conclusion": conclusion, "display_title": title,
             "html_url": f"https://github.com/jan-ru/a/actions/runs/{number}"}
 
 
@@ -186,7 +195,7 @@ class Fetch(unittest.TestCase):
             "last_success": {"at": "2026-12-05T09:03:00Z", "url": "https://github.com/jan-ru/a/actions/runs/1"},
             "state": "failing",
         }])
-        self.assertFalse(any("dynamic" in a[-1] for a in api.calls))  # Dependabot and the like have no workflow file
+        self.assertFalse(any("contents/dynamic" in a[-1] for a in api.calls))  # Dependabot and the like have no workflow file
 
     def test_a_repository_without_scheduled_workflows_has_no_jobs(self):
         api = FakeActions({"jan-ru/a": {"workflows": [workflow(2, ".github/workflows/ci.yml")],
@@ -211,6 +220,186 @@ class Fetch(unittest.TestCase):
                                         "runs": {1: [api_run("2026-01-01T00:00:00Z")]}}})
         [job] = schedules.repo_jobs(api, "jan-ru/a", NOW)
         self.assertEqual((job["schedule"], job["cadence"], job["interval_hours"], job["state"]), (["@daily"], None, None, "ok"))
+
+
+# The hard parts of the real configurations (finance-tools, cap-tools, .github): comments, quoted and unquoted values,
+# a `directories:` list, and `ignore:` and `groups:` blocks whose own lists are not directories.
+CONFIG = """\
+# Version updates run twice a month.
+version: 2
+updates:
+  # uv.lock is the single source of truth.
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "cron"
+      cronjob: "0 5 1,15 * *" # the 1st and the 15th
+    ignore:
+      - dependency-name: "abos"
+      - dependency-name: "great-tables"
+        versions: [">=0.22"]
+    groups:
+      python-deps:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "docker"
+    directories:
+      - "/B2T/engine"
+      - "/fpa_xaf"
+      - "/FPA_Arquero"
+      - '/apps/connectors/brightspace/'
+    schedule:
+      interval: "cron"
+      cronjob: "0 5 1,15 * *"
+    groups:
+      base-images:
+        patterns:
+          - "*"
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /tests
+    schedule:
+      interval: daily
+      time: "06:00"
+      timezone: Europe/Amsterdam
+registries:
+  npm-github:
+    type: npm-registry
+    url: https://npm.pkg.github.com
+"""
+
+DEPENDABOT = "dynamic/dependabot/dependabot-updates"
+
+
+class Dependabot(unittest.TestCase):
+    def test_entries_are_read_with_their_directories_and_schedule_and_nothing_from_ignore_or_groups(self):
+        self.assertEqual(schedules.dependabot_entries(CONFIG), [
+            {"ecosystem": "uv", "directories": ["/"], "schedule": {"interval": "cron", "cronjob": "0 5 1,15 * *"}},
+            {"ecosystem": "docker", "directories": ["/B2T/engine", "/fpa_xaf", "/FPA_Arquero", "/apps/connectors/brightspace/"],
+             "schedule": {"interval": "cron", "cronjob": "0 5 1,15 * *"}},
+            {"ecosystem": "github-actions", "directories": ["/"], "schedule": {"interval": "weekly"}},
+            {"ecosystem": "pip", "directories": ["/tests"],
+             "schedule": {"interval": "daily", "time": "06:00", "timezone": "Europe/Amsterdam"}},
+        ])
+
+    def test_a_list_at_the_left_margin_and_a_directories_list_in_brackets_are_read(self):
+        text = "version: 2\nupdates:\n- package-ecosystem: npm\n  directories: ['/a', \"/b\"]\n  schedule:\n    interval: monthly\n"
+        self.assertEqual(schedules.dependabot_entries(text), [
+            {"ecosystem": "npm", "directories": ["/a", "/b"], "schedule": {"interval": "monthly"}}])
+
+    def test_the_schedule_gives_the_interval_and_cadence(self):
+        for schedule, interval, words in [
+            ({"interval": "cron", "cronjob": "0 5 1,15 * *"}, timedelta(days=17), None),
+            ({"interval": "cron", "cronjob": "0 5 * * 1"}, 7 * DAY, "weekly on Monday at 05:00 UTC"),
+            ({"interval": "cron", "cronjob": "0 5 * * 1", "timezone": "Europe/Amsterdam"}, 7 * DAY,
+             "weekly on Monday at 05:00 Europe/Amsterdam"),
+            ({"interval": "daily"}, 3 * DAY, "daily on weekdays"),  # Dependabot's daily skips the weekend
+            ({"interval": "daily", "time": "06:00", "timezone": "Europe/Amsterdam"}, 3 * DAY,
+             "daily on weekdays at 06:00 Europe/Amsterdam"),
+            ({"interval": "weekly"}, 7 * DAY, "weekly"),  # GitHub picks the day
+            ({"interval": "weekly", "day": "monday"}, 7 * DAY, "weekly on Monday"),
+            ({"interval": "weekly", "day": "friday", "time": "09:30"}, 7 * DAY, "weekly on Friday at 09:30 UTC"),
+            ({"interval": "monthly"}, 31 * DAY, "monthly"),
+            ({"interval": "quarterly"}, None, None),
+            ({}, None, None),
+        ]:
+            with self.subTest(schedule=schedule):
+                self.assertEqual(schedules.dependabot_schedule(schedule)[1:], (interval, words))
+        self.assertEqual(schedules.dependabot_schedule({"interval": "cron", "cronjob": "0 5 1,15 * *"})[0], ["0 5 1,15 * *"])
+        self.assertEqual(schedules.dependabot_schedule({"interval": "weekly"})[0], ["weekly"])
+
+    def test_a_full_run_title_names_its_ecosystem_and_directories_and_a_targeted_one_names_none(self):
+        self.assertEqual(schedules.run_key("uv in /. - Update #1793529926"), ("uv", frozenset({"/"})))
+        self.assertEqual(schedules.run_key("pip in /duck_ui5 - Update #1791470029"), ("pip", frozenset({"/duck_ui5"})))
+        self.assertEqual(schedules.run_key("docker in /B2T/engine, /FPA_Arquero, /apps/x - Update #1"),
+                         ("docker", frozenset({"/B2T/engine", "/FPA_Arquero", "/apps/x"})))
+        for title in ("npm_and_yarn in / for vite - Update #1798571521",  # a rebase or security update of one PR
+                      "npm_and_yarn in /. for @sigstore/core, tar, tar - Update #1776851558", "CI", ""):
+            with self.subTest(title=title):
+                self.assertIsNone(schedules.run_key(title))
+
+    def test_each_entry_is_a_job_with_its_latest_full_run_and_targeted_runs_do_not_count(self):
+        api = FakeActions({"jan-ru/a": {
+            "workflows": [workflow(9, DEPENDABOT)],
+            "files": {".github/dependabot.yml": CONFIG},
+            "runs": {9: [
+                api_run("2026-12-17T15:03:18Z", "failure", number=8, title="uv in /. for vite - Update #8"),
+                api_run("2026-12-16T13:51:20Z", "cancelled", number=7, title="uv in /. - Update #7"),
+                api_run("2026-12-15T05:11:28Z", "failure", number=6, title="github_actions in /. - Update #6"),
+                api_run("2026-12-15T05:10:41Z", number=5,
+                        title="docker in /B2T/engine, /FPA_Arquero, /apps/connectors/brightspace, /fpa_xaf - Update #5"),
+                api_run("2026-12-15T05:10:00Z", number=4, title="uv in /. - Update #4"),
+                api_run("2026-12-14T05:00:00Z", number=3, title="pip in /tests - Update #3"),
+                api_run("2026-12-08T05:00:00Z", number=2, title="github_actions in /. - Update #2"),
+            ]},
+        }})
+        jobs = {j["workflow"]: j for j in schedules.repo_jobs(api, "jan-ru/a", NOW)}
+        self.assertEqual(list(jobs), ["dependabot uv /", "dependabot docker /B2T/engine +3", "dependabot github-actions /",
+                                      "dependabot pip /tests"])
+        url = "https://github.com/jan-ru/a/actions/runs/"
+        self.assertEqual(jobs["dependabot uv /"], {
+            "workflow": "dependabot uv /", "path": ".github/dependabot.yml", "schedule": ["0 5 1,15 * *"],
+            "cadence": None, "interval_hours": 408.0,
+            "last_run": {"at": "2026-12-16T13:51:20Z", "conclusion": "cancelled", "url": url + "7"},
+            "last_success": {"at": "2026-12-15T05:10:00Z", "url": url + "4"},
+            "state": "ok",
+        })
+        self.assertEqual(jobs["dependabot docker /B2T/engine +3"]["last_run"]["url"], url + "5")
+        self.assertEqual((jobs["dependabot github-actions /"]["state"], jobs["dependabot github-actions /"]["last_success"]["url"]),
+                         ("failing", url + "2"))
+        self.assertEqual((jobs["dependabot pip /tests"]["state"], jobs["dependabot pip /tests"]["cadence"]),
+                         ("ok", "daily on weekdays at 06:00 Europe/Amsterdam"))  # Monday 14th; a weekend is no gap
+
+    def test_runs_are_read_a_page_at_a_time_until_each_entry_has_its_latest_run_and_success(self):
+        config = "updates:\n  - package-ecosystem: uv\n    directory: /\n    schedule:\n      interval: weekly\n"
+        targeted = [api_run("2026-12-17T00:00:00Z", number=100 + i, title="uv in / for x - Update #1") for i in range(150)]
+        api = FakeActions({"jan-ru/a": {"workflows": [workflow(9, DEPENDABOT)], "files": {".github/dependabot.yml": config},
+                                        "runs": {9: [*targeted, api_run("2026-12-14T05:00:00Z", "failure", number=2, title="uv in /. - Update #2"),
+                                                     *targeted, api_run("2026-12-07T05:00:00Z", number=1, title="uv in /. - Update #1"),
+                                                     *targeted]}}})
+        [job] = schedules.repo_jobs(api, "jan-ru/a", NOW)
+        self.assertEqual((job["last_run"]["url"][-1], job["last_success"]["url"][-1], job["state"]), ("2", "1", "failing"))
+        self.assertEqual(sum("/runs?" in a[-1] for a in api.calls), 4)  # the success is on page 4: no page 5
+
+    def test_reading_runs_stops_at_the_cap_and_what_was_not_found_is_none(self):
+        config = "updates:\n  - package-ecosystem: uv\n    directory: /\n    schedule:\n      interval: weekly\n"
+        targeted = [api_run("2026-12-17T00:00:00Z", title="uv in / for x - Update #1")] * (100 * schedules.RUN_PAGES + 50)
+        api = FakeActions({"jan-ru/a": {"workflows": [workflow(9, DEPENDABOT)], "files": {".github/dependabot.yml": config},
+                                        "runs": {9: [*targeted, api_run("2026-12-14T05:00:00Z", title="uv in /. - Update #2")]},
+                                        "commits": ["2026-12-01T00:00:00Z"]}})
+        [job] = schedules.repo_jobs(api, "jan-ru/a", NOW)
+        self.assertEqual((job["last_run"], job["last_success"], job["state"]), (None, None, "late"))
+        self.assertEqual(sum("/runs?" in a[-1] for a in api.calls), schedules.RUN_PAGES)
+
+    def test_an_entry_that_never_ran_is_measured_from_the_last_change_of_the_config(self):
+        config = "updates:\n  - package-ecosystem: uv\n    directory: /\n    schedule:\n      interval: weekly\n"
+        for changed, expected in [("2026-12-10T00:00:00Z", "ok"), ("2026-12-01T00:00:00Z", "late")]:
+            with self.subTest(changed=changed):
+                api = FakeActions({"jan-ru/a": {"workflows": [workflow(9, DEPENDABOT)], "files": {".github/dependabot.yml": config},
+                                                "runs": {}, "commits": [changed]}})
+                [job] = schedules.repo_jobs(api, "jan-ru/a", NOW)
+                self.assertEqual((job["last_run"], job["state"]), (None, expected))
+
+    def test_a_disabled_dependabot_workflow_makes_its_entries_disabled(self):
+        config = "updates:\n  - package-ecosystem: uv\n    directory: /\n    schedule:\n      interval: weekly\n"
+        api = FakeActions({"jan-ru/a": {"workflows": [workflow(9, DEPENDABOT, state="disabled_manually")],
+                                        "files": {".github/dependabot.yml": config},
+                                        "runs": {9: [api_run("2026-12-14T05:00:00Z", title="uv in /. - Update #2")]}}})
+        [job] = schedules.repo_jobs(api, "jan-ru/a", NOW)
+        self.assertEqual(job["state"], "disabled")
+
+    def test_a_repository_without_a_dependabot_config_has_no_dependabot_jobs_and_yaml_is_read_too(self):
+        api = FakeActions({"jan-ru/a": {"workflows": [workflow(9, DEPENDABOT)], "files": {}, "runs": {}}})
+        self.assertEqual(schedules.repo_jobs(api, "jan-ru/a", NOW), [])
+        self.assertTrue(any(a[-1].endswith("contents/.github/dependabot.yaml") for a in api.calls))
+        config = "updates:\n  - package-ecosystem: uv\n    directory: /\n    schedule:\n      interval: weekly\n"
+        api = FakeActions({"jan-ru/a": {"workflows": [workflow(9, DEPENDABOT)], "files": {".github/dependabot.yaml": config},
+                                        "runs": {9: [api_run("2026-12-14T05:00:00Z", title="uv in /. - Update #2")]}}})
+        [job] = schedules.repo_jobs(api, "jan-ru/a", NOW)
+        self.assertEqual((job["path"], job["state"]), (".github/dependabot.yaml", "ok"))
 
 
 class Collect(unittest.TestCase):

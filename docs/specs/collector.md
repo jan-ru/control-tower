@@ -241,11 +241,11 @@ SBOMs in [SBOM ingestion](sbom-ingestion.md).
 - When a compare fails, the old file stays and the run fails.
   `scripts/test_collect.py::Deliveries::test_when_a_compare_fails_the_old_file_stays_and_the_run_fails`
 
-### Scheduled jobs (`schedules.json`, `scripts/schedules.py`, #157)
+### Scheduled jobs (`schedules.json`, `scripts/schedules.py`, #157, #163)
 
-Every scheduled GitHub Actions workflow of each repository in `sources.toml`, read from what the repository declares
+Every scheduled GitHub Actions workflow and every Dependabot entry of each repository in `sources.toml`, read from what the repository declares
 (ADR-0001), not from a list kept here. Per repository: `checked_at`, `jobs` and, when it could not be read, `error`.
-Per job: `workflow` and `path`, `schedule` (its cron lines), `cadence` (in words, or null), `interval_hours` (the
+Per job: `workflow` and `path`, `schedule` (its cron lines, or a Dependabot entry's interval), `cadence` (in words, or null), `interval_hours` (the
 longest gap the schedule allows, or null), `last_run` (`at`, `conclusion`, `url`; null when it never ran),
 `last_success` (`at`, `url`, or null) and `state`. The repository's workflows are listed through the Actions API; each
 file under `.github/workflows/` is read at the default branch for its `cron:` lines; for one that has them, the latest
@@ -279,12 +279,35 @@ completed scheduled run and the latest successful one are asked for. No YAML par
   `scripts/test_schedules.py::State::test_a_disabled_workflow_is_disabled`
   `scripts/test_schedules.py::State::test_without_an_interval_only_the_latest_run_counts`
 - Only workflows with a schedule are listed, with their last completed run (one in progress is not it) and last
-  success; workflows without a file (`dynamic/...`: Dependabot, CodeQL, Pages) are not read, and one whose file is
-  gone is left out. A repository without scheduled workflows has no jobs.
+  success; workflows without a file (`dynamic/...`: Dependabot, CodeQL, Pages) have no file to read (Dependabot's
+  entries are below), and one whose file is gone is left out. A repository without scheduled workflows has no jobs.
   `scripts/test_schedules.py::Fetch::test_only_workflows_with_a_schedule_are_listed_with_their_runs_and_state`
   `scripts/test_schedules.py::Fetch::test_a_repository_without_scheduled_workflows_has_no_jobs`
   `scripts/test_schedules.py::Fetch::test_a_workflow_whose_file_is_gone_is_left_out`
   `scripts/test_schedules.py::Fetch::test_a_job_that_never_ran_has_no_runs_and_is_measured_from_when_it_was_added`
+- Each entry of `.github/dependabot.yml` (or `.yaml`) is a job after the workflows (#163), named `dependabot`, its
+  ecosystem and first directory (`+N` for more), with the config as its `path`. No YAML parser: the entries'
+  ecosystem, `directory` or `directories` (listed or in brackets) and schedule are read by indentation, quoted or not,
+  with comments; the lists under `ignore:` and `groups:` are not directories. A repository without the file has none.
+  `scripts/test_schedules.py::Dependabot::test_entries_are_read_with_their_directories_and_schedule_and_nothing_from_ignore_or_groups`
+  `scripts/test_schedules.py::Dependabot::test_a_list_at_the_left_margin_and_a_directories_list_in_brackets_are_read`
+  `scripts/test_schedules.py::Dependabot::test_a_repository_without_a_dependabot_config_has_no_dependabot_jobs_and_yaml_is_read_too`
+- An entry's schedule is its `cronjob` (interval and cadence as for a workflow, in its `timezone`) or its interval:
+  daily runs on weekdays, so its longest gap is 3 days; weekly 7 (on its `day` when one is set, else GitHub picks the
+  day); monthly 31. Another interval has no interval or cadence, so only its latest run counts.
+  `scripts/test_schedules.py::Dependabot::test_the_schedule_gives_the_interval_and_cadence`
+- An entry's runs are the full update runs of the `dependabot-updates` workflow whose title names its ecosystem and
+  the same directories (`/.` is `/`, in any order); a targeted run (`... for <dependencies> - Update`, a rebase,
+  recreate or security update of one pull request) does not count. The state follows the rules above, with the
+  workflow's own state for `disabled`, and an entry that never ran measured from the config's last commit.
+  `scripts/test_schedules.py::Dependabot::test_a_full_run_title_names_its_ecosystem_and_directories_and_a_targeted_one_names_none`
+  `scripts/test_schedules.py::Dependabot::test_each_entry_is_a_job_with_its_latest_full_run_and_targeted_runs_do_not_count`
+  `scripts/test_schedules.py::Dependabot::test_an_entry_that_never_ran_is_measured_from_the_last_change_of_the_config`
+  `scripts/test_schedules.py::Dependabot::test_a_disabled_dependabot_workflow_makes_its_entries_disabled`
+- Dependabot's completed runs are read 100 at a time, newest first, until each entry has its latest run and its
+  latest success, or after 10 pages; what is not found by then is null.
+  `scripts/test_schedules.py::Dependabot::test_runs_are_read_a_page_at_a_time_until_each_entry_has_its_latest_run_and_success`
+  `scripts/test_schedules.py::Dependabot::test_reading_runs_stops_at_the_cap_and_what_was_not_found_is_none`
 - Each repository is checked once, in the order of `sources.toml`.
   `scripts/test_schedules.py::Collect::test_each_repository_is_checked_once_in_the_order_of_the_sources`
 - A repository that cannot be read keeps its jobs and `checked_at` from the run before, with the error; one never read
@@ -353,8 +376,8 @@ completed scheduled run and the latest successful one are asked for. No YAML par
 ## Out of scope
 
 - Scheduled jobs outside GitHub Actions (the Hetzner backup, Coolify, Cloudflare cron triggers): infra would declare
-  them for the collector to read, a contract that needs its own issue and ADR. Dependabot's own runs, whose schedule is
-  in `dependabot.yml` rather than a cron line, are not covered either (#157).
+  them for the collector to read, a contract that needs its own issue and ADR (#164). Recurring workflows started by an
+  event rather than a schedule (#176), and Dependabot's targeted runs, are not covered.
 
 - Pushing from the repositories, or webhooks (ADR-0002).
 - Storing SBOMs or release assets other than `metrics.json`.

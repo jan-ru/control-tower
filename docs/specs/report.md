@@ -70,8 +70,8 @@ root, and writes `HISTORY/REPORT.md`. Settings from `sources.toml`:
 5. **Releases** (ADR-0007): per entry the tag, date, age and commits since with their basis (`in its packages` or
    `whole repository`, plus the package names with no path); one row per source with `missing_metrics`; `_no
    release_` and `_not collected yet_` rows; "checked N days ago" on a status over a day old.
-6. **Scheduled jobs** (#157), only when `schedules.json` exists: per job its repository, workflow, cron lines with
-   their cadence, last run with its conclusion, last success, and state; a row for a repository without scheduled
+6. **Scheduled jobs** (#157, #163), only when `schedules.json` exists: per job (a scheduled workflow or a Dependabot
+   entry) its repository, workflow, cron lines or Dependabot interval with their cadence, last run with its conclusion, last success, and state; a row for a repository without scheduled
    workflows; under the table, why a repository was not read and since when its jobs are kept, and when the jobs were
    checked, with its age when over a day.
 7. **Performance** (ADR-0010): per artifact, releases in the window, median lead time (hours under 48, else days)

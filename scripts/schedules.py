@@ -13,10 +13,13 @@ successful one, and its state:
 - `failing`: its latest completed scheduled run failed, timed out or could not start;
 - `ok`: otherwise.
 
-What each repository declares is read, not a list kept here (ADR-0001). Jobs outside GitHub Actions, and Dependabot's
-own runs, are not covered. A repository that cannot be read keeps its jobs from the run before, with the error, and
-the script exits 1 after writing; 0 otherwise. Reads with the collector's token (Actions: read, Contents: read).
-Standard library only.
+Each entry of the repository's `.github/dependabot.yml` is a job too (#163): its schedule is the entry's, and its runs
+are Dependabot's full update runs for that ecosystem and those directories, not the targeted ones that rebase or
+recreate one pull request or open a security update.
+
+What each repository declares is read, not a list kept here (ADR-0001). Jobs outside GitHub Actions are not covered. A
+repository that cannot be read keeps its jobs from the run before, with the error, and the script exits 1 after
+writing; 0 otherwise. Reads with the collector's token (Actions: read, Contents: read). Standard library only.
 """
 
 from __future__ import annotations
@@ -173,6 +176,174 @@ def state(workflow_state: str, last_run: dict | None, created_at: str, gap: time
     return "ok"
 
 
+# --- Dependabot ------------------------------------------------------------------------------------------------------
+
+DEPENDABOT_CONFIGS = (".github/dependabot.yml", ".github/dependabot.yaml")
+DEPENDABOT_WORKFLOW = "dynamic/dependabot/dependabot-updates"
+RUN_PAGES = 10  # of 100 runs: finance-tools has some 10 a day, the gap between two full runs is up to 17 days
+SCHEDULE_KEYS = ("interval", "day", "time", "timezone", "cronjob")
+# The name an ecosystem has in a run's title, where it differs from the configuration's beyond `-` for `_`
+TITLE_ECOSYSTEM = {"npm": "npm_and_yarn"}
+# A full run: `uv in /. - Update #1793529926`, `docker in /B2T/engine, /fintran - Update #1`. A targeted one says
+# `for` and the dependencies: `npm_and_yarn in / for vite - Update #1798571521`.
+RUN_TITLE = re.compile(r"^(\S+) in (.+?) - Update #\d+$")
+NAMED = {  # interval -> (longest gap, words); daily is on weekdays only, so Friday to Monday is its longest gap
+    "daily": (timedelta(days=3), "daily on weekdays"),
+    "weekly": (timedelta(days=7), "weekly"),
+    "monthly": (timedelta(days=31), "monthly"),
+}
+
+
+def _strip_comment(line: str) -> str:
+    quote = None
+    for i, char in enumerate(line):
+        if quote:
+            quote = None if char == quote else quote
+        elif char in "\"'":
+            quote = char
+        elif char == "#" and (i == 0 or line[i - 1].isspace()):
+            return line[:i].rstrip()
+    return line.rstrip()
+
+
+def _scalar(text: str) -> str:
+    text = text.strip()
+    return text[1:-1] if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'" else text
+
+
+def dependabot_entries(text: str) -> list[dict]:
+    """The `updates:` entries of a dependabot.yml: ecosystem, directories and schedule, read by indentation. Only the
+    keys these need are read; the lists under `ignore:` and `groups:` are not directories."""
+    entries: list[dict] = []
+    in_updates, item_indent, entry, key = False, None, None, None
+    for raw in text.splitlines():
+        line = _strip_comment(raw)
+        if not line.strip():
+            continue
+        indent, body = len(line) - len(line.lstrip()), line.strip()
+        if not in_updates:
+            in_updates = indent == 0 and body.split(":")[0] == "updates"
+            continue
+        if body.startswith("- ") and indent == (indent if item_indent is None else item_indent):
+            item_indent, entry, key = indent, {"directories": [], "schedule": {}}, None
+            entries.append(entry)
+            indent, body = indent + 2, body[2:].strip()
+        elif indent == 0:
+            break  # the next top-level key
+        if entry is None:
+            continue
+        if indent == item_indent + 2:
+            key, _, value = (part.strip() for part in body.partition(":"))
+            if key == "package-ecosystem":
+                entry["ecosystem"] = _scalar(value)
+            elif key == "directory":
+                entry["directories"].append(_scalar(value))
+            elif key == "directories" and value.startswith("["):
+                entry["directories"] += [_scalar(d) for d in value.strip("[]").split(",") if d.strip()]
+        elif key == "directories" and body.startswith("- "):
+            entry["directories"].append(_scalar(body[2:]))
+        elif key == "schedule" and ":" in body:
+            name, _, value = body.partition(":")
+            if name.strip() in SCHEDULE_KEYS:
+                entry["schedule"][name.strip()] = _scalar(value)
+    return [{"ecosystem": e.get("ecosystem"), "directories": e["directories"], "schedule": e["schedule"]} for e in entries]
+
+
+def dependabot_schedule(schedule: dict) -> tuple[list[str], timedelta | None, str | None]:
+    """An entry's schedule as written, its longest gap and its cadence; an interval not known here has neither."""
+    interval = schedule.get("interval", "")
+    zone = schedule.get("timezone", "UTC")
+    if interval == "cron":
+        line = schedule.get("cronjob", "")
+        words = cadence(line)
+        return [line], longest_gap([line]), words and words.removesuffix(" UTC") + f" {zone}"
+    if interval not in NAMED:
+        return [interval] if interval else [], None, None
+    gap, words = NAMED[interval]
+    day = schedule.get("day", "").capitalize()
+    if interval == "weekly" and day in DAYS:  # without one GitHub picks the day: .github's runs come on Sunday
+        words += f" on {day}"
+    if "time" in schedule:
+        words += f" at {schedule['time']} {zone}"
+    return [interval], gap, words
+
+
+def _directory(text: str) -> str:
+    text = "/" + text.strip().strip("/")
+    return "/" if text in ("/", "/.") else text.removesuffix("/.")
+
+
+def run_key(title: str) -> tuple[str, frozenset[str]] | None:
+    """The ecosystem and directories a full Dependabot run names in its title; None for a targeted run or another."""
+    match = RUN_TITLE.match(title)
+    if not match or " for " in match[2]:
+        return None
+    return match[1], frozenset(_directory(d) for d in match[2].split(", "))
+
+
+def _entry_key(entry: dict) -> tuple[str, frozenset[str]]:
+    ecosystem = entry["ecosystem"]
+    return TITLE_ECOSYSTEM.get(ecosystem, ecosystem.replace("-", "_")), frozenset(_directory(d) for d in entry["directories"])
+
+
+def _run(found: dict | None, conclusion: bool = True) -> dict | None:
+    if not found:
+        return None
+    return {"at": found["created_at"], **({"conclusion": found["conclusion"]} if conclusion else {}), "url": found["html_url"]}
+
+
+def dependabot_jobs(api: Callable[..., bytes], repo: str, workflows: Sequence[dict], now: datetime) -> list[dict]:
+    """A job per entry of the repository's dependabot.yml; none without one."""
+    for config in DEPENDABOT_CONFIGS:
+        try:
+            text = api("-H", "Accept: application/vnd.github.raw+json", f"repos/{repo}/contents/{config}")
+            break
+        except subprocess.CalledProcessError as error:
+            if not is_not_found(error):
+                raise
+    else:
+        return []
+    entries = [e for e in dependabot_entries(text.decode("utf-8", errors="replace")) if e["ecosystem"] and e["directories"]]
+    workflow = next((w for w in workflows if w["path"] == DEPENDABOT_WORKFLOW), None)
+    keys = {_entry_key(e) for e in entries}
+    last: dict = dict.fromkeys(keys)
+    success: dict = dict.fromkeys(keys)
+    pages = RUN_PAGES if workflow and entries else 0  # no Dependabot workflow yet: no runs to read
+    for page in range(1, pages + 1):
+        runs = json.loads(api(f"repos/{repo}/actions/workflows/{workflow['id']}/runs?status=completed&per_page=100&page={page}"))
+        listed = runs.get("workflow_runs") or []
+        for found in listed:  # newest first
+            key = run_key(found.get("display_title") or found.get("name") or "")
+            if key in last:
+                last[key] = last[key] or found
+                if found["conclusion"] == "success":
+                    success[key] = success[key] or found
+        if len(listed) < 100 or all(last.values()) and all(success.values()):
+            break
+    changed = None
+    jobs = []
+    for entry in entries:
+        key = _entry_key(entry)
+        if last[key] is None and changed is None:  # measured from when the configuration last changed
+            commits = json.loads(api(f"repos/{repo}/commits?path={config}&per_page=1"))
+            changed = commits[0]["commit"]["committer"]["date"] if commits else stamp(now)
+        schedule, gap, words = dependabot_schedule(entry["schedule"])
+        directories = [_directory(d) for d in entry["directories"]]
+        name = f"dependabot {entry['ecosystem']} {directories[0]}" + (f" +{len(directories) - 1}" if len(directories) > 1 else "")
+        last_run = _run(last[key])
+        jobs.append({
+            "workflow": name,
+            "path": config,
+            "schedule": schedule,
+            "cadence": words,
+            "interval_hours": round(gap.total_seconds() / 3600, 2) if gap else None,
+            "last_run": last_run,
+            "last_success": _run(success[key], conclusion=False),
+            "state": state(workflow["state"] if workflow else "active", last_run, changed or stamp(now), gap, now),
+        })
+    return jobs
+
+
 # --- GitHub ----------------------------------------------------------------------------------------------------------
 
 
@@ -183,7 +354,8 @@ def _latest(api: Callable[..., bytes], repo: str, workflow_id: int, status: str)
 
 
 def repo_jobs(api: Callable[..., bytes], repo: str, now: datetime) -> list[dict]:
-    """The scheduled workflows of one repository, by path. Raises what the API raises, except a file that is gone."""
+    """The scheduled workflows of one repository, by path, then its Dependabot entries. Raises what the API raises,
+    except a file that is gone."""
     listing = json.loads(api(f"repos/{repo}/actions/workflows?per_page=100"))
     jobs = []
     for workflow in sorted(listing.get("workflows", []), key=lambda w: w["path"]):
@@ -214,7 +386,7 @@ def repo_jobs(api: Callable[..., bytes], repo: str, now: datetime) -> list[dict]
             "last_success": success and {"at": success["created_at"], "url": success["html_url"]},
             "state": state(workflow["state"], last_run, workflow["created_at"], gap, now),
         })
-    return jobs
+    return jobs + dependabot_jobs(api, repo, listing.get("workflows", []), now)
 
 
 def stamp(moment: datetime) -> str:

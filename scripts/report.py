@@ -624,8 +624,9 @@ def schedules_section(schedules: dict | None, now: datetime) -> list[str]:
             notes.append(f"{name}: not read in the last run, its jobs are from {kept}: {cell(entry['error'])}")
     checked = instant(schedules["checked_at"])
     age = f", {days_text((now - checked).days)} ago" if now - checked > timedelta(days=1) else ""
-    notes.append(f"Checked {checked:%Y-%m-%d %H:%M} UTC{age}. Scheduled GitHub Actions workflows of each repository in "
-                 "sources.toml; late is no scheduled run for twice the longest gap its schedule allows.")
+    notes.append(f"Checked {checked:%Y-%m-%d %H:%M} UTC{age}. Scheduled GitHub Actions workflows and Dependabot entries "
+                 "(their full update runs) of each repository in sources.toml; late is no scheduled run for twice the "
+                 "longest gap its schedule allows.")
     return [*out, "", *[f"<sub>{n}</sub>" for n in notes], ""]
 
 
