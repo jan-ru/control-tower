@@ -5,7 +5,7 @@
 - **Decision record:** [ADR-0037](../adr/0037-direct-dependencies-from-the-sboms-graph.md)
 - **Code:** [`scripts/components.py`](../../scripts/components.py), [`scripts/third_party.py`](../../scripts/third_party.py),
   `advisories_status` (the trees) and `check_source` (writes `components.json`) in [`scripts/collect.py`](../../scripts/collect.py), `third_party_line` in
-  [`scripts/report.py`](../../scripts/report.py), the step in [`collect.yml`](../../.github/workflows/collect.yml); tests in
+  [`scripts/report_dependencies.py`](../../scripts/report_dependencies.py), the step in [`collect.yml`](../../.github/workflows/collect.yml); tests in
   [`scripts/test_components.py`](../../scripts/test_components.py), [`scripts/test_third_party.py`](../../scripts/test_third_party.py)
   and [`scripts/test_collect.py`](../../scripts/test_collect.py)
 - **Related:** [SBOM ingestion](sbom-ingestion.md) (where the SBOM comes from), [report](report.md) (the link to the page),

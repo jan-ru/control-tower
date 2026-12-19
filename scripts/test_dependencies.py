@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import dependencies as dep
-import report
+import report_dependencies
 
 NOW = datetime(2026, 12, 7, 6, 30, tzinfo=timezone.utc)
 KNOWN = {r.lower(): r for r in ("jan-ru/.github", "jan-ru/businessglossary", "jan-ru/finance-tools", "jan-ru/my-svelte-app")}
@@ -210,7 +210,7 @@ class Section(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_no_file_no_section(self):
-        self.assertEqual(report.dependencies_section(self.history), [])
+        self.assertEqual(report_dependencies.dependencies_section(self.history), [])
 
     def test_solid_for_found_and_collected_dashed_for_declared_with_notes(self):
         config = {"collector": "jan-ru/control-tower",
@@ -221,7 +221,7 @@ class Section(unittest.TestCase):
         data = dep.build(["jan-ru/my-svelte-app", "jan-ru/finance-tools"], config, self.history,
                          fake_api(trees, {"jan-ru/finance-tools"}), NOW)
         (self.history / dep.OUTPUT).write_text(json.dumps(data))
-        text = "\n".join(report.dependencies_section(self.history))
+        text = "\n".join(report_dependencies.dependencies_section(self.history))
         self.assertIn('n0[".github"]', text)  # one owner: names only
         self.assertIn('-- "reusable workflow" -->', text)
         self.assertIn('-- "collects metrics.json" -->', text)
@@ -242,7 +242,7 @@ class Section(unittest.TestCase):
         trees = {"jan-ru/my-svelte-app": {".github/workflows/r.yml": "on: push\n"}, "jan-ru/control-tower": {}}
         data = dep.build(["jan-ru/my-svelte-app"], config, self.history, fake_api(trees), NOW)
         (self.history / dep.OUTPUT).write_text(json.dumps(data))
-        text = "\n".join(report.dependencies_section(self.history))
+        text = "\n".join(report_dependencies.dependencies_section(self.history))
         self.assertIn('n0["cap-tools"]', text)  # a repository named only by a deploy is a node
         self.assertIn('subgraph deploy_targets["Deploy targets"]', text)
         self.assertIn('t0(["Cloudflare Pages"])', text)
@@ -256,7 +256,7 @@ class Section(unittest.TestCase):
     def test_no_deploys_no_subgraph(self):
         data = dep.build([], {"collector": "jan-ru/control-tower"}, self.history, fake_api({"jan-ru/control-tower": {}}), NOW)
         (self.history / dep.OUTPUT).write_text(json.dumps(data))
-        text = "\n".join(report.dependencies_section(self.history))
+        text = "\n".join(report_dependencies.dependencies_section(self.history))
         self.assertNotIn("Deploy targets", text)
         self.assertNotIn("thick", text)
 

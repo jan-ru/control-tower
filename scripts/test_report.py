@@ -12,6 +12,8 @@ from pathlib import Path
 
 import collect
 import report
+import report_text
+import report_trends
 
 NOW = datetime(2026, 11, 20, 12, 0, tzinfo=timezone.utc)
 SOURCES = [{"repo": "jan-ru/cap-tools"}, {"repo": "jan-ru/my-svelte-app"}, {"repo": "jan-ru/finance-tools"}]
@@ -215,15 +217,15 @@ class Report(unittest.TestCase):
     def test_with_nothing_measured_the_total_reads_not_measured(self):
         self.store(measurement())
         row = self.total(self.render())
-        self.assertEqual([row[3], row[4], row[5], row[7]], [report.NM] * 4)
+        self.assertEqual([row[3], row[4], row[5], row[7]], [report_text.NM] * 4)
 
     def test_without_an_index_or_a_count_the_size_is_not_measured_and_raises_nothing(self):
         self.store(measurement())
         row = next(line for line in self.overview(self.render()).splitlines() if line.startswith("| **cap-tools**"))
-        self.assertEqual(row.split(" | ")[5], report.NM)
+        self.assertEqual(row.split(" | ")[5], report_text.NM)
         self.write_index({"jan-ru/cap-tools": {"checked_at": None, "error": "cannot read"}})
         row = next(line for line in self.overview(self.render()).splitlines() if line.startswith("| **cap-tools**"))
-        self.assertEqual(row.split(" | ")[5], report.NM)
+        self.assertEqual(row.split(" | ")[5], report_text.NM)
         self.assertNotIn("lines", self.attention(self.render()))
 
     def test_the_header_says_when_the_collection_ran_and_how_long_it_took(self):
@@ -249,15 +251,15 @@ class Report(unittest.TestCase):
         self.assertNotIn("Collected", self.render())
 
     def test_durations_read_in_seconds_minutes_and_hours(self):
-        self.assertEqual([report.duration(s) for s in (0.4, 9.96, 59.9, 60, 112, 3599, 3600, 3725)],
+        self.assertEqual([report_trends.duration(s) for s in (0.4, 9.96, 59.9, 60, 112, 3599, 3600, 3725)],
                          ["0.4 s", "10.0 s", "59.9 s", "1 min 0 s", "1 min 52 s", "59 min 59 s", "1 h 0 min", "1 h 2 min"])
 
     def test_an_omitted_field_is_not_measured_and_zero_is_zero(self):
         self.store(measurement(quality={"lint_errors": 0}))
         text = self.render()
         self.assertIn("| Lint errors | 0 |", text)
-        self.assertIn(f"| Type errors | {report.NM} |", text)
-        self.assertIn(f"| Coverage | {report.NM} |", text)
+        self.assertIn(f"| Type errors | {report_text.NM} |", text)
+        self.assertIn(f"| Coverage | {report_text.NM} |", text)
 
     def test_sources_that_published_nothing_are_flagged_and_listed(self):
         self.store(measurement())
@@ -332,7 +334,7 @@ class Report(unittest.TestCase):
         self.store(measurement(packages=[{"name": "shared/logger"},
                                          {"name": "cap_aas", "quality": {"coverage_pct": 81.44}}]))
         text = self.render()
-        self.assertIn(f"| shared/logger | {report.NM} | {report.NM} |  |", text)
+        self.assertIn(f"| shared/logger | {report_text.NM} | {report_text.NM} |  |", text)
         self.assertIn("| cap_aas | 81.4 % |", text)
         self.assertIn("| Package | Coverage | Tests | Extra |", text)
 
@@ -341,7 +343,7 @@ class Report(unittest.TestCase):
         self.store(measurement(packages=[{"name": "fintran", "security": {"vulnerabilities": vulns}}, {"name": "edu"}]))
         text = self.render()
         self.assertIn("| fintran | _not measured_ | _not measured_ | 🔴 1 critical, 0 high <sub>pip-audit</sub> |", text)
-        self.assertIn(f"| edu | {report.NM} | {report.NM} | {report.NM} |", text)
+        self.assertIn(f"| edu | {report_text.NM} | {report_text.NM} | {report_text.NM} |", text)
 
     def test_text_from_a_file_cannot_break_a_table(self):
         self.store(measurement(extra={"note": "a | b"}, gates=[{"name": "x|y", "passed": True},
@@ -583,7 +585,7 @@ class Report(unittest.TestCase):
     @staticmethod
     def current(tag="2026.11.29", artifact="finance", advisories=(), not_checked=0, **counts) -> dict:
         found = list(advisories)
-        full = {s: sum(1 for a in found if a["severity"] == s) for s in report.SEVERITIES}
+        full = {s: sum(1 for a in found if a["severity"] == s) for s in report_text.SEVERITIES}
         full.update(counts)
         entry = {"tag": tag, "components": 243, "not_checked": not_checked, "counts": full, "advisories": found}
         return {"artifact": artifact, **entry} if artifact else entry
@@ -781,7 +783,7 @@ class Report(unittest.TestCase):
         self.store(measurement())
         text = self.render()
         self.assertIn("No repository publishes an OpenSSF Scorecard result yet", self.scorecard_part(text))
-        self.assertIn(f"| Scorecard | {report.NM} |", text)
+        self.assertIn(f"| Scorecard | {report_text.NM} |", text)
 
     def test_checks_are_compared_side_by_side_and_an_undecided_one_is_a_dash(self):
         self.store(measurement(security=self.scorecard(7.4, **{"Pinned-Dependencies": 10, "SAST": 0})),
@@ -878,7 +880,7 @@ class Report(unittest.TestCase):
                 target.parent.mkdir(parents=True)
                 target.write_text(json.dumps(data), encoding="utf-8")
                 collect.write_latest(history)
-                self.assertIn(f"## {report.label(data)}", report.render(history, SOURCES, NOW))
+                self.assertIn(f"## {report_text.label(data)}", report.render(history, SOURCES, NOW))
 
 
 class ScheduledJobs(unittest.TestCase):
@@ -1079,7 +1081,7 @@ class Performance(unittest.TestCase):
                                                performance={"lighthouse": {"performance": 0.91}})), encoding="utf-8")
         collect.write_latest(self.history)
         section = self.section()
-        self.assertIn(f"| {report.NM} |", self.row(section, "finance-tools · education"))
+        self.assertIn(f"| {report_text.NM} |", self.row(section, "finance-tools · education"))
         self.assertTrue(self.row(section, "finance-tools · finance").endswith("| 0.91 |"))
 
     def test_a_file_the_collector_has_not_refreshed_is_marked(self):

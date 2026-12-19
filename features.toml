@@ -39,7 +39,8 @@ name = "Each latest release's advisories, looked up in OSV"
 spec = "docs/specs/advisory-checks.md"
 adrs = ["docs/adr/0008-current-advisories.md", "docs/adr/0013-recorded-not-affected-analyses.md",
         "docs/adr/0014-github-stated-range.md"]
-code = ["scripts/collect.py", "scripts/test_collect.py", "scripts/report.py", "scripts/test_report.py"]
+code = ["scripts/collect.py", "scripts/test_collect.py", "scripts/report.py", "scripts/report_advisories.py",
+        "scripts/report_security.py", "scripts/test_report.py"]
 
 [[feature]]
 id = "sbom-ingestion"
@@ -54,7 +55,8 @@ name = "DEPENDENCIES.md: direct dependencies, their footprint and version drift"
 spec = "docs/specs/third-party-dependencies.md"
 adrs = ["docs/adr/0037-direct-dependencies-from-the-sboms-graph.md"]
 code = ["scripts/components.py", "scripts/test_components.py", "scripts/third_party.py", "scripts/test_third_party.py",
-        "scripts/collect.py", "scripts/test_collect.py", "scripts/report.py", ".github/workflows/collect.yml",
+        "scripts/collect.py", "scripts/test_collect.py", "scripts/report.py", "scripts/report_dependencies.py",
+        ".github/workflows/collect.yml",
         "scripts/collect_and_commit.sh", "scripts/test_collect_and_commit.py"]
 
 [[feature]]
@@ -62,7 +64,8 @@ id = "dependency-graph"
 name = "How the repositories depend on each other"
 spec = "docs/specs/dependency-graph.md"
 adrs = ["docs/adr/0015-dependency-graph.md", "docs/adr/0039-deploy-targets.md"]
-code = ["scripts/dependencies.py", "scripts/test_dependencies.py", "dependencies.toml", "scripts/report.py"]
+code = ["scripts/dependencies.py", "scripts/test_dependencies.py", "dependencies.toml", "scripts/report.py",
+        "scripts/report_dependencies.py"]
 
 [[feature]]
 id = "report"
@@ -71,7 +74,7 @@ spec = "docs/specs/report.md"
 adrs = ["docs/adr/0005-openssf-scorecard.md", "docs/adr/0006-markdown-report.md", "docs/adr/0007-release-status.md",
         "docs/adr/0008-current-advisories.md", "docs/adr/0010-delivery-performance.md",
         "docs/adr/0011-secret-scanning.md", "docs/adr/0035-size-is-lines-of-code-without-tests.md"]
-code = ["scripts/report.py", "scripts/test_report.py"]
+code = ["scripts/report.py", "scripts/report_*.py", "scripts/test_report.py"]
 
 [[feature]]
 id = "self-metrics"

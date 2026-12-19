@@ -6,7 +6,7 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
-import report
+import report_dependencies
 import third_party
 
 NOW = datetime(2026, 12, 15, 6, 30, tzinfo=timezone.utc)
@@ -114,10 +114,10 @@ class ReportLink(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_report_links_the_page_only_when_a_components_file_exists(self):
-        self.assertEqual(report.third_party_line(self.history), [])
+        self.assertEqual(report_dependencies.third_party_line(self.history), [])
         (self.history / "jan-ru/x").mkdir(parents=True)
         (self.history / "jan-ru/x/components.json").write_text("{}")
-        self.assertIn("[DEPENDENCIES.md](DEPENDENCIES.md)", "\n".join(report.third_party_line(self.history)))
+        self.assertIn("[DEPENDENCIES.md](DEPENDENCIES.md)", "\n".join(report_dependencies.third_party_line(self.history)))
 
 
 if __name__ == "__main__":

@@ -6,7 +6,10 @@
   [ADR-0007](../adr/0007-release-status.md) (Releases, overdue and missing metrics),
   [ADR-0010](../adr/0010-delivery-performance.md) (Performance), [ADR-0005](../adr/0005-openssf-scorecard.md),
   [ADR-0008](../adr/0008-current-advisories.md) and [ADR-0011](../adr/0011-secret-scanning.md) (Security), [ADR-0035](../adr/0035-size-is-lines-of-code-without-tests.md) (Size)
-- **Code:** [`scripts/report.py`](../../scripts/report.py); tests in [`scripts/test_report.py`](../../scripts/test_report.py)
+- **Code:** [`scripts/report.py`](../../scripts/report.py), which assembles the page from one module per section
+  (#186): `report_repos.py` (overview sizes, the section per repository), `report_security.py`, `report_advisories.py`,
+  `report_releases.py`, `report_schedules.py`, `report_performance.py`, `report_trends.py` (trends, run timings) and
+  `report_dependencies.py`, with the shared cells in `report_text.py`; tests in [`scripts/test_report.py`](../../scripts/test_report.py)
 - **Related:** [collector](collector.md) (writes what this reads), [metrics format](metrics-format.md),
   [advisory checks](advisory-checks.md) (the advisory cells and flags), [dependency graph](dependency-graph.md) (the
   Dependencies section)
