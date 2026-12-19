@@ -1,0 +1,106 @@
+"""Tests for sources.py: sources.toml, read and checked in one place (#182)."""
+
+from __future__ import annotations
+
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import sources
+from timestamps import instant
+
+RELEASE = '[[source]]\nrepo = "jan-ru/a"\nkind = "release"\n'
+ARTIFACT = '[[source]]\nrepo = "jan-ru/b"\nkind = "artifact"\nname = "metrics"\nbranch = "main"\n'
+
+
+def problems(text: str) -> list[str]:
+    try:
+        sources.parse(text)
+    except sources.SourcesError as error:
+        return error.problems
+    return []
+
+
+class Load(unittest.TestCase):
+    def test_the_repository_s_own_sources_toml_is_valid(self):
+        config = sources.load(Path(__file__).resolve().parent.parent)
+        self.assertIn("jan-ru/control-tower", [s["repo"] for s in config["source"]])
+
+    def test_load_reads_sources_toml_under_the_root_and_repos_lists_them_in_order(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "sources.toml").write_text("release_overdue_days = 7\n" + RELEASE + ARTIFACT, encoding="utf-8")
+            config = sources.load(Path(tmp))
+        self.assertEqual(config["release_overdue_days"], 7)
+        self.assertEqual(sources.repos(config), ["jan-ru/a", "jan-ru/b"])
+
+    def test_a_valid_file_reads_as_tomllib_reads_it(self):
+        text = "advisory_grace_days = 3\n" + RELEASE + 'releases = 5\nwatch = ["docs.yml"]\n' + ARTIFACT
+        config = sources.parse(text)
+        self.assertEqual(config["source"][0], {"repo": "jan-ru/a", "kind": "release", "releases": 5, "watch": ["docs.yml"]})
+        self.assertEqual(config["advisory_grace_days"], 3)
+
+
+class Check(unittest.TestCase):
+    def test_an_unknown_key_of_a_source_is_named_with_its_repository(self):
+        self.assertEqual(problems(RELEASE + 'wacth = ["docs.yml"]\n'), ["jan-ru/a: unknown key 'wacth'"])
+
+    def test_a_key_of_the_other_kind_is_refused(self):
+        self.assertEqual(problems(RELEASE + 'branch = "main"\n'), ["jan-ru/a: 'branch' is not a key of a release source"])
+        self.assertEqual(problems(ARTIFACT + "releases = 3\n"), ["jan-ru/b: 'releases' is not a key of an artifact source"])
+
+    def test_an_unknown_setting_is_named(self):
+        self.assertEqual(problems("release_overdue_dyas = 7\n" + RELEASE), ["unknown setting 'release_overdue_dyas'"])
+
+    def test_an_unknown_kind_is_named_as_before(self):
+        self.assertEqual(problems(RELEASE + '[[source]]\nrepo = "jan-ru/b"\nkind = "nightly"\n'),
+                         ["jan-ru/b: unknown kind 'nightly'"])
+
+    def test_required_keys_must_be_there(self):
+        self.assertEqual(problems('[[source]]\nkind = "release"\n'), ["source 1: no repo"])
+        self.assertEqual(problems('[[source]]\nrepo = "jan-ru/a"\n'), ["jan-ru/a: unknown kind None"])
+        self.assertEqual(problems('[[source]]\nrepo = "jan-ru/b"\nkind = "artifact"\nname = "metrics"\n'),
+                         ["jan-ru/b: no branch"])
+        self.assertEqual(problems("release_overdue_days = 7\n"), ["no [[source]]"])
+
+    def test_values_have_their_type(self):
+        cases = {
+            '[[source]]\nrepo = "a"\nkind = "release"\n': "a: repo is not owner/name",
+            RELEASE + "releases = 0\n": "jan-ru/a: releases is not a whole number above 0",
+            RELEASE + "releases = true\n": "jan-ru/a: releases is not a whole number above 0",
+            RELEASE + 'watch = "docs.yml"\n': "jan-ru/a: watch is not a list of workflow files",
+            RELEASE + 'watch = [""]\n': "jan-ru/a: watch is not a list of workflow files",
+            ARTIFACT.replace('"main"', "1"): "jan-ru/b: branch is not text",
+            'dora_window_days = "90"\n' + RELEASE: "dora_window_days is not a whole number above 0",
+        }
+        for text, problem in cases.items():
+            with self.subTest(problem=problem):
+                self.assertEqual(problems(text), [problem])
+
+    def test_one_repository_may_be_several_sources(self):
+        self.assertEqual(problems(RELEASE + ARTIFACT.replace("jan-ru/b", "jan-ru/a")), [])
+
+    def test_every_problem_is_reported_at_once_in_the_error_text(self):
+        with self.assertRaises(sources.SourcesError) as raised:
+            sources.parse("fix_release_dayz = 2\n" + RELEASE + "wacth = []\n")
+        self.assertEqual(str(raised.exception),
+                         "sources.toml: unknown setting 'fix_release_dayz'\nsources.toml: jan-ru/a: unknown key 'wacth'")
+
+    def test_a_file_that_is_not_toml_is_a_sources_error(self):
+        with self.assertRaises(sources.SourcesError) as raised:
+            sources.parse("[[source]\n")
+        self.assertTrue(str(raised.exception).startswith("sources.toml: not TOML: "))
+
+
+class Instant(unittest.TestCase):
+    def test_a_timestamp_reads_in_utc_whatever_its_offset(self):
+        self.assertEqual(instant("2026-12-08T05:00:00Z"), datetime(2026, 12, 8, 5, tzinfo=timezone.utc))
+        self.assertEqual(instant("2026-12-08T06:00:00+01:00"), datetime(2026, 12, 8, 5, tzinfo=timezone.utc))
+        self.assertEqual(instant("2026-12-08T06:00:00+01:00").utcoffset(), timedelta(0))
+
+    def test_a_timestamp_without_an_offset_is_taken_as_utc(self):
+        self.assertEqual(instant("2026-12-08T05:00:00"), datetime(2026, 12, 8, 5, tzinfo=timezone.utc))
+
+
+if __name__ == "__main__":
+    unittest.main()

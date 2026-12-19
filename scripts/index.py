@@ -48,6 +48,7 @@ from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
 import features as fx
+import sources as sources_toml
 from collect import gh
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -554,7 +555,7 @@ def build(repos: Sequence[str], history: Path, api: Callable[..., bytes], now: d
 
 def repositories(root: Path) -> list[str]:
     """The repositories dependencies.py reads: the sources, dependencies.toml's `repos`, then the collector."""
-    sources = [s["repo"] for s in tomllib.loads((root / "sources.toml").read_text(encoding="utf-8"))["source"]]
+    sources = sources_toml.repos(sources_toml.load(root))
     config = tomllib.loads((root / "dependencies.toml").read_text(encoding="utf-8"))
     return list(dict.fromkeys([*sources, *config.get("repos", []), config["collector"]]))
 

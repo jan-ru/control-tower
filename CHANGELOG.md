@@ -7,6 +7,10 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Added
 
+- **`sources.toml` is checked** (#182): every script reads it through one loader, `scripts/sources.py`, which stops
+  the run naming each unknown or misspelt key or setting, missing key or wrong value. Before,
+  only an unknown `kind` was caught, and a typo such as `wacth` silently did nothing. The three copies of the
+  timestamp parser `instant()` are one, in `scripts/timestamps.py`.
 - **Watched workflows in Scheduled jobs** (#176): a source in `sources.toml` can list workflows without a schedule
   under `watch`, such as cap-tools' `dependabot-quality-docs.yml`, which runs on pull requests. Each is a row with its
   latest run that failed, timed out or succeeded (skipped ones left out), flagged when failing or missing.

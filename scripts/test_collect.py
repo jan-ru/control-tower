@@ -1293,6 +1293,20 @@ class Main(unittest.TestCase):
             self.assertTrue((history / collect.RUN_FILE).exists())  # nothing in the history is touched
             self.assertIn("jan-ru/b: unknown kind 'nightly'", stderr.getvalue())
 
+    def test_a_misspelt_key_stops_the_run_before_it_starts_and_names_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, history = Path(tmp), Path(tmp) / "history"
+            history.mkdir()
+            (root / "sources.toml").write_text(
+                '[[source]]\nrepo = "jan-ru/a"\nkind = "release"\nwacth = ["docs.yml"]\n', encoding="utf-8")
+            stderr = io.StringIO()
+            with (mock.patch.object(collect, "ROOT", root), mock.patch.object(collect, "collect") as run,
+                  mock.patch("sys.argv", ["collect.py", str(history)]), mock.patch("sys.stderr", stderr)):
+                code = collect.main()
+            self.assertEqual(code, 2)
+            run.assert_not_called()
+            self.assertEqual(stderr.getvalue(), "sources.toml: jan-ru/a: unknown key 'wacth'\n")
+
 
 @unittest.skipUnless(os.environ.get("CHECK_REAL"), "set CHECK_REAL=1 to run check-jsonschema")
 class RealSchema(unittest.TestCase):

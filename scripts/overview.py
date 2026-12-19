@@ -34,6 +34,7 @@ from pathlib import Path
 
 import dependencies as dep
 import index
+import sources as sources_toml
 
 ROOT = Path(__file__).resolve().parent.parent  # control-tower: its dependencies.toml and sources.toml
 CURATION = "docs/overview.toml"
@@ -223,7 +224,7 @@ def system(repo: str, files: dict[str, str], tower: Path = ROOT) -> System:
     me = repo.lower()
     deploys = [d for d in dep.deploys(config, {}) if d.repo.lower() == me]
     declared = dep.declared_edges(config)
-    sources = [s["repo"] for s in tomllib.loads((tower / "sources.toml").read_text(encoding="utf-8"))["source"]]
+    sources = sources_toml.repos(sources_toml.load(tower))
     collected = dep.collected_edges(config["collector"], sources, set())
     uses = dep.found_edges(repo, files, known, owners) + [e for e in declared if e.source.lower() == me]
     used_by = [e for e in declared + collected if e.target.lower() == me]

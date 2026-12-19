@@ -41,7 +41,11 @@ from which `report.py` writes `REPORT.md`.
 
 ## Inputs
 
-**`sources.toml`**: one `[[source]]` per repository, plus the settings `report.py` reads.
+**`sources.toml`**: one `[[source]]` per repository, plus the settings `report.py` reads. Every script reads it through
+`scripts/sources.py` (#182), which refuses the file when a source has a key not in the table below (or one of the other
+kind), a required key is missing, a value has the wrong type, or a setting is not one of
+`release_overdue_days`, `advisory_grace_days`, `dora_window_days`, `fix_release_days` (whole days above 0). A misspelt
+key is an error, not a setting that silently does nothing.
 
 | Field | Kind | Meaning |
 |---|---|---|
@@ -130,7 +134,7 @@ Last run recorded (2026-12-08 08:03 UTC): 19.4 s in all; finance-tools' status s
 
 | What fails | Effect |
 |---|---|
-| An unknown `kind` in `sources.toml` | nothing runs, exit 2 |
+| An unknown `kind`, an unknown or misspelt key or setting, a missing key or a wrong value in `sources.toml` | nothing runs, exit 2; every problem is named |
 | A source cannot be fetched | listed under "Could not fetch"; the others are stored; exit 1 |
 | A file is not JSON, fails the schema, names another repo or repeats a package name | listed under "Invalid", not stored; exit 1 |
 | The schema check itself fails | every file of the run counts as invalid |
@@ -386,6 +390,23 @@ completed scheduled run and the latest successful one are asked for. No YAML par
   `scripts/test_collect.py::Releases::test_the_release_step_error_names_its_own_endpoint`
 - An unknown `kind` in `sources.toml` stops the run before it starts (exit 2).
   `scripts/test_collect.py::Main::test_an_unknown_kind_stops_the_run_before_it_starts`
+- A misspelt key in `sources.toml` stops the run before it starts (exit 2), naming the key and its repository.
+  `scripts/test_collect.py::Main::test_a_misspelt_key_stops_the_run_before_it_starts_and_names_it`
+- `sources.toml` is read and checked in one place, `scripts/sources.py`: unknown keys and settings, keys of the other
+  kind, missing keys and wrong types are refused, every problem named at once; one repository may still be several
+  sources; the repository's own file passes.
+  `scripts/test_sources.py::Check::test_an_unknown_key_of_a_source_is_named_with_its_repository`
+  `scripts/test_sources.py::Check::test_a_key_of_the_other_kind_is_refused`
+  `scripts/test_sources.py::Check::test_an_unknown_setting_is_named`
+  `scripts/test_sources.py::Check::test_required_keys_must_be_there`
+  `scripts/test_sources.py::Check::test_values_have_their_type`
+  `scripts/test_sources.py::Check::test_one_repository_may_be_several_sources`
+  `scripts/test_sources.py::Check::test_every_problem_is_reported_at_once_in_the_error_text`
+  `scripts/test_sources.py::Load::test_the_repository_s_own_sources_toml_is_valid`
+- Timestamps are read by one `instant()` (`scripts/timestamps.py`): `Z` or an offset becomes UTC; one without an
+  offset is taken as UTC.
+  `scripts/test_sources.py::Instant::test_a_timestamp_reads_in_utc_whatever_its_offset`
+  `scripts/test_sources.py::Instant::test_a_timestamp_without_an_offset_is_taken_as_utc`
 
 ## Out of scope
 

@@ -38,6 +38,7 @@ from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Callable, Iterator
 
+import sources as sources_toml
 from collect import gh
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -259,7 +260,7 @@ def build(sources: list[str], config: dict, history: Path, api: Callable[..., by
 
 def main() -> int:
     history = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "history"
-    sources = [s["repo"] for s in tomllib.loads((ROOT / "sources.toml").read_text(encoding="utf-8"))["source"]]
+    sources = sources_toml.repos(sources_toml.load(ROOT))
     config = tomllib.loads((ROOT / "dependencies.toml").read_text(encoding="utf-8"))
     data = build(sources, config, history, gh, datetime.now(timezone.utc))
     history.mkdir(parents=True, exist_ok=True)
