@@ -43,7 +43,7 @@ from which `report.py` writes `REPORT.md`.
 
 **`sources.toml`**: one `[[source]]` per repository, plus the settings `report.py` reads. Every script reads it through
 `scripts/sources.py` (#182), which refuses the file when a source has a key not in the table below (or one of the other
-kind), a required key is missing, a value has the wrong type, a repository is listed twice, or a setting is not one of
+kind), a required key is missing, a value has the wrong type, or a setting is not one of
 `release_overdue_days`, `advisory_grace_days`, `dora_window_days`, `fix_release_days` (whole days above 0). A misspelt
 key is an error, not a setting that silently does nothing.
 
@@ -314,11 +314,15 @@ completed scheduled run and the latest successful one are asked for. No YAML par
   latest success, or after 10 pages; what is not found by then is null.
   `scripts/test_schedules.py::Dependabot::test_runs_are_read_a_page_at_a_time_until_each_entry_has_its_latest_run_and_success`
   `scripts/test_schedules.py::Dependabot::test_reading_runs_stops_at_the_cap_and_what_was_not_found_is_none`
-- When Dependabot's workflow has runs but not one of them has a title in the form a run is matched by (`<ecosystem> in
-  <directories> - Update #N`, with or without `for`), every Dependabot entry of the repository is `unrecognised`
-  (#184), not never run and later late. One recognised title is enough, and no runs at all is not unrecognised.
+- When not one of Dependabot's 5 newest runs has a title in the form a run is matched by (`<ecosystem> in
+  <directories> - Update #N`, with or without `for`) for an ecosystem of the configuration, every Dependabot entry of
+  the repository is `unrecognised` (#184), not never run and later late. The newest decide, so older runs with the
+  old form do not hide a change; one recognised title among them is enough; no runs at all is not unrecognised. A
+  change to the directories part alone is not caught.
   `scripts/test_schedules.py::Dependabot::test_runs_whose_titles_are_all_unrecognised_make_every_entry_unrecognised_not_never_run`
-  `scripts/test_schedules.py::Dependabot::test_one_recognised_title_is_enough_and_no_runs_at_all_is_not_unrecognised`
+  `scripts/test_schedules.py::Dependabot::test_the_newest_runs_decide_so_old_titles_further_back_do_not_hide_a_change`
+  `scripts/test_schedules.py::Dependabot::test_a_title_of_the_right_form_for_an_ecosystem_not_configured_is_unrecognised`
+  `scripts/test_schedules.py::Dependabot::test_no_runs_at_all_is_not_unrecognised`
 - Every job says its `kind` (#183): `schedule`, `dependabot` or `watched`, and all three have one shape, built by
   `Job` in `scripts/jobs.py`; the `watched` flag of #176 is gone. A job written before `kind` (its `watched` flag, or a
   `dependabot.yml` path) still reads as its kind.
@@ -405,14 +409,14 @@ completed scheduled run and the latest successful one are asked for. No YAML par
 - A misspelt key in `sources.toml` stops the run before it starts (exit 2), naming the key and its repository.
   `scripts/test_collect.py::Main::test_a_misspelt_key_stops_the_run_before_it_starts_and_names_it`
 - `sources.toml` is read and checked in one place, `scripts/sources.py`: unknown keys and settings, keys of the other
-  kind, missing keys, wrong types and a repository listed twice are refused, every problem named at once; the
-  repository's own file passes.
+  kind, missing keys and wrong types are refused, every problem named at once; one repository may still be several
+  sources; the repository's own file passes.
   `scripts/test_sources.py::Check::test_an_unknown_key_of_a_source_is_named_with_its_repository`
   `scripts/test_sources.py::Check::test_a_key_of_the_other_kind_is_refused`
   `scripts/test_sources.py::Check::test_an_unknown_setting_is_named`
   `scripts/test_sources.py::Check::test_required_keys_must_be_there`
   `scripts/test_sources.py::Check::test_values_have_their_type`
-  `scripts/test_sources.py::Check::test_a_repository_listed_twice_is_refused`
+  `scripts/test_sources.py::Check::test_one_repository_may_be_several_sources`
   `scripts/test_sources.py::Check::test_every_problem_is_reported_at_once_in_the_error_text`
   `scripts/test_sources.py::Load::test_the_repository_s_own_sources_toml_is_valid`
 - Timestamps are read by one `instant()` (`scripts/timestamps.py`): `Z` or an offset becomes UTC; one without an

@@ -77,8 +77,8 @@ class Check(unittest.TestCase):
             with self.subTest(problem=problem):
                 self.assertEqual(problems(text), [problem])
 
-    def test_a_repository_listed_twice_is_refused(self):
-        self.assertEqual(problems(RELEASE + RELEASE), ["jan-ru/a: listed twice"])
+    def test_one_repository_may_be_several_sources(self):
+        self.assertEqual(problems(RELEASE + ARTIFACT.replace("jan-ru/b", "jan-ru/a")), [])
 
     def test_every_problem_is_reported_at_once_in_the_error_text(self):
         with self.assertRaises(sources.SourcesError) as raised:
