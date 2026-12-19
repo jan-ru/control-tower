@@ -314,11 +314,15 @@ completed scheduled run and the latest successful one are asked for. No YAML par
   latest success, or after 10 pages; what is not found by then is null.
   `scripts/test_schedules.py::Dependabot::test_runs_are_read_a_page_at_a_time_until_each_entry_has_its_latest_run_and_success`
   `scripts/test_schedules.py::Dependabot::test_reading_runs_stops_at_the_cap_and_what_was_not_found_is_none`
-- When Dependabot's workflow has runs but not one of them has a title in the form a run is matched by (`<ecosystem> in
-  <directories> - Update #N`, with or without `for`), every Dependabot entry of the repository is `unrecognised`
-  (#184), not never run and later late. One recognised title is enough, and no runs at all is not unrecognised.
+- When not one of Dependabot's 5 newest runs has a title in the form a run is matched by (`<ecosystem> in
+  <directories> - Update #N`, with or without `for`) for an ecosystem of the configuration, every Dependabot entry of
+  the repository is `unrecognised` (#184), not never run and later late. The newest decide, so older runs with the
+  old form do not hide a change; one recognised title among them is enough; no runs at all is not unrecognised. A
+  change to the directories part alone is not caught.
   `scripts/test_schedules.py::Dependabot::test_runs_whose_titles_are_all_unrecognised_make_every_entry_unrecognised_not_never_run`
-  `scripts/test_schedules.py::Dependabot::test_one_recognised_title_is_enough_and_no_runs_at_all_is_not_unrecognised`
+  `scripts/test_schedules.py::Dependabot::test_the_newest_runs_decide_so_old_titles_further_back_do_not_hide_a_change`
+  `scripts/test_schedules.py::Dependabot::test_a_title_of_the_right_form_for_an_ecosystem_not_configured_is_unrecognised`
+  `scripts/test_schedules.py::Dependabot::test_no_runs_at_all_is_not_unrecognised`
 - A workflow listed under its source's `watch` (#176) is a job after the scheduled workflows, marked `watched`, with
   the events under its `on:` (a name, a list or a mapping, `"on"` or `true` as the key) as its schedule. Its last run
   is the newest of its latest failed, timed-out and successful runs, on any branch and for any event, so the skipped

@@ -400,17 +400,35 @@ class Dependabot(unittest.TestCase):
         self.assertEqual(len(jobs), 4)
         self.assertEqual({(j["last_run"], j["last_success"]) for j in jobs}, {(None, None)})
 
-    def test_one_recognised_title_is_enough_and_no_runs_at_all_is_not_unrecognised(self):
-        runs = [api_run("2026-12-15T05:10:00Z", number=2, title="Dependabot: uv updates (/)"),
-                api_run("2026-12-14T05:00:00Z", number=1, title="pip in /tests for x - Update #1")]
-        for listed, expected in [(runs, {"ok", "late"}), ([], {"ok"})]:
-            with self.subTest(runs=len(listed)):
-                config = "updates:\n  - package-ecosystem: uv\n    directory: /\n    schedule:\n      interval: weekly\n"
+    def test_the_newest_runs_decide_so_old_titles_further_back_do_not_hide_a_change(self):
+        config = "updates:\n  - package-ecosystem: uv\n    directory: /\n    schedule:\n      interval: weekly\n"
+        new_form = [api_run(f"2026-12-17T0{i}:00:00Z", number=10 + i, title="Dependabot: uv updates (/)")
+                    for i in range(schedules.RECENT)]
+        old_form = [api_run("2026-12-10T05:00:00Z", number=1, title="uv in /. - Update #1")]
+        for listed, expected in [(new_form + old_form, "unrecognised"), (new_form[:-1] + old_form, "ok")]:
+            with self.subTest(newest_new_form=len(listed) - 1):
                 api = FakeActions({"jan-ru/a": {"workflows": [workflow(9, DEPENDABOT)], "files": {".github/dependabot.yml": config},
                                                 "runs": {9: listed}, "commits": ["2026-12-12T00:00:00Z"]}})
                 [job] = schedules.repo_jobs(api, "jan-ru/a", NOW)
-                self.assertIn(job["state"], expected)
-                self.assertNotEqual(job["state"], "unrecognised")
+                self.assertEqual(job["state"], expected)
+
+    def test_a_title_of_the_right_form_for_an_ecosystem_not_configured_is_unrecognised(self):
+        config = "updates:\n  - package-ecosystem: npm\n    directory: /\n    schedule:\n      interval: weekly\n"
+        for title, expected in [("npm in / - Update #1", "unrecognised"),  # renamed from npm_and_yarn in titles
+                                ("npm_and_yarn in / for vite - Update #2", "ok")]:  # a targeted run counts as recognised
+            with self.subTest(title=title):
+                api = FakeActions({"jan-ru/a": {"workflows": [workflow(9, DEPENDABOT)], "files": {".github/dependabot.yml": config},
+                                                "runs": {9: [api_run("2026-12-16T05:00:00Z", title=title)]},
+                                                "commits": ["2026-12-12T00:00:00Z"]}})
+                [job] = schedules.repo_jobs(api, "jan-ru/a", NOW)
+                self.assertEqual(job["state"], expected)
+
+    def test_no_runs_at_all_is_not_unrecognised(self):
+        config = "updates:\n  - package-ecosystem: uv\n    directory: /\n    schedule:\n      interval: weekly\n"
+        api = FakeActions({"jan-ru/a": {"workflows": [workflow(9, DEPENDABOT)], "files": {".github/dependabot.yml": config},
+                                        "runs": {9: []}, "commits": ["2026-12-12T00:00:00Z"]}})
+        [job] = schedules.repo_jobs(api, "jan-ru/a", NOW)
+        self.assertEqual(job["state"], "ok")
 
     def test_a_disabled_dependabot_workflow_makes_its_entries_disabled(self):
         config = "updates:\n  - package-ecosystem: uv\n    directory: /\n    schedule:\n      interval: weekly\n"
