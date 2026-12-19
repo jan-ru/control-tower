@@ -926,6 +926,16 @@ class ScheduledJobs(unittest.TestCase):
                       "([run](https://github.com/jan-ru/x/actions/runs/2)), last succeeded 2026-11-01", flags)
         self.assertIn("❓ **cap-tools**: watched workflow docs is not in GitHub Actions (`watch` in sources.toml)", flags)
 
+    def test_unrecognised_dependabot_run_titles_are_one_flag_per_repository_naming_the_cause(self):
+        jobs = [{**self.job(f"dependabot {eco} /", "unrecognised", None, None, ("weekly",), "weekly"),
+                 "path": ".github/dependabot.yml"} for eco in ("uv", "pip")]
+        self.write({"jan-ru/cap-tools": {"list": jobs}})
+        text = self.render()
+        self.assertIn("| cap-tools | dependabot uv / | `weekly` weekly | never | never | ❓ unrecognised |", self.section(text))
+        flags = [line for line in self.attention(text).splitlines() if "unrecognised" in line or "not recognised" in line]
+        self.assertEqual(flags, ["- ❓ **cap-tools**: Dependabot run titles not recognised, so its 2 entries cannot be "
+                                 "matched to their runs (`RUN_TITLE` in scripts/schedules.py)"])
+
     def test_each_job_is_a_row_with_its_schedule_last_run_last_success_and_state(self):
         self.write({"jan-ru/cap-tools": {"list": [self.job()]},
                     "jan-ru/finance-tools": {"list": [self.job("backup-freshness", "failing", ("2026-11-19T18:10:14Z", "failure"), None,

@@ -7,6 +7,9 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Added
 
+- **Unrecognised Dependabot run titles are flagged** (#184): when GitHub changes the title of Dependabot's update runs
+  so that none matches, each entry of that repository is `unrecognised` and Needs attention says why, instead of every
+  entry quietly reading as never run and turning late weeks later.
 - **`sources.toml` is checked** (#182): every script reads it through one loader, `scripts/sources.py`, which stops
   the run naming each unknown or misspelt key or setting, missing key or wrong value. Before,
   only an unknown `kind` was caught, and a typo such as `wacth` silently did nothing. The three copies of the

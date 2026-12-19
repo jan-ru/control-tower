@@ -15,7 +15,9 @@ successful one, and its state:
 
 Each entry of the repository's `.github/dependabot.yml` is a job too (#163): its schedule is the entry's, and its runs
 are Dependabot's full update runs for that ecosystem and those directories, not the targeted ones that rebase or
-recreate one pull request or open a security update.
+recreate one pull request or open a security update. When not one of Dependabot's newest runs has a title that reads
+as such a run for a configured ecosystem (#184), GitHub has changed the title, and every entry is `unrecognised`
+rather than never run.
 
 A workflow without a schedule is a job only when its source in sources.toml lists it under `watch` (#176): a list kept
 here, as such a workflow declares no cadence; its latest run that failed, timed out or succeeded counts (skipped and
@@ -188,6 +190,7 @@ TITLE_ECOSYSTEM = {"npm": "npm_and_yarn"}
 # A full run: `uv in /. - Update #1793529926`, `docker in /B2T/engine, /fintran - Update #1`. A targeted one says
 # `for` and the dependencies: `npm_and_yarn in / for vite - Update #1798571521`.
 RUN_TITLE = re.compile(r"^(\S+) in (.+?) - Update #\d+$")
+RECENT = 5  # the newest runs that decide whether the titles are still recognised (#184)
 NAMED = {  # interval -> (longest gap, words); daily is on weekdays only, so Friday to Monday is its longest gap
     "daily": (timedelta(days=3), "daily on weekdays"),
     "weekly": (timedelta(days=7), "weekly"),
@@ -282,6 +285,12 @@ def run_key(title: str) -> tuple[str, frozenset[str]] | None:
     return match[1], frozenset(_directory(d) for d in match[2].split(", "))
 
 
+def _recognised(title: str, ecosystems: set[str]) -> bool:
+    """A full or targeted run's title in the form RUN_TITLE reads, for one of the configuration's ecosystems."""
+    match = RUN_TITLE.match(title)
+    return bool(match) and match[1] in ecosystems
+
+
 def _entry_key(entry: dict) -> tuple[str, frozenset[str]]:
     ecosystem = entry["ecosystem"]
     return TITLE_ECOSYSTEM.get(ecosystem, ecosystem.replace("-", "_")), frozenset(_directory(d) for d in entry["directories"])
@@ -310,17 +319,26 @@ def dependabot_jobs(api: Callable[..., bytes], repo: str, workflows: Sequence[di
     last: dict = dict.fromkeys(keys)
     success: dict = dict.fromkeys(keys)
     pages = RUN_PAGES if workflow and entries else 0  # no Dependabot workflow yet: no runs to read
+    ecosystems = {key[0] for key in keys}
+    newest: list[str] = []
     for page in range(1, pages + 1):
         runs = json.loads(api(f"repos/{repo}/actions/workflows/{workflow['id']}/runs?status=completed&per_page=100&page={page}"))
         listed = runs.get("workflow_runs") or []
         for found in listed:  # newest first
-            key = run_key(found.get("display_title") or found.get("name") or "")
+            title = found.get("display_title") or found.get("name") or ""
+            if len(newest) < RECENT:
+                newest.append(title)
+            key = run_key(title)
             if key in last:
                 last[key] = last[key] or found
                 if found["conclusion"] == "success":
                     success[key] = success[key] or found
         if len(listed) < 100 or all(last.values()) and all(success.values()):
             break
+    # Not one of the newest runs has a title in the form RUN_TITLE reads, for an ecosystem of the configuration: GitHub
+    # changed it, and every entry would read as never run (and later as late) for a reason that is ours. Said instead
+    # (#184). The newest decide, not any run read, as older runs keep the old form for months.
+    unrecognised = bool(newest) and not any(_recognised(t, ecosystems) for t in newest)
     changed = None
     jobs = []
     for entry in entries:
@@ -340,7 +358,8 @@ def dependabot_jobs(api: Callable[..., bytes], repo: str, workflows: Sequence[di
             "interval_hours": round(gap.total_seconds() / 3600, 2) if gap else None,
             "last_run": last_run,
             "last_success": _run(success[key], conclusion=False),
-            "state": state(workflow["state"] if workflow else "active", last_run, changed or stamp(now), gap, now),
+            "state": "unrecognised" if unrecognised and workflow["state"] == "active"
+                     else state(workflow["state"] if workflow else "active", last_run, changed or stamp(now), gap, now),
         })
     return jobs
 
@@ -490,7 +509,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     history.mkdir(parents=True, exist_ok=True)
     (history / OUTPUT).write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
     jobs = [j for r in doc["repos"].values() for j in r["jobs"]]
-    states = ", ".join(f"{sum(j['state'] == s for j in jobs)} {s}" for s in ("ok", "late", "failing", "disabled", "missing"))
+    states = ", ".join(f"{sum(j['state'] == s for j in jobs)} {s}" for s in ("ok", "late", "failing", "disabled", "missing", "unrecognised"))
     print(f"Wrote {history / OUTPUT}: {len(jobs)} scheduled jobs ({states})")
     for error in errors:
         print(error, file=sys.stderr)
