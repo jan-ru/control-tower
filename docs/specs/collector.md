@@ -404,9 +404,9 @@ completed scheduled run and the latest successful one are asked for. No YAML par
   `scripts/test_sources.py::Check::test_every_problem_is_reported_at_once_in_the_error_text`
   `scripts/test_sources.py::Load::test_the_repository_s_own_sources_toml_is_valid`
 - Timestamps are read by one `instant()` (`scripts/timestamps.py`): `Z` or an offset becomes UTC; one without an
-  offset is left as it is.
+  offset is taken as UTC.
   `scripts/test_sources.py::Instant::test_a_timestamp_reads_in_utc_whatever_its_offset`
-  `scripts/test_sources.py::Instant::test_a_timestamp_without_an_offset_stays_as_it_is`
+  `scripts/test_sources.py::Instant::test_a_timestamp_without_an_offset_is_taken_as_utc`
 
 ## Out of scope
 

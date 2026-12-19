@@ -98,8 +98,8 @@ class Instant(unittest.TestCase):
         self.assertEqual(instant("2026-12-08T06:00:00+01:00"), datetime(2026, 12, 8, 5, tzinfo=timezone.utc))
         self.assertEqual(instant("2026-12-08T06:00:00+01:00").utcoffset(), timedelta(0))
 
-    def test_a_timestamp_without_an_offset_stays_as_it_is(self):
-        self.assertIsNone(instant("2026-12-08T05:00:00").tzinfo)
+    def test_a_timestamp_without_an_offset_is_taken_as_utc(self):
+        self.assertEqual(instant("2026-12-08T05:00:00"), datetime(2026, 12, 8, 5, tzinfo=timezone.utc))
 
 
 if __name__ == "__main__":
