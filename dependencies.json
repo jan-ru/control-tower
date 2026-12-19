@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-18T06:42:13Z",
+  "generated_at": "2026-12-19T06:38:37Z",
   "repos": {
     "jan-ru/cap-tools": {
-      "checked_at": "2026-12-18T06:42:13Z",
+      "checked_at": "2026-12-19T06:38:37Z",
       "edges": [
         {
           "source": "jan-ru/cap-tools",
@@ -25,10 +25,17 @@
           "detail": ".github/workflows/code-quality.yml",
           "url": "https://github.com/jan-ru/cap-tools/blob/main/.github/workflows/code-quality.yml"
         }
+      ],
+      "workflows": [
+        ".github/workflows/code-quality.yml",
+        ".github/workflows/dependabot-quality-docs.yml",
+        ".github/workflows/publish-docs.yml",
+        ".github/workflows/warm-cache.yml",
+        ".github/workflows/weekly-builds.yml"
       ]
     },
     "jan-ru/finance-tools": {
-      "checked_at": "2026-12-18T06:42:13Z",
+      "checked_at": "2026-12-19T06:38:37Z",
       "edges": [
         {
           "source": "jan-ru/finance-tools",
@@ -67,15 +74,40 @@
         },
         {
           "source": "jan-ru/finance-tools",
+          "target": "jan-ru/control-tower",
+          "kind": "action",
+          "detail": ".github/workflows/quality-checks.yml",
+          "url": "https://github.com/jan-ru/finance-tools/blob/main/.github/workflows/quality-checks.yml"
+        },
+        {
+          "source": "jan-ru/finance-tools",
+          "target": "jan-ru/control-tower",
+          "kind": "action",
+          "detail": ".github/workflows/release-assets.yml",
+          "url": "https://github.com/jan-ru/finance-tools/blob/main/.github/workflows/release-assets.yml"
+        },
+        {
+          "source": "jan-ru/finance-tools",
           "target": "jan-ru/design-tokens",
           "kind": "python",
           "detail": "pyproject.toml",
           "url": "https://github.com/jan-ru/finance-tools/blob/main/pyproject.toml"
         }
+      ],
+      "workflows": [
+        ".github/workflows/backup-freshness.yml",
+        ".github/workflows/claude.yml",
+        ".github/workflows/docker-build.yml",
+        ".github/workflows/import-guard.yml",
+        ".github/workflows/publish-docs.yml",
+        ".github/workflows/publish-images.yml",
+        ".github/workflows/qa.yml",
+        ".github/workflows/quality-checks.yml",
+        ".github/workflows/release-assets.yml"
       ]
     },
     "jan-ru/my-svelte-app": {
-      "checked_at": "2026-12-18T06:42:13Z",
+      "checked_at": "2026-12-19T06:38:37Z",
       "edges": [
         {
           "source": "jan-ru/my-svelte-app",
@@ -107,15 +139,30 @@
         },
         {
           "source": "jan-ru/my-svelte-app",
+          "target": "jan-ru/control-tower",
+          "kind": "action",
+          "detail": ".github/workflows/release-assets.yml",
+          "url": "https://github.com/jan-ru/my-svelte-app/blob/main/.github/workflows/release-assets.yml"
+        },
+        {
+          "source": "jan-ru/my-svelte-app",
           "target": "jan-ru/design-tokens",
           "kind": "npm",
           "detail": "package.json",
           "url": "https://github.com/jan-ru/my-svelte-app/blob/main/package.json"
         }
+      ],
+      "workflows": [
+        ".github/workflows/check-data.yml",
+        ".github/workflows/check-sheetjs.yml",
+        ".github/workflows/ci.yml",
+        ".github/workflows/docs.yml",
+        ".github/workflows/probe.yml",
+        ".github/workflows/release-assets.yml"
       ]
     },
     "jan-ru/businessglossary": {
-      "checked_at": "2026-12-18T06:42:13Z",
+      "checked_at": "2026-12-19T06:38:37Z",
       "edges": [
         {
           "source": "jan-ru/businessglossary",
@@ -138,10 +185,14 @@
           "detail": ".github/workflows/main.yml",
           "url": "https://github.com/jan-ru/businessglossary/blob/main/.github/workflows/main.yml"
         }
+      ],
+      "workflows": [
+        ".github/workflows/main.yml",
+        ".github/workflows/release-assets.yml"
       ]
     },
     "jan-ru/design-tokens": {
-      "checked_at": "2026-12-18T06:42:13Z",
+      "checked_at": "2026-12-19T06:38:37Z",
       "edges": [
         {
           "source": "jan-ru/design-tokens",
@@ -164,18 +215,54 @@
           "detail": ".github/workflows/main.yml",
           "url": "https://github.com/jan-ru/design-tokens/blob/main/.github/workflows/main.yml"
         }
+      ],
+      "workflows": [
+        ".github/workflows/main.yml",
+        ".github/workflows/release-assets.yml"
       ]
     },
     "jan-ru/control-tower": {
-      "checked_at": "2026-12-18T06:42:13Z",
-      "edges": []
+      "checked_at": "2026-12-19T06:38:37Z",
+      "edges": [
+        {
+          "source": "jan-ru/control-tower",
+          "target": "jan-ru/.github",
+          "kind": "action",
+          "detail": ".github/workflows/metrics.yml",
+          "url": "https://github.com/jan-ru/control-tower/blob/main/.github/workflows/metrics.yml"
+        },
+        {
+          "source": "jan-ru/control-tower",
+          "target": "jan-ru/.github",
+          "kind": "action",
+          "detail": ".github/workflows/validate.yml",
+          "url": "https://github.com/jan-ru/control-tower/blob/main/.github/workflows/validate.yml"
+        },
+        {
+          "source": "jan-ru/control-tower",
+          "target": "jan-ru/.github",
+          "kind": "workflow",
+          "detail": ".github/workflows/metrics.yml",
+          "url": "https://github.com/jan-ru/control-tower/blob/main/.github/workflows/metrics.yml"
+        }
+      ],
+      "workflows": [
+        ".github/workflows/collect.yml",
+        ".github/workflows/github-config.yml",
+        ".github/workflows/metrics.yml",
+        ".github/workflows/validate.yml"
+      ]
     },
     "jan-ru/.github": {
-      "checked_at": "2026-12-18T06:42:13Z",
-      "edges": []
+      "checked_at": "2026-12-19T06:38:37Z",
+      "edges": [],
+      "workflows": [
+        ".github/workflows/release.yml",
+        ".github/workflows/tests.yml"
+      ]
     },
     "jan-ru/a-bos-effect": {
-      "checked_at": "2026-12-18T06:42:13Z",
+      "checked_at": "2026-12-19T06:38:37Z",
       "edges": [
         {
           "source": "jan-ru/a-bos-effect",
@@ -184,10 +271,14 @@
           "detail": ".github/workflows/ci.yml",
           "url": "https://github.com/jan-ru/a-bos-effect/blob/main/.github/workflows/ci.yml"
         }
+      ],
+      "workflows": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/deploy.yml"
       ]
     },
     "jan-ru/infra": {
-      "checked_at": "2026-12-18T06:42:13Z",
+      "checked_at": "2026-12-19T06:38:37Z",
       "edges": [
         {
           "source": "jan-ru/infra",
@@ -198,11 +289,37 @@
         },
         {
           "source": "jan-ru/infra",
+          "target": "jan-ru/.github",
+          "kind": "action",
+          "detail": ".github/workflows/release.yml",
+          "url": "https://github.com/jan-ru/infra/blob/main/.github/workflows/release.yml"
+        },
+        {
+          "source": "jan-ru/infra",
+          "target": "jan-ru/.github",
+          "kind": "workflow",
+          "detail": ".github/workflows/release.yml",
+          "url": "https://github.com/jan-ru/infra/blob/main/.github/workflows/release.yml"
+        },
+        {
+          "source": "jan-ru/infra",
           "target": "jan-ru/control-tower",
           "kind": "action",
           "detail": ".github/workflows/ci.yml",
           "url": "https://github.com/jan-ru/infra/blob/main/.github/workflows/ci.yml"
+        },
+        {
+          "source": "jan-ru/infra",
+          "target": "jan-ru/control-tower",
+          "kind": "action",
+          "detail": ".github/workflows/release.yml",
+          "url": "https://github.com/jan-ru/infra/blob/main/.github/workflows/release.yml"
         }
+      ],
+      "workflows": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/deploy.yml",
+        ".github/workflows/release.yml"
       ]
     }
   },
@@ -260,7 +377,7 @@
       "source": "jan-ru/control-tower",
       "target": "jan-ru/infra",
       "kind": "collects",
-      "detail": "metrics.json",
+      "detail": "metrics.json, sbom.cdx.json",
       "url": "https://github.com/jan-ru/control-tower/blob/main/sources.toml"
     }
   ],
@@ -280,5 +397,63 @@
       "url": "https://github.com/jan-ru/control-tower/blob/main/github-config/README.md"
     }
   ],
-  "redundant": []
+  "redundant": [],
+  "deploys": [
+    {
+      "repo": "jan-ru/a-bos-effect",
+      "target": "Cloudflare Workers + D1",
+      "detail": "the Worker and its D1 database",
+      "workflow": ".github/workflows/deploy.yml",
+      "url": "https://github.com/jan-ru/a-bos-effect/blob/HEAD/.github/workflows/deploy.yml",
+      "found": true
+    },
+    {
+      "repo": "jan-ru/cap-tools",
+      "target": "Cloudflare Pages",
+      "detail": "docs",
+      "workflow": ".github/workflows/publish-docs.yml",
+      "url": "https://github.com/jan-ru/cap-tools/blob/HEAD/.github/workflows/publish-docs.yml",
+      "found": true
+    },
+    {
+      "repo": "jan-ru/finance-tools",
+      "target": "Cloudflare Pages",
+      "detail": "docs",
+      "workflow": ".github/workflows/publish-docs.yml",
+      "url": "https://github.com/jan-ru/finance-tools/blob/HEAD/.github/workflows/publish-docs.yml",
+      "found": true
+    },
+    {
+      "repo": "jan-ru/finance-tools",
+      "target": "Coolify",
+      "detail": "app images from GHCR",
+      "workflow": ".github/workflows/publish-images.yml",
+      "url": "https://github.com/jan-ru/finance-tools/blob/HEAD/.github/workflows/publish-images.yml",
+      "found": true
+    },
+    {
+      "repo": "jan-ru/infra",
+      "target": "Hetzner host",
+      "detail": "the shared host and Rivet",
+      "workflow": ".github/workflows/deploy.yml",
+      "url": "https://github.com/jan-ru/infra/blob/HEAD/.github/workflows/deploy.yml",
+      "found": true
+    },
+    {
+      "repo": "jan-ru/my-svelte-app",
+      "target": "Cloudflare Pages",
+      "detail": "API docs",
+      "workflow": ".github/workflows/docs.yml",
+      "url": "https://github.com/jan-ru/my-svelte-app/blob/HEAD/.github/workflows/docs.yml",
+      "found": true
+    },
+    {
+      "repo": "jan-ru/my-svelte-app",
+      "target": "Vercel",
+      "detail": "the app",
+      "workflow": ".github/workflows/release-assets.yml",
+      "url": "https://github.com/jan-ru/my-svelte-app/blob/HEAD/.github/workflows/release-assets.yml",
+      "found": true
+    }
+  ]
 }

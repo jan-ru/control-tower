@@ -1,0 +1,304 @@
+{
+  "schema_version": 1,
+  "repo": "jan-ru/cap-tools",
+  "commit": "359f9f9e5406f2236de3d69fc68fe207957afeb5",
+  "ref": "refs/tags/2026.12.18",
+  "measured_at": "2026-12-18T10:30:34Z",
+  "source": {
+    "run_url": "https://github.com/jan-ru/cap-tools/actions/runs/50275873838"
+  },
+  "quality": {
+    "tests": {
+      "passed": 1983,
+      "failed": 0,
+      "skipped": 73
+    },
+    "coverage_pct": 45
+  },
+  "security": {
+    "vulnerabilities": {
+      "scanner": "pnpm-audit",
+      "critical": 0,
+      "high": 23,
+      "medium": 10,
+      "low": 1
+    },
+    "scorecard": {
+      "version": "v5.7.0",
+      "score": 5.4,
+      "checks": {
+        "Binary-Artifacts": 9,
+        "Branch-Protection": 4,
+        "CI-Tests": 10,
+        "CII-Best-Practices": 0,
+        "Code-Review": 0,
+        "Contributors": 6,
+        "Dangerous-Workflow": 10,
+        "Dependency-Update-Tool": 10,
+        "Fuzzing": 10,
+        "License": 0,
+        "Maintained": 10,
+        "Pinned-Dependencies": 2,
+        "SAST": 0,
+        "Security-Policy": 4,
+        "Signed-Releases": 0,
+        "Token-Permissions": 10,
+        "Vulnerabilities": 0
+      }
+    },
+    "secrets_found": 0
+  },
+  "gates": [
+    {
+      "name": "maintainability",
+      "passed": true
+    },
+    {
+      "name": "lint",
+      "passed": true
+    },
+    {
+      "name": "build",
+      "passed": true
+    },
+    {
+      "name": "archi-bpmn-build",
+      "passed": true
+    },
+    {
+      "name": "cap-aas-build",
+      "passed": true
+    },
+    {
+      "name": "cap-oclif-build",
+      "passed": true
+    },
+    {
+      "name": "cap-aas-tests",
+      "passed": true
+    },
+    {
+      "name": "cap-cds-fiori-data",
+      "passed": true
+    },
+    {
+      "name": "quality-docs",
+      "passed": true
+    },
+    {
+      "name": "confluence-structure-tests",
+      "passed": true
+    },
+    {
+      "name": "analytics-core-tests",
+      "passed": true
+    },
+    {
+      "name": "cap-cds-fiori-tests",
+      "passed": true
+    },
+    {
+      "name": "cap9-balance-sheet-tests",
+      "passed": true
+    },
+    {
+      "name": "cap-oclif-tests",
+      "passed": true
+    },
+    {
+      "name": "archi-bpmn-tests",
+      "passed": true
+    },
+    {
+      "name": "analytics-dashboard-wc-tests",
+      "passed": true
+    },
+    {
+      "name": "repository-checks-tests",
+      "passed": true
+    },
+    {
+      "name": "shared-coverage",
+      "passed": true
+    },
+    {
+      "name": "duck-ui5-tests",
+      "passed": true
+    },
+    {
+      "name": "wdi5-cap-cds-fiori",
+      "passed": true
+    }
+  ],
+  "packages": [
+    {
+      "name": "shared/duckdb",
+      "quality": {
+        "coverage_pct": 0,
+        "tests": {
+          "passed": 0,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "shared/logger",
+      "quality": {
+        "coverage_pct": 0,
+        "tests": {
+          "passed": 0,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "shared/middleware",
+      "quality": {
+        "coverage_pct": 0,
+        "tests": {
+          "passed": 0,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "shared/analytics-core",
+      "quality": {
+        "coverage_pct": 56.9,
+        "tests": {
+          "passed": 54,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "cap_aas",
+      "quality": {
+        "coverage_pct": 85.6,
+        "tests": {
+          "passed": 938,
+          "failed": 0,
+          "skipped": 27
+        }
+      },
+      "extra": {
+        "maintainability_weighted_mi": 14
+      }
+    },
+    {
+      "name": "cap_cds_fiori",
+      "quality": {
+        "coverage_pct": 36.6,
+        "tests": {
+          "passed": 276,
+          "failed": 0,
+          "skipped": 46
+        }
+      },
+      "extra": {
+        "maintainability_weighted_mi": 23.3
+      }
+    },
+    {
+      "name": "cap_oclif_keycloack",
+      "quality": {
+        "coverage_pct": 67.1,
+        "tests": {
+          "passed": 502,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      "extra": {
+        "maintainability_weighted_mi": 15.8
+      }
+    },
+    {
+      "name": "cap9ui5_3apps/my-analytics-cap/cap",
+      "quality": {
+        "coverage_pct": 11.6,
+        "tests": {
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "confluence_structure",
+      "quality": {
+        "coverage_pct": 51.3,
+        "tests": {
+          "passed": 80,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      "extra": {
+        "maintainability_weighted_mi": 19
+      }
+    },
+    {
+      "name": "duck_ui5",
+      "quality": {
+        "coverage_pct": 20.3,
+        "tests": {
+          "passed": 104,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      "extra": {
+        "maintainability_weighted_mi": 29.8
+      }
+    },
+    {
+      "name": "analytics-dashboard",
+      "quality": {
+        "coverage_pct": 0,
+        "tests": {
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      "extra": {
+        "maintainability_weighted_mi": 51.2
+      }
+    },
+    {
+      "name": "analytics-dashboard-wc",
+      "quality": {
+        "coverage_pct": 37.7,
+        "tests": {
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "archi_bpmn",
+      "quality": {
+        "coverage_pct": 100,
+        "tests": {
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      "extra": {
+        "maintainability_weighted_mi": 40.2
+      }
+    }
+  ],
+  "extra": {
+    "maintainability_weighted_mi": 17.9,
+    "maintainability_rating": "D (difficult to maintain)",
+    "complexity_offenders": 19
+  }
+}

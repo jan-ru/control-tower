@@ -1,18 +1,18 @@
 {
   "repo": "jan-ru/my-svelte-app",
-  "checked_at": "2026-12-18T06:41:36Z",
+  "checked_at": "2026-12-19T06:37:34Z",
   "source": "osv",
   "releases": [
     {
-      "tag": "2026.12.09",
-      "components": 493,
+      "tag": "2026.12.18",
+      "components": 566,
       "not_checked": 0,
       "counts": {
         "critical": 0,
         "high": 0,
         "medium": 2,
         "low": 0,
-        "unscored": 2,
+        "unscored": 1,
         "not_affected": 0
       },
       "ignored_analyses": 0,
@@ -46,17 +46,6 @@
           "severity": "unscored",
           "score": null,
           "published": "2026-10-30T23:09:55Z",
-          "unscored": "cvss_v4_only"
-        },
-        {
-          "id": "GHSA-p4f5-76q4-ffq7",
-          "aliases": [
-            "CVE-2026-140097"
-          ],
-          "purl": "pkg:npm/vite@8.3.5",
-          "severity": "unscored",
-          "score": null,
-          "published": "2026-12-16T17:26:37Z",
           "unscored": "cvss_v4_only"
         }
       ],

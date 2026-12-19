@@ -1,5 +1,10 @@
 {
   "repo": "jan-ru/infra",
-  "checked_at": "2026-12-18T06:41:36Z",
-  "releases": []
+  "checked_at": "2026-12-19T06:37:34Z",
+  "releases": [
+    {
+      "tag": "2026.12.18",
+      "published_at": "2026-12-18T07:59:24Z"
+    }
+  ]
 }
