@@ -8,7 +8,7 @@
   [ADR-0037](../adr/0037-direct-dependencies-from-the-sboms-graph.md) (the dependency graph in it), ADR-0001 of jan-ru/.github (releases
   from tags)
 - **Code:** `sbom_asset`, `sbom_purls`, `sbom_analyses` and `advisories_status` in
-  [`scripts/collect.py`](../../scripts/collect.py); each repository's release workflow (below)
+  [`scripts/advisories.py`](../../scripts/advisories.py); each repository's release workflow (below)
 - **Related:** [advisory checks](advisory-checks.md) (what is done with it), [the collector](collector.md)
 
 ## Goal

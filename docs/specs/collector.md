@@ -8,7 +8,9 @@
   [ADR-0003](../adr/0003-metrics-format-v1.md) and [ADR-0004](../adr/0004-artifact-and-packages.md) (what a valid file
   is), [ADR-0006](../adr/0006-markdown-report.md) (the report), [ADR-0007](../adr/0007-release-status.md),
   [ADR-0008](../adr/0008-current-advisories.md), [ADR-0010](../adr/0010-delivery-performance.md)
-- **Code:** [`scripts/collect.py`](../../scripts/collect.py), [`scripts/schedules.py`](../../scripts/schedules.py) (the
+- **Code:** [`scripts/collect.py`](../../scripts/collect.py) (the run), with [`scripts/github.py`](../../scripts/github.py)
+  (the GitHub client) and [`scripts/releases.py`](../../scripts/releases.py) (release status and delivery performance)
+  beside it (#185), [`scripts/schedules.py`](../../scripts/schedules.py) (the
   scheduled jobs, #157), [`sources.toml`](../../sources.toml),
   [`.github/workflows/collect.yml`](../../.github/workflows/collect.yml) with its step
   [`scripts/collect_and_commit.sh`](../../scripts/collect_and_commit.sh); tests in

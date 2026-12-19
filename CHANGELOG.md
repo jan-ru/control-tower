@@ -7,6 +7,10 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Changed
 
+- **`collect.py` is split along its sections** (#185), with no change in behaviour: the GitHub client in
+  `scripts/github.py`, release status and delivery performance in `scripts/releases.py`, current advisories in
+  `scripts/advisories.py`; `collect.py` (1,176 lines, now about 500) keeps the run. Scripts that need only the
+  client import it from `github.py`.
 - **Each scheduled job names its kind** (#183): every job in `schedules.json` has `kind` (`schedule`, `dependabot`
   or `watched`) and one shape, built by `scripts/jobs.py`, instead of a `watched` flag on some and a guess from the path
   for the rest. A file written before still reads right.

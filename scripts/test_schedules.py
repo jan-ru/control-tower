@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
-import collect
+import github
 import schedules
 
 NOW = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
@@ -116,7 +116,7 @@ class State(unittest.TestCase):
 
 
 def not_found(endpoint):
-    return collect.GhError(1, ["gh", "api", endpoint], b"", b"gh: Not Found (HTTP 404)")
+    return github.GhError(1, ["gh", "api", endpoint], b"", b"gh: Not Found (HTTP 404)")
 
 
 class FakeActions:

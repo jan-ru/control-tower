@@ -2,13 +2,13 @@
 python3 -m unittest discover -s scripts"""
 
 import json
-import collect
 import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
 import dependencies as dep
+import github
 import report
 
 NOW = datetime(2026, 12, 7, 6, 30, tzinfo=timezone.utc)
@@ -107,7 +107,7 @@ def fake_api(trees: dict[str, dict[str, str]], failing: set[str] = frozenset()):
         calls.append(endpoint)
         repo = "/".join(endpoint.split("/")[1:3])
         if repo in failing:
-            raise collect.GhError(1, ["gh", "api", endpoint], b"", b"HTTP 404")
+            raise github.GhError(1, ["gh", "api", endpoint], b"", b"HTTP 404")
         files = trees[repo]
         if endpoint == f"repos/{repo}":
             return json.dumps({"default_branch": "main"}).encode()

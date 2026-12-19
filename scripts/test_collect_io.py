@@ -13,6 +13,7 @@ from pathlib import Path
 from unittest import mock
 
 import collect
+import github
 from test_collect import HIGH, NOW, FakeOsv, GhWithSboms, measurement, sbom, sha, vuln
 
 REPO = "jan-ru/cap-tools"
@@ -53,7 +54,7 @@ class Run(unittest.TestCase):
         class Broken(GhWithSboms):
             def __call__(self, *args):
                 if args[-1].startswith("repos/jan-ru/broken/"):
-                    raise collect.GhError(1, ["gh", "api", args[-1]], b"", b"gh: Server Error (HTTP 500)")
+                    raise github.GhError(1, ["gh", "api", args[-1]], b"", b"gh: Server Error (HTTP 500)")
                 return super().__call__(*args)
 
         sources = [{"repo": "jan-ru/broken", "kind": "release"}, {"repo": REPO, "kind": "release"}]
@@ -123,7 +124,7 @@ class Client(unittest.TestCase):
     def setUpClass(cls):
         cls.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
-        cls.gh = collect.GitHub(token="t0ken", base=f"http://127.0.0.1:{cls.server.server_port}")
+        cls.gh = github.GitHub(token="t0ken", base=f"http://127.0.0.1:{cls.server.server_port}")
 
     @classmethod
     def tearDownClass(cls):
@@ -136,9 +137,9 @@ class Client(unittest.TestCase):
         self.assertEqual(Handler.seen, [("/repos/o/r", "token t0ken")] * 2)
 
     def test_a_404_reads_as_not_found_and_names_the_endpoint(self):
-        with self.assertRaises(collect.GhError) as caught:
+        with self.assertRaises(github.GhError) as caught:
             self.gh("repos/o/r/contents/x?ref=main")
-        self.assertTrue(collect.is_not_found(caught.exception))
+        self.assertTrue(github.is_not_found(caught.exception))
         self.assertIn("repos/o/r/contents/x?ref=main", str(caught.exception))
 
     def test_a_download_follows_the_redirect_without_the_token(self):
