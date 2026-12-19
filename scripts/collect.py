@@ -79,7 +79,6 @@ import sys
 import tempfile
 import threading
 import time
-import tomllib
 import urllib.parse
 import urllib.request
 import zipfile
@@ -90,6 +89,8 @@ from pathlib import Path
 from typing import Callable, Mapping
 
 import components
+import sources as sources_toml
+from timestamps import instant
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = ROOT / "schema" / "metrics.v1.schema.json"
@@ -259,9 +260,6 @@ def fetch_releases(source: dict, api: Callable[..., bytes], listings: Listings, 
     return [Candidate(a["browser_download_url"], f.result()) for a, f in zip(assets, futures)]
 
 
-KINDS = ("artifact", "release")  # what a source in sources.toml can be
-
-
 # --- validation ---------------------------------------------------------------------------------------------------
 
 
@@ -318,10 +316,6 @@ def target(history: Path, data: dict) -> Path:
     """Only validated fields go into the path: repo, artifact and commit are all pattern-checked by the schema."""
     owner, name = data["repo"].split("/")
     return history / owner / name / data.get("artifact", WHOLE_REPOSITORY) / f"{data['commit']}.json"
-
-
-def instant(timestamp: str) -> datetime:
-    return datetime.fromisoformat(timestamp)
 
 
 def write_latest(history: Path) -> None:
@@ -1159,11 +1153,11 @@ def summary(report: Report) -> str:
 
 
 def main() -> int:
-    sources = tomllib.loads((ROOT / "sources.toml").read_text(encoding="utf-8"))["source"]
-    for source in sources:
-        if source.get("kind") not in KINDS:
-            print(f"sources.toml: {source.get('repo')}: unknown kind {source.get('kind')!r}", file=sys.stderr)
-            return 2
+    try:
+        sources = sources_toml.load(ROOT)["source"]
+    except sources_toml.SourcesError as error:
+        print(error, file=sys.stderr)
+        return 2
     history = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "history"
     (history / RUN_FILE).unlink(missing_ok=True)  # a run that crashes must not leave the last run's timing behind
     started = datetime.now(timezone.utc)

@@ -65,12 +65,14 @@ import json
 import math
 import statistics
 import sys
-import tomllib
 import urllib.parse
 from collections import Counter
 from collections.abc import Sequence
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+import sources as sources_toml
+from timestamps import instant
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_URL = "https://github.com/jan-ru/control-tower/blob/main/schema/metrics.v1.schema.json"
@@ -82,10 +84,6 @@ WINDOW_DAYS = 90  # the default of `dora_window_days` in sources.toml
 FIX_DAYS = 2  # the default of `fix_release_days` in sources.toml
 SEVERITIES = ("critical", "high", "medium", "low", "unscored")
 TREND_POINTS = 30  # the newest measurements a trend chart shows
-
-
-def instant(timestamp: str) -> datetime:
-    return datetime.fromisoformat(timestamp.replace("Z", "+00:00")).astimezone(timezone.utc)
 
 
 def cell(value: object) -> str:
@@ -996,7 +994,7 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
 
 def main() -> int:
     history = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "history"
-    config = tomllib.loads((ROOT / "sources.toml").read_text(encoding="utf-8"))
+    config = sources_toml.load(ROOT)
     text = render(history, config["source"], datetime.now(timezone.utc), config.get("release_overdue_days", OVERDUE_DAYS),
                   config.get("advisory_grace_days", GRACE_DAYS), config.get("dora_window_days", WINDOW_DAYS),
                   config.get("fix_release_days", FIX_DAYS))

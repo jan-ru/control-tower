@@ -13,10 +13,10 @@ from __future__ import annotations
 
 import json
 import sys
-import tomllib
 from datetime import datetime, timezone
 from pathlib import Path
 
+import sources as sources_toml
 from components import split_purl
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -124,7 +124,7 @@ def render(history: Path, sources: list[dict], now: datetime) -> str:
 
 def main() -> int:
     history = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "history"
-    config = tomllib.loads((ROOT / "sources.toml").read_text(encoding="utf-8"))
+    config = sources_toml.load(ROOT)
     history.mkdir(parents=True, exist_ok=True)
     (history / OUTPUT).write_text(render(history, config["source"], datetime.now(timezone.utc)), encoding="utf-8")
     print(f"Wrote {history / OUTPUT}")

@@ -32,13 +32,14 @@ import json
 import re
 import subprocess
 import sys
-import tomllib
 import urllib.parse
 from collections.abc import Callable, Sequence
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+import sources as sources_toml
 from collect import GitHub, is_not_found
+from timestamps import instant
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = "schedules.json"
@@ -162,10 +163,6 @@ def cadence(line: str) -> str | None:
 
 
 # --- state -----------------------------------------------------------------------------------------------------------
-
-
-def instant(timestamp: str) -> datetime:
-    return datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
 
 
 def state(workflow_state: str, last_run: dict | None, created_at: str, gap: timedelta | None, now: datetime) -> str:
@@ -485,7 +482,7 @@ def collect(repos: Sequence[str], history: Path, api: Callable[..., bytes], now:
 def main(argv: Sequence[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else list(argv)
     history = Path(args[0]).resolve() if args else ROOT / "history"
-    sources = tomllib.loads((ROOT / "sources.toml").read_text(encoding="utf-8"))["source"]
+    sources = sources_toml.load(ROOT)["source"]
     watch: dict[str, list[str]] = {}
     for source in sources:
         watch.setdefault(source["repo"], []).extend(source.get("watch", []))

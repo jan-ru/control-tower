@@ -394,7 +394,7 @@ class Report(unittest.TestCase):
             root = Path(tmp)
             for toml, expected in (('dora_window_days = 30\nfix_release_days = 5\n', (30, 5)),
                                    ("", (report.WINDOW_DAYS, report.FIX_DAYS))):
-                (root / "sources.toml").write_text(toml + '[[source]]\nrepo = "jan-ru/a"\n', encoding="utf-8")
+                (root / "sources.toml").write_text(toml + '[[source]]\nrepo = "jan-ru/a"\nkind = "release"\n', encoding="utf-8")
                 with (mock.patch.object(report, "ROOT", root), mock.patch.object(report, "render", return_value="x\n")
                       as render, mock.patch("sys.argv", ["report.py", str(root / "history")]),
                       contextlib.redirect_stdout(io.StringIO())):
