@@ -5,7 +5,7 @@
 - **Decision record:** [ADR-0015](../adr/0015-dependency-graph.md); deploy targets:
   [ADR-0039](../adr/0039-deploy-targets.md)
 - **Code:** [`scripts/dependencies.py`](../../scripts/dependencies.py), `dependencies_section` in
-  [`scripts/report.py`](../../scripts/report.py), [`dependencies.toml`](../../dependencies.toml), tests in
+  [`scripts/report_dependencies.py`](../../scripts/report_dependencies.py), [`dependencies.toml`](../../dependencies.toml), tests in
   [`scripts/test_dependencies.py`](../../scripts/test_dependencies.py)
 
 ## Goal

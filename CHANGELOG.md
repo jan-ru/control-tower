@@ -7,6 +7,11 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Changed
 
+- **`report.py` is split into one module per report section** (#186), with no change in output (`REPORT.md` is
+  byte-identical on the same history): `report.py` (1,016 lines, now about 220) assembles the page and its Needs
+  attention list from `report_repos.py`, `report_security.py`, `report_advisories.py`, `report_releases.py`,
+  `report_schedules.py`, `report_performance.py`, `report_trends.py` and `report_dependencies.py`, with the shared
+  cells in `report_text.py`.
 - **`collect.py` is split along its sections** (#185), with no change in behaviour: the GitHub client in
   `scripts/github.py`, release status and delivery performance in `scripts/releases.py`, current advisories in
   `scripts/advisories.py`; `collect.py` (1,176 lines, now about 500) keeps the run. Scripts that need only the
