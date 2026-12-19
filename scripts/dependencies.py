@@ -39,7 +39,7 @@ from pathlib import Path, PurePosixPath
 from typing import Callable, Iterator
 
 import sources as sources_toml
-from collect import gh
+from github import gh
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = "dependencies.json"

@@ -17,7 +17,9 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
+import advisories
 import collect
+import github
 
 EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
 
@@ -369,7 +371,7 @@ class Releases(unittest.TestCase):
     def test_the_releases_are_paged_so_an_artifact_is_not_lost_past_the_first_page(self):
         api = FakeGh(releases=[release("v3", "2026-11-17T00:00:00Z"), release("v2", "2026-11-16T00:00:00Z"),
                                release("edu-1", "2026-11-01T00:00:00Z"), release("v1", "2026-10-01T00:00:00Z")], page_size=2)
-        with mock.patch.object(collect, "RELEASES_PER_PAGE", 2):
+        with mock.patch.object(github, "RELEASES_PER_PAGE", 2):
             self.collect(api, self.at_tag("edu-1", artifact="education"))
         self.assertEqual(self.entry("education")["tag"], "edu-1")  # on page 2
         pages = [c for c in api.calls if "/releases?" in c]
@@ -379,7 +381,7 @@ class Releases(unittest.TestCase):
     def test_an_error_from_gh_carries_its_stderr_into_the_report(self):
         class Failing(FakeGh):
             def compare(self, rest):
-                raise collect.GhError(1, ["gh", "api", "x"], stderr=b"gh: Not Found (HTTP 404)")
+                raise github.GhError(1, ["gh", "api", "x"], stderr=b"gh: Not Found (HTTP 404)")
 
         report = self.collect(Failing(releases=[release("v1")]), expect_errors=True)
         self.assertEqual(len(report.errors), 1)
@@ -389,14 +391,14 @@ class Releases(unittest.TestCase):
         failure = subprocess.CalledProcessError(1, ["gh", "api", "x"], stderr=b"gh: Not Found (HTTP 404)")
         with mock.patch.object(subprocess, "run", side_effect=failure):
             with self.assertRaises(subprocess.CalledProcessError) as caught:
-                collect.gh("x")
+                github.gh("x")
         self.assertIn("gh: Not Found (HTTP 404)", str(caught.exception))
         self.assertNotIn("b'", str(caught.exception))
-        self.assertTrue(collect.is_not_found(caught.exception))
+        self.assertTrue(github.is_not_found(caught.exception))
 
     def test_the_endpoint_is_named_in_the_errors_of_the_metrics_fetch_and_of_the_release_step(self):
         def failing(*args):  # as the GitHub client fails: a GhError naming the endpoint
-            raise collect.GhError(1, ["gh", "api", args[-1]], b"", b"gh: Not Found (HTTP 404)")
+            raise github.GhError(1, ["gh", "api", args[-1]], b"", b"gh: Not Found (HTTP 404)")
 
         source = {"repo": "jan-ru/cap-tools", "kind": "artifact", "name": "metrics", "branch": "main"}
         report = collect.collect([source], self.history, api=failing, now=NOW)
@@ -408,7 +410,7 @@ class Releases(unittest.TestCase):
     def test_the_release_step_error_names_its_own_endpoint(self):
         class Failing(FakeGh):
             def compare(self, rest):
-                raise collect.GhError(1, ["gh", "api", "-H", "Accept: x", f"repos/jan-ru/cap-tools/compare/{rest}"], stderr=b"gh: Not Found (HTTP 404)")
+                raise github.GhError(1, ["gh", "api", "-H", "Accept: x", f"repos/jan-ru/cap-tools/compare/{rest}"], stderr=b"gh: Not Found (HTTP 404)")
 
         report = self.collect(Failing(releases=[release("v1")]), expect_errors=True)
         self.assertIn("gh api repos/jan-ru/cap-tools/compare/v1...main?per_page=100&page=1 failed (1): gh: Not Found (HTTP 404)", report.errors[0])
@@ -674,52 +676,52 @@ class Cvss(unittest.TestCase):
             ("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N", 0.0),
         ]:
             with self.subTest(vector):
-                self.assertEqual(collect.cvss3_score(vector), score)
+                self.assertEqual(advisories.cvss3_score(vector), score)
 
     def test_what_is_not_a_v3_vector_has_no_score(self):
         for vector in ["CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N", "AV:N/AC:L/Au:N/C:P/I:P/A:P",
                        "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/C:H/I:H/A:H", "CVSS:3.1/AV:X/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", "",
                        "CVSS:3.1/AV:N/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/junk"]:
             with self.subTest(vector):
-                self.assertIsNone(collect.cvss3_score(vector))
+                self.assertIsNone(advisories.cvss3_score(vector))
 
     def test_the_bands(self):
-        self.assertEqual([collect.band(s) for s in (10, 9.0, 8.9, 7.0, 6.9, 4.0, 3.9, 0.1, 0.0)],
+        self.assertEqual([advisories.band(s) for s in (10, 9.0, 8.9, 7.0, 6.9, 4.0, 3.9, 0.1, 0.0)],
                          ["critical", "critical", "high", "high", "medium", "medium", "low", "low", "none"])
 
     def test_the_highest_v3_score_wins_and_affected_entries_count(self):
         data = vuln("GHSA-1", vector=HIGH, affected=[{"severity": [{"type": "CVSS_V3", "score": CRITICAL}]}])
-        self.assertEqual(collect.severity_of(data), ("critical", 9.8, None))
+        self.assertEqual(advisories.severity_of(data), ("critical", 9.8, None))
 
     def test_an_advisory_without_a_v3_vector_is_unscored_and_says_why(self):
         v4 = [{"type": "CVSS_V4", "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"}]
-        self.assertEqual(collect.severity_of(vuln("A", vector=None, severity=v4)), ("unscored", None, "cvss_v4_only"))
-        self.assertEqual(collect.severity_of(vuln("B", vector=None, database_specific={"severity": "HIGH"})), ("unscored", None, "no_cvss"))
+        self.assertEqual(advisories.severity_of(vuln("A", vector=None, severity=v4)), ("unscored", None, "cvss_v4_only"))
+        self.assertEqual(advisories.severity_of(vuln("B", vector=None, database_specific={"severity": "HIGH"})), ("unscored", None, "no_cvss"))
 
 
 class Sbom(unittest.TestCase):
     def test_nested_components_count_and_purls_are_deduplicated(self):
         content = sbom("pkg:pypi/a@1.0", "pkg:npm/%40scope/b@2.0", "pkg:pypi/a@1.0", nested=["pkg:pypi/c@3.0"])
-        self.assertEqual(collect.sbom_purls(content), (4, ["pkg:npm/%40scope/b@2.0", "pkg:pypi/a@1.0", "pkg:pypi/c@3.0"], 0))
+        self.assertEqual(advisories.sbom_purls(content), (4, ["pkg:npm/%40scope/b@2.0", "pkg:pypi/a@1.0", "pkg:pypi/c@3.0"], 0))
 
     def test_a_component_without_a_versioned_purl_is_not_checked_and_counted(self):
         content = sbom("pkg:pypi/a@1.0", extra=[{"type": "library", "name": "x"}, {"name": "y", "purl": "pkg:pypi/y"},
                                                 {"name": "z", "purl": "pkg:pypi/z@"}])
-        self.assertEqual(collect.sbom_purls(content), (4, ["pkg:pypi/a@1.0"], 3))
+        self.assertEqual(advisories.sbom_purls(content), (4, ["pkg:pypi/a@1.0"], 3))
 
     def test_an_npm_scope_is_no_version(self):
-        self.assertIsNone(collect.checkable("pkg:npm/@scope/name"))
-        self.assertIsNone(collect.checkable("pkg:npm/%40scope/name"))
-        self.assertEqual(collect.checkable("pkg:npm/@scope/name@1.0.0"), "pkg:npm/@scope/name@1.0.0")
+        self.assertIsNone(advisories.checkable("pkg:npm/@scope/name"))
+        self.assertIsNone(advisories.checkable("pkg:npm/%40scope/name"))
+        self.assertEqual(advisories.checkable("pkg:npm/@scope/name@1.0.0"), "pkg:npm/@scope/name@1.0.0")
 
     def test_qualifiers_and_subpath_are_not_sent(self):
-        self.assertEqual(collect.checkable("pkg:npm/left-pad@1.3.0?vcs_url=git%2Bhttps://x#sub/dir"), "pkg:npm/left-pad@1.3.0")
+        self.assertEqual(advisories.checkable("pkg:npm/left-pad@1.3.0?vcs_url=git%2Bhttps://x#sub/dir"), "pkg:npm/left-pad@1.3.0")
 
     def test_what_is_not_a_cyclonedx_sbom_is_refused(self):
         for content in [b"{broken", b"[]", json.dumps({"bomFormat": "SPDX"}).encode(), json.dumps({"bomFormat": "CycloneDX", "components": [1]}).encode()]:
             with self.subTest(content):
                 with self.assertRaises(ValueError):
-                    collect.sbom_purls(content)
+                    advisories.sbom_purls(content)
 
 
 def ghsa(id, stated, name="xlsx", events=({"introduced": "0"},), vector=HIGH, **over) -> dict:
@@ -736,10 +738,10 @@ class StatedRange(unittest.TestCase):
     def test_semver_precedence(self):
         ordered = ["0.9.9", "0.19.2", "0.19.3-alpha", "0.19.3-alpha.1", "0.19.3-alpha.beta", "0.19.3-beta.2",
                    "0.19.3-beta.11", "0.19.3-rc.1", "0.19.3", "0.20.3", "1.0.0+build"]
-        self.assertEqual(sorted(ordered, key=collect.semver), ordered)
+        self.assertEqual(sorted(ordered, key=advisories.semver), ordered)
         for bad in ("1.0", "latest", "1.0.0.0", "", "01.x.2"):
             with self.subTest(bad):
-                self.assertIsNone(collect.semver(bad))
+                self.assertIsNone(advisories.semver(bad))
 
     def test_only_a_version_past_an_exclusive_upper_bound_is_outside(self):
         for version, stated, outside in [
@@ -751,12 +753,12 @@ class StatedRange(unittest.TestCase):
             ("2.0.0", "< 1.x", False), ("2.0.0", "", False), ("next", "< 1.0.0", False),
         ]:
             with self.subTest(version=version, stated=stated):
-                self.assertEqual(collect.outside_stated_range(version, stated), outside)
+                self.assertEqual(advisories.outside_stated_range(version, stated), outside)
 
     def test_the_xlsx_records_are_outside_their_stated_range_at_the_cdn_version(self):
-        self.assertEqual(collect.stated_range("pkg:npm/xlsx@0.20.3", ghsa("GHSA-4r6h-8v6p-xvw6", "< 0.19.3")), "< 0.19.3")
-        self.assertEqual(collect.stated_range("pkg:npm/xlsx@0.20.3", ghsa("GHSA-5pgg-2g8v-p4x9", "< 0.20.2")), "< 0.20.2")
-        self.assertIsNone(collect.stated_range("pkg:npm/xlsx@0.18.5", ghsa("GHSA-4r6h-8v6p-xvw6", "< 0.19.3")))
+        self.assertEqual(advisories.stated_range("pkg:npm/xlsx@0.20.3", ghsa("GHSA-4r6h-8v6p-xvw6", "< 0.19.3")), "< 0.19.3")
+        self.assertEqual(advisories.stated_range("pkg:npm/xlsx@0.20.3", ghsa("GHSA-5pgg-2g8v-p4x9", "< 0.20.2")), "< 0.20.2")
+        self.assertIsNone(advisories.stated_range("pkg:npm/xlsx@0.18.5", ghsa("GHSA-4r6h-8v6p-xvw6", "< 0.19.3")))
 
     def test_osvs_answer_stands_for_any_other_shape(self):
         purl = "pkg:npm/xlsx@0.20.3"
@@ -770,15 +772,15 @@ class StatedRange(unittest.TestCase):
             ("no affected entries", vuln("G")),
         ]:
             with self.subTest(why):
-                self.assertIsNone(collect.stated_range(purl, data))
-        self.assertIsNone(collect.stated_range("pkg:pypi/xlsx@0.20.3", ghsa("H", "< 0.19.3")))  # SemVer is npm's ordering
+                self.assertIsNone(advisories.stated_range(purl, data))
+        self.assertIsNone(advisories.stated_range("pkg:pypi/xlsx@0.20.3", ghsa("H", "< 0.19.3")))  # SemVer is npm's ordering
 
     def test_a_registry_version_list_that_omits_the_version_does_not_keep_it(self):
         data = vuln("A", affected=[{**ghsa("A", "< 0.19.3")["affected"][0], "versions": ["0.18.5", "0.19.2"]}])
-        self.assertEqual(collect.stated_range("pkg:npm/xlsx@0.20.3", data), "< 0.19.3")
+        self.assertEqual(advisories.stated_range("pkg:npm/xlsx@0.20.3", data), "< 0.19.3")
 
     def test_a_scoped_package_is_matched_by_its_decoded_name(self):
-        self.assertEqual(collect.stated_range("pkg:npm/%40s/x@2.0.0", ghsa("A", "< 1.0.0", name="@s/x")), "< 1.0.0")
+        self.assertEqual(advisories.stated_range("pkg:npm/%40s/x@2.0.0", ghsa("A", "< 1.0.0", name="@s/x")), "< 1.0.0")
 
 
 class Advisories(unittest.TestCase):
@@ -957,7 +959,7 @@ class Advisories(unittest.TestCase):
         purls = ["pkg:pypi/a@1.0", "pkg:pypi/b@1.0", "pkg:pypi/c@1.0"]
         api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom(*purls)})
         osv = FakeOsv({"pkg:pypi/b@1.0": [vuln("GHSA-1"), vuln("GHSA-2"), vuln("GHSA-3")]}, page_size=2)
-        with mock.patch.object(collect, "OSV_BATCH", 2):
+        with mock.patch.object(advisories, "OSV_BATCH", 2):
             self.collect(api, osv, self.at_tag("v1"))
         self.assertEqual(sorted(a["id"] for a in self.entry()["advisories"]), ["GHSA-1", "GHSA-2", "GHSA-3"])
         self.assertTrue(all(len(b["queries"]) <= 2 for p, b in osv.calls if p == "/v1/querybatch"))
@@ -1205,7 +1207,7 @@ class Deliveries(unittest.TestCase):
         class Broken(FakeGh):
             def compare(self, rest):
                 if "...v3" in rest:
-                    raise collect.GhError(1, ["gh", "api", "x"], stderr=b"gh: Server Error (HTTP 502)")
+                    raise github.GhError(1, ["gh", "api", "x"], stderr=b"gh: Server Error (HTTP 502)")
                 return super().compare(rest)
 
         broken = Broken(releases=api.releases, between=api.between)

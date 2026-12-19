@@ -5,7 +5,7 @@
   accepted); GitHub's stated range in #31 (ADR-0014, accepted)
 - **Decision records:** [ADR-0008](../adr/0008-current-advisories.md),
   [ADR-0013](../adr/0013-recorded-not-affected-analyses.md), [ADR-0014](../adr/0014-github-stated-range.md)
-- **Code:** `advisories_status` and the functions above it in [`scripts/collect.py`](../../scripts/collect.py);
+- **Code:** `advisories_status` and the functions above it in [`scripts/advisories.py`](../../scripts/advisories.py);
   `current_*` and `advisories_table` in [`scripts/report_advisories.py`](../../scripts/report_advisories.py); tests in
   [`scripts/test_collect.py`](../../scripts/test_collect.py) (`Cvss`, `Sbom`, `StatedRange`, `Advisories`)
 - **Related:** [SBOM ingestion](sbom-ingestion.md) (where the SBOMs come from), [the collector](collector.md)
