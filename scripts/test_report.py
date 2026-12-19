@@ -895,7 +895,7 @@ class ScheduledJobs(unittest.TestCase):
                 "interval_hours": 168.0,
                 "last_run": last_run and {"at": last_run[0], "conclusion": last_run[1], "url": "https://github.com/jan-ru/x/actions/runs/2"},
                 "last_success": last_success and {"at": last_success, "url": "https://github.com/jan-ru/x/actions/runs/1"},
-                "state": state}
+                "state": state, "kind": "schedule"}
 
     def write(self, repos: dict, checked_at="2026-11-20T06:30:00Z"):
         doc = {"checked_at": checked_at, "repos": {r: v if "jobs" in v else {"checked_at": checked_at, "jobs": v["list"]}
@@ -913,8 +913,9 @@ class ScheduledJobs(unittest.TestCase):
 
     def test_a_watched_workflow_reads_as_such_and_a_missing_one_needs_attention(self):
         watched = {**self.job("dependabot-quality-docs", "failing", ("2026-11-15T05:17:37Z", "failure"), "2026-11-01T05:10:00Z",
-                              ("pull_request", "workflow_dispatch"), None), "interval_hours": None, "watched": True}
+                              ("pull_request", "workflow_dispatch"), None), "interval_hours": None, "kind": "watched"}
         missing = {**self.job("docs", "missing", None, None, (), None), "interval_hours": None, "watched": True}
+        del missing["kind"]  # as #176 wrote it: the old flag still reads as a watched workflow
         self.write({"jan-ru/cap-tools": {"list": [watched, missing]}})
         text = self.render()
         self.assertIn("| cap-tools | dependabot-quality-docs | `pull_request`, `workflow_dispatch` | "
@@ -928,7 +929,7 @@ class ScheduledJobs(unittest.TestCase):
 
     def test_unrecognised_dependabot_run_titles_are_one_flag_per_repository_naming_the_cause(self):
         jobs = [{**self.job(f"dependabot {eco} /", "unrecognised", None, None, ("weekly",), "weekly"),
-                 "path": ".github/dependabot.yml"} for eco in ("uv", "pip")]
+                 "path": ".github/dependabot.yml", "kind": "dependabot"} for eco in ("uv", "pip")]
         self.write({"jan-ru/cap-tools": {"list": jobs}})
         text = self.render()
         self.assertIn("| cap-tools | dependabot uv / | `weekly` weekly | never | never | ❓ unrecognised |", self.section(text))

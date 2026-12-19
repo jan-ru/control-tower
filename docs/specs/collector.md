@@ -253,7 +253,7 @@ the repository declares (ADR-0001), not from a list kept here; and the workflows
 lists under `watch`, the one list kept here, as such a workflow declares no cadence to read. Per repository: `checked_at`, `jobs` and, when it could not be read, `error`.
 Per job: `workflow` and `path`, `schedule` (its cron lines, or a Dependabot entry's interval), `cadence` (in words, or null), `interval_hours` (the
 longest gap the schedule allows, or null), `last_run` (`at`, `conclusion`, `url`; null when it never ran),
-`last_success` (`at`, `url`, or null) and `state`. The repository's workflows are listed through the Actions API; each
+`last_success` (`at`, `url`, or null), `state` and `kind` (#183: `schedule`, `dependabot` or `watched`). The repository's workflows are listed through the Actions API; each
 file under `.github/workflows/` is read at the default branch for its `cron:` lines; for one that has them, the latest
 completed scheduled run and the latest successful one are asked for. No YAML parser: `cron:` is a key only under
 `on.schedule`.
@@ -323,7 +323,14 @@ completed scheduled run and the latest successful one are asked for. No YAML par
   `scripts/test_schedules.py::Dependabot::test_the_newest_runs_decide_so_old_titles_further_back_do_not_hide_a_change`
   `scripts/test_schedules.py::Dependabot::test_a_title_of_the_right_form_for_an_ecosystem_not_configured_is_unrecognised`
   `scripts/test_schedules.py::Dependabot::test_no_runs_at_all_is_not_unrecognised`
-- A workflow listed under its source's `watch` (#176) is a job after the scheduled workflows, marked `watched`, with
+- Every job says its `kind` (#183): `schedule`, `dependabot` or `watched`, and all three have one shape, built by
+  `Job` in `scripts/jobs.py`; the `watched` flag of #176 is gone. A job written before `kind` (its `watched` flag, or a
+  `dependabot.yml` path) still reads as its kind.
+  `scripts/test_schedules.py::Watch::test_every_job_names_its_kind_and_none_carries_the_old_watched_flag`
+  `scripts/test_jobs.py::Kind::test_a_job_names_its_kind`
+  `scripts/test_jobs.py::Kind::test_a_job_from_before_kind_reads_its_kind_from_what_it_had`
+  `scripts/test_jobs.py::Kind::test_a_job_becomes_the_dict_schedules_json_holds`
+- A workflow listed under its source's `watch` (#176) is a job after the scheduled workflows, of kind `watched`, with
   the events under its `on:` (a name, a list or a mapping, `"on"` or `true` as the key) as its schedule. Its last run
   is the newest of its latest failed, timed-out and successful runs, on any branch and for any event, so the skipped
   and cancelled runs that a pull-request workflow mostly has do not hide a failure; it has no interval, so it is never

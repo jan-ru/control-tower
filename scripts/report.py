@@ -72,6 +72,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import sources as sources_toml
+from jobs import kind_text
 from timestamps import instant
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -638,7 +639,7 @@ def schedule_flags(schedules: dict | None) -> list[str]:
         name = repo.split("/")[1]
         for j in entry["jobs"]:
             job, run, every = cell(j["workflow"]), j["last_run"], cell(j.get("cadence") or ", ".join(j["schedule"]))
-            kind = "watched workflow" if j.get("watched") else "scheduled job"
+            kind = kind_text(j)
             if j["state"] == "failing":
                 success = j["last_success"]
                 since = f"last succeeded {instant(success['at']):%Y-%m-%d}" if success else "never succeeded"

@@ -227,9 +227,11 @@ The advisory cells and flags are in [advisory checks](advisory-checks.md), the D
 - A failing job (with the run and its last success, or "never succeeded"), a late one (since when, or "has never
   run", with its cadence) and a disabled one are flagged under Needs attention; an ok one is not.
   `scripts/test_report.py::ScheduledJobs::test_failing_late_and_disabled_jobs_need_attention_and_ok_ones_do_not`
-- A watched workflow (#176) shows its events as its schedule and is flagged as a "watched workflow"; a missing one
+- A watched workflow (#176, `kind` `watched`, or the old `watched` flag) shows its events as its schedule and is
+  flagged as a "watched workflow"; a missing one
   reads "❓ missing" and is flagged as not in GitHub Actions, pointing at `watch` in `sources.toml`.
   `scripts/test_report.py::ScheduledJobs::test_a_watched_workflow_reads_as_such_and_a_missing_one_needs_attention`
+  `scripts/test_jobs.py::Kind::test_each_kind_has_its_text`
 - A Dependabot entry whose run titles are not recognised reads "❓ unrecognised"; the repository gets one line under
   Needs attention, counting its entries and naming `RUN_TITLE` in `scripts/schedules.py` as the cause (#184).
   `scripts/test_report.py::ScheduledJobs::test_unrecognised_dependabot_run_titles_are_one_flag_per_repository_naming_the_cause`

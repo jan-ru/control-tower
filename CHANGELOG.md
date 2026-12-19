@@ -5,6 +5,12 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ## [Unreleased]
 
+### Changed
+
+- **Each scheduled job names its kind** (#183): every job in `schedules.json` has `kind` (`schedule`, `dependabot`
+  or `watched`) and one shape, built by `scripts/jobs.py`, instead of a `watched` flag on some and a guess from the path
+  for the rest. A file written before still reads right.
+
 ### Added
 
 - **Unrecognised Dependabot run titles are flagged** (#184): when GitHub changes the title of Dependabot's update runs
