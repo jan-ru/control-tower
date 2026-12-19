@@ -816,7 +816,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("overview: --repo and --tag (or --preview) are needed (or GITHUB_REPOSITORY and GITHUB_REF_NAME)",
               file=sys.stderr)
         return 2
-    from collect import gh  # gh api, with GH_TOKEN
+    from github import gh  # gh api, with GH_TOKEN
     given = Given(args.metrics, args.sbom, args.pages, None if args.no_issues else gh)
     tag = None if args.preview else args.tag
     written, errors = build(Path(args.root), args.repo, tag, Path(args.out), pdf=not args.no_pdf, given=given)

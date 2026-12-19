@@ -43,7 +43,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import sources as sources_toml
-from collect import GitHub, is_not_found
+from github import GitHub, is_not_found
 from jobs import Job
 from timestamps import instant
 
