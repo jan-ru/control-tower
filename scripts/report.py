@@ -598,7 +598,8 @@ def _run_link(run: dict | None) -> str:
     return f"[{instant(run['at']):%Y-%m-%d %H:%M}]({run['url']})" if run else "never"
 
 
-STATE_TEXT = {"ok": "ok", "late": "⏰ late", "failing": "❌ failing", "disabled": "⚪ disabled", "missing": "❓ missing"}
+STATE_TEXT = {"ok": "ok", "late": "⏰ late", "failing": "❌ failing", "disabled": "⚪ disabled", "missing": "❓ missing",
+              "unrecognised": "❓ unrecognised"}
 
 
 def schedules_section(schedules: dict | None, now: datetime) -> list[str]:
@@ -630,7 +631,8 @@ def schedules_section(schedules: dict | None, now: datetime) -> list[str]:
 
 
 def schedule_flags(schedules: dict | None) -> list[str]:
-    """A line under Needs attention for each job that is failing, late, disabled or missing."""
+    """A line under Needs attention for each job that is failing, late, disabled or missing, and one per repository
+    whose Dependabot run titles are not recognised."""
     flags = []
     for repo, entry in (schedules or {"repos": {}})["repos"].items():
         name = repo.split("/")[1]
@@ -648,6 +650,11 @@ def schedule_flags(schedules: dict | None) -> list[str]:
                 flags.append(f"⚪ **{name}**: {kind} {job} is disabled in GitHub Actions")
             elif j["state"] == "missing":
                 flags.append(f"❓ **{name}**: {kind} {job} is not in GitHub Actions (`watch` in sources.toml)")
+        unrecognised = sum(j["state"] == "unrecognised" for j in entry["jobs"])
+        if unrecognised:
+            flags.append(f"❓ **{name}**: Dependabot run titles not recognised, so its {unrecognised} "
+                         f"{'entry' if unrecognised == 1 else 'entries'} cannot be matched to their runs "
+                         "(`RUN_TITLE` in scripts/schedules.py)")
     return flags
 
 

@@ -389,6 +389,29 @@ class Dependabot(unittest.TestCase):
                 [job] = schedules.repo_jobs(api, "jan-ru/a", NOW)
                 self.assertEqual((job["last_run"], job["state"]), (None, expected))
 
+    def test_runs_whose_titles_are_all_unrecognised_make_every_entry_unrecognised_not_never_run(self):
+        api = FakeActions({"jan-ru/a": {
+            "workflows": [workflow(9, DEPENDABOT)], "files": {".github/dependabot.yml": CONFIG},
+            "runs": {9: [api_run("2026-12-15T05:10:00Z", number=2, title="Dependabot: uv updates (/)"),
+                         api_run("2026-12-14T05:00:00Z", number=1, title="Dependabot: pip updates (/tests)")]},
+            "commits": ["2026-11-01T00:00:00Z"]}})
+        jobs = schedules.repo_jobs(api, "jan-ru/a", NOW)
+        self.assertEqual({j["state"] for j in jobs}, {"unrecognised"})
+        self.assertEqual(len(jobs), 4)
+        self.assertEqual({(j["last_run"], j["last_success"]) for j in jobs}, {(None, None)})
+
+    def test_one_recognised_title_is_enough_and_no_runs_at_all_is_not_unrecognised(self):
+        runs = [api_run("2026-12-15T05:10:00Z", number=2, title="Dependabot: uv updates (/)"),
+                api_run("2026-12-14T05:00:00Z", number=1, title="pip in /tests for x - Update #1")]
+        for listed, expected in [(runs, {"ok", "late"}), ([], {"ok"})]:
+            with self.subTest(runs=len(listed)):
+                config = "updates:\n  - package-ecosystem: uv\n    directory: /\n    schedule:\n      interval: weekly\n"
+                api = FakeActions({"jan-ru/a": {"workflows": [workflow(9, DEPENDABOT)], "files": {".github/dependabot.yml": config},
+                                                "runs": {9: listed}, "commits": ["2026-12-12T00:00:00Z"]}})
+                [job] = schedules.repo_jobs(api, "jan-ru/a", NOW)
+                self.assertIn(job["state"], expected)
+                self.assertNotEqual(job["state"], "unrecognised")
+
     def test_a_disabled_dependabot_workflow_makes_its_entries_disabled(self):
         config = "updates:\n  - package-ecosystem: uv\n    directory: /\n    schedule:\n      interval: weekly\n"
         api = FakeActions({"jan-ru/a": {"workflows": [workflow(9, DEPENDABOT, state="disabled_manually")],
