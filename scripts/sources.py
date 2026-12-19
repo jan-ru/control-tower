@@ -77,14 +77,8 @@ def parse(text: str) -> dict:
     if not isinstance(listed, list) or not listed:
         out.append("no [[source]]")
         listed = []
-    seen = set()
-    for index, source in enumerate(listed, 1):
-        found = _source_problems(index, source)
-        out += found
-        repo = source.get("repo")
-        if not found and repo in seen:
-            out.append(f"{repo}: listed twice")
-        seen.add(repo)
+    for index, source in enumerate(listed, 1):  # one repository may be several sources, run in their order
+        out += _source_problems(index, source)
     if out:
         raise SourcesError(out)
     return config

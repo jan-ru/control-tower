@@ -43,7 +43,7 @@ from which `report.py` writes `REPORT.md`.
 
 **`sources.toml`**: one `[[source]]` per repository, plus the settings `report.py` reads. Every script reads it through
 `scripts/sources.py` (#182), which refuses the file when a source has a key not in the table below (or one of the other
-kind), a required key is missing, a value has the wrong type, a repository is listed twice, or a setting is not one of
+kind), a required key is missing, a value has the wrong type, or a setting is not one of
 `release_overdue_days`, `advisory_grace_days`, `dora_window_days`, `fix_release_days` (whole days above 0). A misspelt
 key is an error, not a setting that silently does nothing.
 
@@ -398,14 +398,14 @@ completed scheduled run and the latest successful one are asked for. No YAML par
 - A misspelt key in `sources.toml` stops the run before it starts (exit 2), naming the key and its repository.
   `scripts/test_collect.py::Main::test_a_misspelt_key_stops_the_run_before_it_starts_and_names_it`
 - `sources.toml` is read and checked in one place, `scripts/sources.py`: unknown keys and settings, keys of the other
-  kind, missing keys, wrong types and a repository listed twice are refused, every problem named at once; the
-  repository's own file passes.
+  kind, missing keys and wrong types are refused, every problem named at once; one repository may still be several
+  sources; the repository's own file passes.
   `scripts/test_sources.py::Check::test_an_unknown_key_of_a_source_is_named_with_its_repository`
   `scripts/test_sources.py::Check::test_a_key_of_the_other_kind_is_refused`
   `scripts/test_sources.py::Check::test_an_unknown_setting_is_named`
   `scripts/test_sources.py::Check::test_required_keys_must_be_there`
   `scripts/test_sources.py::Check::test_values_have_their_type`
-  `scripts/test_sources.py::Check::test_a_repository_listed_twice_is_refused`
+  `scripts/test_sources.py::Check::test_one_repository_may_be_several_sources`
   `scripts/test_sources.py::Check::test_every_problem_is_reported_at_once_in_the_error_text`
   `scripts/test_sources.py::Load::test_the_repository_s_own_sources_toml_is_valid`
 - Timestamps are read by one `instant()` (`scripts/timestamps.py`): `Z` or an offset becomes UTC; one without an
