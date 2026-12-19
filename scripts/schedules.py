@@ -18,6 +18,8 @@ are Dependabot's full update runs for that ecosystem and those directories, not 
 recreate one pull request or open a security update. When Dependabot has runs but not one title reads as such a run
 (#184), GitHub has changed the title, and every entry is `unrecognised` rather than never run.
 
+Every job says its `kind`, `schedule`, `dependabot` or `watched` (#183), and has the one shape of `jobs.Job`.
+
 A workflow without a schedule is a job only when its source in sources.toml lists it under `watch` (#176): a list kept
 here, as such a workflow declares no cadence; its latest run that failed, timed out or succeeded counts (skipped and
 cancelled ones do not), on any branch, and it is never late. One that is not there is `missing`.
@@ -29,6 +31,7 @@ after writing; 0 otherwise. Reads with the collector's token (Actions: read, Con
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import re
 import subprocess
@@ -40,6 +43,7 @@ from pathlib import Path
 
 import sources as sources_toml
 from collect import GitHub, is_not_found
+from jobs import Job
 from timestamps import instant
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -340,18 +344,16 @@ def dependabot_jobs(api: Callable[..., bytes], repo: str, workflows: Sequence[di
         directories = [_directory(d) for d in entry["directories"]]
         name = f"dependabot {entry['ecosystem']} {directories[0]}" + (f" +{len(directories) - 1}" if len(directories) > 1 else "")
         last_run = _run(last[key])
-        jobs.append({
-            "workflow": name,
-            "path": config,
-            "schedule": schedule,
-            "cadence": words,
-            "interval_hours": round(gap.total_seconds() / 3600, 2) if gap else None,
-            "last_run": last_run,
-            "last_success": _run(success[key], conclusion=False),
-            "state": "unrecognised" if unrecognised and workflow["state"] == "active"
-                     else state(workflow["state"] if workflow else "active", last_run, changed or stamp(now), gap, now),
-        })
+        jobs.append(Job(
+            "dependabot", name, config, schedule, words, _hours(gap), last_run, _run(success[key], conclusion=False),
+            "unrecognised" if unrecognised and workflow["state"] == "active"
+            else state(workflow["state"] if workflow else "active", last_run, changed or stamp(now), gap, now),
+        ).as_json())
     return jobs
+
+
+def _hours(gap: timedelta | None) -> float | None:
+    return round(gap.total_seconds() / 3600, 2) if gap else None
 
 
 # --- watched workflows -----------------------------------------------------------------------------------------------
@@ -391,15 +393,14 @@ def watched_path(name: str) -> str:
 def watched_job(api: Callable[..., bytes], repo: str, path: str, workflow: dict | None, now: datetime) -> dict:
     """A declared workflow (#176) as a job: its latest run that failed, timed out or succeeded, on any branch and for
     any event; never late, as it has no interval. `missing` when GitHub does not list it or its file is gone."""
-    job = {"workflow": Path(path).stem, "path": path, "schedule": [], "cadence": None, "interval_hours": None,
-           "last_run": None, "last_success": None, "state": "missing", "watched": True}
+    job = Job("watched", Path(path).stem, path, [], None, None, None, None, "missing")
     if workflow is None:
-        return job
+        return job.as_json()
     try:
         text = api("-H", "Accept: application/vnd.github.raw+json", f"repos/{repo}/contents/{urllib.parse.quote(path)}")
     except subprocess.CalledProcessError as error:
         if is_not_found(error):
-            return job
+            return job.as_json()
         raise
     latest = {}
     for conclusion in WATCHED_CONCLUSIONS:
@@ -409,9 +410,9 @@ def watched_job(api: Callable[..., bytes], repo: str, path: str, workflow: dict 
             latest[conclusion] = found[0]
     newest = max(latest.values(), key=lambda r: instant(r["created_at"]), default=None)
     last_run = _run(newest)
-    return {**job, "schedule": triggers(text.decode("utf-8", errors="replace")), "last_run": last_run,
-            "last_success": _run(latest.get("success"), conclusion=False),
-            "state": state(workflow["state"], last_run, workflow["created_at"], None, now)}
+    return dataclasses.replace(job, schedule=triggers(text.decode("utf-8", errors="replace")), last_run=last_run,
+                               last_success=_run(latest.get("success"), conclusion=False),
+                               state=state(workflow["state"], last_run, workflow["created_at"], None, now)).as_json()
 
 
 # --- GitHub ----------------------------------------------------------------------------------------------------------
@@ -443,19 +444,14 @@ def repo_jobs(api: Callable[..., bytes], repo: str, now: datetime, watch: Sequen
             continue
         completed = _latest(api, repo, workflow["id"], "completed")
         success = _latest(api, repo, workflow["id"], "success")
-        last_run = completed and {"at": completed["created_at"], "conclusion": completed["conclusion"], "url": completed["html_url"]}
+        last_run = _run(completed)
         gap = longest_gap(lines)
         words = [cadence(line) for line in lines]
-        jobs.append({
-            "workflow": Path(path).stem,
-            "path": path,
-            "schedule": lines,
-            "cadence": "; ".join(w for w in words if w) if all(words) else None,
-            "interval_hours": round(gap.total_seconds() / 3600, 2) if gap else None,
-            "last_run": last_run,
-            "last_success": success and {"at": success["created_at"], "url": success["html_url"]},
-            "state": state(workflow["state"], last_run, workflow["created_at"], gap, now),
-        })
+        jobs.append(Job(
+            "schedule", Path(path).stem, path, lines, "; ".join(w for w in words if w) if all(words) else None,
+            _hours(gap), last_run, _run(success, conclusion=False),
+            state(workflow["state"], last_run, workflow["created_at"], gap, now),
+        ).as_json())
     by_path = {w["path"]: w for w in listing.get("workflows", [])}
     scheduled = {j["path"] for j in jobs}
     for path in dict.fromkeys(watched_path(name) for name in watch):

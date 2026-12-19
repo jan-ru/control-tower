@@ -49,7 +49,7 @@ scripts/worse_issue.sh OLD_INDEX NEW_INDEX DATE [OLD_SCHEDULES NEW_SCHEDULES]   
   `scripts/test_worse.py::Body::test_the_body_lists_each_worse_number_with_its_old_and_new_value_and_where_to_look_then_what_got_better`
   `scripts/test_worse.py::Body::test_nothing_worse_is_no_body_even_when_something_got_better`
 - A scheduled job (`schedules.json`, #157) that was `ok` and is now `failing`, `late`, `disabled` or `missing` is
-  worse (a watched workflow, #176, is named as one); one that is `ok` again is better. A job that stays in its state,
+  worse (a watched workflow, #176, is named as one; each row carries the job's `kind`, #183); one that is `ok` again is better. A job that stays in its state,
   moves between two states other than `ok`, or is new raises nothing, like a gap that was there before; a job that is
   only better is no body.
   `scripts/test_worse.py::Jobs::test_a_job_that_was_ok_and_is_not_is_worse_and_one_that_is_ok_again_is_better`
@@ -58,6 +58,9 @@ scripts/worse_issue.sh OLD_INDEX NEW_INDEX DATE [OLD_SCHEDULES NEW_SCHEDULES]   
   `scripts/test_worse.py::Jobs::test_a_job_that_got_worse_is_in_the_body_even_when_no_number_did`
   `scripts/test_worse.py::Jobs::test_a_job_that_is_only_better_is_no_body`
   `scripts/test_worse.py::Jobs::test_a_watched_workflow_is_named_as_such`
+- A `schedules.json` written before `kind` (#183) compares with a new one without false changes, and its `watched`
+  flag still names a watched workflow.
+  `scripts/test_worse.py::Jobs::test_a_file_from_before_kind_compares_without_false_changes_and_its_watched_flag_still_counts`
 - `worse.py --schedules` compares the jobs only when both files exist; `worse_issue.sh` passes them as its fourth and
   fifth arguments, and `collect.yml` gives it the schedules from before the run and the new ones.
   `scripts/test_worse.py::Jobs::test_main_compares_the_jobs_when_given_both_files_and_skips_them_when_one_is_missing`

@@ -91,19 +91,31 @@ class Jobs(unittest.TestCase):
         old = schedules(a__backup="ok", a__docs="ok", b__probe="failing", b__weekly="ok")
         new = schedules(a__backup="failing", a__docs="late", b__probe="ok", b__weekly="disabled")
         self.assertEqual(worse.compare_jobs(old, new), [
-            {"repo": "jan-ru/a", "workflow": "backup", "before": "ok", "after": "failing"},
-            {"repo": "jan-ru/a", "workflow": "docs", "before": "ok", "after": "late"},
-            {"repo": "jan-ru/b", "workflow": "probe", "before": "failing", "after": "ok"},
-            {"repo": "jan-ru/b", "workflow": "weekly", "before": "ok", "after": "disabled"},
+            {"repo": "jan-ru/a", "workflow": "backup", "before": "ok", "after": "failing", "kind": "schedule"},
+            {"repo": "jan-ru/a", "workflow": "docs", "before": "ok", "after": "late", "kind": "schedule"},
+            {"repo": "jan-ru/b", "workflow": "probe", "before": "failing", "after": "ok", "kind": "schedule"},
+            {"repo": "jan-ru/b", "workflow": "weekly", "before": "ok", "after": "disabled", "kind": "schedule"},
         ])
 
     def test_a_watched_workflow_is_named_as_such(self):
         old, new = schedules(a__docs="ok"), schedules(a__docs="missing")
-        new["repos"]["jan-ru/a"]["jobs"][0]["watched"] = True
+        new["repos"]["jan-ru/a"]["jobs"][0]["kind"] = "watched"
         rows = worse.compare_jobs(old, new)
-        self.assertEqual(rows, [{"repo": "jan-ru/a", "workflow": "docs", "before": "ok", "after": "missing", "watched": True}])
+        self.assertEqual(rows, [{"repo": "jan-ru/a", "workflow": "docs", "before": "ok", "after": "missing", "kind": "watched"}])
         self.assertIn("- **jan-ru/a**: watched workflow docs ok → **missing** (REPORT.md, Scheduled jobs)",
                       worse.body([], {}, {}, "2026-12-10", rows))
+
+    def test_a_file_from_before_kind_compares_without_false_changes_and_its_watched_flag_still_counts(self):
+        old, new = schedules(a__docs="ok", a__backup="ok"), schedules(a__docs="missing", a__backup="ok")
+        old["repos"]["jan-ru/a"]["jobs"][0]["watched"] = True  # schedules.json as #176 wrote it
+        new["repos"]["jan-ru/a"]["jobs"][0]["kind"] = "watched"
+        new["repos"]["jan-ru/a"]["jobs"][1]["kind"] = "schedule"
+        self.assertEqual(worse.compare_jobs(old, new),
+                         [{"repo": "jan-ru/a", "workflow": "docs", "before": "ok", "after": "missing", "kind": "watched"}])
+        legacy = schedules(a__docs="missing")
+        legacy["repos"]["jan-ru/a"]["jobs"][0]["watched"] = True
+        [row] = worse.compare_jobs(old, legacy)
+        self.assertEqual(row["kind"], "watched")
 
     def test_a_job_that_stays_failing_or_is_new_raises_nothing(self):
         old = schedules(a__backup="failing")

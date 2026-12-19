@@ -199,7 +199,7 @@ class Fetch(unittest.TestCase):
             "cadence": "weekly on Saturday at 09:00 UTC", "interval_hours": 168.0,
             "last_run": {"at": "2026-12-12T09:04:02Z", "conclusion": "failure", "url": "https://github.com/jan-ru/a/actions/runs/2"},
             "last_success": {"at": "2026-12-05T09:03:00Z", "url": "https://github.com/jan-ru/a/actions/runs/1"},
-            "state": "failing",
+            "state": "failing", "kind": "schedule",
         }])
         self.assertFalse(any("contents/dynamic" in a[-1] for a in api.calls))  # Dependabot and the like have no workflow file
 
@@ -351,7 +351,7 @@ class Dependabot(unittest.TestCase):
             "cadence": None, "interval_hours": 408.0,
             "last_run": {"at": "2026-12-16T13:51:20Z", "conclusion": "cancelled", "url": url + "7"},
             "last_success": {"at": "2026-12-15T05:10:00Z", "url": url + "4"},
-            "state": "ok",
+            "state": "ok", "kind": "dependabot",
         })
         self.assertEqual(jobs["dependabot docker /B2T/engine +3"]["last_run"]["url"], url + "5")
         self.assertEqual((jobs["dependabot github-actions /"]["state"], jobs["dependabot github-actions /"]["last_success"]["url"]),
@@ -469,7 +469,7 @@ class Watch(unittest.TestCase):
             "schedule": ["pull_request", "workflow_dispatch"], "cadence": None, "interval_hours": None,
             "last_run": {"at": "2026-12-15T05:17:37Z", "conclusion": "failure", "url": "https://github.com/jan-ru/a/actions/runs/3"},
             "last_success": {"at": "2026-12-01T05:10:00Z", "url": "https://github.com/jan-ru/a/actions/runs/1"},
-            "state": "failing", "watched": True,
+            "state": "failing", "kind": "watched",
         })
 
     def test_a_watched_workflow_is_never_late_and_one_that_only_skipped_is_ok_without_a_run(self):
@@ -489,13 +489,25 @@ class Watch(unittest.TestCase):
                 [job] = schedules.repo_jobs(FakeActions({"jan-ru/a": repo}), "jan-ru/a", NOW, watch=["docs.yml"])
                 self.assertEqual(job, {"workflow": "docs", "path": ".github/workflows/docs.yml", "schedule": [], "cadence": None,
                                        "interval_hours": None, "last_run": None, "last_success": None, "state": "missing",
-                                       "watched": True})
+                                       "kind": "watched"})
 
     def test_a_watched_workflow_that_has_a_schedule_is_listed_once_as_scheduled(self):
         api = FakeActions({"jan-ru/a": {"workflows": [workflow(1, ".github/workflows/w.yml")],
                                         "files": {".github/workflows/w.yml": WEEKLY}, "runs": {1: [api_run("2026-12-12T09:04:02Z")]}}})
         jobs = schedules.repo_jobs(api, "jan-ru/a", NOW, watch=["w.yml"])
-        self.assertEqual([(j["workflow"], "watched" in j) for j in jobs], [("w", False)])
+        self.assertEqual([(j["workflow"], j["kind"]) for j in jobs], [("w", "schedule")])
+
+    def test_every_job_names_its_kind_and_none_carries_the_old_watched_flag(self):
+        config = "updates:\n  - package-ecosystem: uv\n    directory: /\n    schedule:\n      interval: weekly\n"
+        api = FakeActions({"jan-ru/a": {
+            "workflows": [workflow(1, ".github/workflows/w.yml"), workflow(5, ".github/workflows/docs.yml"), workflow(9, DEPENDABOT)],
+            "files": {".github/workflows/w.yml": WEEKLY, ".github/workflows/docs.yml": DOCS, ".github/dependabot.yml": config},
+            "runs": {1: [api_run("2026-12-12T09:04:02Z")], 9: [api_run("2026-12-14T05:00:00Z", title="uv in /. - Update #2")]}}})
+        jobs = schedules.repo_jobs(api, "jan-ru/a", NOW, watch=["docs.yml"])
+        self.assertEqual([(j["workflow"], j["kind"]) for j in jobs],
+                         [("w", "schedule"), ("docs", "watched"), ("dependabot uv /", "dependabot")])
+        self.assertTrue(all("watched" not in j for j in jobs))
+        self.assertEqual(len({tuple(j) for j in jobs}), 1)  # one shape for all three kinds
 
 
 class Collect(unittest.TestCase):

@@ -24,7 +24,7 @@ adrs = ["docs/adr/0002-pull-metrics-do-not-push.md", "docs/adr/0007-release-stat
 code = ["scripts/collect.py", "scripts/test_collect.py", "scripts/test_collect_io.py", "sources.toml",
         ".github/workflows/collect.yml", "scripts/collect_and_commit.sh", "scripts/test_collect_and_commit.py",
         "scripts/schedules.py", "scripts/test_schedules.py", "scripts/sources.py", "scripts/test_sources.py",
-        "scripts/timestamps.py"]
+        "scripts/timestamps.py", "scripts/jobs.py", "scripts/test_jobs.py"]
 
 [[feature]]
 id = "what-got-worse"

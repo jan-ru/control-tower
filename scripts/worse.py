@@ -28,6 +28,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
 
+from jobs import kind_of, kind_text
+
 WORSE = {"features_without_spec": "features without a spec", "statements_untested": "untested statements"}
 
 
@@ -69,16 +71,12 @@ def compare_jobs(old: Mapping, new: Mapping) -> list[dict]:
             was = before.get(job["workflow"])
             if was is not None and was != job["state"] and "ok" in (was, job["state"]):
                 rows.append({"repo": repo, "workflow": job["workflow"], "before": was, "after": job["state"],
-                             **({"watched": True} if job.get("watched") else {})})
+                             "kind": kind_of(job)})
     return rows
 
 
 def got_worse(rows: Sequence[Mapping], jobs: Sequence[Mapping] = ()) -> bool:
     return any(r["worse"] or r["unread"] for r in rows) or any(j["before"] == "ok" for j in jobs)
-
-
-def _kind(job: Mapping) -> str:
-    return "watched workflow" if job.get("watched") else "scheduled job"
 
 
 def _where(repo: str) -> str:
@@ -100,10 +98,10 @@ def body(rows: Sequence[Mapping], old: Mapping, new: Mapping, date: str, jobs: S
             lines.append(f"- **{r['repo']}**: {LABELS[k]} {a} → **{b}** ({_where(r['repo'])})")
     for j in jobs:
         if j["before"] == "ok":
-            lines.append(f"- **{j['repo']}**: {_kind(j)} {j['workflow']} ok → **{j['after']}** (REPORT.md, Scheduled jobs)")
+            lines.append(f"- **{j['repo']}**: {kind_text(j)} {j['workflow']} ok → **{j['after']}** (REPORT.md, Scheduled jobs)")
     better = [f"- {repo}: {LABELS[k]} {a} → {b}" for repo, k, a, b in
               ((r["repo"], k, a, b) for r in rows for k, (a, b) in r["better"].items())]
-    better += [f"- {j['repo']}: {_kind(j)} {j['workflow']} {j['before']} → ok" for j in jobs if j["after"] == "ok"]
+    better += [f"- {j['repo']}: {kind_text(j)} {j['workflow']} {j['before']} → ok" for j in jobs if j["after"] == "ok"]
     if better:
         lines += ["", "## Better", ""] + better
     lines += ["", f"The full comparison: `ct changes <previous index.json>`, or the browser's `#/changes`."]
