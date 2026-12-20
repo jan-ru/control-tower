@@ -84,6 +84,29 @@ class Report(unittest.TestCase):
         self.assertIn("| 12 <sub>over 2 of 3</sub> |", overview)
         self.assertIn("Open issues leaves out my-svelte-app.", overview)
 
+    def non_conformances(self, text):
+        return text.split("## Non-conformances")[1].split("\n## ")[0]
+
+    def test_the_non_conformances_show_each_count_with_where_it_last_moved(self):
+        self.store(measurement())
+        self.write_index({
+            "jan-ru/finance-tools": {"metrics": {"statements_untested": 4, "baseline_entries": 455, "baseline_files": 22,
+                                                 "known_test_failures": 0},
+                                     "changes": {"statements_untested": {"from": 2, "on": "2026-12-14"},
+                                                 "known_test_failures": {"from": 3, "on": "2026-12-10"}}},
+            "jan-ru/cap-tools": {"metrics": {"statements_untested": 2}},
+            "jan-ru/control-tower": {"metrics": {"statements_untested": 0, "infrastructure_not_in_code": 19}}})
+        section = self.non_conformances(self.render())
+        self.assertIn("| Repository | `untested` statements | Ratchet baselines | Known test failures |", section)
+        self.assertIn("| finance-tools | 4 <sub>▲ +2 since 2026-12-14</sub> | 455 <sub>in 22 files</sub> | "
+                      "0 <sub>▼ -3 since 2026-12-10</sub> |", section)
+        self.assertIn("| cap-tools | 2 | _not measured_ | _not measured_ |", section)  # never 0
+        self.assertIn("Infrastructure not yet in code (control-tower): 19 entries.", section)
+
+    def test_without_an_index_the_non_conformances_say_so(self):
+        self.store(measurement())
+        self.assertIn("No index yet.", self.non_conformances(self.render()))
+
     def several(self, finance, education, modules, loc=1000):
         self.store(measurement("jan-ru/finance-tools", artifact="finance", packages=[{"name": n} for n in finance]),
                    measurement("jan-ru/finance-tools", artifact="education", packages=[{"name": n} for n in education]))

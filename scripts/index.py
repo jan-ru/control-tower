@@ -23,7 +23,11 @@ dependencies.toml and the `collector`. Each is read at the head of its default b
 - **metrics** per repository and in total: features with and without a spec, statements, statements citing tests,
   tests, tests no spec cites, decision records (by status), records no feature names, and the lines of code (`loc`)
   in how many files (`loc_files`), and the open issues (`open_issues`, pull requests not counted, read with the search
-  API and left out when GitHub cannot say, never 0; #75).
+  API and left out when GitHub cannot say, never 0; #75), and the accepted non-conformances the repository records in
+  files (#90): `baseline_entries` in `baseline_files` (the entries of every `*_baseline.txt`), `known_test_failures`
+  (`docs/known-test-failures.tsv`) and `infrastructure_not_in_code` (the rows of the table in
+  `docs/policies/infrastructure-not-in-code.md`), each left out when the repository has no such file. `changes`
+  says where each of these counts and `statements_untested` last moved.
 
 A repository that cannot be read keeps the entry of the last run that could, with that run's date and the error, and
 the run exits 1 after writing everything else, as dependencies.py does.
@@ -117,6 +121,66 @@ def open_issues(api: Callable[..., bytes], repo: str) -> int | None:
         return None
     count = found.get("total_count")
     return count if isinstance(count, int) and not isinstance(count, bool) else None
+
+
+# --- accepted non-conformances (System Control Policy, §7; #90) -----------------------------------------------------
+
+#: A ratchet baseline: a list of grandfathered entries, one per line under `#` comments (finance-tools' `scripts/checks/`).
+_BASELINE = re.compile(r"(?:^|/)[^/]*_baseline\.txt\Z")
+KNOWN_FAILURES = "docs/known-test-failures.tsv"
+INFRASTRUCTURE = "docs/policies/infrastructure-not-in-code.md"
+#: The counts whose change since the earlier index is kept (`changes`); a count not measured has none.
+NONCONFORMANCES = ("statements_untested", "baseline_entries", "known_test_failures", "infrastructure_not_in_code")
+
+
+def listed(text: str) -> int:
+    """The entries of a list file: the lines that are neither blank nor a `#` comment."""
+    return sum(1 for line in text.splitlines() if line.strip() and not line.lstrip().startswith("#"))
+
+
+def table_rows(text: str) -> int:
+    """The data rows of the first Markdown table in *text*: its header and separator are not entries."""
+    rows = []
+    for line in text.splitlines():
+        if line.startswith("|"):
+            rows.append(line)
+        elif rows:
+            break
+    return max(len(rows) - 2, 0)
+
+
+def nonconformances(root: Path, files: Sequence[str]) -> dict:
+    """The accepted non-conformances a repository records in files, each only when the repository has the file: a
+    repository without one is not measured, never 0 (principle 2). `statements_untested` is in `metrics()`."""
+    result: dict = {}
+    baselines = [f for f in files if _BASELINE.search(f)]
+    if baselines:
+        result["baseline_files"] = len(baselines)
+        result["baseline_entries"] = sum(listed(_text(root, f) or "") for f in baselines)
+    if (text := _text(root, KNOWN_FAILURES)) is not None:
+        result["known_test_failures"] = listed(text)
+    if (text := _text(root, INFRASTRUCTURE)) is not None:
+        result["infrastructure_not_in_code"] = table_rows(text)
+    return result
+
+
+def changes(old: dict | None, new: dict, now: datetime) -> dict[str, dict]:
+    """Where each non-conformance count last moved: {"from": earlier value, "on": date of the index that saw it}.
+
+    A count that is the same as in the earlier entry keeps the move it had; one the earlier entry did not measure has
+    none (there is nothing to compare). So a rise stays visible until the next one, long enough for a weekly review."""
+    kept = (old or {}).get("changes", {})
+    before = (old or {}).get("metrics", {})
+    result = {}
+    for name in NONCONFORMANCES:
+        value, was = new.get("metrics", {}).get(name), before.get(name)
+        if value is None or was is None:
+            continue
+        if value != was:
+            result[name] = {"from": was, "on": f"{now:%Y-%m-%d}"}
+        elif name in kept:
+            result[name] = kept[name]
+    return result
 
 
 # --- workspaces and packages ----------------------------------------------------------------------------------------
@@ -525,7 +589,7 @@ def index_repo(root: Path, files: Sequence[str]) -> dict:
         "uncited_tests": uncited_tests(found, cited),
         "adrs": records(root, files),
     }
-    entry["metrics"] = metrics(entry, found)
+    entry["metrics"] = {**metrics(entry, found), **nonconformances(root, files)}
     return entry
 
 
@@ -548,7 +612,7 @@ def scan(repos: Sequence[str], api: Callable[..., bytes], previous: dict, now: d
             result[repo] = {**old, "error": str(error)}
             continue
         result[repo] = {"checked_at": f"{now:%Y-%m-%dT%H:%M:%SZ}", "branch": branch, "commit": commit,
-                        "private": private, **entry}
+                        "private": private, **entry, "changes": changes(previous.get(repo), entry, now)}
     return result
 
 

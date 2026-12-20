@@ -7,6 +7,11 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Added
 
+- **The report shows the accepted non-conformances** (#90): a Non-conformances section with, per repository, `untested`
+  statements, ratchet baselines (the entries of `*_baseline.txt` files) and listed known test failures
+  (`docs/known-test-failures.tsv`), each with its last move (▲ or ▼, earlier value, date), and the size of the list of
+  infrastructure not yet in code. `index.py` counts them from the tarball it already reads and keeps the moves in
+  `index.json` (`changes`). A count a repository does not record is _not measured_, never 0.
 - **The Overview shows each repository's open issues** (#75): `index.py` counts them (issues, not pull requests) with
   the collector's token into `index.json` (`metrics.open_issues`), and `REPORT.md` gains an Open issues column and a
   total. A count GitHub cannot give is left out and shown as _not measured_, never as 0.

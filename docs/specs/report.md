@@ -68,19 +68,25 @@ root, and writes `HISTORY/REPORT.md`. Settings from `sources.toml`:
    column over the repositories that measure it, with a note that explains each total and names what was left out.
    The Overview keeps separate Advisories, Scorecard and Lighthouse columns rather than one Security and one Performance
    cell (#13): a column per figure shows more at a glance, and the detail is in the Security and Performance sections.
-4. **Dependencies**, only when `dependencies.json` exists ([dependency graph](dependency-graph.md)); after it, a line
+4. **Non-conformances** (#90): per repository, the accepted non-conformances of System Control Policy §7 that its
+   files record: `untested` statements, ratchet baselines (the entries of its `*_baseline.txt` files, with the
+   number of files) and listed known test failures (`docs/known-test-failures.tsv`), each with where it last moved
+   (▲ rise, ▼ fall, the earlier value and the date), and the size of the list of infrastructure not yet in code.
+   A repository without the file is _not measured_ for that count, never 0. Nothing here is flagged: the weekly review
+   (step 5) reads it. Recorded "not affected" analyses stay under Advisories.
+5. **Dependencies**, only when `dependencies.json` exists ([dependency graph](dependency-graph.md)); after it, a line
    linking `DEPENDENCIES.md` when any `components.json` is stored ([third-party dependencies](third-party-dependencies.md)).
-5. **Releases** (ADR-0007): per entry the tag, date, age and commits since with their basis (`in its packages` or
+6. **Releases** (ADR-0007): per entry the tag, date, age and commits since with their basis (`in its packages` or
    `whole repository`, plus the package names with no path); one row per source with `missing_metrics`; `_no
    release_` and `_not collected yet_` rows; "checked N days ago" on a status over a day old.
-6. **Scheduled jobs** (#157, #163), only when `schedules.json` exists: per job (a scheduled workflow or a Dependabot
+7. **Scheduled jobs** (#157, #163), only when `schedules.json` exists: per job (a scheduled workflow or a Dependabot
    entry) its repository, workflow, cron lines or Dependabot interval with their cadence, last run with its conclusion, last success, and state; a row for a repository without scheduled
    workflows; under the table, why a repository was not read and since when its jobs are kept, and when the jobs were
    checked, with its age when over a day.
-7. **Performance** (ADR-0010): per artifact, releases in the window, median lead time (hours under 48, else days)
+8. **Performance** (ADR-0010): per artifact, releases in the window, median lead time (hours under 48, else days)
    with its commit count, fix releases as "f of s settled" with a percentage, the window ("last N days", or "since"
    the first counted release), Lighthouse.
-8. **Security** (#13): a note separating exposure from practices, then
+9. **Security** (#13): a note separating exposure from practices, then
    - **Exposure** (ADR-0008, ADR-0011): one row per repository and artifact with its advisories (the current OSV count,
      or the count at measurement with its scanner) and secrets found (🔴 above 0); under it, per artifact with a current
      count, its advisories collapsed (id, package, severity, age and analysis) and those outside GitHub's stated range,
@@ -88,10 +94,10 @@ root, and writes `HISTORY/REPORT.md`. Settings from `sources.toml`:
    - **Practices: OpenSSF Scorecard** (ADR-0005): checks as rows and repositories as columns, "—" for a check not
      decided, the overall score in italics, `Code-Review`, `Contributors` and `CII-Best-Practices` marked not
      actionable, and a note when a repository's last two results came from different Scorecard versions.
-9. **One section per repository and artifact**: ref, commit and time; a table of coverage, tests, type and lint
+10. **One section per repository and artifact**: ref, commit and time; a table of coverage, tests, type and lint
    errors, advisories (counts only; the list is under Security), secrets found, Scorecard and Lighthouse; the gates, collapsed, when there are more than one;
    the packages, with an advisories column only when a package has some; `extra` in small print.
-10. **Trends**: a Mermaid `xychart-beta` line of coverage per repository and artifact, over its newest 30 stored
+11. **Trends**: a Mermaid `xychart-beta` line of coverage per repository and artifact, over its newest 30 stored
    measurements that have coverage.
 
 ## Behaviour
@@ -132,6 +138,10 @@ The advisory cells and flags are in [advisory checks](advisory-checks.md), the D
 - The Size cell is the whole repository's lines on its default branch, with branch and short commit, and the note
   explains it.
   `scripts/test_report.py::Report::test_the_size_is_the_whole_repository_s_lines_on_its_default_branch`
+- The Non-conformances section shows each count with the earlier value and date of its last move, a count a repository
+  does not record as _not measured_, and the infrastructure list's size; without an index it says so.
+  `scripts/test_report.py::Report::test_the_non_conformances_show_each_count_with_where_it_last_moved`
+  `scripts/test_report.py::Report::test_without_an_index_the_non_conformances_say_so`
 - For a repository with several artifacts, each artifact's cell sums the lines of the index's modules that lie in
   the paths its metrics.json lists (a path need not be an index package), each module once.
   `scripts/test_report.py::Report::test_an_artifact_of_a_repository_with_several_counts_the_lines_of_the_modules_in_its_paths`

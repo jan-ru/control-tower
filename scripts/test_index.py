@@ -375,6 +375,68 @@ def repo_of(endpoint: str) -> str:
     return endpoint.split("repo:")[1].split("+")[0]
 
 
+RECORDED = REPO | {
+    "scripts/checks/a_baseline.txt": "# grandfathered\n\nx/one.py\nx/two.py\n",
+    "scripts/checks/b_baseline.txt": "# grandfathered\ny/three.py\n",
+    "scripts/checks/b_baseline.txt.bak": "not a baseline\n",
+    "docs/known-test-failures.tsv": "# header\n#\npkg\ttest_a\t#12\twhy\npkg\ttest_b\t#13\twhy\n",
+    "docs/policies/infrastructure-not-in-code.md": ("# Infrastructure\n\ntext\n\n| Resource | Repository |\n|---|---|\n"
+                                                     "| one | a |\n| two | b |\n\nNote: | not a row |\n"),
+}
+
+
+class Recorded(unittest.TestCase):
+    def counts(self, files):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for path, text in files.items():
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / path).write_text(text)
+            return index.nonconformances(root, sorted(files))
+
+    def test_baselines_known_failures_and_infrastructure_are_counted_by_their_entries(self):
+        self.assertEqual(self.counts(RECORDED), {"baseline_files": 2, "baseline_entries": 3, "known_test_failures": 2,
+                                                 "infrastructure_not_in_code": 2})
+
+    def test_a_repository_without_the_file_is_not_measured_rather_than_0(self):
+        self.assertEqual(self.counts(REPO), {})
+
+    def test_a_list_file_with_no_entries_counts_0(self):
+        self.assertEqual(self.counts({"docs/known-test-failures.tsv": "# none\n"}), {"known_test_failures": 0})
+
+    def test_a_count_records_where_it_last_moved_and_keeps_it_while_it_stays(self):
+        old = {"metrics": {"statements_untested": 2, "known_test_failures": 1, "baseline_entries": 5}, "changes": {}}
+        new = {"metrics": {"statements_untested": 3, "known_test_failures": 1, "baseline_entries": 5,
+                           "infrastructure_not_in_code": 4}}
+        moved = index.changes(old, new, NOW)
+        self.assertEqual(moved, {"statements_untested": {"from": 2, "on": "2026-12-08"}})  # new count: nothing to compare
+        again = index.changes({**new, "changes": moved}, {"metrics": dict(new["metrics"])}, NOW.replace(day=9))
+        self.assertEqual(again, {"statements_untested": {"from": 2, "on": "2026-12-08"}})
+        self.assertEqual(index.changes(None, new, NOW), {})
+
+    def test_a_count_that_is_no_longer_measured_has_no_move(self):
+        old = {"metrics": {"known_test_failures": 1}, "changes": {"known_test_failures": {"from": 0, "on": "2026-12-01"}}}
+        self.assertEqual(index.changes(old, {"metrics": {}}, NOW), {})
+
+    def test_the_index_entry_carries_the_counts_and_their_changes(self):
+        def api(*args):
+            endpoint = args[-1]
+            if endpoint.endswith(f"/tarball/{SHA}"):
+                return tarball(RECORDED)
+            if endpoint.endswith("/commits/main"):
+                return SHA.encode()
+            if endpoint.startswith("search/"):
+                return json.dumps({"total_count": 1}).encode()
+            return json.dumps({"default_branch": "main"}).encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            old = {"repos": {"jan-ru/a": {"checked_at": "x", "metrics": {"statements_untested": 0, "known_test_failures": 1}}}}
+            (Path(tmp) / index.OUTPUT).write_text(json.dumps(old))
+            entry = index.build(["jan-ru/a"], Path(tmp), api, NOW)["repos"]["jan-ru/a"]
+        self.assertEqual(entry["metrics"]["baseline_entries"], 3)
+        self.assertEqual(entry["changes"], {"statements_untested": {"from": 0, "on": "2026-12-08"},
+                                            "known_test_failures": {"from": 1, "on": "2026-12-08"}})
+
+
 class Build(unittest.TestCase):
     def api(self, broken: set[str], files: dict[str, str] = REPO):
         def call(*args: str) -> bytes:
