@@ -13,6 +13,9 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Changed
 
+- **The map of where the system runs shows my-svelte-app calling Yahoo** (it did already, through `yahoo.ts`), and names
+  my-svelte-app's weekly source check as a use of the FMP and Eulerpool keys, held as GitHub Actions secrets
+  (`docs/services.md`, `docs/policies/third-parties.md`).
 - **`report.py` is split into one module per report section** (#186), with no change in output (`REPORT.md` is
   byte-identical on the same history): `report.py` (1,016 lines, now about 220) assembles the page and its Needs
   attention list from `report_repos.py`, `report_security.py`, `report_advisories.py`, `report_releases.py`,
