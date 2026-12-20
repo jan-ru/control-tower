@@ -370,11 +370,15 @@ class Decisions(unittest.TestCase):
                          (4, {"": 1, "Accepted": 2, "Superseded": 1}, 3))
 
 
+def repo_of(endpoint: str) -> str:
+    return endpoint.split("repo:")[1].split("+")[0]
+
+
 class Build(unittest.TestCase):
     def api(self, broken: set[str], files: dict[str, str] = REPO):
         def call(*args: str) -> bytes:
             endpoint = args[-1]
-            repo = "/".join(endpoint.split("/")[1:3])
+            repo = repo_of(endpoint) if endpoint.startswith("search/") else "/".join(endpoint.split("/")[1:3])
             if repo in broken:
                 raise RuntimeError(f"cannot read {repo}")
             if endpoint.endswith(f"/tarball/{SHA}"):
@@ -382,6 +386,11 @@ class Build(unittest.TestCase):
             if endpoint.endswith("/commits/main"):
                 self.assertEqual(args[:2], ("-H", "Accept: application/vnd.github.sha"))
                 return SHA.encode()
+            if endpoint.startswith("search/issues"):
+                self.assertIn(f"repo:{repo_of(endpoint)}+type:issue+state:open", endpoint)
+                if repo_of(endpoint) == "jan-ru/b":
+                    raise RuntimeError("rate limited")
+                return json.dumps({"total_count": 5}).encode()
             return json.dumps({"default_branch": "main", "private": repo == "jan-ru/b"}).encode()
         return call
 
@@ -401,6 +410,13 @@ class Build(unittest.TestCase):
             data = index.build(["jan-ru/a", "jan-ru/b"], Path(tmp), self.api({"jan-ru/b"}), NOW)
         self.assertNotIn("loc", data["repos"]["jan-ru/b"]["metrics"])
         self.assertEqual(data["metrics"]["loc"], 1)
+
+    def test_each_repository_records_its_open_issues_and_one_that_cannot_be_counted_leaves_it_out(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = index.build(["jan-ru/a", "jan-ru/b"], Path(tmp), self.api(set()), NOW)
+        self.assertEqual(data["repos"]["jan-ru/a"]["metrics"]["open_issues"], 5)
+        self.assertNotIn("open_issues", data["repos"]["jan-ru/b"]["metrics"])  # not 0
+        self.assertNotIn("error", data["repos"]["jan-ru/b"])
 
     def test_the_index_records_whether_each_repository_is_private(self):
         with tempfile.TemporaryDirectory() as tmp:

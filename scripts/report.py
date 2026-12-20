@@ -76,7 +76,7 @@ from report_advisories import Current, advisories_short, current_flags, current_
 from report_dependencies import dependencies_section, third_party_line
 from report_performance import performance_section, read_deliveries
 from report_releases import read_releases, releases_section
-from report_repos import read_index, section, size_text, total_lines
+from report_repos import issues_text, read_index, section, size_text, total_lines
 from report_schedules import read_schedules, schedule_flags, schedules_section
 from report_security import scorecard_short, secrets_flags, security_section
 from report_text import cell, coverage_text, gates_text, label, lighthouse_short, num, tests_text
@@ -161,8 +161,8 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
     index = read_index(history)
     artifacts = Counter(d["repo"] for d in docs)
     out += ["## Overview", "",
-            "| Repository | Measured | Gates | Coverage | Tests | Size | Advisories | Scorecard | Lighthouse |",
-            "|---|---|---|---|---|---|---|---|---|"]
+            "| Repository | Measured | Gates | Coverage | Tests | Size | Open issues | Advisories | Scorecard | Lighthouse |",
+            "|---|---|---|---|---|---|---|---|---|---|"]
     for d in docs:
         q, s, p = d.get("quality", {}), d.get("security", {}), d.get("performance", {})
         day = f"{instant(d['measured_at']):%Y-%m-%d}"
@@ -176,9 +176,9 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
         if several and names is None and "<sub>" in size:
             size += " <sub>whole repository</sub>"
         out.append(f"| **{label(d)}** | {measured} · `{d['commit'][:7]}` | {gates_text(d.get('gates'))} | "
-                   f"{coverage_text(q)} | {tests_text(q)} | {size} | {advisories} | {scorecard_short(s)} | {lighthouse_short(p)} |")
+                   f"{coverage_text(q)} | {tests_text(q)} | {size} | {issues_text(index, d['repo'])} | {advisories} | {scorecard_short(s)} | {lighthouse_short(p)} |")
     for repo in silent:
-        out.append(f"| {repo.split('/')[1]} | _nothing published yet_ | | | | {size_text(index, repo, None)} | | | |")
+        out.append(f"| {repo.split('/')[1]} | _nothing published yet_ | | | | {size_text(index, repo, None)} | {issues_text(index, repo)} | | | |")
     total, total_note = total_lines(docs, listed, index)
     out.append(total)
     tag_time = any((d["repo"], d.get("artifact")) not in current and "vulnerabilities" in d.get("security", {}) for d in docs)
@@ -191,6 +191,7 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
     out += ["", "<sub>Coverage of the whole repository or artifact; per-package figures are in its section. "
             "Scorecard: OpenSSF Scorecard's overall score, 0 to 10, compared check by check under Security. "
             "Lighthouse: performance score of the measured page, 0 to 1. "
+            "Open issues: issues, not pull requests, open on the default branch's repository when the index was last built. "
             "Size: non-blank lines of code without tests, counted on the default branch at the commit shown, not at the "
             "release like the other columns (docs/adr/0035-size-is-lines-of-code-without-tests.md)." + "".join(f" {n}" for n in note) + "</sub>", "", f"<sub>{total_note}</sub>", ""]
 

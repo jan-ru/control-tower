@@ -102,6 +102,17 @@ def read_repo(api: Callable[..., bytes], repo: str, dest: Path) -> tuple[str, st
     return branch, commit, bool(about.get("private")), unpack(api(f"repos/{repo}/tarball/{commit}"), dest)
 
 
+def open_issues(api: Callable[..., bytes], repo: str) -> int | None:
+    """The repository's open issues, pull requests not counted, read with the collector's token; None when GitHub
+    cannot say, so the value is left out and never shown as 0 (System Control Policy, principle 2; #75)."""
+    query = urllib.parse.quote_plus(f"repo:{repo} type:issue state:open", safe=":/")
+    try:
+        count = json.loads(api(f"search/issues?q={query}&per_page=1")).get("total_count")
+    except Exception:  # an unreadable count must not hold back the repository's other measurements
+        return None
+    return count if isinstance(count, int) and not isinstance(count, bool) else None
+
+
 # --- workspaces and packages ----------------------------------------------------------------------------------------
 
 
@@ -522,6 +533,8 @@ def scan(repos: Sequence[str], api: Callable[..., bytes], previous: dict, now: d
             with tempfile.TemporaryDirectory() as tmp:
                 branch, commit, private, files = read_repo(api, repo, Path(tmp))
                 entry = index_repo(Path(tmp), files)
+            if (issues := open_issues(api, repo)) is not None:
+                entry["metrics"]["open_issues"] = issues
         except Exception as error:  # one unreadable repository must not hold back the others
             old = previous.get(repo)
             result[repo] = {**(old or {"checked_at": None}), "error": str(error)}
