@@ -22,7 +22,8 @@ dependencies.toml and the `collector`. Each is read at the head of its default b
   records its `features.toml` entry names (`adrs`);
 - **metrics** per repository and in total: features with and without a spec, statements, statements citing tests,
   tests, tests no spec cites, decision records (by status), records no feature names, and the lines of code (`loc`)
-  in how many files (`loc_files`).
+  in how many files (`loc_files`), and the open issues (`open_issues`, pull requests not counted, read with the search
+  API and left out when GitHub cannot say, never 0; #75).
 
 A repository that cannot be read keeps the entry of the last run that could, with that run's date and the error, and
 the run exits 1 after writing everything else, as dependencies.py does.
@@ -107,9 +108,14 @@ def open_issues(api: Callable[..., bytes], repo: str) -> int | None:
     cannot say, so the value is left out and never shown as 0 (System Control Policy, principle 2; #75)."""
     query = urllib.parse.quote_plus(f"repo:{repo} type:issue state:open", safe=":/")
     try:
-        count = json.loads(api(f"search/issues?q={query}&per_page=1")).get("total_count")
-    except Exception:  # an unreadable count must not hold back the repository's other measurements
+        found = json.loads(api(f"search/issues?q={query}&per_page=1"))
+    except Exception as error:  # an unreadable count must not hold back the repository's other measurements
+        print(f"{repo}: open issues not counted: {error}", file=sys.stderr)
         return None
+    if found.get("incomplete_results"):  # a partial answer may undercount, even to 0
+        print(f"{repo}: open issues not counted: GitHub's search answered incompletely", file=sys.stderr)
+        return None
+    count = found.get("total_count")
     return count if isinstance(count, int) and not isinstance(count, bool) else None
 
 
@@ -536,8 +542,10 @@ def scan(repos: Sequence[str], api: Callable[..., bytes], previous: dict, now: d
             if (issues := open_issues(api, repo)) is not None:
                 entry["metrics"]["open_issues"] = issues
         except Exception as error:  # one unreadable repository must not hold back the others
-            old = previous.get(repo)
-            result[repo] = {**(old or {"checked_at": None}), "error": str(error)}
+            old = previous.get(repo) or {"checked_at": None}
+            if "metrics" in old:  # the issue count is current or absent, never a stale one beside a fresh date
+                old = {**old, "metrics": {k: v for k, v in old["metrics"].items() if k != "open_issues"}}
+            result[repo] = {**old, "error": str(error)}
             continue
         result[repo] = {"checked_at": f"{now:%Y-%m-%dT%H:%M:%SZ}", "branch": branch, "commit": commit,
                         "private": private, **entry}

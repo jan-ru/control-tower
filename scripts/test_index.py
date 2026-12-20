@@ -1,5 +1,6 @@
 """Tests for scripts/index.py. Standard library only, no network: python3 -m unittest discover -s scripts"""
 
+import contextlib
 import io
 import json
 import tarfile
@@ -390,6 +391,8 @@ class Build(unittest.TestCase):
                 self.assertIn(f"repo:{repo_of(endpoint)}+type:issue+state:open", endpoint)
                 if repo_of(endpoint) == "jan-ru/b":
                     raise RuntimeError("rate limited")
+                if repo_of(endpoint) == "jan-ru/partial":
+                    return json.dumps({"total_count": 0, "incomplete_results": True}).encode()
                 return json.dumps({"total_count": 5}).encode()
             return json.dumps({"default_branch": "main", "private": repo == "jan-ru/b"}).encode()
         return call
@@ -417,6 +420,19 @@ class Build(unittest.TestCase):
         self.assertEqual(data["repos"]["jan-ru/a"]["metrics"]["open_issues"], 5)
         self.assertNotIn("open_issues", data["repos"]["jan-ru/b"]["metrics"])  # not 0
         self.assertNotIn("error", data["repos"]["jan-ru/b"])
+
+    def test_an_incomplete_search_answer_is_not_a_count(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stderr(io.StringIO()) as err:
+            data = index.build(["jan-ru/partial"], Path(tmp), self.api(set()), NOW)
+        self.assertNotIn("open_issues", data["repos"]["jan-ru/partial"]["metrics"])
+        self.assertIn("jan-ru/partial: open issues not counted", err.getvalue())
+
+    def test_a_kept_entry_drops_its_open_issues(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old = {"repos": {"jan-ru/b": {"checked_at": "2026-12-07T06:30:00Z", "metrics": {"tests": 7, "open_issues": 9}}}}
+            (Path(tmp) / index.OUTPUT).write_text(json.dumps(old))
+            data = index.build(["jan-ru/b"], Path(tmp), self.api({"jan-ru/b"}), NOW)
+        self.assertEqual(data["repos"]["jan-ru/b"]["metrics"], {"tests": 7})
 
     def test_the_index_records_whether_each_repository_is_private(self):
         with tempfile.TemporaryDirectory() as tmp:
