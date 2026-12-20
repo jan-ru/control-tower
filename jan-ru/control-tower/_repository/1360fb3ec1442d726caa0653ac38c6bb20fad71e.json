@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "repo": "jan-ru/control-tower",
+  "commit": "1360fb3ec1442d726caa0653ac38c6bb20fad71e",
+  "ref": "refs/heads/main",
+  "measured_at": "2026-12-19T10:48:50Z",
+  "source": {
+    "run_url": "https://github.com/jan-ru/control-tower/actions/runs/50478083844"
+  },
+  "quality": {
+    "tests": {
+      "passed": 693,
+      "failed": 0,
+      "skipped": 0
+    },
+    "coverage_pct": 96.1
+  },
+  "security": {
+    "vulnerabilities": {
+      "scanner": "pnpm-audit",
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "secrets_found": 0
+  },
+  "gates": [
+    {
+      "name": "schema examples",
+      "passed": true
+    },
+    {
+      "name": "tests",
+      "passed": true
+    },
+    {
+      "name": "github-config",
+      "passed": true
+    }
+  ],
+  "packages": [
+    {
+      "name": "scripts",
+      "quality": {
+        "tests": {
+          "passed": 600,
+          "failed": 0,
+          "skipped": 0
+        },
+        "coverage_pct": 96.6
+      }
+    },
+    {
+      "name": "github-config",
+      "quality": {
+        "tests": {
+          "passed": 93,
+          "failed": 0,
+          "skipped": 0
+        },
+        "coverage_pct": 90.8
+      },
+      "security": {
+        "vulnerabilities": {
+          "scanner": "pnpm-audit",
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        }
+      }
+    }
+  ]
+}

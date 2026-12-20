@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-19T06:38:37Z",
+  "generated_at": "2026-12-20T06:39:28Z",
   "repos": {
     "jan-ru/cap-tools": {
-      "checked_at": "2026-12-19T06:38:37Z",
+      "checked_at": "2026-12-20T06:39:28Z",
       "edges": [
         {
           "source": "jan-ru/cap-tools",
@@ -35,7 +35,7 @@
       ]
     },
     "jan-ru/finance-tools": {
-      "checked_at": "2026-12-19T06:38:37Z",
+      "checked_at": "2026-12-20T06:39:28Z",
       "edges": [
         {
           "source": "jan-ru/finance-tools",
@@ -107,7 +107,7 @@
       ]
     },
     "jan-ru/my-svelte-app": {
-      "checked_at": "2026-12-19T06:38:37Z",
+      "checked_at": "2026-12-20T06:39:28Z",
       "edges": [
         {
           "source": "jan-ru/my-svelte-app",
@@ -162,7 +162,7 @@
       ]
     },
     "jan-ru/businessglossary": {
-      "checked_at": "2026-12-19T06:38:37Z",
+      "checked_at": "2026-12-20T06:39:28Z",
       "edges": [
         {
           "source": "jan-ru/businessglossary",
@@ -192,7 +192,7 @@
       ]
     },
     "jan-ru/design-tokens": {
-      "checked_at": "2026-12-19T06:38:37Z",
+      "checked_at": "2026-12-20T06:39:28Z",
       "edges": [
         {
           "source": "jan-ru/design-tokens",
@@ -222,7 +222,7 @@
       ]
     },
     "jan-ru/control-tower": {
-      "checked_at": "2026-12-19T06:38:37Z",
+      "checked_at": "2026-12-20T06:39:28Z",
       "edges": [
         {
           "source": "jan-ru/control-tower",
@@ -254,7 +254,7 @@
       ]
     },
     "jan-ru/.github": {
-      "checked_at": "2026-12-19T06:38:37Z",
+      "checked_at": "2026-12-20T06:39:28Z",
       "edges": [],
       "workflows": [
         ".github/workflows/release.yml",
@@ -262,7 +262,7 @@
       ]
     },
     "jan-ru/a-bos-effect": {
-      "checked_at": "2026-12-19T06:38:37Z",
+      "checked_at": "2026-12-20T06:39:28Z",
       "edges": [
         {
           "source": "jan-ru/a-bos-effect",
@@ -278,7 +278,7 @@
       ]
     },
     "jan-ru/infra": {
-      "checked_at": "2026-12-19T06:38:37Z",
+      "checked_at": "2026-12-20T06:39:28Z",
       "edges": [
         {
           "source": "jan-ru/infra",

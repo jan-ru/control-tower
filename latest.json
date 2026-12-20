@@ -15,10 +15,10 @@
   },
   {
     "repo": "jan-ru/control-tower",
-    "commit": "5a524bec2fafe27c8189e2687097dea907a12366",
+    "commit": "1360fb3ec1442d726caa0653ac38c6bb20fad71e",
     "ref": "refs/heads/main",
-    "measured_at": "2026-12-18T20:53:44Z",
-    "file": "jan-ru/control-tower/_repository/5a524bec2fafe27c8189e2687097dea907a12366.json"
+    "measured_at": "2026-12-19T10:48:50Z",
+    "file": "jan-ru/control-tower/_repository/1360fb3ec1442d726caa0653ac38c6bb20fad71e.json"
   },
   {
     "repo": "jan-ru/design-tokens",
