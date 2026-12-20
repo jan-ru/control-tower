@@ -42,6 +42,12 @@ def size_text(index: dict | None, repo: str, packages: Sequence[str] | None) -> 
     return f"{num(lines_in(modules, held))} lines {where} <sub>in its packages</sub>{named}"
 
 
+def issues_text(index: dict | None, repo: str) -> str:
+    """The Open issues cell: the count the index read for the repository, or not measured (#75)."""
+    count = ((index or {}).get("repos", {}).get(repo) or {}).get("metrics", {}).get("open_issues")
+    return NM if count is None else num(count)
+
+
 def inside(path: str, p: str) -> bool:
     return p == "." or path == p or path.startswith(p + "/")
 
@@ -108,9 +114,9 @@ def total_lines(docs: list[dict], listed: list[str], index: dict | None) -> tupl
         found = [d for d in docs if d["repo"] == repo and "scorecard" in d.get("security", {})]
         return max(found, key=lambda d: instant(d["measured_at"]))["security"]["scorecard"]["score"] if found else None
 
-    tests, covered, sizes, scores = [], [], [], []
+    tests, covered, sizes, scores, issues = [], [], [], [], []
     left: dict[str, list[str]] = {"Coverage leaves out": [], "Tests leave out": [], "Size leaves out": [],
-                                  "Scorecard leaves out": []}
+                                  "Open issues leaves out": [], "Scorecard leaves out": []}
     for r in repos:
         q = (chosen.get(r) or {}).get("quality", {})
         lines, score, weighed = loc(r), newest_scorecard(r), weight(r)
@@ -126,6 +132,11 @@ def total_lines(docs: list[dict], listed: list[str], index: dict | None) -> tupl
             sizes.append(lines)
         else:
             left["Size leaves out"].append(short(r))
+        count = ((index or {}).get("repos", {}).get(r) or {}).get("metrics", {}).get("open_issues")
+        if count is not None:
+            issues.append(count)
+        else:
+            left["Open issues leaves out"].append(short(r))
         if score is not None:
             scores.append(score)
         else:
@@ -140,12 +151,13 @@ def total_lines(docs: list[dict], listed: list[str], index: dict | None) -> tupl
         summed = {k: sum(t.get(k, 0) for t in tests) for k in ("passed", "failed", "skipped")}
         tested = f"{tests_text({'tests': summed})} <sub>{over(len(tests))}</sub>"
     size = f"{num(sum(sizes))} lines <sub>{over(len(sizes))}</sub>" if sizes else NM
+    opened = f"{num(sum(issues))} <sub>{over(len(issues))}</sub>" if issues else NM
     scorecard = f"{statistics.fmean(scores):.1f} <sub>mean, not a ranking, {over(len(scores))}</sub>" if scores else NM
-    row = f"| **Total** | | | {coverage} | {tested} | {size} | | {scorecard} | |"
+    row = f"| **Total** | | | {coverage} | {tested} | {size} | {opened} | | {scorecard} | |"
 
     note = ("Total: each repository counted once. Coverage is each repository's coverage weighted by its Size (for an "
             "artifact standing in for its repository, the lines in its packages), not covered lines over all lines, which metrics.json does not carry yet (an average of percentages "
-            "is not coverage, docs/adr/0004-artifact-and-packages.md). Tests and Size are sums. Scorecard is a mean, "
+            "is not coverage, docs/adr/0004-artifact-and-packages.md). Tests, Size and Open issues are sums. Scorecard is a mean, "
             "not a ranking: each repository's score is computed over a different set of checks. A repository that "
             "does not measure a column is left out of that total, never counted as 0.")
     note += "".join(f" {n}." for n in notes)

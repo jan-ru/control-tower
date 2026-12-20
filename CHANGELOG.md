@@ -5,6 +5,12 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ## [Unreleased]
 
+### Added
+
+- **The Overview shows each repository's open issues** (#75): `index.py` counts them (issues, not pull requests) with
+  the collector's token into `index.json` (`metrics.open_issues`), and `REPORT.md` gains an Open issues column and a
+  total. A count GitHub cannot give is left out and shown as _not measured_, never as 0.
+
 ### Changed
 
 - **The map of where the system runs shows my-svelte-app calling Yahoo** (it did already, through `yahoo.ts`), and names

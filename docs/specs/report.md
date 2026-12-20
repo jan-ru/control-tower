@@ -145,6 +145,10 @@ The advisory cells and flags are in [advisory checks](advisory-checks.md), the D
   `scripts/test_report.py::Report::test_a_repository_that_published_nothing_still_has_its_size`
 - Without an index or a count it is _not measured_, and Size raises nothing in "Needs attention".
   `scripts/test_report.py::Report::test_without_an_index_or_a_count_the_size_is_not_measured_and_raises_nothing`
+- The Open issues cell is the number of open issues (pull requests not counted) that the index read for the repository
+  (#75), _not measured_ when it could not be read, never 0. The Total row sums it, "over k of n", and the note names who
+  is left out.
+  `scripts/test_report.py::Report::test_the_overview_shows_each_repository_s_open_issues_and_their_sum`
 
 ### The Total row (#138)
 

@@ -68,10 +68,21 @@ class Report(unittest.TestCase):
         self.write_index({"jan-ru/cap-tools": {"branch": "main", "commit": "b" * 40, "metrics": {"loc": 48210},
                                                "packages": []}})
         overview = self.overview(self.render())
-        self.assertIn("| Repository | Measured | Gates | Coverage | Tests | Size | Advisories | Scorecard | Lighthouse |",
+        self.assertIn("| Repository | Measured | Gates | Coverage | Tests | Size | Open issues | Advisories | Scorecard | Lighthouse |",
                       overview)
         self.assertIn("| 48,210 lines <sub>main · bbbbbbb</sub> |", overview)
         self.assertIn("Size: non-blank lines of code without tests", overview)
+
+    def test_the_overview_shows_each_repository_s_open_issues_and_their_sum(self):
+        self.store(measurement())
+        self.write_index({"jan-ru/cap-tools": {"metrics": {"open_issues": 12}},
+                          "jan-ru/finance-tools": {"metrics": {"open_issues": 0}}})
+        overview = self.overview(self.render())
+        self.assertIn("| **cap-tools** |", overview)
+        self.assertIn("_not measured_ | 12 | _not measured_ |", overview)  # Size, Open issues, Advisories
+        self.assertIn("| finance-tools | _nothing published yet_ | | | | _not measured_ | 0 | | | |", overview)
+        self.assertIn("| 12 <sub>over 2 of 3</sub> |", overview)
+        self.assertIn("Open issues leaves out my-svelte-app.", overview)
 
     def several(self, finance, education, modules, loc=1000):
         self.store(measurement("jan-ru/finance-tools", artifact="finance", packages=[{"name": n} for n in finance]),
@@ -114,7 +125,7 @@ class Report(unittest.TestCase):
     def test_a_repository_that_published_nothing_still_has_its_size(self):
         self.store(measurement())
         self.write_index({"jan-ru/finance-tools": {"branch": "main", "commit": "d" * 40, "metrics": {"loc": 7}}})
-        self.assertIn("| finance-tools | _nothing published yet_ | | | | 7 lines <sub>main · ddddddd</sub> | | | |",
+        self.assertIn("| finance-tools | _nothing published yet_ | | | | 7 lines <sub>main · ddddddd</sub> | _not measured_ | | | |",
                       self.overview(self.render()))
 
     # --- The Total row (#138) ---
@@ -211,13 +222,13 @@ class Report(unittest.TestCase):
                    measurement(security=sc(8.0)))
         text = self.render()
         # Once per repository: (5 + 8) / 2 = 6.5, not (5 + 5 + 8) / 3.
-        self.assertEqual(self.total(text)[7], "6.5 <sub>mean, not a ranking, over 2 of 3</sub>")
+        self.assertEqual(self.total(text)[8], "6.5 <sub>mean, not a ranking, over 2 of 3</sub>")
         self.assertIn("each repository's score is computed over a different set of checks", self.overview(text))
 
     def test_with_nothing_measured_the_total_reads_not_measured(self):
         self.store(measurement())
         row = self.total(self.render())
-        self.assertEqual([row[3], row[4], row[5], row[7]], [report_text.NM] * 4)
+        self.assertEqual([row[3], row[4], row[5], row[6], row[8]], [report_text.NM] * 5)
 
     def test_without_an_index_or_a_count_the_size_is_not_measured_and_raises_nothing(self):
         self.store(measurement())

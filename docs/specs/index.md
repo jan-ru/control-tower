@@ -136,6 +136,12 @@ The `version` is 3 since `lines`, `loc` and `loc_files` were added.
 - The totals sum `loc` and `loc_files`; a kept entry from before v3 adds nothing.
   `scripts/test_index.py::Build::test_each_repository_is_indexed_at_its_default_branch_head_with_totals`
   `scripts/test_index.py::Build::test_a_kept_entry_from_before_the_size_adds_nothing_to_the_totals`
+- A repository's `open_issues` is the open issues in it, pull requests not counted. When GitHub cannot give the count,
+  or answers incompletely, it is left out with a warning on stderr, never 0, and the rest of the entry is unaffected.
+  `scripts/test_index.py::Build::test_each_repository_records_its_open_issues_and_one_that_cannot_be_counted_leaves_it_out`
+  `scripts/test_index.py::Build::test_an_incomplete_search_answer_is_not_a_count`
+- A repository that cannot be read keeps its last entry without `open_issues`, so no old count stands beside a new date.
+  `scripts/test_index.py::Build::test_a_kept_entry_drops_its_open_issues`
 
 ## Known gaps
 
