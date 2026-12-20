@@ -70,6 +70,7 @@ flowchart LR
     SRV -->|"OpenTelemetry"| SEN
     VAPP -->|"sign-in"| GOO
     VAPP -->|"FMP, Eulerpool"| MD
+    VAPP -->|"Yahoo"| MD
     FT -->|"Yahoo"| MD
     AI -->|"work in"| GH
 ```
@@ -85,7 +86,7 @@ the two hosts that run apps outside Cloudflare.
 
 | Service | Its job | What runs there |
 |---|---|---|
-| GitHub | Code, CI, issues, releases, container images | Every repository; the repository secrets |
+| GitHub | Code, CI, issues, releases, container images | Every repository; the repository secrets, among them my-svelte-app's FMP and Eulerpool keys for its weekly source check |
 | Vercel | The app | my-svelte-app |
 | Cloudflare | Documentation sites, and a-bos-effect | Pages for my-svelte-app's API reference, `finance-tools-docs` and cap-tools' docs; a-bos-effect's Worker, D1 database and Access; Alchemy's state store; the Zero Trust organisation that Access needs |
 | Coolify | Deploying the containers to the Hetzner server, until infra's host replaces it | A hosted service, holding the apps' environment variables |
@@ -93,5 +94,5 @@ the two hosts that run apps outside Cloudflare.
 | Sentry | Observability | Each app's project, receiving errors, traces and logs through OpenTelemetry |
 | Bitwarden | The values of the keys | Secrets Manager, EU region, read by infra's deploy |
 | Google | Sign-in | The OAuth client of my-svelte-app |
-| FMP, Eulerpool, Yahoo | Market data | Called by my-svelte-app (FMP, Eulerpool) and finance-tools (Yahoo) |
+| FMP, Eulerpool, Yahoo | Market data | Called by my-svelte-app (FMP, Eulerpool, Yahoo) and finance-tools (Yahoo) |
 | Anthropic, Kiro | AI agents | Work in the repositories |
