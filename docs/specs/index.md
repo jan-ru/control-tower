@@ -142,6 +142,18 @@ The `version` is 3 since `lines`, `loc` and `loc_files` were added.
   `scripts/test_index.py::Build::test_an_incomplete_search_answer_is_not_a_count`
 - A repository that cannot be read keeps its last entry without `open_issues`, so no old count stands beside a new date.
   `scripts/test_index.py::Build::test_a_kept_entry_drops_its_open_issues`
+- The accepted non-conformances a repository records in files are counted by their entries (lines that are neither blank
+  nor `#` comments; the data rows of the infrastructure table): `baseline_entries` over its `*_baseline.txt` files,
+  `known_test_failures` from `docs/known-test-failures.tsv`, `infrastructure_not_in_code`. A repository without the
+  file is not measured, never 0; a file with no entries is 0.
+  `scripts/test_index.py::Recorded::test_baselines_known_failures_and_infrastructure_are_counted_by_their_entries`
+  `scripts/test_index.py::Recorded::test_a_repository_without_the_file_is_not_measured_rather_than_0`
+  `scripts/test_index.py::Recorded::test_a_list_file_with_no_entries_counts_0`
+- `changes` holds, for each of those counts and `statements_untested`, the earlier value and the date of its last move,
+  kept while the count stays; a count the earlier index did not measure has none.
+  `scripts/test_index.py::Recorded::test_a_count_records_where_it_last_moved_and_keeps_it_while_it_stays`
+  `scripts/test_index.py::Recorded::test_a_count_that_is_no_longer_measured_has_no_move`
+  `scripts/test_index.py::Recorded::test_the_index_entry_carries_the_counts_and_their_changes`
 
 ## Known gaps
 

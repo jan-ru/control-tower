@@ -58,7 +58,7 @@ are named under the list, not counted.
 
 This module assembles the page and its Needs attention list; each section is its own module (#186): report_repos
 (overview sizes, the section per repository), report_security, report_advisories, report_releases, report_schedules,
-report_performance, report_trends and report_dependencies, with the shared cells in report_text.
+report_performance, report_trends, report_dependencies and report_nonconformance, with the shared cells in report_text.
 
 Standard library only, Python 3.14+.
 """
@@ -74,6 +74,7 @@ from pathlib import Path
 import sources as sources_toml
 from report_advisories import Current, advisories_short, current_flags, current_short, read_advisories
 from report_dependencies import dependencies_section, third_party_line
+from report_nonconformance import nonconformance_section
 from report_performance import performance_section, read_deliveries
 from report_releases import read_releases, releases_section
 from report_repos import issues_text, read_index, section, size_text, total_lines
@@ -194,6 +195,8 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
             "Open issues: issues, not pull requests, open on the default branch's repository when the index was last built. "
             "Size: non-blank lines of code without tests, counted on the default branch at the commit shown, not at the "
             "release like the other columns (docs/adr/0035-size-is-lines-of-code-without-tests.md)." + "".join(f" {n}" for n in note) + "</sub>", "", f"<sub>{total_note}</sub>", ""]
+
+    out += nonconformance_section(index)
 
     out += dependencies_section(history) + third_party_line(history)
 
