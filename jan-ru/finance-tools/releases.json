@@ -1,15 +1,15 @@
 {
   "repo": "jan-ru/finance-tools",
   "branch": "main",
-  "checked_at": "2026-12-20T06:38:35Z",
-  "last_change": "2026-12-19T11:12:37Z",
+  "checked_at": "2026-12-21T06:48:47Z",
+  "last_change": "2026-12-20T20:13:08Z",
   "releases": [
     {
       "artifact": "education",
       "tag": "edu-2026.12.16",
       "published_at": "2026-12-16T11:28:16Z",
       "url": "https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.12.16",
-      "commits_since": 11,
+      "commits_since": 15,
       "counted": "paths"
     },
     {
@@ -17,7 +17,7 @@
       "tag": "2026.12.14",
       "published_at": "2026-12-14T19:46:31Z",
       "url": "https://github.com/jan-ru/finance-tools/releases/tag/2026.12.14",
-      "commits_since": 43,
+      "commits_since": 49,
       "counted": "paths"
     }
   ]

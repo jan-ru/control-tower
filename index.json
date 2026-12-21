@@ -1,32 +1,32 @@
 {
  "version": 3,
- "generated_at": "2026-12-20T06:40:04Z",
+ "generated_at": "2026-12-21T06:50:58Z",
  "metrics": {
-  "features": 127,
-  "features_with_spec": 74,
+  "features": 128,
+  "features_with_spec": 75,
   "features_without_spec": 4,
   "features_first_cut": 49,
-  "specs": 74,
-  "statements": 1538,
-  "statements_citing_tests": 1533,
+  "specs": 75,
+  "statements": 1556,
+  "statements_citing_tests": 1551,
   "statements_untested": 5,
-  "tests": 20161,
-  "tests_cited": 2950,
-  "tests_uncited": 17211,
-  "adrs": 229,
-  "adrs_unnamed": 201,
-  "loc": 285675,
-  "loc_files": 2051,
+  "tests": 20424,
+  "tests_cited": 2968,
+  "tests_uncited": 17456,
+  "adrs": 231,
+  "adrs_unnamed": 203,
+  "loc": 287583,
+  "loc_files": 2057,
   "adrs_by_status": {
    "": 1,
-   "Accepted": 174,
+   "Accepted": 175,
    "Proposed": 18,
-   "Superseded": 36
+   "Superseded": 37
   }
  },
  "repos": {
   "jan-ru/cap-tools": {
-   "checked_at": "2026-12-20T06:40:04Z",
+   "checked_at": "2026-12-21T06:50:58Z",
    "branch": "main",
    "commit": "98425281177f36f657b8f017907557ad74d86d16",
    "private": true,
@@ -9178,12 +9178,13 @@
     "adrs_unnamed": 10,
     "loc": 55817,
     "loc_files": 461
-   }
+   },
+   "changes": {}
   },
   "jan-ru/finance-tools": {
-   "checked_at": "2026-12-20T06:40:04Z",
+   "checked_at": "2026-12-21T06:50:58Z",
    "branch": "main",
-   "commit": "3496149b4d81bfa036723cf70222b5adcb94db14",
+   "commit": "583e29ee715f051de91aebfe3c13df485f512633",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -9259,21 +9260,21 @@
      "name": "finance-tools-js",
      "manifest": "package.json",
      "workspace": "pnpm",
-     "lines": 44057
+     "lines": 44299
     },
     {
      "path": "B2T/engine",
      "name": "b2t",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 6320
+     "lines": 6414
     },
     {
      "path": "B2T/ui",
      "name": "b2t-ui",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 3336
+     "lines": 3342
     },
     {
      "path": "B2T/ui2",
@@ -9294,7 +9295,7 @@
      "name": "abos",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 3157
+     "lines": 3161
     },
     {
      "path": "a-bos/approvals",
@@ -9308,7 +9309,7 @@
      "name": "brightspace-feedback-extractor",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 29222
+     "lines": 29987
     },
     {
      "path": "apps/connectors/edumundo",
@@ -9336,28 +9337,28 @@
      "name": "hva-yfinance-connector",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 66
+     "lines": 79
     },
     {
      "path": "apps/hva-connectors",
      "name": "hva-connectors",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 925
+     "lines": 960
     },
     {
      "path": "apps/voortgang",
      "name": "voortgang",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 1027
+     "lines": 1028
     },
     {
      "path": "caseware",
      "name": "caseware",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 22437
+     "lines": 22550
     },
     {
      "path": "ci/js-smoke",
@@ -9413,21 +9414,21 @@
      "name": "ft-connector-ecb",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 219
+     "lines": 226
     },
     {
      "path": "connectors/exactonline",
      "name": "ft-connector-exactonline",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 954
+     "lines": 957
     },
     {
      "path": "connectors/exactonline_core",
      "name": "ft-connector-exactonline-core",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 403
+     "lines": 402
     },
     {
      "path": "connectors/exactonline_read",
@@ -9455,21 +9456,21 @@
      "name": "ft-connector-nautilus",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 570
+     "lines": 616
     },
     {
      "path": "connectors/polymarket",
      "name": "ft-connector-polymarket",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 381
+     "lines": 387
     },
     {
      "path": "excel2budget/backend",
      "name": "data-conversion-tool-backend",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 3602
+     "lines": 3685
     },
     {
      "path": "excel2budget/frontend",
@@ -9483,7 +9484,7 @@
      "name": "fintran",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 28194
+     "lines": 28214
     },
     {
      "path": "fintran/src/fintran/lineage/viewer",
@@ -9497,14 +9498,14 @@
      "name": "fpa-xaf",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 4991
+     "lines": 5001
     },
     {
      "path": "overview",
      "name": "overview",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 6058
+     "lines": 6060
     },
     {
      "path": "shared-js/errors",
@@ -9518,14 +9519,14 @@
      "name": "app-config",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 1139
+     "lines": 1157
     },
     {
      "path": "shared/connectors_core",
      "name": "connectors-core",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 1383
+     "lines": 1561
     },
     {
      "path": "shared/disclosure",
@@ -9539,7 +9540,7 @@
      "name": "duckdb-utils",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 369
+     "lines": 371
     },
     {
      "path": "shared/errors",
@@ -9553,7 +9554,7 @@
      "name": "execution-core",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 274
+     "lines": 290
     },
     {
      "path": "shared/financial_types",
@@ -9623,7 +9624,7 @@
      "name": "ft-connector-yahoo-finance",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 746
+     "lines": 758
     }
    ],
    "modules": [
@@ -9657,7 +9658,7 @@
      "features": [
       "b2t"
      ],
-     "lines": 202
+     "lines": 204
     },
     {
      "path": "B2T/engine/src/b2t/analytics/__init__.py",
@@ -9785,7 +9786,7 @@
      "features": [
       "b2t"
      ],
-     "lines": 87
+     "lines": 94
     },
     {
      "path": "B2T/engine/src/b2t/belief/emitter.py",
@@ -9793,7 +9794,7 @@
      "features": [
       "b2t"
      ],
-     "lines": 101
+     "lines": 109
     },
     {
      "path": "B2T/engine/src/b2t/belief/messages.py",
@@ -9857,7 +9858,7 @@
      "features": [
       "b2t"
      ],
-     "lines": 69
+     "lines": 71
     },
     {
      "path": "B2T/engine/src/b2t/capture/translator.py",
@@ -9937,7 +9938,7 @@
      "features": [
       "b2t"
      ],
-     "lines": 89
+     "lines": 91
     },
     {
      "path": "B2T/engine/src/b2t/confirmation/timer.py",
@@ -9953,7 +9954,7 @@
      "features": [
       "b2t"
      ],
-     "lines": 509
+     "lines": 526
     },
     {
      "path": "B2T/engine/src/b2t/exceptions.py",
@@ -9977,7 +9978,7 @@
      "features": [
       "b2t"
      ],
-     "lines": 80
+     "lines": 83
     },
     {
      "path": "B2T/engine/src/b2t/execution/orchestrator.py",
@@ -9985,7 +9986,7 @@
      "features": [
       "b2t"
      ],
-     "lines": 51
+     "lines": 55
     },
     {
      "path": "B2T/engine/src/b2t/live/__init__.py",
@@ -10001,7 +10002,7 @@
      "features": [
       "b2t"
      ],
-     "lines": 115
+     "lines": 117
     },
     {
      "path": "B2T/engine/src/b2t/live/runner.py",
@@ -10009,7 +10010,7 @@
      "features": [
       "b2t"
      ],
-     "lines": 113
+     "lines": 119
     },
     {
      "path": "B2T/engine/src/b2t/metrics/__init__.py",
@@ -10049,7 +10050,7 @@
      "features": [
       "b2t"
      ],
-     "lines": 209
+     "lines": 214
     },
     {
      "path": "B2T/engine/src/b2t/models/__init__.py",
@@ -10145,7 +10146,7 @@
      "features": [
       "b2t"
      ],
-     "lines": 12
+     "lines": 17
     },
     {
      "path": "B2T/engine/src/b2t/persistence/writer.py",
@@ -10153,7 +10154,7 @@
      "features": [
       "b2t"
      ],
-     "lines": 30
+     "lines": 36
     },
     {
      "path": "B2T/engine/src/b2t/pipeline/__init__.py",
@@ -10169,7 +10170,7 @@
      "features": [
       "b2t"
      ],
-     "lines": 173
+     "lines": 182
     },
     {
      "path": "B2T/engine/src/b2t/pipeline/deduplicator.py",
@@ -10185,7 +10186,7 @@
      "features": [
       "b2t"
      ],
-     "lines": 126
+     "lines": 129
     },
     {
      "path": "B2T/engine/src/b2t/pipeline/messages.py",
@@ -10225,7 +10226,7 @@
      "features": [
       "b2t"
      ],
-     "lines": 92
+     "lines": 96
     },
     {
      "path": "B2T/engine/src/b2t/sources/__init__.py",
@@ -10249,7 +10250,7 @@
      "features": [
       "b2t"
      ],
-     "lines": 86
+     "lines": 91
     },
     {
      "path": "B2T/engine/src/b2t/sources/news_ingestor.py",
@@ -10337,7 +10338,7 @@
      "features": [
       "b2t"
      ],
-     "lines": 178
+     "lines": 182
     },
     {
      "path": "B2T/engine/src/b2t/transmission/emitter.py",
@@ -10393,7 +10394,7 @@
      "features": [
       "b2t"
      ],
-     "lines": 65
+     "lines": 68
     },
     {
      "path": "B2T/ui/src/b2t_ui/app/page.py",
@@ -10417,7 +10418,7 @@
      "features": [
       "b2t"
      ],
-     "lines": 62
+     "lines": 65
     },
     {
      "path": "B2T/ui/src/b2t_ui/chart_helpers.py",
@@ -11609,7 +11610,7 @@
      "features": [
       "a-bos"
      ],
-     "lines": 248
+     "lines": 252
     },
     {
      "path": "a-bos/src/abos/failures.py",
@@ -11849,7 +11850,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 280
+     "lines": 282
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/aggregation.py",
@@ -11873,7 +11874,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 513
+     "lines": 522
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/api_path.py",
@@ -11921,7 +11922,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 93
+     "lines": 96
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/browser.py",
@@ -12009,7 +12010,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 935
+     "lines": 967
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/cli_feedback.py",
@@ -12025,7 +12026,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 241
+     "lines": 245
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/cli_lists.py",
@@ -12057,7 +12058,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 506
+     "lines": 532
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/cli_session.py",
@@ -12161,7 +12162,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 370
+     "lines": 373
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/feedback_courses.py",
@@ -12313,7 +12314,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 54
+     "lines": 65
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/grading/session.py",
@@ -12329,7 +12330,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 33
+     "lines": 44
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/home/__init__.py",
@@ -12460,7 +12461,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 257
+     "lines": 335
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/publish_apply.py",
@@ -12476,7 +12477,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 69
+     "lines": 92
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/publish_matching.py",
@@ -12492,7 +12493,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 316
+     "lines": 458
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/publish_preflight.py",
@@ -12508,7 +12509,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 339
+     "lines": 382
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/publish_write.py",
@@ -12516,7 +12517,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 263
+     "lines": 617
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/query.py",
@@ -12632,7 +12633,7 @@
       "brightspace-quiz",
       "brightspace"
      ],
-     "lines": 178
+     "lines": 184
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/quiz/tui.py",
@@ -12641,7 +12642,7 @@
       "brightspace-quiz",
       "brightspace"
      ],
-     "lines": 536
+     "lines": 541
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/quiz/write.py",
@@ -12714,7 +12715,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 187
+     "lines": 188
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/slides/collect.py",
@@ -12722,7 +12723,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 182
+     "lines": 180
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/slides/directory.py",
@@ -12905,7 +12906,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 257
+     "lines": 260
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/tui_grading_review.py",
@@ -12913,7 +12914,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 348
+     "lines": 354
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/tui_grading_save.py",
@@ -12929,7 +12930,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 221
+     "lines": 226
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/valence.py",
@@ -13041,7 +13042,7 @@
      "features": [
       "yfinance-connector"
      ],
-     "lines": 63
+     "lines": 76
     },
     {
      "path": "apps/hva-connectors/queries/canned/assignments.sql",
@@ -13169,7 +13170,7 @@
      "features": [
       "hva-connectors"
      ],
-     "lines": 187
+     "lines": 198
     },
     {
      "path": "apps/hva-connectors/src/hva_core/__init__.py",
@@ -13193,7 +13194,7 @@
      "features": [
       "hva-connectors"
      ],
-     "lines": 220
+     "lines": 229
     },
     {
      "path": "apps/hva-connectors/src/hva_core/cli_setup.py",
@@ -13233,7 +13234,7 @@
      "features": [
       "hva-connectors"
      ],
-     "lines": 62
+     "lines": 77
     },
     {
      "path": "apps/hva-connectors/src/hva_core/sql_metadata.py",
@@ -13369,7 +13370,7 @@
      "features": [
       "voortgang"
      ],
-     "lines": 297
+     "lines": 298
     },
     {
      "path": "apps/voortgang/src/voortgang/fetch.py",
@@ -13505,7 +13506,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 295
+     "lines": 296
     },
     {
      "path": "caseware/src/caseware/cli/statement_commands.py",
@@ -13665,7 +13666,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 47
+     "lines": 51
     },
     {
      "path": "caseware/src/caseware/core/mapping_doubt.py",
@@ -13849,7 +13850,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 417
+     "lines": 419
     },
     {
      "path": "caseware/src/caseware/core/xaf_identity.py",
@@ -13985,7 +13986,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 95
+     "lines": 101
     },
     {
      "path": "caseware/src/caseware/persistence/audit_trail.py",
@@ -14001,7 +14002,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 239
+     "lines": 245
     },
     {
      "path": "caseware/src/caseware/persistence/database.py",
@@ -14009,7 +14010,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 773
+     "lines": 778
     },
     {
      "path": "caseware/src/caseware/persistence/decimal_binding.py",
@@ -14033,7 +14034,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 427
+     "lines": 444
     },
     {
      "path": "caseware/src/caseware/persistence/guards.py",
@@ -14041,7 +14042,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 121
+     "lines": 117
     },
     {
      "path": "caseware/src/caseware/persistence/legal_entities.py",
@@ -14049,7 +14050,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 649
+     "lines": 676
     },
     {
      "path": "caseware/src/caseware/persistence/migrations/__init__.py",
@@ -14121,7 +14122,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 137
+     "lines": 146
     },
     {
      "path": "caseware/src/caseware/rendering/__init__.py",
@@ -14177,7 +14178,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 1381
+     "lines": 1393
     },
     {
      "path": "caseware/src/caseware/rendering/typst_text.py",
@@ -14209,7 +14210,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 136
+     "lines": 143
     },
     {
      "path": "caseware/src/caseware/services/engagement_service.py",
@@ -14217,7 +14218,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 770
+     "lines": 776
     },
     {
      "path": "caseware/src/caseware/services/legal_entity_service.py",
@@ -14225,7 +14226,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 129
+     "lines": 140
     },
     {
      "path": "caseware/src/caseware/services/note_service.py",
@@ -14241,7 +14242,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 660
+     "lines": 659
     },
     {
      "path": "caseware/src/caseware/services/statement_service.py",
@@ -14249,7 +14250,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 313
+     "lines": 316
     },
     {
      "path": "caseware/src/caseware/services/trial_balance_service.py",
@@ -14257,7 +14258,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 379
+     "lines": 381
     },
     {
      "path": "caseware/src/caseware/services/validation_service.py",
@@ -14657,7 +14658,7 @@
      "features": [
       "investment-connectors"
      ],
-     "lines": 216
+     "lines": 223
     },
     {
      "path": "connectors/exactonline/src/exactonline_connector/__init__.py",
@@ -14689,7 +14690,7 @@
      "features": [
       "investment-connectors"
      ],
-     "lines": 180
+     "lines": 183
     },
     {
      "path": "connectors/exactonline/src/exactonline_connector/errors.py",
@@ -14729,7 +14730,7 @@
      "features": [
       "investment-connectors"
      ],
-     "lines": 186
+     "lines": 185
     },
     {
      "path": "connectors/exactonline_core/src/exactonline_core/client.py",
@@ -14969,7 +14970,7 @@
      "features": [
       "investment-connectors"
      ],
-     "lines": 145
+     "lines": 152
     },
     {
      "path": "connectors/nautilus_node/src/nautilus_node/execution.py",
@@ -14977,7 +14978,7 @@
      "features": [
       "investment-connectors"
      ],
-     "lines": 115
+     "lines": 130
     },
     {
      "path": "connectors/nautilus_node/src/nautilus_node/node.py",
@@ -15001,7 +15002,7 @@
      "features": [
       "investment-connectors"
      ],
-     "lines": 38
+     "lines": 47
     },
     {
      "path": "connectors/nautilus_node/src/nautilus_node/types.py",
@@ -15009,7 +15010,7 @@
      "features": [
       "investment-connectors"
      ],
-     "lines": 190
+     "lines": 205
     },
     {
      "path": "connectors/polymarket/src/polymarket_connector/__init__.py",
@@ -15025,7 +15026,7 @@
      "features": [
       "investment-connectors"
      ],
-     "lines": 262
+     "lines": 268
     },
     {
      "path": "connectors/polymarket/src/polymarket_connector/gamma.py",
@@ -15121,7 +15122,7 @@
      "features": [
       "excel2budget"
      ],
-     "lines": 261
+     "lines": 267
     },
     {
      "path": "excel2budget/backend/app/context_builder.py",
@@ -15209,7 +15210,7 @@
      "features": [
       "excel2budget"
      ],
-     "lines": 21
+     "lines": 24
     },
     {
      "path": "excel2budget/backend/app/documentation/description_generator.py",
@@ -15217,7 +15218,7 @@
      "features": [
       "excel2budget"
      ],
-     "lines": 83
+     "lines": 95
     },
     {
      "path": "excel2budget/backend/app/documentation/diagram_generator.py",
@@ -15225,7 +15226,7 @@
      "features": [
       "excel2budget"
      ],
-     "lines": 116
+     "lines": 130
     },
     {
      "path": "excel2budget/backend/app/documentation/module.py",
@@ -15233,7 +15234,7 @@
      "features": [
       "excel2budget"
      ],
-     "lines": 53
+     "lines": 64
     },
     {
      "path": "excel2budget/backend/app/documentation/user_instruction.py",
@@ -15241,7 +15242,7 @@
      "features": [
       "excel2budget"
      ],
-     "lines": 37
+     "lines": 41
     },
     {
      "path": "excel2budget/backend/app/engine/__init__.py",
@@ -15297,7 +15298,7 @@
      "features": [
       "excel2budget"
      ],
-     "lines": 75
+     "lines": 84
     },
     {
      "path": "excel2budget/backend/app/export/pdf_exporter.py",
@@ -15305,7 +15306,7 @@
      "features": [
       "excel2budget"
      ],
-     "lines": 86
+     "lines": 89
     },
     {
      "path": "excel2budget/backend/app/importer.py",
@@ -15337,7 +15338,7 @@
      "features": [
       "excel2budget"
      ],
-     "lines": 130
+     "lines": 137
     },
     {
      "path": "excel2budget/backend/app/pipeline.py",
@@ -15345,7 +15346,7 @@
      "features": [
       "excel2budget"
      ],
-     "lines": 216
+     "lines": 223
     },
     {
      "path": "excel2budget/backend/app/routers/__init__.py",
@@ -15369,7 +15370,7 @@
      "features": [
       "excel2budget"
      ],
-     "lines": 36
+     "lines": 43
     },
     {
      "path": "excel2budget/backend/app/routers/templates.py",
@@ -15857,7 +15858,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 230
+     "lines": 233
     },
     {
      "path": "fintran/src/fintran/cli/commands/batch.py",
@@ -15913,7 +15914,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 162
+     "lines": 163
     },
     {
      "path": "fintran/src/fintran/cli/commands/lineage_query.py",
@@ -15937,7 +15938,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 195
+     "lines": 198
     },
     {
      "path": "fintran/src/fintran/cli/commands/reconcile_jaaroverzicht.py",
@@ -15953,7 +15954,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 356
+     "lines": 359
     },
     {
      "path": "fintran/src/fintran/cli/commands/validate.py",
@@ -16185,7 +16186,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 104
+     "lines": 105
     },
     {
      "path": "fintran/src/fintran/lineage/ids.py",
@@ -16756,7 +16757,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 378
+     "lines": 380
     },
     {
      "path": "fintran/src/fintran/transforms/__init__.py",
@@ -16852,7 +16853,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 375
+     "lines": 377
     },
     {
      "path": "fintran/src/fintran/validation/exceptions.py",
@@ -16868,7 +16869,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 95
+     "lines": 99
     },
     {
      "path": "fintran/src/fintran/validation/protocols.py",
@@ -16916,7 +16917,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 212
+     "lines": 213
     },
     {
      "path": "fintran/src/fintran/validation/result.py",
@@ -17437,7 +17438,7 @@
      "features": [
       "fpa-xaf"
      ],
-     "lines": 531
+     "lines": 535
     },
     {
      "path": "fpa_xaf/src/fpa_xaf/ui/services/__init__.py",
@@ -17509,7 +17510,7 @@
      "features": [
       "fpa-xaf"
      ],
-     "lines": 49
+     "lines": 55
     },
     {
      "path": "overview/src/overview/__init__.py",
@@ -17597,7 +17598,7 @@
      "features": [
       "ft-overview"
      ],
-     "lines": 204
+     "lines": 206
     },
     {
      "path": "overview/src/overview/collect/process.py",
@@ -18083,6 +18084,15 @@
      "lines": 269
     },
     {
+     "path": "scripts/checks/_clock_reads_cases.py",
+     "package": ".",
+     "features": [
+      "repo-checks",
+      "clock-reads"
+     ],
+     "lines": 73
+    },
+    {
      "path": "scripts/checks/_concept_links_cases.py",
      "package": ".",
      "features": [
@@ -18171,7 +18181,7 @@
      "features": [
       "repo-checks"
      ],
-     "lines": 70
+     "lines": 81
     },
     {
      "path": "scripts/checks/_risk_register_view_cases.py",
@@ -18382,6 +18392,15 @@
      "lines": 458
     },
     {
+     "path": "scripts/checks/clock_reads.py",
+     "package": ".",
+     "features": [
+      "repo-checks",
+      "clock-reads"
+     ],
+     "lines": 163
+    },
+    {
      "path": "scripts/checks/concept_links.py",
      "package": ".",
      "features": [
@@ -18396,7 +18415,7 @@
      "features": [
       "repo-checks"
      ],
-     "lines": 175
+     "lines": 170
     },
     {
      "path": "scripts/checks/design_tokens.py",
@@ -18932,7 +18951,7 @@
      "features": [
       "shared-app-config"
      ],
-     "lines": 50
+     "lines": 53
     },
     {
      "path": "shared/app_config/src/app_config/asgi.py",
@@ -18949,6 +18968,15 @@
       "shared-app-config"
      ],
      "lines": 48
+    },
+    {
+     "path": "shared/app_config/src/app_config/clock.py",
+     "package": "shared/app_config",
+     "features": [
+      "shared-app-config",
+      "clock-reads"
+     ],
+     "lines": 15
     },
     {
      "path": "shared/app_config/src/app_config/data_roots.py",
@@ -19028,7 +19056,7 @@
      "features": [
       "shared-connectors-core"
      ],
-     "lines": 16
+     "lines": 24
     },
     {
      "path": "shared/connectors_core/src/connectors_core/base.py",
@@ -19052,7 +19080,7 @@
      "features": [
       "shared-connectors-core"
      ],
-     "lines": 399
+     "lines": 390
     },
     {
      "path": "shared/connectors_core/src/connectors_core/execute.py",
@@ -19060,7 +19088,7 @@
      "features": [
       "shared-connectors-core"
      ],
-     "lines": 158
+     "lines": 159
     },
     {
      "path": "shared/connectors_core/src/connectors_core/openbb_repair.py",
@@ -19076,7 +19104,7 @@
      "features": [
       "shared-connectors-core"
      ],
-     "lines": 309
+     "lines": 487
     },
     {
      "path": "shared/disclosure/src/disclosure/__init__.py",
@@ -19220,7 +19248,7 @@
      "features": [
       "shared-duckdb-utils"
      ],
-     "lines": 37
+     "lines": 39
     },
     {
      "path": "shared/duckdb_utils/src/duckdb_utils/repository.py",
@@ -19284,7 +19312,7 @@
      "features": [
       "shared-execution-core"
      ],
-     "lines": 57
+     "lines": 66
     },
     {
      "path": "shared/execution_core/src/execution_core/paper_adapter.py",
@@ -19292,7 +19320,7 @@
      "features": [
       "shared-execution-core"
      ],
-     "lines": 161
+     "lines": 165
     },
     {
      "path": "shared/execution_core/src/execution_core/ports.py",
@@ -19300,7 +19328,7 @@
      "features": [
       "shared-execution-core"
      ],
-     "lines": 28
+     "lines": 31
     },
     {
      "path": "shared/financial_types/src/financial_types/__init__.py",
@@ -19757,7 +19785,7 @@
      "features": [
       "shared-yahoo-finance"
      ],
-     "lines": 276
+     "lines": 285
     },
     {
      "path": "shared/yahoo_finance/src/yahoo_finance_connector/fundamentals.py",
@@ -19765,7 +19793,7 @@
      "features": [
       "shared-yahoo-finance"
      ],
-     "lines": 360
+     "lines": 363
     },
     {
      "path": "shared/yahoo_finance/src/yahoo_finance_connector/schema.py",
@@ -19855,7 +19883,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 498,
+     "files": 500,
      "home": {
       "kind": "repo",
       "path": "."
@@ -19867,7 +19895,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 327,
+     "files": 328,
      "home": {
       "kind": "package",
       "path": "caseware"
@@ -19879,7 +19907,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 292,
+     "files": 293,
      "home": {
       "kind": "repo",
       "path": "."
@@ -19891,7 +19919,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 227,
+     "files": 228,
      "home": {
       "kind": "repo",
       "path": "."
@@ -19939,7 +19967,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 79,
+     "files": 80,
      "home": {
       "kind": "package",
       "path": "overview"
@@ -20011,7 +20039,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 31,
+     "files": 32,
      "home": {
       "kind": "package",
       "path": "apps/voortgang"
@@ -20035,7 +20063,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 419,
+     "files": 420,
      "home": {
       "kind": "package",
       "path": "apps/connectors/brightspace"
@@ -20083,7 +20111,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 9,
+     "files": 10,
      "home": {
       "kind": "package",
       "path": "apps/connectors/yfinance"
@@ -20107,7 +20135,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 296,
+     "files": 299,
      "home": {
       "kind": "repo",
       "path": "."
@@ -20143,7 +20171,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 32,
+     "files": 34,
      "home": {
       "kind": "package",
       "path": "shared/app_config"
@@ -20323,7 +20351,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 12,
+     "files": 13,
      "home": {
       "kind": "package",
       "path": "shared/yahoo_finance"
@@ -20335,7 +20363,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 252,
+     "files": 255,
      "home": {
       "kind": "repo",
       "path": "."
@@ -20345,6 +20373,18 @@
      "id": "concept-links",
      "name": "The concept_links check: links to glossary concepts held to the pinned glossary (ADR-141)",
      "spec": "scripts/checks/spec/concept_links.md",
+     "first_cut": false,
+     "adrs": [],
+     "files": 4,
+     "home": {
+      "kind": "repo",
+      "path": "."
+     }
+    },
+    {
+     "id": "clock-reads",
+     "name": "The clock_reads check: library code takes the time as a parameter (ADR-145)",
+     "spec": "scripts/checks/spec/clock_reads.md",
      "first_cut": false,
      "adrs": [],
      "files": 4,
@@ -22482,6 +22522,102 @@
      ]
     },
     {
+     "path": "scripts/checks/spec/clock_reads.md",
+     "features": [
+      "clock-reads"
+     ],
+     "statements": [
+      {
+       "line": 11,
+       "text": "`datetime.now`, `datetime.today`, `datetime.utcnow` and `date.today` are reads, whether the class is imported by name, aliased or reached through `import datetime`. `scripts/checks/_clock_reads_cases.py::test_datetime_class_import_is_found` `scripts/checks/_clock_reads_cases.py::test_module_import_is_found` `scripts/checks/_clock_reads_cases.py::test_aliased_import_is_found` `scripts/checks/_clock_reads_cases.py::test_date_today_is_found` `scripts/checks/_clock_reads_cases.py::test_datetime_today_is_found`",
+       "tests": [
+        "scripts/checks/_clock_reads_cases.py::test_datetime_class_import_is_found",
+        "scripts/checks/_clock_reads_cases.py::test_module_import_is_found",
+        "scripts/checks/_clock_reads_cases.py::test_aliased_import_is_found",
+        "scripts/checks/_clock_reads_cases.py::test_date_today_is_found",
+        "scripts/checks/_clock_reads_cases.py::test_datetime_today_is_found"
+       ],
+       "untested": false
+      },
+      {
+       "line": 12,
+       "text": "`time.time` is a read, as `time.time()` or an imported `time()`. `scripts/checks/_clock_reads_cases.py::test_time_time_is_found`",
+       "tests": [
+        "scripts/checks/_clock_reads_cases.py::test_time_time_is_found"
+       ],
+       "untested": false
+      },
+      {
+       "line": 13,
+       "text": "`time.monotonic` and `time.perf_counter` are not reads. `scripts/checks/_clock_reads_cases.py::test_monotonic_clocks_are_allowed`",
+       "tests": [
+        "scripts/checks/_clock_reads_cases.py::test_monotonic_clocks_are_allowed"
+       ],
+       "untested": false
+      },
+      {
+       "line": 14,
+       "text": "A `now()` or `today()` on anything not imported from `datetime` is not a read. `scripts/checks/_clock_reads_cases.py::test_an_unrelated_now_is_not_a_read`",
+       "tests": [
+        "scripts/checks/_clock_reads_cases.py::test_an_unrelated_now_is_not_a_read"
+       ],
+       "untested": false
+      },
+      {
+       "line": 18,
+       "text": "A clock function used as a value, not called, is a finding when it is a parameter default (`def f(*, clock=time.time)`, `now: Now = system_now`, async defs too). `scripts/checks/_clock_reads_cases.py::test_a_clock_function_as_a_parameter_default_is_found` `scripts/checks/_clock_reads_cases.py::test_system_now_as_a_default_is_found`",
+       "tests": [
+        "scripts/checks/_clock_reads_cases.py::test_a_clock_function_as_a_parameter_default_is_found",
+        "scripts/checks/_clock_reads_cases.py::test_system_now_as_a_default_is_found"
+       ],
+       "untested": false
+      },
+      {
+       "line": 19,
+       "text": "It is a finding as a `default_factory=` argument (`dataclasses.field`, pydantic `Field`). `scripts/checks/_clock_reads_cases.py::test_default_factory_is_found`",
+       "tests": [
+        "scripts/checks/_clock_reads_cases.py::test_default_factory_is_found"
+       ],
+       "untested": false
+      },
+      {
+       "line": 20,
+       "text": "It is a finding as a lambda's default. `scripts/checks/_clock_reads_cases.py::test_a_lambda_default_is_found`",
+       "tests": [
+        "scripts/checks/_clock_reads_cases.py::test_a_lambda_default_is_found"
+       ],
+       "untested": false
+      },
+      {
+       "line": 21,
+       "text": "A marked default passes, and so do `time.monotonic` and a non-clock default. `scripts/checks/_clock_reads_cases.py::test_a_marked_default_passes` `scripts/checks/_clock_reads_cases.py::test_a_monotonic_or_plain_default_passes`",
+       "tests": [
+        "scripts/checks/_clock_reads_cases.py::test_a_marked_default_passes",
+        "scripts/checks/_clock_reads_cases.py::test_a_monotonic_or_plain_default_passes"
+       ],
+       "untested": false
+      },
+      {
+       "line": 25,
+       "text": "A read marked `# clock-read: <why>` on any of its lines passes; a marker with no reason does not. `scripts/checks/_clock_reads_cases.py::test_a_marker_with_a_reason_excuses_the_read` `scripts/checks/_clock_reads_cases.py::test_a_bare_marker_does_not` `scripts/checks/_clock_reads_cases.py::test_a_marker_on_any_line_of_a_wrapped_call_counts`",
+       "tests": [
+        "scripts/checks/_clock_reads_cases.py::test_a_marker_with_a_reason_excuses_the_read",
+        "scripts/checks/_clock_reads_cases.py::test_a_bare_marker_does_not",
+        "scripts/checks/_clock_reads_cases.py::test_a_marker_on_any_line_of_a_wrapped_call_counts"
+       ],
+       "untested": false
+      },
+      {
+       "line": 26,
+       "text": "A CLI module (`cli.py`, `__main__.py`, anything under `cli/` or `commands/`) is the edge and is not read; tests and tooling are out of library scope. `scripts/checks/_clock_reads_cases.py::test_cli_modules_are_the_edge`",
+       "tests": [
+        "scripts/checks/_clock_reads_cases.py::test_cli_modules_are_the_edge"
+       ],
+       "untested": false
+      }
+     ]
+    },
+    {
      "path": "scripts/checks/spec/concept_links.md",
      "features": [
       "concept-links"
@@ -22975,6 +23111,7 @@
      "TestConfirmedMoveRecording::test_sub_threshold_move_not_confirmed"
     ],
     "B2T/engine/tests/unit/test_confirmation_layer.py": [
+     "TestConfirmationLayerClock::test_the_metrics_file_is_dated_by_the_clock_given",
      "TestConfirmationLayerRun::test_no_duckdb_write_connection",
      "TestConfirmationLayerRun::test_output_has_expected_columns",
      "TestConfirmationLayerRun::test_output_readable_as_parquet",
@@ -23037,6 +23174,27 @@
      "TestStartupOperationalReadiness::test_app_factory_creates_app_quickly",
      "TestStartupOperationalReadiness::test_engine_reaches_readiness_within_10_seconds"
     ],
+    "B2T/engine/tests/unit/test_engine_clock.py": [
+     "TestEmitters::test_an_explicit_timestamp_wins_and_the_clock_is_not_read",
+     "TestEmitters::test_belief_signal_stamps_with_the_clock",
+     "TestEmitters::test_fundamental_emitter_stamps_with_the_clock",
+     "TestEmitters::test_macro_emitter_stamps_with_the_clock",
+     "TestEmitters::test_no_shift_does_not_read_the_clock",
+     "TestEmitters::test_shift_signal_stamps_with_the_clock",
+     "TestEngine::test_belief_layer_stamps_shift_signals_with_the_clock",
+     "TestEngine::test_belief_layer_stamps_signals_with_the_clock",
+     "TestEngine::test_confirmation_layer_classifies_at_the_clocks_instant",
+     "TestEngineHandsItsClockToItsParts::test_the_macro_emitter_has_the_engines_clock",
+     "TestEngineHandsItsClockToItsParts::test_the_started_services_have_the_engines_clock",
+     "TestEngineHandsItsClockToItsParts::test_the_transmission_layer_evaluates_with_the_engines_clock",
+     "TestMetrics::test_compute_metrics_stamps_every_metric_with_the_clock",
+     "TestMetrics::test_health_monitor_stamps_with_the_clock",
+     "TestMetrics::test_metrics_service_computes_with_its_clock",
+     "test_capture_store_names_the_file_after_the_clocks_date",
+     "test_connector_manager_stamps_an_outage_with_the_clock",
+     "test_correlator_stamps_the_evaluation_with_the_clock",
+     "test_snapshot_service_stamps_the_snapshot_with_the_clock"
+    ],
     "B2T/engine/tests/unit/test_engine_process_cycle_metrics.py": [
      "test_emits_each_layers_metrics_in_order",
      "test_emits_nothing_without_a_collector",
@@ -23061,7 +23219,8 @@
      "TestIntegration::test_fills_written_after_stop",
      "TestIntegration::test_positions_written_after_stop",
      "TestIntegration::test_stop_is_idempotent",
-     "TestIntegration::test_stop_without_start_is_safe"
+     "TestIntegration::test_stop_without_start_is_safe",
+     "test_the_flush_is_dated_by_the_clock_given"
     ],
     "B2T/engine/tests/unit/test_instrument_mapping.py": [
      "TestEventExpansion::test_event_and_market_entries_combined",
@@ -23092,9 +23251,13 @@
      "test_defaults_are_the_paper_gateway",
      "test_environment_supplies_the_defaults",
      "test_flags_override_the_environment",
-     "test_help_declares_the_environment_variables"
+     "test_help_declares_the_environment_variables",
+     "test_run_hands_the_real_clock_to_the_runner"
     ],
     "B2T/engine/tests/unit/test_live_runner.py": [
+     "TestLiveRunnerClock::test_a_dry_run_stamps_and_dates_with_its_clock",
+     "TestLiveRunnerClock::test_run_gives_the_bridge_and_the_port_its_clock",
+     "TestLiveRunnerClock::test_the_shutdown_flush_is_dated_by_its_clock",
      "TestLiveRunnerDryRun::test_dry_run_market_order_writes_parquet",
      "TestLiveRunnerDryRun::test_dry_run_no_nautilus_import",
      "TestLiveRunnerDryRun::test_dry_run_no_orders_returns_empty_paths",
@@ -23163,7 +23326,9 @@
      "TestPolymarketIngestorWiring::test_the_runtime_carries_the_ingestor_built_for_its_engine",
      "TestRuntimeWiring::test_a_bad_config_runs_without_macro_and_says_so",
      "TestRuntimeWiring::test_the_configured_scoring_reaches_the_engine",
-     "TestRuntimeWiring::test_the_ingestor_feeds_that_engine_at_the_configured_interval"
+     "TestRuntimeWiring::test_the_edge_hands_the_system_clock_to_the_engine_and_the_ingestor",
+     "TestRuntimeWiring::test_the_ingestor_feeds_that_engine_at_the_configured_interval",
+     "test_the_edge_hands_the_system_clock_to_the_polymarket_connector"
     ],
     "B2T/engine/tests/unit/test_main_news_wiring.py": [
      "test_main_attaches_the_news_connector_to_the_app"
@@ -23219,6 +23384,7 @@
      "TestIntegrationCrossingMA::test_10_bars_with_crossing_ma",
      "TestIntegrationCrossingMA::test_paper_adapter_used_without_nautilus",
      "TestIntegrationCrossingMA::test_positions_parquet_written",
+     "TestOrchestratorClock::test_its_clock_dates_the_files_it_has_written",
      "TestOrchestratorContract::test_fills_not_lost_on_exception",
      "TestOrchestratorContract::test_no_nautilus_import_needed",
      "TestOrchestratorContract::test_parquet_written_after_fills",
@@ -23273,7 +23439,9 @@
      "TestSignalWriter::test_invalid_source_type_raises_before_write",
      "TestSignalWriter::test_source_type_column_present",
      "TestSignalWriter::test_source_type_value_preserved",
-     "TestSignalWriter::test_writes_under_signals_belief"
+     "TestSignalWriter::test_writes_under_signals_belief",
+     "TestTheFileIsDatedByTheClockGiven::test_parquet_writer",
+     "TestTheFileIsDatedByTheClockGiven::test_signal_writer_hands_its_clock_to_the_parquet_writer"
     ],
     "B2T/engine/tests/unit/test_polymarket_ingestor.py": [
      "TestIngestOnce::test_all_rows_unmapped_returns_zero",
@@ -23384,6 +23552,7 @@
      "TestNewsFeedInTheLifespan::test_new_items_reach_ws_subscribers",
      "TestNewsFeedInTheLifespan::test_shutdown_cancels_the_feed_before_closing_the_store",
      "TestNewsFeedInTheLifespan::test_the_feed_gets_the_configured_provider_and_interval",
+     "TestNewsFeedInTheLifespan::test_the_lifespan_gives_the_metrics_service_the_system_clock",
      "TestNewsFeedInTheLifespan::test_without_a_connector_there_is_no_feed",
      "TestNewsFromTheStore::test_an_empty_store_is_an_empty_list",
      "TestNewsFromTheStore::test_limit_is_respected",
@@ -23598,9 +23767,11 @@
     "B2T/ui/tests/test_ecb_datasource.py": [
      "TestOpenBBIsWarmedUpAtImport::test_importing_the_app_package_runs_the_ecb_warmup",
      "TestTheChartFetchesFromTheEcb::test_fetch_macro_rows",
+     "TestTheChartFetchesFromTheEcb::test_the_other_charts_get_the_real_clock_too",
      "TestTheDatasourceIsNamedEcb::test_panel_datasources",
      "TestTheDatasourceIsNamedEcb::test_settings_tab_section",
      "TestTheEcbTabIsSeededWithTheEcbSeries::test_the_seeded_ecb_entries_are_the_macro_series",
+     "TestTheProbeUsesTheEcbConnector::test_every_connector_is_built_with_the_real_clock",
      "TestTheProbeUsesTheEcbConnector::test_it_reports_under_ecb_with_the_first_configured_series",
      "TestTheProbeUsesTheEcbConnector::test_no_configured_series_is_not_ok_and_says_why",
      "TestTheProbeUsesTheEcbConnector::test_no_rows_is_not_ok",
@@ -25849,12 +26020,16 @@
      "TestGroupsEndpoint::test_each_item_has_required_keys",
      "TestGroupsEndpoint::test_returns_json_array",
      "TestHealth::test_returns_ok",
+     "TestListQueriesEndpoint::test_a_connector_that_cannot_be_built_is_logged_at_warning_with_its_traceback",
+     "TestListQueriesEndpoint::test_a_connector_that_requires_a_clock_still_contributes_its_tables",
+     "TestListQueriesEndpoint::test_an_unbuildable_connector_is_logged_once_per_process_not_per_request",
      "TestListQueriesEndpoint::test_classlist_query_present",
      "TestListQueriesEndpoint::test_default_directory_is_the_checkouts_canned_queries",
      "TestListQueriesEndpoint::test_each_item_has_required_fields",
      "TestListQueriesEndpoint::test_missing_queries_dir_returns_503",
      "TestListQueriesEndpoint::test_parameterised_query_lists_params",
      "TestListQueriesEndpoint::test_returns_list",
+     "TestListQueriesEndpoint::test_the_once_key_is_the_connector_and_the_exception_type",
      "TestNlQueryEndpoint::test_browser_unavailable_returns_503",
      "TestNlQueryEndpoint::test_missing_api_key_returns_503",
      "TestNlQueryEndpoint::test_strips_markdown_fences",
@@ -26555,6 +26730,7 @@
      "TestRouting::test_find_prints_no_legacy_notice",
      "TestRouting::test_find_routes_to_find_not_the_default_command",
      "TestRouting::test_publish_still_routes",
+     "TestRouting::test_the_collect_is_handed_the_system_clock",
      "TestRouting::test_the_course_option_works_after_the_verb",
      "TestSession::test_a_live_read_opens_once_and_closes_once",
      "TestSession::test_a_search_served_from_the_cache_opens_no_browser",
@@ -26671,6 +26847,7 @@
      "test_a_plan_of_more_groups_than_the_cap_is_refused_without_allow_large",
      "test_a_plan_older_than_max_age_is_refused_and_nothing_is_written",
      "test_a_receipt_kept_after_an_unexpected_failure_can_be_reverted",
+     "test_a_revert_puts_back_the_others_and_names_the_first_grading_it_leaves",
      "test_a_write_brightspace_refuses_exits_5_and_saves_a_receipt_of_what_was_written",
      "test_allow_large_lets_a_plan_past_the_cap_through",
      "test_an_app_error_other_than_the_typed_ones_arrives_unchanged_at_the_caller",
@@ -26679,25 +26856,34 @@
      "test_an_unexpected_stop_is_logged_with_the_receipt_path",
      "test_apply_and_revert_carry_the_overall_grade",
      "test_apply_needs_the_digest",
+     "test_apply_of_a_first_grading_with_the_flag_writes_it_and_saves_a_receipt",
+     "test_apply_of_a_first_grading_without_the_flag_exits_3_and_writes_nothing",
      "test_apply_passes_the_limits_the_course_and_the_browser_it_was_asked_for",
      "test_apply_plan_and_revert_stand_alone",
      "test_apply_refuses_a_group_that_moved_since_the_plan",
      "test_apply_to_another_course_exits_3_and_writes_nothing",
      "test_apply_with_the_wrong_digest_exits_3_and_writes_nothing",
      "test_apply_writes_the_plan_and_saves_a_receipt",
+     "test_dry_run_lists_the_first_gradings_too",
      "test_dry_run_prints_the_same_left_out_list_as_plan",
      "test_plan_and_dry_run_list_nothing_for_a_no_op_with_a_problem",
      "test_plan_does_not_combine_with_apply_plan_or_revert_even_without_input",
      "test_plan_does_not_combine_with_force_or_dry_run",
      "test_plan_lists_what_it_leaves_out_because_it_cannot_be_undone",
      "test_plan_saves_a_file_by_id_and_writes_nothing",
+     "test_plan_saves_a_first_grading_and_lists_it_as_not_undoable",
      "test_plan_with_nothing_to_write_saves_no_file",
      "test_plan_with_one_group_left_out_saves_the_other_without_the_left_out_one",
      "test_plan_with_preflight_errors_exits_3_and_saves_nothing",
      "test_planning_the_same_multi_line_file_again_finds_nothing_to_change",
      "test_revert_is_given_the_receipt_it_was_asked_for",
      "test_revert_plans_the_undo_and_applying_it_restores_the_old_grades",
+     "test_reverting_only_first_gradings_is_refused_and_saves_no_plan",
+     "test_the_first_grading_flag_goes_with_apply_plan_only",
+     "test_the_first_grading_flag_is_parsed_from_the_command_line_and_shown_in_help",
+     "test_the_first_grading_flag_on_a_plan_without_one_is_harmless",
      "test_the_input_digest_follows_the_file_and_the_flags_it_was_made_from",
+     "test_the_json_revert_names_the_first_gradings_it_leaves_and_only_then",
      "test_the_old_apply_value_plans_what_what_plans_and_says_so_once",
      "test_what_and_the_old_apply_with_one_value_are_one_notice",
      "test_what_and_the_old_apply_with_two_values_are_a_usage_error_and_save_nothing",
@@ -26768,6 +26954,7 @@
      "TestText::test_hits_go_to_stdout_with_deck_number_title_and_reference_and_counts_to_stderr",
      "TestText::test_limit_cuts_the_hits_and_says_so",
      "TestText::test_no_hit_is_exit_0_with_a_message_on_stderr_and_nothing_on_stdout",
+     "TestText::test_the_collect_is_handed_the_system_clock",
      "TestUnreadableDeck::test_a_deck_file_that_cannot_be_read_does_not_end_the_run"
     ],
     "apps/connectors/brightspace/tests/test_cli_surface.py": [
@@ -27241,7 +27428,7 @@
      "TestDefaults::test_007_and_7_are_kept_apart",
      "TestDefaults::test_a_current_class_that_is_not_among_the_classes_is_never_read",
      "TestDefaults::test_duplicate_directories_of_one_class_id_are_read_once_from_the_lowest_name",
-     "TestDefaults::test_with_no_clock_and_no_refresh_a_cached_class_is_not_read_again",
+     "TestDefaults::test_with_no_refresh_a_cached_class_is_not_read_again_and_a_read_is_stamped_by_the_clock",
      "TestDraftWins::test_a_merged_draft_row_carries_the_brightspace_group_label",
      "TestDraftWins::test_a_published_draft_and_its_brightspace_row_are_one_row_and_it_is_the_draft",
      "TestDraftWins::test_other_criteria_and_groups_keep_their_brightspace_rows",
@@ -28351,10 +28538,18 @@
      "test_a_publish_plan_holds_the_command_the_tool_version_the_course_and_the_inputs",
      "test_a_receipt_that_cannot_be_saved_is_returned_beside_what_was_written",
      "test_a_stopped_run_is_returned_as_data_with_its_receipt_and_never_raised",
+     "test_a_target_with_one_ungraded_criterion_among_scored_ones_needs_the_flag_too",
+     "test_another_commands_plan_needs_no_flag",
      "test_checked_plan_enforces_confirm_command_course_age_and_size",
+     "test_checked_plan_refuses_a_first_grading_without_the_flag",
+     "test_checked_plan_takes_a_first_grading_with_the_flag",
+     "test_the_cli_wrapper_hands_the_apply_the_system_clock",
      "test_the_core_and_the_cli_wrapper_write_the_same_targets_and_save_the_same_receipt",
      "test_the_core_module_names_no_opener_and_no_exit",
      "test_the_core_returns_the_written_ids_and_the_receipt_and_prints_nothing",
+     "test_the_receipt_is_stamped_after_the_writes",
+     "test_the_write_entry_itself_refuses_a_first_grading_without_the_flag",
+     "test_the_write_entry_takes_a_first_grading_with_the_flag",
      "test_two_applies_in_one_second_each_save_their_receipt"
     ],
     "apps/connectors/brightspace/tests/test_platform_support.py": [
@@ -28375,6 +28570,9 @@
      "TestFeedbackHtml::test_one_closure_serves_an_apply_and_then_a_revert_plan_of_it",
      "TestFeedbackHtml::test_one_side_empty_round_trips_without_a_spurious_stale",
      "TestFeedbackHtml::test_the_read_back_of_a_normal_apply_ignores_html_the_plan_never_predicted",
+     "TestFirstGrading::test_a_first_grading_is_written_and_read_back",
+     "TestFirstGrading::test_a_group_someone_graded_after_the_plan_is_refused_before_any_write",
+     "TestFirstGrading::test_a_group_that_got_a_grade_after_the_plan_is_refused_before_any_write",
      "TestGrade::test_a_grade_changed_since_the_plan_is_stale",
      "TestGrade::test_a_grade_that_does_not_stick_fails_the_read_back",
      "TestGrade::test_a_revert_restores_the_grade",
@@ -28428,6 +28626,21 @@
     "apps/connectors/brightspace/tests/test_publish_plan.py": [
      "TestAnUnknownGradeScale::test_a_score_change_leaves_the_group_out_naming_the_scale",
      "TestAnUnknownGradeScale::test_feedback_only_is_still_planned",
+     "TestFirstGrading::test_a_criterion_the_run_does_not_score_leaves_the_group_out_whole",
+     "TestFirstGrading::test_a_feedback_only_first_grading_is_left_out",
+     "TestFirstGrading::test_a_first_grading_of_all_zero_scores_still_writes_the_grade",
+     "TestFirstGrading::test_a_first_grading_whose_grade_cannot_be_computed_is_left_out",
+     "TestFirstGrading::test_a_regrade_is_not_a_first_grading",
+     "TestFirstGrading::test_a_score_no_level_is_worth_leaves_the_first_grading_out",
+     "TestFirstGrading::test_a_score_only_first_grading_writes_the_levels_and_the_grade",
+     "TestFirstGrading::test_a_submitted_group_scored_on_every_criterion_is_planned_with_its_grade",
+     "TestFirstGrading::test_a_submitted_group_that_is_partly_graded_is_left_out",
+     "TestFirstGrading::test_it_is_a_first_grading_by_the_one_predicate",
+     "TestFirstGrading::test_only_a_target_whose_every_criterion_had_no_score_is_a_first_grading",
+     "TestFirstGradingSingleCellAndIds::test_a_score_two_cells_share_leaves_the_first_grading_out_with_the_level_reason",
+     "TestFirstGradingSingleCellAndIds::test_a_submitted_group_without_an_id_is_left_out_with_the_id_reason",
+     "TestFormatFirstGradings::test_each_first_grading_is_listed_as_not_undoable",
+     "TestFormatFirstGradings::test_no_first_grading_prints_nothing",
      "TestFormatNotUndoable::test_each_criterion_is_listed_with_its_group_and_why",
      "TestFormatNotUndoable::test_nothing_left_out_prints_nothing",
      "TestGrade::test_a_feedback_only_write_leaves_the_grade_alone",
@@ -28545,6 +28758,7 @@
      "TestApply::test_a_draft_that_vanished_or_cannot_be_read_refuses_the_same_way",
      "TestApply::test_a_failed_write_stops_with_the_count_written_before_it_and_a_receipt",
      "TestApply::test_a_group_changed_in_brightspace_since_the_review_stops_before_its_write",
+     "TestApply::test_a_plan_a_little_under_the_limit_is_applied",
      "TestApply::test_a_plan_of_more_groups_than_the_cap_is_refused_before_the_writer",
      "TestApply::test_a_plan_older_than_the_limit_is_refused_by_the_same_check_as_the_cli",
      "TestApply::test_a_plan_that_cannot_be_saved_writes_nothing",
@@ -28581,9 +28795,12 @@
      "TestBuild::test_the_same_group_and_criterion_spelled_differently_is_still_a_duplicate",
      "TestBuild::test_two_criteria_that_resolve_to_no_criterion_are_not_duplicates_of_each_other",
      "TestBuild::test_two_headings_that_resolve_to_no_group_are_not_duplicates_of_each_other",
+     "TestFirstGrading::test_a_review_holding_a_first_grading_offers_no_plan_and_names_the_cli",
+     "TestFirstGrading::test_the_apply_of_a_first_grading_plan_is_refused_by_the_shared_gate",
      "TestRead::test_a_crlf_draft_gives_the_plan_the_lf_draft_and_the_cli_give",
      "TestRead::test_a_missing_or_unreadable_draft_gives_a_fixed_reason",
      "TestRead::test_it_reads_the_context_fresh_and_the_draft_now",
+     "TestRead::test_the_plan_is_stamped_after_the_session_reads",
      "TestRefusalMessages::test_an_error_with_no_known_cause_is_named_by_its_type_only",
      "TestRefusalMessages::test_each_refusal_has_its_own_fixed_text",
      "TestReviewByAssignmentId::test_a_draft_for_blok_2_written_after_blok_1s_review_does_not_stop_its_apply",
@@ -28631,6 +28848,11 @@
      "TestRead::test_references_read_the_deck_list_once_and_the_kept_index_only"
     ],
     "apps/connectors/brightspace/tests/test_publish_write.py": [
+     "TestAFirstGradingOfASubmittedGroup::test_a_draft_or_an_absent_entity_is_still_refused_for_a_first_grading",
+     "TestAFirstGradingOfASubmittedGroup::test_a_feedback_only_write_on_a_submitted_group_is_refused",
+     "TestAFirstGradingOfASubmittedGroup::test_a_first_grading_of_a_submitted_group_is_written_and_committed",
+     "TestAFirstGradingOfASubmittedGroup::test_a_submitted_group_not_scored_on_every_criterion_is_refused_with_no_call",
+     "TestAFirstGradingOfASubmittedGroup::test_a_submitted_group_that_now_has_a_grade_is_refused",
      "TestFailures::test_a_failing_criterion_post_sends_nothing_more_and_commits_nothing",
      "TestFailures::test_a_failing_patch_sends_no_put",
      "TestFailures::test_a_failing_put_says_the_commit_is_unknown",
@@ -28642,6 +28864,8 @@
      "TestFailures::test_a_second_criterion_failing_sends_no_patch_and_no_put",
      "TestFailures::test_an_unknown_commit_says_which_group_to_read_back",
      "TestFailures::test_every_failure_names_the_call_the_group_and_the_assignment",
+     "TestNoneNeverReachesTheService::test_a_none_grade_refuses_before_any_call",
+     "TestNoneNeverReachesTheService::test_a_none_score_refuses_before_any_call",
      "TestOnlyAPublishedGroupIsWritten::test_a_group_that_is_now_a_draft_refuses_with_no_call_sent",
      "TestOnlyAPublishedGroupIsWritten::test_a_published_group_is_written",
      "TestOnlyAPublishedGroupIsWritten::test_a_revert_of_a_group_that_became_a_draft_refuses_too",
@@ -28658,6 +28882,14 @@
      "TestPreconditions::test_a_score_no_level_is_worth_refuses_before_any_call",
      "TestPreconditions::test_an_assignment_without_a_rubric_refuses_before_any_call",
      "TestPreconditions::test_the_tenant_and_token_are_resolved_once_per_run",
+     "TestTheGroupIsReadAgainOnceTheCopyIsOpen::test_a_failed_re_read_is_a_write_error_and_the_copy_is_discarded",
+     "TestTheGroupIsReadAgainOnceTheCopyIsOpen::test_a_first_grading_that_became_partly_graded_is_refused_and_discarded",
+     "TestTheGroupIsReadAgainOnceTheCopyIsOpen::test_a_first_grading_whose_criterion_got_feedback_only_on_the_re_read_is_refused",
+     "TestTheGroupIsReadAgainOnceTheCopyIsOpen::test_a_first_grading_whose_group_changed_status_is_refused_and_discarded",
+     "TestTheGroupIsReadAgainOnceTheCopyIsOpen::test_a_group_gone_from_the_re_read_is_refused_and_discarded",
+     "TestTheGroupIsReadAgainOnceTheCopyIsOpen::test_a_published_group_retracted_to_a_draft_is_refused_and_discarded",
+     "TestTheGroupIsReadAgainOnceTheCopyIsOpen::test_a_refusal_after_the_re_read_whose_discard_fails_says_the_copy_may_be_open",
+     "TestTheGroupIsReadAgainOnceTheCopyIsOpen::test_an_unchanged_group_is_read_twice_and_written",
      "TestTheThreeCalls::test_a_feedback_only_write_keeps_the_current_level_and_score",
      "TestTheThreeCalls::test_a_group_is_written_as_a_post_per_criterion_then_a_patch_then_a_put",
      "TestTheThreeCalls::test_a_revert_sends_the_old_html_it_was_given",
@@ -28669,6 +28901,38 @@
      "TestTheThreeCalls::test_the_token_segment_is_the_urlencoded_base64_the_page_sends",
      "TestTheThreeCalls::test_unchanged_feedback_text_keeps_its_rich_html",
      "TestTheThreeCalls::test_without_a_grade_there_is_no_patch_but_the_commit_still_goes",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_commit_action_with_another_method_is_refused_before_any_write",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_commit_action_without_a_method_is_siren_s_get_and_refused",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_commit_action_without_an_href_is_no_evaluation",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_commit_href_for_another_copy_is_refused",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_commit_href_without_a_working_copy_is_refused_cleanly",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_discard_href_for_another_copy_is_not_sent",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_discard_that_is_not_a_put_is_not_sent",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_failed_commit_is_not_discarded",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_failed_discard_keeps_the_original_error_and_says_the_copy_may_be_open",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_failed_opening_is_a_write_error_with_nothing_sent",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_failed_write_discards_the_copy_and_raises_its_own_error",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_first_grading_commits_with_the_entitys_publish_href",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_first_grading_whose_evaluation_offers_no_publish_is_refused_and_discarded",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_link_whose_rel_only_contains_the_rubric_rel_is_not_the_rubric_link",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_published_group_commits_with_the_entitys_update_href",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_published_group_whose_evaluation_offers_no_update_is_refused_and_discarded",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_refusal_whose_discard_fails_says_the_copy_may_be_open",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_refused_opening_is_a_write_error_with_its_status_and_nothing_sent",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_rubric_link_without_an_href_is_refused_and_discarded",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_self_href_without_a_working_copy_is_refused_cleanly",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_self_link_without_an_href_is_not_the_opened_copy",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_an_action_method_is_read_without_its_case",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_an_action_or_link_the_writer_does_not_use_need_not_be_well_formed",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_an_entity_without_a_class_is_written",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_an_evaluation_of_another_rubric_is_refused",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_an_evaluation_whose_self_is_not_the_opened_copy_is_refused_with_no_call",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_an_evaluation_with_no_actions_says_it_offers_nothing",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_an_evaluation_without_a_self_link_is_refused_with_no_call",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_an_evaluation_without_its_rubric_link_is_refused",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_an_opening_that_gets_no_answer_is_a_write_error_with_nothing_sent",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_the_first_call_after_the_token_opens_the_copy_every_write_then_uses",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_the_rubric_link_is_compared_by_resource_not_by_spelling",
      "test_a_reread_of_multi_paragraph_text_is_accepted_with_every_break_removed",
      "test_a_single_paragraph_gives_the_html_it_always_gave",
      "test_the_writable_session_exposes_it_for_apply"
@@ -28685,6 +28949,9 @@
     ],
     "apps/connectors/brightspace/tests/test_quiz_changes.py": [
      "TestBoolKeys::test_bool_keys_are_exactly_the_keys_that_parse_yes_and_no"
+    ],
+    "apps/connectors/brightspace/tests/test_quiz_review.py": [
+     "TestApply::test_a_plan_a_little_under_a_day_old_is_applied"
     ],
     "apps/connectors/brightspace/tests/test_read_write_split.py": [
      "TestDeployedImportGraph::test_importing_the_entry_point_loads_no_writer",
@@ -28897,6 +29164,7 @@
      "TestKeptDeckRepair::test_without_an_index_a_damaged_file_is_downloaded_again_not_parsed",
      "TestPdfSupportBroken::test_the_decks_that_need_the_pdf_library_are_counted_apart_and_not_indexed",
      "TestTermFile::test_a_failed_term_read_keeps_the_slides_and_logs_no_name",
+     "TestTermFile::test_the_term_is_stamped_after_the_decks_are_downloaded",
      "TestTermFile::test_the_term_is_written_beside_the_cache"
     ],
     "apps/connectors/brightspace/tests/test_slides_directory.py": [
@@ -29461,6 +29729,7 @@
      "TestTheKey::test_a_read_only_criterion_opens_no_picker_and_reads_nothing",
      "TestTheKey::test_ctrl_l_opens_the_slide_picker_on_an_editable_criterion",
      "TestTheKey::test_ctrl_l_reaches_the_screen_from_the_editor_too",
+     "TestTheKey::test_the_collect_is_handed_the_system_clock",
      "TestTheKey::test_the_footer_names_it_slide_whatever_the_lookup_setting",
      "TestTheKey::test_the_safe_state_opens_no_picker",
      "TestTheRoundTrip::test_the_picked_text_resolves_to_the_wording_of_the_slide",
@@ -29509,7 +29778,8 @@
      "TestTitleText::test_the_title_then_the_details"
     ],
     "apps/connectors/brightspace/tests/test_tui_quizzes.py": [
-     "TestEditDialog::test_e_before_the_quizzes_load_says_so"
+     "TestEditDialog::test_e_before_the_quizzes_load_says_so",
+     "TestPlanDialog::test_the_plan_is_stamped_by_the_system_clock_and_the_apply_is_handed_it"
     ],
     "apps/connectors/brightspace/tests/test_tui_release.py": [
      "TestCloseIsIdempotent::test_closing_twice_exits_the_session_once",
@@ -29549,6 +29819,7 @@
      "TestFailure::test_a_write_the_service_refuses_shows_the_count_before_it_and_the_receipt",
      "TestFailure::test_an_unexpected_error_is_shown_by_type_and_the_app_stays",
      "TestFailure::test_the_screens_behind_stay_usable_after_a_failure",
+     "TestFirstGrading::test_a_first_grading_is_shown_and_the_apply_stays_off",
      "TestFreshness::test_a_draft_changed_after_the_review_is_refused_and_nothing_is_written",
      "TestFreshness::test_a_group_changed_in_brightspace_after_the_review_is_refused",
      "TestNothingLocksTheScreenWithoutAWorker::test_a_body_lookup_that_fails_at_the_first_line_of_the_worker",
@@ -29562,6 +29833,7 @@
      "TestResult::test_a_second_apply_of_the_same_review_is_not_possible",
      "TestResult::test_it_shows_the_count_the_receipt_and_the_command_that_reverts",
      "TestResult::test_the_plan_is_on_disk_named_for_the_typed_digest_before_the_first_write",
+     "TestResult::test_the_review_and_the_apply_are_handed_the_system_clock",
      "TestResult::test_the_saved_plan_and_receipt_round_trip_and_the_revert_is_the_inverse",
      "TestResultText::test_a_refusal_is_its_message_and_says_nothing_was_written_once",
      "TestResultText::test_the_written_and_stopped_texts_are_exact",
@@ -29786,7 +30058,7 @@
     ],
     "apps/connectors/yfinance/tests/test_fundamentals_history.py": [
      "TestAdapterCachePath::test_two_adapters_on_one_file_share_the_history",
-     "TestBadOptions::test_a_misspelt_option_rejects_the_connector_with_a_warning",
+     "TestBadOptions::test_a_misspelt_option_rejects_the_connector_with_an_error",
      "TestBadOptions::test_a_path_that_is_not_text_fails_only_the_fundamentals_tables",
      "TestBadOptions::test_an_unusable_path_fails_only_the_fundamentals_tables",
      "TestBadOptions::test_discover_and_other_tables_create_no_directory",
@@ -29813,6 +30085,8 @@
      "TestCachingConnector::test_second_fetch_served_from_cache",
      "TestCachingConnector::test_tables_and_schema_pass_through",
      "TestCachingConnectorWithUnserializableParams::test_bypasses_cache_silently",
+     "TestDuckDBCacheStoreBasics::test_a_stepping_clock_decides_expiry",
+     "TestDuckDBCacheStoreBasics::test_an_entry_expires_exactly_at_its_ttl",
      "TestDuckDBCacheStoreBasics::test_clear_all",
      "TestDuckDBCacheStoreBasics::test_clear_namespace",
      "TestDuckDBCacheStoreBasics::test_expired_entry_is_not_returned",
@@ -29820,8 +30094,10 @@
      "TestDuckDBCacheStoreBasics::test_namespace_isolates_entries",
      "TestDuckDBCacheStoreBasics::test_params_key_isolates_entries",
      "TestDuckDBCacheStoreBasics::test_purge_expired_keeps_live_entries",
+     "TestDuckDBCacheStoreBasics::test_purge_expired_removes_an_entry_at_its_expiry_instant",
      "TestDuckDBCacheStoreBasics::test_set_replaces_existing",
      "TestDuckDBCacheStoreBasics::test_set_then_get_roundtrip",
+     "TestDuckDBCacheStoreBasics::test_the_expiry_is_stored_as_naive_utc",
      "TestFramesRoundTrip::test_a_pre_adr_082_json_entry_is_not_misread",
      "TestFramesRoundTrip::test_a_second_fetch_is_served_from_the_cache_unchanged",
      "TestFramesRoundTrip::test_an_empty_frame_keeps_its_schema",
@@ -29917,12 +30193,13 @@
      "TestDiscoverConnectorOptions::test_options_are_passed_to_the_constructor",
      "TestDiscoverConnectorOptions::test_options_for_no_installed_connector_are_warned_about",
      "TestDiscoverConnectorOptions::test_the_callers_kwargs_win",
+     "TestDiscoverWithConfig::test_a_requested_connector_that_is_disabled_is_refused",
      "TestDiscoverWithConfig::test_caching_enabled_wraps_connector",
      "TestDiscoverWithConfig::test_connector_not_in_config_is_enabled",
-     "TestDiscoverWithConfig::test_disabled_connector_is_skipped",
      "TestDiscoverWithConfig::test_enabled_connector_is_loaded",
      "TestDiscoverWithConfig::test_missing_config_enables_all",
      "TestDiscoverWithConfig::test_no_cache_section_leaves_connector_unwrapped",
+     "TestDiscoverWithConfig::test_the_cache_expires_by_the_clock_discover_was_given",
      "TestRegistryAsConnector::test_empty_schema",
      "TestRegistryAsConnector::test_registry_is_a_connector",
      "TestRegistryBasics::test_empty_registry_has_no_tables",
@@ -29933,10 +30210,10 @@
      "TestRegistryBasics::test_schema_merges_all_connectors",
      "TestRegistryConflicts::test_duplicate_table_name_raises",
      "TestRegistryConflicts::test_partial_overlap_raises",
+     "TestRegistryDiscover::test_discover_raises_for_a_failing_connector",
+     "TestRegistryDiscover::test_discover_raises_for_a_requested_connector_that_is_not_installed",
      "TestRegistryDiscover::test_discover_registers_multiple_connectors",
      "TestRegistryDiscover::test_discover_skips_connectors_without_kwargs",
-     "TestRegistryDiscover::test_discover_skips_failing_connector",
-     "TestRegistryDiscover::test_discover_skips_unknown_entry_points",
      "TestRegistryDiscover::test_discover_with_mock_entry_point",
      "TestRegistryDiscover::test_discover_with_no_kwargs_returns_empty",
      "test_a_valid_connectors_toml_is_read",
@@ -29944,12 +30221,15 @@
      "test_malformed_connectors_toml_raises_through_the_hva_registry"
     ],
     "apps/hva-connectors/tests/test_run_query_cli.py": [
+     "test_a_connector_that_fails_to_load_is_named_and_ends_the_run",
      "test_a_loaded_setup_that_declines_is_not_an_error",
+     "test_a_registry_with_no_tables_names_what_was_requested",
      "test_a_usage_error_exits_2_as_under_argparse",
      "test_build_connector_kwargs_leaves_the_setups_record_untouched",
      "test_every_connector_option_is_a_string",
      "test_excel_alone_needs_no_setup_plugin",
      "test_flags_no_installed_connector_handles_end_the_run",
+     "test_run_hands_the_registry_an_aware_utc_clock",
      "test_the_error_names_the_setups_that_failed_to_load",
      "test_the_options_are_every_flag_but_the_query_file_and_output_format",
      "test_the_underscore_flags_parse_by_name"
@@ -29977,6 +30257,10 @@
      "test_fetch_takes_a_course_and_a_cdp_url",
      "test_no_subcommand_prints_help_to_stderr_and_exits_1",
      "test_verbose_is_global_and_comes_first"
+    ],
+    "apps/voortgang/tests/test_clock_wiring.py": [
+     "test_fetch_error_carries_the_connector_that_failed_to_load",
+     "test_fetch_gives_discovery_the_real_clock"
     ],
     "apps/voortgang/tests/test_connect_browser.py": [
      "test_a_connection_failure_is_a_network_fetch_error_with_the_shared_message",
@@ -30135,7 +30419,9 @@
     "caseware/tests/cli/test_cli_session.py": [
      "TestACommandReachesTheServiceThroughTheSessionModule::test_patching_cli_session_get_service_intercepts_validate",
      "TestSessionHelpersCallTheirSiblingsThroughTheModule::test_resolve_engagement_handle_reads_the_patched_active_engagement",
-     "TestSessionHelpersCallTheirSiblingsThroughTheModule::test_service_session_opens_the_patched_service"
+     "TestSessionHelpersCallTheirSiblingsThroughTheModule::test_service_session_opens_the_patched_service",
+     "TestTheSessionHandsTheSystemClockOn::test_get_db_builds_the_manager_on_the_system_clock",
+     "TestTheSessionHandsTheSystemClockOn::test_get_service_builds_the_service_on_the_system_clock"
     ],
     "caseware/tests/cli/test_cli_surface.py": [
      "TestGlobalOptions::test_a_bad_log_level_names_the_command",
@@ -30339,6 +30625,21 @@
      "TestTheCliRefusesAnotherEntitysPriorYear::test_the_command_exits_naming_both_handles",
      "TestTheSameEntitysPriorYearIsUnchanged::test_a_year_of_the_same_entity_naming_no_row_falls_back_to_opening_balances",
      "TestTheSameEntitysPriorYearIsUnchanged::test_another_year_of_the_same_entity_still_names_the_comparatives"
+    ],
+    "caseware/tests/integration/test_clock_stamps.py": [
+     "TestEngagementStamps::test_a_transition_stamps_the_move_then_its_audit_event",
+     "TestEngagementStamps::test_create_stamps_both_columns",
+     "TestEngagementStamps::test_set_period_stamps_updated_at",
+     "TestEngagementStamps::test_set_reporting_attributes_stamps_updated_at",
+     "TestFunctionsTakingTheTime::test_a_sign_off_carries_the_moment_it_was_given",
+     "TestFunctionsTakingTheTime::test_export_stamps_exported_at_with_one_reading",
+     "TestLegalEntityStamps::test_create_stamps_created_at_and_updated_at",
+     "TestLegalEntityStamps::test_each_write_stamps_updated_at",
+     "TestRenderStamps::test_the_report_is_generated_at_one_reading_and_the_render_logged_at_the_next",
+     "TestTrialBalanceAndMappingStamps::test_a_mapping_change_stamps_its_audit_event",
+     "TestTrialBalanceAndMappingStamps::test_an_adjusting_entry_stamps_created_at",
+     "TestTrialBalanceAndMappingStamps::test_an_import_stamps_every_row",
+     "test_the_service_names_its_backups_with_its_own_clock"
     ],
     "caseware/tests/integration/test_config_error_category_cli.py": [
      "test_a_mismatched_currency_pair_is_a_config_error",
@@ -30928,6 +31229,7 @@
      "TestConnect::test_creates_parent_directories",
      "TestConnect::test_initializes_schema_on_new_db",
      "TestCreateBackup::test_backup_contains_data",
+     "TestCreateBackup::test_backup_name_carries_the_clocks_reading",
      "TestCreateBackup::test_backup_without_connection_returns_error",
      "TestCreateBackup::test_creates_backup_file",
      "TestEntityMetadataSchema::test_existing_database_drops_the_postal_code_not_null_constraint",
@@ -31787,6 +32089,8 @@
      "TestEntitySourcedMetadata::test_header_city_comes_from_the_structured_address",
      "TestEntitySourcedMetadata::test_header_ignores_registered_address_entirely",
      "TestEntitySourcedMetadata::test_header_omits_the_city_line_when_no_address_is_known",
+     "TestGeneratedAt::test_assemble_report_hands_its_instant_to_the_row",
+     "TestGeneratedAt::test_the_overige_toelichting_row_is_the_given_instant_in_local_time",
      "TestMarkdownEscapesDataSourcedText::test_a_data_sourced_backslash_adjacent_to_a_backtick_does_not_reopen_the_span",
      "TestMarkdownEscapesDataSourcedText::test_directors_report_escapes_a_backtick_pair_shaped_as_a_raw_typst_span",
      "TestMarkdownEscapesDataSourcedText::test_entiteit_row_escapes_a_pipe_without_adding_a_column",
@@ -32533,7 +32837,8 @@
      "TestDiskCacheIsOff::test_openbb_ecb_never_opens_its_pickle_cache",
      "TestFetchMacroSeries::test_a_non_numeric_observation_is_null_not_a_crash",
      "TestFetchMacroSeries::test_asks_the_ecb_provider_one_series_per_call",
-     "TestFetchMacroSeries::test_fetched_at_is_one_timezone_aware_instant",
+     "TestFetchMacroSeries::test_fetched_at_is_one_instant_from_the_clock_given",
+     "TestFetchMacroSeries::test_fetched_at_is_read_once_before_openbb_is_touched",
      "TestFetchMacroSeries::test_no_start_date_means_full_history",
      "TestFetchMacroSeries::test_rows_for_each_requested_series",
      "TestFetchMacroSeries::test_series_id_is_the_requested_key_not_the_upstream_echo",
@@ -32580,12 +32885,14 @@
     ],
     "connectors/exactonline/tests/test_cli.py": [
      "TestAuth::test_a_redirect_without_code_is_refused",
+     "TestAuth::test_the_code_is_exchanged_with_the_wall_clock",
      "TestBook::test_a_refused_draft_opens_no_session",
      "TestBook::test_a_reviewed_draft_books_and_exits_0",
      "TestBook::test_a_transport_error_is_a_refusal",
      "TestBook::test_an_unreviewed_draft_exits_2_with_one_line",
      "TestBook::test_dry_run_flag_reaches_booking_and_prints_the_payload",
      "TestBook::test_missing_settings_exit_2",
+     "TestBook::test_the_session_is_opened_with_the_wall_clock",
      "TestExtract::test_a_missing_pdf_is_a_refusal_not_a_traceback",
      "TestExtract::test_a_suppliers_toml_in_the_working_directory_is_the_default",
      "TestExtract::test_an_explicit_suppliers_file_that_is_missing_refuses",
@@ -33006,6 +33313,10 @@
      "test_configuration_persistence_multiple_toggles"
     ],
     "connectors/nautilus_node/tests/test_backtest.py": [
+     "test_a_parquet_run_hands_the_strategy_bridge_the_clock_it_was_given",
+     "test_a_parquet_run_stamps_from_the_clock_the_adapter_was_given",
+     "test_a_run_hands_the_strategy_bridge_the_clock_it_was_given",
+     "test_a_run_stamps_orders_and_acks_from_the_clock_the_adapter_was_given",
      "test_isinstance_backtest_port",
      "test_losing_round_trip_negative_total_return",
      "test_max_drawdown_bounded",
@@ -33021,6 +33332,12 @@
      "test_sharpe_is_float"
     ],
     "connectors/nautilus_node/tests/test_execution.py": [
+     "TestRejectionStamps::test_a_denied_order_is_stamped_from_the_clock_given",
+     "TestRejectionStamps::test_a_rejected_order_is_stamped_from_the_clock_given",
+     "TestRejectionStamps::test_each_rejection_takes_its_own_reading",
+     "TestSubmitStamps::test_the_ack_is_stamped_after_the_strategy_took_the_order",
+     "TestSubmitStamps::test_the_nt_order_is_initialised_at_the_instant_given",
+     "TestSubmitStamps::test_the_order_is_stamped_before_the_strategy_submits_it",
      "test_drain_sync_clears_queue",
      "test_events_yields_fill_async",
      "test_events_yields_in_order",
@@ -33085,13 +33402,15 @@
      "TestPositionWriter::test_writes_under_trading_trades_positions",
      "TestWriterSignatures::test_data_root_is_keyword_only",
      "TestWriterSignatures::test_default_data_root_is_relative_data_dir",
-     "TestWriterSignatures::test_exported_from_package"
+     "TestWriterSignatures::test_exported_from_package",
+     "TestWriterSignatures::test_the_file_is_dated_by_the_instant_given"
     ],
     "connectors/polymarket/tests/test_connector.py": [
      "TestFetchEventMetadata::test_metadata_values",
      "TestFetchEventMetadata::test_returns_rows",
      "TestFetchEventMetadata::test_row_shape",
-     "TestFetchMarketProbabilities::test_fetched_at_is_utc_datetime",
+     "TestFetchMarketProbabilities::test_fetched_at_is_read_once_before_the_request",
+     "TestFetchMarketProbabilities::test_fetched_at_is_the_instant_from_the_clock_given",
      "TestFetchMarketProbabilities::test_returns_rows",
      "TestFetchMarketProbabilities::test_row_shape",
      "TestFetchMarketProbabilities::test_yes_price_in_unit_interval",
@@ -33145,6 +33464,29 @@
      "test_unknown_template_lists_the_available_ones",
      "test_unwritable_output_is_exit_2",
      "test_verbose_narrates_each_step"
+    ],
+    "excel2budget/backend/tests/test_clock_parameter.py": [
+     "TestCliEdge::test_the_cli_hands_the_system_clock_and_an_aware_utc_instant",
+     "TestConfigStore::test_create_stamps_naive_utc_from_one_read",
+     "TestConfigStore::test_the_lifespan_builds_the_store_on_the_system_clock",
+     "TestConfigStore::test_update_stamps_its_own_read_and_keeps_created_at",
+     "TestDocumentationArtifacts::test_archimate",
+     "TestDocumentationArtifacts::test_bpmn",
+     "TestDocumentationArtifacts::test_control_table",
+     "TestDocumentationArtifacts::test_input_description",
+     "TestDocumentationArtifacts::test_output_description",
+     "TestDocumentationArtifacts::test_transform_description",
+     "TestDocumentationArtifacts::test_user_instruction",
+     "TestDocumentationPack::test_the_pack_and_each_artifact_take_their_own_read_in_order",
+     "TestDocumentationRoute::test_the_route_clock_defaults_to_the_system_clock",
+     "TestDocumentationRoute::test_the_route_hands_its_clock_to_the_pack",
+     "TestExporters::test_csv_stamps_as_of",
+     "TestExporters::test_excel_stamps_as_of",
+     "TestExporters::test_export_data_hands_as_of_to_the_exporter",
+     "TestExporters::test_pdf_keeps_a_date_the_metadata_already_has",
+     "TestExporters::test_pdf_stamps_as_of_when_the_metadata_has_no_date",
+     "TestPipeline::test_transform_reads_the_clock_once_and_after_the_sql_ran",
+     "TestPipeline::test_transform_stamps_now"
     ],
     "excel2budget/backend/tests/test_configurations_auth.py": [
      "TestConfigurationsAuth::test_any_listed_key_is_accepted",
@@ -33772,6 +34114,7 @@
      "TestAssemble::test_the_output_is_a_valid_figures_file_the_report_resolver_takes",
      "TestAssemble::test_the_scenario_of_the_input_is_the_scenario_of_the_output",
      "TestAssemble::test_the_trace_names_each_stage",
+     "TestAssemble::test_the_trace_starts_at_the_utc_time_the_command_read",
      "TestAssemble::test_year_and_month_come_from_period",
      "TestBindRefusals::test_a_brugstaat_that_is_not_xml",
      "TestBindRefusals::test_a_form_that_ships_no_rgs_prefixes",
@@ -34009,6 +34352,7 @@
      "TestTheFormLevelDocument::test_it_claims_no_engagement",
      "TestTheFormLevelDocument::test_it_holds_up_to_its_own_contract",
      "TestTheFormLevelDocument::test_it_is_stamped",
+     "TestTheFormLevelDocument::test_it_is_stamped_with_the_utc_time_the_command_read",
      "TestTheFormLevelDocument::test_it_writes_one",
      "TestTheFormLevelDocument::test_no_viewer_unless_asked",
      "TestTheViewer::test_it_lands_beside_the_document",
@@ -34075,6 +34419,7 @@
      "TestMicroTracesItsRun::test_no_operation_is_both_run_and_skipped",
      "TestMicroTracesItsRun::test_no_trace_flag_collects_nothing",
      "TestMicroTracesItsRun::test_the_layout_fusion_is_recorded_as_one_step",
+     "TestMicroTracesItsRun::test_the_trace_starts_at_the_utc_time_the_command_read",
      "TestMicroTracesItsRun::test_the_value_operations_this_form_configures_all_run",
      "TestMicroTracesItsRun::test_unconfigured_operations_are_skipped_with_a_reason",
      "TestParticipationResult::test_a_participation_result_moves_the_result_by_exactly_its_own_amount",
@@ -34157,6 +34502,7 @@
      "TestExitCodes::test_a_missing_input_is_a_reader_error",
      "TestExitCodes::test_a_missing_typst_is_a_writer_error_that_keeps_its_trace",
      "TestExitCodes::test_a_parquet_without_the_trial_balance_columns_is_a_validation_error",
+     "TestExitCodes::test_the_trace_starts_at_the_utc_time_the_command_read",
      "TestOtherInputProblemsAreCleanErrors::test_a_brugstaat_path_with_a_nul_is_a_config_error",
      "TestOtherInputProblemsAreCleanErrors::test_a_client_that_is_not_a_plain_name_is_a_config_error",
      "TestOtherInputProblemsAreCleanErrors::test_a_directory_as_brugstaat_says_it_is_not_a_file",
@@ -36079,6 +36425,7 @@
      "TestCollection::test_skips_carry_their_reason",
      "TestCollection::test_step_records_even_when_the_body_raises",
      "TestCollection::test_step_times_the_block_and_takes_rows_out",
+     "TestCollection::test_the_run_starts_at_the_instant_it_is_given",
      "TestOffByDefault::test_record_outside_a_block_is_a_no_op",
      "TestOffByDefault::test_step_outside_a_block_still_runs_its_body",
      "TestSerialisation::test_an_unserialisable_detail_degrades_instead_of_raising",
@@ -36300,6 +36647,7 @@
      "TestParseConfig::test_parse_multiple_validators",
      "TestParseConfig::test_parse_simple_config",
      "TestParseConfig::test_parse_validator_aliases",
+     "TestParseConfig::test_the_pipeline_it_builds_stamps_its_reports_with_the_clock_it_was_given",
      "TestValidatorRegistry::test_registry_classes_are_callable",
      "TestValidatorRegistry::test_registry_contains_all_validators"
     ],
@@ -36354,6 +36702,11 @@
      "TestValidationPerformanceLinearity::test_outlier_detection_validator_linearity",
      "TestValidationPerformanceLinearity::test_positive_amounts_validator_linearity",
      "TestValidationReasonablePerformance::test_all_validators_process_10k_rows_under_1_second"
+    ],
+    "fintran/tests/validation/test_pipeline_clock.py": [
+     "TestTheReportTimestamp::test_an_empty_pipeline_stamps_with_it_too",
+     "TestTheReportTimestamp::test_it_is_the_instant_the_pipeline_clock_gives",
+     "TestTheReportTimestamp::test_the_clock_is_read_once_per_run_and_before_any_validation"
     ],
     "fintran/tests/validation/test_report_properties.py": [
      "TestValidationReportEdgeCases::test_all_failed",
@@ -37159,6 +37512,7 @@
      "TestTableEscaping::test_unknown_status_is_escaped"
     ],
     "fpa_xaf/tests/ui/test_version_utils.py": [
+     "TestCreateVersionFooter::test_the_footer_shows_the_instant_it_is_given",
      "TestDescribe::test_a_label_is_shown_as_is",
      "TestDescribe::test_a_missing_label_says_what_is_missing",
      "TestGetDataTimestamp::test_an_empty_versions_directory_is_not_found",
@@ -37321,6 +37675,7 @@
      "TestDraftOfAProcessFiche::test_a_process_that_overflows_is_reported_by_draft",
      "TestDraftOfAProcessFiche::test_a_step_path_that_is_gone_is_reported_by_draft",
      "TestDraftOfAProcessFiche::test_without_a_root_draft_says_the_steps_cannot_be_checked",
+     "TestExampleClock::test_the_example_is_rendered_on_the_system_clock",
      "TestExampleFallback::test_any_other_example_failure_refuses",
      "TestExampleFallback::test_missing_tools_fall_back_to_the_placeholder",
      "TestInputPaths::test_the_process_fiches_count_inputs_are_build_inputs_too",
@@ -37603,6 +37958,9 @@
      "TestWiredLandscape::test_narrowing_only_touches_the_named_systems",
      "TestWiredLandscape::test_the_empty_boxes_are_narrow_and_short_when_wired",
      "TestWiredLandscape::test_unwired_the_feeds_end_on_the_box_top"
+    ],
+    "overview/tests/unit/test_examples_clock.py": [
+     "TestExampleClock::test_the_given_clock_reaches_the_caseware_service"
     ],
     "overview/tests/unit/test_examples_facts.py": [
      "TestFacts::test_a_missing_fact_refuses_naming_it",
@@ -38187,6 +38545,11 @@
      "TestReportUnexpected::test_redacts_a_token_in_the_logged_message_through_the_real_chain",
      "TestReportUnexpected::test_text_is_one_stderr_line_with_the_type_name_only"
     ],
+    "shared/app_config/tests/test_clock.py": [
+     "TestSystemNow::test_is_the_current_moment",
+     "TestSystemNow::test_is_utc_aware",
+     "TestSystemNow::test_satisfies_now"
+    ],
     "shared/app_config/tests/test_config_base.py": [
      "TestAppSettings::test_case_insensitive",
      "TestAppSettings::test_default_values",
@@ -38442,7 +38805,6 @@
     ],
     "shared/connectors_core/tests/test_conformance.py": [
      "TestClockEntries::test_a_clock_is_accepted",
-     "TestClockEntries::test_a_listed_clock_function_is_accepted",
      "TestClockEntries::test_anything_else_is_refused",
      "TestClockEntries::test_frozen_time_functions_read_frozen_now",
      "TestDeterministic::test_a_cache_inside_the_instance_does_not_hide_drift",
@@ -38491,17 +38853,45 @@
      "TestWiring::test_tables_drifting_from_the_connector_fails"
     ],
     "shared/connectors_core/tests/test_discover.py": [
+     "TestConstructConnector::test_a_class_that_declares_now_gets_the_clock_it_was_handed",
+     "TestConstructConnector::test_a_class_without_now_is_built_from_its_options_alone",
+     "test_a_connector_that_fails_while_registering_is_skipped_and_not_routed",
+     "test_a_connectors_own_now_is_refused_rather_than_overridden",
+     "test_a_discover_or_hand_built_registry_has_nothing_skipped",
+     "test_a_missing_connector_alone_has_no_cause_to_chain",
+     "test_a_refused_request_is_logged_as_a_failure_before_the_raise",
+     "test_a_registered_connector_is_never_also_reported_failed",
      "test_a_subclass_sets_group_config_path_and_wrapper",
+     "test_connector_load_error_is_a_config_error_for_the_cli",
+     "test_discover_all_does_not_report_a_name_with_no_entry_point",
+     "test_discover_all_hands_its_clock_too",
+     "test_discover_all_records_what_it_skipped",
+     "test_discover_all_skips_a_connector_whose_second_table_clashes_and_routes_none",
+     "test_discover_all_skips_a_disabled_connector_even_when_given_kwargs",
+     "test_discover_all_still_skips_a_disabled_connector",
+     "test_discover_builds_a_class_without_now_exactly_as_before",
      "test_discover_enabled_override_bypasses_config_file",
      "test_discover_enabled_override_skips_disabled",
      "test_discover_enables_connector_not_in_config",
+     "test_discover_error_chains_the_first_underlying_exception",
+     "test_discover_error_names_every_failed_connector",
+     "test_discover_hands_its_clock_to_a_class_that_declares_now",
+     "test_discover_ignores_a_disabled_connector_nobody_requested",
      "test_discover_instantiates_connector_from_entry_point",
+     "test_discover_logs_each_failure_before_raising",
      "test_discover_multiple_connectors",
+     "test_discover_names_a_missing_connector_beside_a_failing_one",
      "test_discover_options_are_defaults_under_the_callers_kwargs",
-     "test_discover_skips_connector_disabled_in_config",
+     "test_discover_raises_for_a_requested_connector_disabled_in_config",
+     "test_discover_raises_for_a_requested_name_with_no_installed_entry_point",
+     "test_discover_raises_when_a_requested_connector_fails_to_construct",
+     "test_discover_raises_when_a_requested_connector_fails_to_load",
      "test_discover_skips_connector_not_in_kwargs",
-     "test_discover_skips_failing_connector_with_warning",
-     "test_discover_warns_about_options_naming_no_installed_connector"
+     "test_discover_warns_about_options_naming_no_installed_connector",
+     "test_register_leaves_the_registry_unchanged_when_a_later_table_clashes",
+     "test_skipped_cannot_be_changed_by_the_caller",
+     "test_skipped_keeps_entry_point_order",
+     "test_the_cause_is_the_load_failure_when_a_refused_request_comes_first"
     ],
     "shared/connectors_core/tests/test_execute.py": [
      "TestExecuteRows::test_is_sandboxed_like_execute",
@@ -38731,6 +39121,7 @@
     "shared/duckdb_utils/tests/test_parquet.py": [
      "test_an_empty_batch_is_refused",
      "test_never_overwrites",
+     "test_the_name_carries_the_utc_date_of_the_instant_given",
      "test_writes_a_new_dated_file_in_the_directory"
     ],
     "shared/duckdb_utils/tests/test_repository.py": [
@@ -38836,7 +39227,10 @@
      "TestPositionTracking::test_buying_increases_position",
      "TestPositionTracking::test_selling_reduces_position",
      "TestProtocolCompliance::test_events_async_iterator",
-     "TestProtocolCompliance::test_isinstance_check"
+     "TestProtocolCompliance::test_isinstance_check",
+     "TestTheClock::test_a_rejection_carries_the_acknowledgement_stamp",
+     "TestTheClock::test_a_resting_limit_order_is_stamped_once_and_its_fill_on_the_tick",
+     "TestTheClock::test_an_acknowledgement_and_a_fill_are_stamped_at_their_own_readings"
     ],
     "shared/financial_types/tests/test_custodian.py": [
      "TestContact::test_email_and_phone_optional",
@@ -39687,6 +40081,8 @@
      "TestSymbols::test_symbols_list_gives_one_row_per_symbol_in_input_order",
      "TestSymbols::test_symbols_win_over_the_constructor_ticker",
      "TestSymbols::test_ticker_in_params_gives_one_row",
+     "TestTheFetchIsDatedByTheClockGiven::test_freshness_is_measured_at_the_clock_given",
+     "TestTheFetchIsDatedByTheClockGiven::test_one_reading_after_the_cache_opens_and_before_yfinance_is_called",
      "TestTypeBoundary::test_no_pandas_in_public_return_annotations"
     ],
     "shared/yahoo_finance/tests/test_schema_exact.py": [
@@ -40702,10 +41098,12 @@
     {
      "path": "docs/adr/workspace/0093-brightspace-writes-follow-a-saved-plan.md",
      "title": "ADR-093: A brightspace write is applied from a saved plan, pinned to target IDs, and refused if the live state has moved",
-     "status": "Accepted",
+     "status": "Superseded by ADR-144",
      "date": "2026-10-22",
      "supersedes": [],
-     "superseded_by": []
+     "superseded_by": [
+      "docs/adr/workspace/0144-a-first-grading-is-planned-as-a-write-that-cannot-be-undone.md"
+     ]
     },
     {
      "path": "docs/adr/workspace/0096-a-process-scheme-per-engagement-derived-from-declarations.md",
@@ -41080,36 +41478,58 @@
      "date": "2026-12-18",
      "supersedes": [],
      "superseded_by": []
+    },
+    {
+     "path": "docs/adr/workspace/0144-a-first-grading-is-planned-as-a-write-that-cannot-be-undone.md",
+     "title": "ADR-144: A brightspace write is applied from a saved plan, and a first grading is planned as a write that cannot be undone",
+     "status": "Accepted",
+     "date": "2026-12-19",
+     "supersedes": [
+      "docs/adr/workspace/0093-brightspace-writes-follow-a-saved-plan.md"
+     ],
+     "superseded_by": []
+    },
+    {
+     "path": "docs/adr/workspace/0145-the-clock-is-a-parameter.md",
+     "title": "ADR-145: The clock is a parameter: library code never reads the wall clock",
+     "status": "Accepted",
+     "date": "2026-12-20",
+     "supersedes": [],
+     "superseded_by": []
     }
    ],
    "metrics": {
-    "features": 53,
-    "features_with_spec": 8,
+    "features": 54,
+    "features_with_spec": 9,
     "features_without_spec": 0,
     "features_first_cut": 45,
-    "specs": 8,
-    "statements": 236,
-    "statements_citing_tests": 234,
+    "specs": 9,
+    "statements": 246,
+    "statements_citing_tests": 244,
     "statements_untested": 2,
-    "tests": 15296,
+    "tests": 15540,
     "tests_cited": 491,
-    "tests_uncited": 14805,
-    "adrs": 153,
+    "tests_uncited": 15049,
+    "adrs": 155,
     "adrs_by_status": {
      "": 1,
-     "Accepted": 106,
+     "Accepted": 107,
      "Proposed": 15,
-     "Superseded": 31
+     "Superseded": 32
     },
-    "adrs_unnamed": 153,
-    "loc": 197769,
-    "loc_files": 1263
-   }
+    "adrs_unnamed": 155,
+    "loc": 199444,
+    "loc_files": 1266,
+    "baseline_files": 22,
+    "baseline_entries": 455,
+    "known_test_failures": 0
+   },
+   "changes": {}
   },
   "jan-ru/my-svelte-app": {
-   "checked_at": "2026-12-20T06:40:04Z",
+   "checked_at": "2026-12-21T06:50:58Z",
    "branch": "main",
-   "commit": "6430d1fbbccb2edca6380fd228b09a1797d0b1b2",
+   "commit": "be11c1f9510604ceabd80c9c688d9dc2f99d68b7",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -41120,7 +41540,7 @@
      "name": "my-svelte-app",
      "manifest": "package.json",
      "workspace": null,
-     "lines": 17973
+     "lines": 18077
     }
    ],
    "modules": [
@@ -42230,6 +42650,14 @@
      "lines": 117
     },
     {
+     "path": "src/lib/server/providers/contract.ts",
+     "package": ".",
+     "features": [
+      "data-sources"
+     ],
+     "lines": 46
+    },
+    {
      "path": "src/lib/server/providers/eulerpool.ts",
      "package": ".",
      "features": [
@@ -42252,6 +42680,14 @@
       "data-sources"
      ],
      "lines": 119
+    },
+    {
+     "path": "src/lib/server/providers/providers.live.ts",
+     "package": ".",
+     "features": [
+      "data-sources"
+     ],
+     "lines": 57
     },
     {
      "path": "src/lib/server/providers/registry.ts",
@@ -42771,7 +43207,7 @@
      "features": [
       "login"
      ],
-     "lines": 19
+     "lines": 21
     },
     {
      "path": "src/routes/login/google/+server.ts",
@@ -42803,7 +43239,7 @@
      "features": [
       "page-access"
      ],
-     "lines": 190
+     "lines": 188
     },
     {
      "path": "vite.config.ts",
@@ -42819,7 +43255,7 @@
      "features": [
       "tooling"
      ],
-     "lines": 25
+     "lines": 26
     },
     {
      "path": "vitest.live.config.ts",
@@ -42897,7 +43333,7 @@
      "spec": "docs/specs/data-sources.md",
      "first_cut": false,
      "adrs": [],
-     "files": 44,
+     "files": 48,
      "home": {
       "kind": "repo",
       "path": "."
@@ -43550,7 +43986,7 @@
      ],
      "statements": [
       {
-       "line": 193,
+       "line": 196,
        "text": "Every source failure is one of the shared failures and reaches callers as a `SourceError` of the matching kind, with a parser's own `SourceError` kept as it is and its detail kept. `src/lib/server/http-effect.test.ts::toSourceError::keeps the detail and the parser\u2019s own error`",
        "tests": [
         "src/lib/server/http-effect.test.ts::toSourceError::keeps the detail and the parser\u2019s own error"
@@ -43558,7 +43994,7 @@
        "untested": false
       },
       {
-       "line": 196,
+       "line": 199,
        "text": "An HTTP status is sorted the same way for FMP and Eulerpool (`statusFailure`): success is no failure, 401 is `config`, 402 and 403 are `plan`, 429 is `limit`, anything else is `unavailable`. `src/lib/server/http.test.ts::statusError::sorts a status the same way for every source that uses it` `src/lib/server/fmp.test.ts::fetchStatement::maps HTTP statuses to error kinds`",
        "tests": [
         "src/lib/server/http.test.ts::statusError::sorts a status the same way for every source that uses it",
@@ -43567,7 +44003,7 @@
        "untested": false
       },
       {
-       "line": 200,
+       "line": 203,
        "text": "A request carries the shared timeout, a failure to connect says the source could not be reached without the error's text, and a body is capped: a declared length over the cap is refused before reading, a stream that grows past it is refused, and a failed read gives a fixed message. `src/lib/server/http.test.ts::fetchWithTimeout::passes the request on with the shared timeout` `src/lib/server/http.test.ts::fetchWithTimeout::says the source could not be reached, without the error text` `src/lib/server/http.test.ts::readBody::refuses a body whose declared length is over the cap, before reading it` `src/lib/server/http.test.ts::readBody::refuses a body that grows past the cap without declaring it` `src/lib/server/http.test.ts::readBody::says the body could not be read when the stream fails, without the error text` `src/lib/server/http.test.ts::readBytes (#240)::refuses a body over the cap, declared or not`",
        "tests": [
         "src/lib/server/http.test.ts::fetchWithTimeout::passes the request on with the shared timeout",
@@ -43580,7 +44016,7 @@
        "untested": false
       },
       {
-       "line": 209,
+       "line": 212,
        "text": "A parser step keeps a `SourceError` it throws and turns any other throw into \"unavailable\" with only the class name, in `http.ts` and in FMP and Eulerpool. `src/lib/server/http-effect.test.ts::attempt::keeps a SourceError a step threw, and hides the text of anything else`",
        "tests": [
         "src/lib/server/http-effect.test.ts::attempt::keeps a SourceError a step threw, and hides the text of anything else"
@@ -43588,7 +44024,7 @@
        "untested": false
       },
       {
-       "line": 212,
+       "line": 215,
        "text": "`detail` holds a class name and never the upstream's text, for a failed connection or a body that breaks off. `src/lib/server/fmp-effect.test.ts::the log detail::names the class of a failed connection, never its text` `src/lib/server/fmp-effect.test.ts::the log detail::names the class of a body that fails mid-read, never its text` `src/lib/server/eulerpool-effect.test.ts::the log detail::names the class of a failed connection, never its text` `src/lib/server/yahoo.test.ts::errors that look like not-found::carry the library error name and HTTP status for the log, never its text`",
        "tests": [
         "src/lib/server/fmp-effect.test.ts::the log detail::names the class of a failed connection, never its text",
@@ -43599,7 +44035,7 @@
        "untested": false
       },
       {
-       "line": 217,
+       "line": 220,
        "text": "The FMP key is removed from anything FMP echoes, bare or encoded, and from every error message. `src/lib/server/fmp.test.ts::fetchStatement::never leaks the key in an error message` `src/lib/server/fmp.test.ts::fetchStatement::keeps a bare key echoed in a plan error message out of the error` `src/lib/server/fmp-effect.test.ts::the log detail::keeps the key out of a plan message that echoes it`",
        "tests": [
         "src/lib/server/fmp.test.ts::fetchStatement::never leaks the key in an error message",
@@ -43609,7 +44045,7 @@
        "untested": false
       },
       {
-       "line": 221,
+       "line": 224,
        "text": "FMP's own `Error Message` wins over the status, and the status is used when the body is not FMP's error; a success that is not JSON is an unexpected response. `src/lib/server/fmp-effect.test.ts::a failed status::takes FMP\u2019s own message over the status` `src/lib/server/fmp-effect.test.ts::a failed status::falls back to the status when the body is not FMP\u2019s error` `src/lib/server/fmp-effect.test.ts::a failed status::reads a success that is not JSON as an unexpected response` `src/lib/server/fmp.test.ts::parseStatement::maps FMP error bodies to SourceError kinds`",
        "tests": [
         "src/lib/server/fmp-effect.test.ts::a failed status::takes FMP\u2019s own message over the status",
@@ -43620,7 +44056,7 @@
        "untested": false
       },
       {
-       "line": 227,
+       "line": 230,
        "text": "FMP statements are newest first and five at most, and a TTM request uses the `-ttm` endpoint with one row. `src/lib/server/fmp.test.ts::parseStatement::orders years newest first and keeps at most five` `src/lib/server/fmp.test.ts::fetchStatement::uses the -ttm endpoint with limit 1 and no period for TTM`",
        "tests": [
         "src/lib/server/fmp.test.ts::parseStatement::orders years newest first and keeps at most five",
@@ -43629,7 +44065,7 @@
        "untested": false
       },
       {
-       "line": 230,
+       "line": 233,
        "text": "Eulerpool sends its key as a bearer token and never in the URL, and sorts a failed status into a fixed message. `src/lib/server/eulerpool.test.ts::eulerpoolGet::sends the key as a bearer token and never puts it in the URL`",
        "tests": [
         "src/lib/server/eulerpool.test.ts::eulerpoolGet::sends the key as a bearer token and never puts it in the URL"
@@ -43637,7 +44073,7 @@
        "untested": false
       },
       {
-       "line": 232,
+       "line": 235,
        "text": "A security Eulerpool does not know (404) is the empty value of each fetcher, a rejected key is passed on and not turned into an empty table, and a failed currency lookup drops only the currency of a statement. `src/lib/server/eulerpool-effect.test.ts::the currency lookup::drops only the currency when it fails, and the statement still comes` `src/lib/server/eulerpool-effect.test.ts::the currency lookup::does not hide a failed statement` `src/lib/server/eulerpool.test.ts::fetchEulerpoolStatement::passes a rejected key on, not an empty table`",
        "tests": [
         "src/lib/server/eulerpool-effect.test.ts::the currency lookup::drops only the currency when it fails, and the statement still comes",
@@ -43647,7 +44083,7 @@
        "untested": false
       },
       {
-       "line": 237,
+       "line": 240,
        "text": "Yahoo turns only its own not-found wording into an empty result, and never an error that merely looks like it or that is a rate limit, since the cache keeps an empty result for a day. `src/lib/server/yahoo.test.ts::errors::turns not-found answers into empty results` `src/lib/server/yahoo.test.ts::errors that look like not-found::are empty results only for Yahoo's own wording, which the library throws as a plain Error` `src/lib/server/yahoo.test.ts::errors that look like not-found::are not turned into an empty (cached) result when the text is a rate limit`",
        "tests": [
         "src/lib/server/yahoo.test.ts::errors::turns not-found answers into empty results",
@@ -43657,7 +44093,7 @@
        "untested": false
       },
       {
-       "line": 242,
+       "line": 245,
        "text": "Yahoo sorts a failure once, in the order not found, rate limit, unavailable, with fixed messages. `src/lib/server/yahoo-effect.test.ts::each kind of failure::sorts a failure once, in the order not found, rate limit, unavailable` `src/lib/server/yahoo.test.ts::errors::maps rate limits and everything else to SourceError kinds`",
        "tests": [
         "src/lib/server/yahoo-effect.test.ts::each kind of failure::sorts a failure once, in the order not found, rate limit, unavailable",
@@ -43666,7 +44102,7 @@
        "untested": false
       },
       {
-       "line": 245,
+       "line": 248,
        "text": "A Yahoo call stops after `FETCH_TIMEOUT_MS` and is \"unavailable\"; a slow name or currency lookup costs only that part; the library is loaded once on first use, a failed import is retried by the next call, and a library that cannot load is \"unavailable\" without its text. `src/lib/server/yahoo.test.ts::defaultClient::wraps the library, builds it once, and forgets a failed import so the next call retries` `src/lib/server/yahoo-effect.test.ts::each kind of failure::makes a library that cannot load unavailable, without its text` `src/lib/server/yahoo-effect.test.ts::a Yahoo call that does not answer::is only the name lookup for news: the search still runs, for the ticker` `src/lib/server/yahoo-effect.test.ts::a Yahoo call that does not answer::is only the currency lookup for a statement: the statement comes without a currency`",
        "tests": [
         "src/lib/server/yahoo.test.ts::defaultClient::wraps the library, builds it once, and forgets a failed import so the next call retries",
@@ -43677,7 +44113,7 @@
        "untested": false
       },
       {
-       "line": 252,
+       "line": 255,
        "text": "`safeUrl` accepts only absolute `http` and `https` URLs, and the parsers drop an unsafe website or link. `src/lib/safe-url.test.ts::safeUrl::accepts http and https` `src/lib/safe-url.test.ts::safeUrl::rejects other schemes` `src/lib/safe-url.test.ts::safeUrl::rejects relative, malformed, empty and non-string values` `src/lib/server/fmp-info.test.ts::parseProfile::drops an unsafe website` `src/lib/server/fmp-info.test.ts::parseNews::drops items without a title and unsafe urls, and truncates long text` `src/lib/server/yahoo-parse.test.ts::parseYahooProfile::drops an unsafe website`",
        "tests": [
         "src/lib/safe-url.test.ts::safeUrl::accepts http and https",
@@ -43690,7 +44126,7 @@
        "untested": false
       },
       {
-       "line": 259,
+       "line": 262,
        "text": "A cache reuses a value until it expires, shares one load between concurrent callers, serves the stale value when a refresh fails and backs off, remembers a failed first load briefly, and stays within its entry limit, dropping expired entries first and then the oldest. `src/lib/server/cache.test.ts::createCache::reuses a value until it expires` `src/lib/server/cache.test.ts::createCache::shares one load between concurrent callers` `src/lib/server/cache.test.ts::createCache::serves the stale value when a refresh fails` `src/lib/server/cache.test.ts::createCache::backs off for RETRY_MS after a failed refresh` `src/lib/server/cache.test.ts::createCache::rejects when there is nothing to fall back on, then retries after the failure expires` `src/lib/server/cache.test.ts::createCache size limit::drops expired entries first, then the oldest, to stay within maxEntries`",
        "tests": [
         "src/lib/server/cache.test.ts::createCache::reuses a value until it expires",
@@ -43703,7 +44139,7 @@
        "untested": false
       },
       {
-       "line": 268,
+       "line": 271,
        "text": "A statement is cached per kind, ticker and period, anything else per ticker, and the key is never logged; every model has a provider, a lifetime and an event name. `src/lib/server/providers/providers.test.ts::cacheKeyOf::keys a statement by kind, ticker and period, and anything else by ticker, never by the key` `src/lib/server/providers/providers.test.ts::registration: what each provider declares is what it implements::every model has a provider, a cache lifetime and an event name in snake_case` `src/lib/server/financials-yahoo-cache.test.ts::Yahoo caches::keeps prices for 1 h, news for 15 min and the profile for 24 h, per symbol`",
        "tests": [
         "src/lib/server/providers/providers.test.ts::cacheKeyOf::keys a statement by kind, ticker and period, and anything else by ticker, never by the key",
@@ -43713,7 +44149,7 @@
        "untested": false
       },
       {
-       "line": 273,
+       "line": 276,
        "text": "A result out of its model's shape becomes a `SourceError` without the upstream text. `src/lib/server/providers/providers.test.ts::shapeChecked::turns a result out of shape into a SourceError without the upstream text` `src/lib/server/providers/providers.test.ts::MODEL_CHECKS::refuses what drifted: a string for a number, a missing list, a raw response`",
        "tests": [
         "src/lib/server/providers/providers.test.ts::shapeChecked::turns a result out of shape into a SourceError without the upstream text",
@@ -43722,7 +44158,7 @@
        "untested": false
       },
       {
-       "line": 276,
+       "line": 279,
        "text": "`observed` logs `source_call` with the outcome and duration (a failure at `warn`, anything that is not a `SourceError` as `error` without its text), and `sourceCall` logs the cache lookup too, never the ticker or the key. `src/lib/server/source-call.test.ts::observed::logs an ok call with its duration and passes the value through` `src/lib/server/source-call.test.ts::observed::logs a failure with its kind, at warn, and rethrows it` `src/lib/server/source-call.test.ts::observed::calls anything that is not a SourceError error, and never logs its text` `src/lib/server/source-call.test.ts::sourceCall::logs a miss and the call, then a hit, and never the ticker or the key` `src/lib/server/source-call.test.ts::sourceCall::remembers a failure, and says so on the next lookup without calling the source again` `src/lib/server/cache.test.ts::cache events::names a labelled cache in its lookups and its stale copies, never by the key`",
        "tests": [
         "src/lib/server/source-call.test.ts::observed::logs an ok call with its duration and passes the value through",
@@ -43735,7 +44171,7 @@
        "untested": false
       },
       {
-       "line": 284,
+       "line": 287,
        "text": "A visitor reads fixed text for a `SourceError`'s kind and no error's own text, and the log gets its kind and detail. `src/lib/server/source-error.test.ts::sourceFailureMessage::never shows the text of an error that is not a SourceError` `src/lib/server/source-error.test.ts::sourceFailureMessage::names the key of the source that rejected it` `src/lib/server/source-error.test.ts::failureKind::is a SourceError's kind and 'error' for anything else`",
        "tests": [
         "src/lib/server/source-error.test.ts::sourceFailureMessage::never shows the text of an error that is not a SourceError",
@@ -43745,7 +44181,7 @@
        "untested": false
       },
       {
-       "line": 288,
+       "line": 291,
        "text": "Eulerpool's fair value and quality score each fail on their own, say why without the key or a URL, and are cached for a day. `src/lib/server/insight.test.ts::loadInsight::keeps the part that worked when the other fails, and says why without the key or a URL` `src/lib/server/insight.test.ts::loadInsight::never shows the text of an unexpected error` `src/lib/server/insight.test.ts::insightFetchers::are cached for a day`",
        "tests": [
         "src/lib/server/insight.test.ts::loadInsight::keeps the part that worked when the other fails, and says why without the key or a URL",
@@ -43755,7 +44191,7 @@
        "untested": false
       },
       {
-       "line": 293,
+       "line": 296,
        "text": "A source module imports no other source's module, and a file that also runs in the browser takes its types from `source-data`. `src/lib/server/source-boundary.test.ts::source boundaries::no source module imports another source's module` `src/lib/server/source-boundary.test.ts::source boundaries::a file that also runs in the browser imports its types from source-data and not from a server module`",
        "tests": [
         "src/lib/server/source-boundary.test.ts::source boundaries::no source module imports another source's module",
@@ -43764,7 +44200,7 @@
        "untested": false
       },
       {
-       "line": 297,
+       "line": 300,
        "text": "Effect is imported only in the listed source modules, and every listed module does import it. `src/lib/server/effect-boundary.test.ts::the Effect boundary::finds Effect in each allowed file, so the scan reads what it should` `src/lib/server/effect-boundary.test.ts::the Effect boundary::finds it in no other file under src/ or scripts/`",
        "tests": [
         "src/lib/server/effect-boundary.test.ts::the Effect boundary::finds Effect in each allowed file, so the scan reads what it should",
@@ -43773,7 +44209,7 @@
        "untested": false
       },
       {
-       "line": 300,
+       "line": 303,
        "text": "The NYU download rejects with a `SourceError` that names the status and never the URL, refuses a file over the size cap, declared or not, and turns a failed fetch, a file that is not a workbook and a parser bug into \"unavailable\" with only a class name. `src/lib/server/nyu.test.ts::fetchWorkbook::says NYU could not be reached, with the class name only, when the fetch fails` `src/lib/server/nyu.test.ts::fetchWorkbook::says the data is unavailable when the file is not a workbook with the expected sheet` `src/lib/server/nyu-effect.test.ts::fetchWorkbook on Effect::turns a parser bug that carries a URL into \"unavailable\", with the class name only (M9)` `src/lib/server/nyu.test.ts::fetchWorkbook::rejects with a SourceError that names the status and never the URL (#240)` `src/lib/server/nyu.test.ts::fetchWorkbook::rejects a file whose declared size is over the limit` `src/lib/server/nyu.test.ts::fetchWorkbook::rejects a body over the limit even without a content-length header`",
        "tests": [
         "src/lib/server/nyu.test.ts::fetchWorkbook::says NYU could not be reached, with the class name only, when the fetch fails",
@@ -43786,7 +44222,7 @@
        "untested": false
       },
       {
-       "line": 309,
+       "line": 312,
        "text": "A failed workbook is reported on the page without losing the others, and the page shows only a `SourceError`'s message, never another error's text. `src/lib/server/compare.test.ts::getComparison::reports a failed workbook without losing the others` `src/lib/server/compare.test.ts::getComparison::never shows the text of an error that is not a SourceError, which can carry a URL (#240)`",
        "tests": [
         "src/lib/server/compare.test.ts::getComparison::reports a failed workbook without losing the others",
@@ -43795,7 +44231,7 @@
        "untested": false
       },
       {
-       "line": 313,
+       "line": 316,
        "text": "A workbook download is logged as `source_call` and a repeat lookup as a hit, and a failed download logs its status and no URL. `src/lib/server/compare-load.test.ts::loadWorkbook events::logs the download of a workbook as a source_call, and a second lookup as a hit` `src/lib/server/compare-load.test.ts::loadWorkbook events::logs a real download failure with its status as detail, and no URL (#240)`",
        "tests": [
         "src/lib/server/compare-load.test.ts::loadWorkbook events::logs the download of a workbook as a source_call, and a second lookup as a hit",
@@ -43804,7 +44240,7 @@
        "untested": false
       },
       {
-       "line": 317,
+       "line": 320,
        "text": "A Capital IQ ticker maps to a Yahoo symbol or quote link, and to none for an unmapped exchange. `src/lib/yahoo.test.ts::yahooQuote::adds the Yahoo suffix for the exchange` `src/lib/yahoo.test.ts::yahooQuote::has no quote page for unmapped exchanges, odd symbols or missing tickers`",
        "tests": [
         "src/lib/yahoo.test.ts::yahooQuote::adds the Yahoo suffix for the exchange",
@@ -43813,7 +44249,7 @@
        "untested": false
       },
       {
-       "line": 320,
+       "line": 323,
        "text": "FMP's plan message never reaches a visitor: a `plan` failure carries fixed text, and the visitor's message quotes none. `src/lib/server/fmp-effect.test.ts::a failed status::shows a fixed plan message, never FMP\u2019s own text (#264)` `src/lib/server/source-error.test.ts::sourceFailureMessage::never shows the message of a plan failure (#264)`",
        "tests": [
         "src/lib/server/fmp-effect.test.ts::a failed status::shows a fixed plan message, never FMP\u2019s own text (#264)",
@@ -43822,10 +44258,31 @@
        "untested": false
       },
       {
-       "line": 324,
+       "line": 327,
        "text": "Caches are in memory per server instance, so each instance fetches again. `src/lib/server/cache.test.ts::cached::keeps its entries in the memory of one instance, so a fresh module load fetches again`",
        "tests": [
         "src/lib/server/cache.test.ts::cached::keeps its entries in the memory of one instance, so a fresh module load fetches again"
+       ],
+       "untested": false
+      },
+      {
+       "line": 329,
+       "text": "A scheduled contract check sorts each live result as `ok`, `drift` (a shape the model's check refuses, an empty statement or price list, a parser's \"Unexpected response\", or any error that is not a `SourceError`), `credentials` (a rejected key) or `unavailable` (a rate limit, a plan without the model, a timeout or a 5xx). `drift` and `credentials` fail the run; `unavailable` is listed in the job summary and does not. `src/lib/server/providers/contract.test.ts::outcomeOfValue::calls a value in another shape drift` `src/lib/server/providers/contract.test.ts::outcomeOfValue::calls an empty statement or price list drift, since a well-known company has rows` `src/lib/server/providers/contract.test.ts::outcomeOfError::sorts each kind of SourceError` `src/lib/server/providers/contract.test.ts::outcomeOfError::calls a parser's own unexpected-response error drift` `src/lib/server/providers/contract.test.ts::outcomeOfError::calls anything that is not a SourceError drift` `src/lib/server/providers/contract.test.ts::checkModel::returns the outcome of a value or of a thrown error and never throws`",
+       "tests": [
+        "src/lib/server/providers/contract.test.ts::outcomeOfValue::calls a value in another shape drift",
+        "src/lib/server/providers/contract.test.ts::outcomeOfValue::calls an empty statement or price list drift, since a well-known company has rows",
+        "src/lib/server/providers/contract.test.ts::outcomeOfError::sorts each kind of SourceError",
+        "src/lib/server/providers/contract.test.ts::outcomeOfError::calls a parser's own unexpected-response error drift",
+        "src/lib/server/providers/contract.test.ts::outcomeOfError::calls anything that is not a SourceError drift",
+        "src/lib/server/providers/contract.test.ts::checkModel::returns the outcome of a value or of a thrown error and never throws"
+       ],
+       "untested": false
+      },
+      {
+       "line": 339,
+       "text": "The check writes only the source, the model and the outcome (to the job summary and the test names): never a key, a URL, upstream text or a response. `src/lib/server/providers/providers.live.ts::live source contracts::every configured source returns every model in its shape`",
+       "tests": [
+        "src/lib/server/providers/providers.live.ts::live source contracts::every configured source returns every model in its shape"
        ],
        "untested": false
       }
@@ -47408,6 +47865,9 @@
      "parseWorkbook::has no groups for a single-level header",
      "pickColumn::takes the first match when no group is given"
     ],
+    "src/lib/server/providers/contract.test.ts": [
+     "outcomeOfValue::accepts a value in the model shape"
+    ],
     "src/lib/server/providers/providers.test.ts": [
      "MODEL_CHECKS::accepts null where a source may have nothing, and an empty list",
      "registration: what each provider declares is what it implements::${provider.id}: its binding and its registered fetchers serve exactly its declared models",
@@ -47840,24 +48300,26 @@
     "features_without_spec": 0,
     "features_first_cut": 0,
     "specs": 17,
-    "statements": 398,
-    "statements_citing_tests": 397,
+    "statements": 400,
+    "statements_citing_tests": 399,
     "statements_untested": 1,
-    "tests": 1436,
-    "tests_cited": 945,
-    "tests_uncited": 491,
+    "tests": 1443,
+    "tests_cited": 951,
+    "tests_uncited": 492,
     "adrs": 20,
     "adrs_by_status": {
      "Accepted": 18,
      "Superseded": 2
     },
     "adrs_unnamed": 20,
-    "loc": 17973,
-    "loc_files": 213
-   }
+    "loc": 18077,
+    "loc_files": 215,
+    "open_issues": 5
+   },
+   "changes": {}
   },
   "jan-ru/businessglossary": {
-   "checked_at": "2026-12-20T06:40:04Z",
+   "checked_at": "2026-12-21T06:50:58Z",
    "branch": "main",
    "commit": "86548c1b8db7f4ecf44903fbb72dfee05b399e95",
    "private": false,
@@ -48832,11 +49294,13 @@
     "adrs_by_status": {},
     "adrs_unnamed": 0,
     "loc": 1477,
-    "loc_files": 15
-   }
+    "loc_files": 15,
+    "open_issues": 0
+   },
+   "changes": {}
   },
   "jan-ru/design-tokens": {
-   "checked_at": "2026-12-20T06:40:04Z",
+   "checked_at": "2026-12-21T06:50:58Z",
    "branch": "main",
    "commit": "b37a1f0410ac6303e3eefc6ccd449d388e703eeb",
    "private": false,
@@ -49342,13 +49806,15 @@
     "adrs_by_status": {},
     "adrs_unnamed": 0,
     "loc": 313,
-    "loc_files": 5
-   }
+    "loc_files": 5,
+    "open_issues": 0
+   },
+   "changes": {}
   },
   "jan-ru/control-tower": {
-   "checked_at": "2026-12-20T06:40:04Z",
+   "checked_at": "2026-12-21T06:50:58Z",
    "branch": "main",
-   "commit": "1360fb3ec1442d726caa0653ac38c6bb20fad71e",
+   "commit": "ef675f1e75e08b7f724acd14169c77d93971a521",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -49553,7 +50019,7 @@
      "features": [
       "index"
      ],
-     "lines": 477
+     "lines": 548
     },
     {
      "path": "scripts/jobs.py",
@@ -49588,7 +50054,7 @@
       "dependency-graph",
       "report"
      ],
-     "lines": 182
+     "lines": 185
     },
     {
      "path": "scripts/report_advisories.py",
@@ -49608,6 +50074,14 @@
       "report"
      ],
      "lines": 88
+    },
+    {
+     "path": "scripts/report_nonconformance.py",
+     "package": null,
+     "features": [
+      "report"
+     ],
+     "lines": 45
     },
     {
      "path": "scripts/report_performance.py",
@@ -49631,7 +50105,7 @@
      "features": [
       "report"
      ],
-     "lines": 164
+     "lines": 174
     },
     {
      "path": "scripts/report_schedules.py",
@@ -49862,7 +50336,7 @@
       "docs/adr/0011-secret-scanning.md",
       "docs/adr/0035-size-is-lines-of-code-without-tests.md"
      ],
-     "files": 11,
+     "files": 12,
      "home": {
       "kind": "repo",
       "path": "."
@@ -52295,6 +52769,43 @@
         "scripts/test_index.py::Build::test_a_kept_entry_from_before_the_size_adds_nothing_to_the_totals"
        ],
        "untested": false
+      },
+      {
+       "line": 139,
+       "text": "A repository's `open_issues` is the open issues in it, pull requests not counted. When GitHub cannot give the count, or answers incompletely, it is left out with a warning on stderr, never 0, and the rest of the entry is unaffected. `scripts/test_index.py::Build::test_each_repository_records_its_open_issues_and_one_that_cannot_be_counted_leaves_it_out` `scripts/test_index.py::Build::test_an_incomplete_search_answer_is_not_a_count`",
+       "tests": [
+        "scripts/test_index.py::Build::test_each_repository_records_its_open_issues_and_one_that_cannot_be_counted_leaves_it_out",
+        "scripts/test_index.py::Build::test_an_incomplete_search_answer_is_not_a_count"
+       ],
+       "untested": false
+      },
+      {
+       "line": 143,
+       "text": "A repository that cannot be read keeps its last entry without `open_issues`, so no old count stands beside a new date. `scripts/test_index.py::Build::test_a_kept_entry_drops_its_open_issues`",
+       "tests": [
+        "scripts/test_index.py::Build::test_a_kept_entry_drops_its_open_issues"
+       ],
+       "untested": false
+      },
+      {
+       "line": 145,
+       "text": "The accepted non-conformances a repository records in files are counted by their entries (lines that are neither blank nor `#` comments; the data rows of the infrastructure table): `baseline_entries` over its `*_baseline.txt` files, `known_test_failures` from `docs/known-test-failures.tsv`, `infrastructure_not_in_code`. A repository without the file is not measured, never 0; a file with no entries is 0. `scripts/test_index.py::Recorded::test_baselines_known_failures_and_infrastructure_are_counted_by_their_entries` `scripts/test_index.py::Recorded::test_a_repository_without_the_file_is_not_measured_rather_than_0` `scripts/test_index.py::Recorded::test_a_list_file_with_no_entries_counts_0`",
+       "tests": [
+        "scripts/test_index.py::Recorded::test_baselines_known_failures_and_infrastructure_are_counted_by_their_entries",
+        "scripts/test_index.py::Recorded::test_a_repository_without_the_file_is_not_measured_rather_than_0",
+        "scripts/test_index.py::Recorded::test_a_list_file_with_no_entries_counts_0"
+       ],
+       "untested": false
+      },
+      {
+       "line": 152,
+       "text": "`changes` holds, for each of those counts and `statements_untested`, the earlier value and the date of its last move, kept while the count stays; a count the earlier index did not measure has none. `scripts/test_index.py::Recorded::test_a_count_records_where_it_last_moved_and_keeps_it_while_it_stays` `scripts/test_index.py::Recorded::test_a_count_that_is_no_longer_measured_has_no_move` `scripts/test_index.py::Recorded::test_the_index_entry_carries_the_counts_and_their_changes`",
+       "tests": [
+        "scripts/test_index.py::Recorded::test_a_count_records_where_it_last_moved_and_keeps_it_while_it_stays",
+        "scripts/test_index.py::Recorded::test_a_count_that_is_no_longer_measured_has_no_move",
+        "scripts/test_index.py::Recorded::test_the_index_entry_carries_the_counts_and_their_changes"
+       ],
+       "untested": false
       }
      ]
     },
@@ -52610,7 +53121,7 @@
      ],
      "statements": [
       {
-       "line": 105,
+       "line": 111,
        "text": "The header says when the collection ran, how long it took and links the run; the time per source is listed by phase; a local run has no link, and without `run.json` there is no such line. `scripts/test_report.py::Report::test_the_header_says_when_the_collection_ran_and_how_long_it_took` `scripts/test_report.py::Report::test_the_time_per_source_is_listed_by_phase` `scripts/test_report.py::Report::test_a_local_run_has_no_link` `scripts/test_report.py::Report::test_without_a_run_record_there_is_no_collection_line`",
        "tests": [
         "scripts/test_report.py::Report::test_the_header_says_when_the_collection_ran_and_how_long_it_took",
@@ -52621,7 +53132,7 @@
        "untested": false
       },
       {
-       "line": 111,
+       "line": 117,
        "text": "Durations read in seconds under a minute, then minutes and seconds, then hours and minutes. `scripts/test_report.py::Report::test_durations_read_in_seconds_minutes_and_hours`",
        "tests": [
         "scripts/test_report.py::Report::test_durations_read_in_seconds_minutes_and_hours"
@@ -52629,7 +53140,7 @@
        "untested": false
       },
       {
-       "line": 113,
+       "line": 119,
        "text": "An empty history renders, with 0 sources reporting. `scripts/test_report.py::Report::test_an_empty_history_renders`",
        "tests": [
         "scripts/test_report.py::Report::test_an_empty_history_renders"
@@ -52637,7 +53148,7 @@
        "untested": false
       },
       {
-       "line": 115,
+       "line": 121,
        "text": "A field left out reads _not measured_, and 0 stays 0. `scripts/test_report.py::Report::test_an_omitted_field_is_not_measured_and_zero_is_zero`",
        "tests": [
         "scripts/test_report.py::Report::test_an_omitted_field_is_not_measured_and_zero_is_zero"
@@ -52645,7 +53156,7 @@
        "untested": false
       },
       {
-       "line": 117,
+       "line": 123,
        "text": "Each artifact of a repository gets its own Overview row and section, and the repository counts once as reporting. `scripts/test_report.py::Report::test_artifacts_are_shown_separately`",
        "tests": [
         "scripts/test_report.py::Report::test_artifacts_are_shown_separately"
@@ -52653,7 +53164,7 @@
        "untested": false
       },
       {
-       "line": 119,
+       "line": 125,
        "text": "A package listed by name only is not measured; the packages table has an advisories column only when a package has advisories. `scripts/test_report.py::Report::test_a_package_with_only_its_name_is_not_measured` `scripts/test_report.py::Report::test_package_advisories_get_a_column_when_any_package_has_them`",
        "tests": [
         "scripts/test_report.py::Report::test_a_package_with_only_its_name_is_not_measured",
@@ -52662,7 +53173,7 @@
        "untested": false
       },
       {
-       "line": 123,
+       "line": 129,
        "text": "Text from a file cannot break a table: `|` is escaped in `extra` and in gate names, and several gates are listed one per line. `scripts/test_report.py::Report::test_text_from_a_file_cannot_break_a_table`",
        "tests": [
         "scripts/test_report.py::Report::test_text_from_a_file_cannot_break_a_table"
@@ -52670,7 +53181,7 @@
        "untested": false
       },
       {
-       "line": 126,
+       "line": 132,
        "text": "Every valid example renders under its own section. `scripts/test_report.py::Report::test_the_real_examples_render`",
        "tests": [
         "scripts/test_report.py::Report::test_the_real_examples_render"
@@ -52678,7 +53189,7 @@
        "untested": false
       },
       {
-       "line": 128,
+       "line": 134,
        "text": "The Releases section comes after the Overview and before the repository sections. `scripts/test_report.py::Report::test_the_releases_section_comes_after_the_overview_and_before_the_sections`",
        "tests": [
         "scripts/test_report.py::Report::test_the_releases_section_comes_after_the_overview_and_before_the_sections"
@@ -52686,7 +53197,7 @@
        "untested": false
       },
       {
-       "line": 130,
+       "line": 136,
        "text": "The Overview's date links to the measurement's CI run when it names one. `scripts/test_report.py::Report::test_the_overview_date_links_to_the_run_that_measured_it_when_it_names_one`",
        "tests": [
         "scripts/test_report.py::Report::test_the_overview_date_links_to_the_run_that_measured_it_when_it_names_one"
@@ -52694,7 +53205,7 @@
        "untested": false
       },
       {
-       "line": 132,
+       "line": 138,
        "text": "The Size cell is the whole repository's lines on its default branch, with branch and short commit, and the note explains it. `scripts/test_report.py::Report::test_the_size_is_the_whole_repository_s_lines_on_its_default_branch`",
        "tests": [
         "scripts/test_report.py::Report::test_the_size_is_the_whole_repository_s_lines_on_its_default_branch"
@@ -52702,7 +53213,16 @@
        "untested": false
       },
       {
-       "line": 135,
+       "line": 141,
+       "text": "The Non-conformances section shows each count with the earlier value and date of its last move, a count a repository does not record as _not measured_, and the infrastructure list's size; without an index it says so. `scripts/test_report.py::Report::test_the_non_conformances_show_each_count_with_where_it_last_moved` `scripts/test_report.py::Report::test_without_an_index_the_non_conformances_say_so`",
+       "tests": [
+        "scripts/test_report.py::Report::test_the_non_conformances_show_each_count_with_where_it_last_moved",
+        "scripts/test_report.py::Report::test_without_an_index_the_non_conformances_say_so"
+       ],
+       "untested": false
+      },
+      {
+       "line": 145,
        "text": "For a repository with several artifacts, each artifact's cell sums the lines of the index's modules that lie in the paths its metrics.json lists (a path need not be an index package), each module once. `scripts/test_report.py::Report::test_an_artifact_of_a_repository_with_several_counts_the_lines_of_the_modules_in_its_paths` `scripts/test_report.py::Report::test_a_module_counts_once_when_the_listed_paths_overlap_or_nest`",
        "tests": [
         "scripts/test_report.py::Report::test_an_artifact_of_a_repository_with_several_counts_the_lines_of_the_modules_in_its_paths",
@@ -52711,7 +53231,7 @@
        "untested": false
       },
       {
-       "line": 139,
+       "line": 149,
        "text": "A listed path that holds no module is named and the rest is still summed; when none holds a module the whole repository is shown, marked, with the names. An artifact that lists no paths shows the whole repository, marked. `scripts/test_report.py::Report::test_a_listed_path_with_no_module_is_named_and_the_rest_is_still_summed` `scripts/test_report.py::Report::test_when_no_listed_path_holds_a_module_the_whole_repository_is_shown_and_they_are_named` `scripts/test_report.py::Report::test_an_artifact_that_lists_no_packages_in_a_repository_with_several_shows_the_whole_repository`",
        "tests": [
         "scripts/test_report.py::Report::test_a_listed_path_with_no_module_is_named_and_the_rest_is_still_summed",
@@ -52721,7 +53241,7 @@
        "untested": false
       },
       {
-       "line": 144,
+       "line": 154,
        "text": "A repository that published nothing still has its size. `scripts/test_report.py::Report::test_a_repository_that_published_nothing_still_has_its_size`",
        "tests": [
         "scripts/test_report.py::Report::test_a_repository_that_published_nothing_still_has_its_size"
@@ -52729,7 +53249,7 @@
        "untested": false
       },
       {
-       "line": 146,
+       "line": 156,
        "text": "Without an index or a count it is _not measured_, and Size raises nothing in \"Needs attention\". `scripts/test_report.py::Report::test_without_an_index_or_a_count_the_size_is_not_measured_and_raises_nothing`",
        "tests": [
         "scripts/test_report.py::Report::test_without_an_index_or_a_count_the_size_is_not_measured_and_raises_nothing"
@@ -52737,7 +53257,15 @@
        "untested": false
       },
       {
-       "line": 151,
+       "line": 158,
+       "text": "The Open issues cell is the number of open issues (pull requests not counted) that the index read for the repository (#75), _not measured_ when it could not be read, never 0. The Total row sums it, \"over k of n\", and the note names who is left out. `scripts/test_report.py::Report::test_the_overview_shows_each_repository_s_open_issues_and_their_sum`",
+       "tests": [
+        "scripts/test_report.py::Report::test_the_overview_shows_each_repository_s_open_issues_and_their_sum"
+       ],
+       "untested": false
+      },
+      {
+       "line": 165,
        "text": "Coverage is each repository's coverage weighted by its Size, labelled size-weighted, since `metrics.json` carries no covered and total line counts and an average of percentages is not coverage (ADR-0004). `scripts/test_report.py::Report::test_the_total_coverage_is_weighted_by_each_repository_s_size_and_labelled`",
        "tests": [
         "scripts/test_report.py::Report::test_the_total_coverage_is_weighted_by_each_repository_s_size_and_labelled"
@@ -52745,7 +53273,7 @@
        "untested": false
       },
       {
-       "line": 154,
+       "line": 168,
        "text": "An artifact standing in for its repository weighs its coverage by the lines in its packages, as its Size cell shows; the Size total still counts the whole repository once. `scripts/test_report.py::Report::test_an_artifact_standing_in_for_its_repository_weighs_its_coverage_by_the_lines_in_its_packages`",
        "tests": [
         "scripts/test_report.py::Report::test_an_artifact_standing_in_for_its_repository_weighs_its_coverage_by_the_lines_in_its_packages"
@@ -52753,7 +53281,7 @@
        "untested": false
       },
       {
-       "line": 157,
+       "line": 171,
        "text": "A repository with several artifacts counts once: the artifact whose packages include every other's stands for it (finance-tools: finance, whose packages include education's), and the note says which. When none does, the repository is left out of tests and coverage and named. `scripts/test_report.py::Report::test_the_total_counts_a_repository_with_several_artifacts_once` `scripts/test_report.py::Report::test_a_repository_whose_artifacts_do_not_nest_is_left_out_of_tests_and_coverage_and_named`",
        "tests": [
         "scripts/test_report.py::Report::test_the_total_counts_a_repository_with_several_artifacts_once",
@@ -52762,7 +53290,7 @@
        "untested": false
       },
       {
-       "line": 162,
+       "line": 176,
        "text": "A repository that does not measure a column is left out of that column's total, not counted as 0: each total says \"over k of n\", and the note names who is left out. Coverage needs a Size to weigh by. `scripts/test_report.py::Report::test_an_unmeasured_column_leaves_the_repository_out_not_zero_and_names_it` `scripts/test_report.py::Report::test_a_repository_with_coverage_but_no_size_is_left_out_of_the_coverage_total`",
        "tests": [
         "scripts/test_report.py::Report::test_an_unmeasured_column_leaves_the_repository_out_not_zero_and_names_it",
@@ -52771,7 +53299,7 @@
        "untested": false
       },
       {
-       "line": 166,
+       "line": 180,
        "text": "Scorecard is the mean of each repository's newest overall score, once per repository, labelled \"mean, not a ranking\", and the note says each score is computed over a different set of checks. `scripts/test_report.py::Report::test_the_total_scorecard_is_the_mean_once_per_repository_and_labelled`",
        "tests": [
         "scripts/test_report.py::Report::test_the_total_scorecard_is_the_mean_once_per_repository_and_labelled"
@@ -52779,7 +53307,7 @@
        "untested": false
       },
       {
-       "line": 169,
+       "line": 183,
        "text": "With nothing measured, each total reads _not measured_. `scripts/test_report.py::Report::test_with_nothing_measured_the_total_reads_not_measured`",
        "tests": [
         "scripts/test_report.py::Report::test_with_nothing_measured_the_total_reads_not_measured"
@@ -52787,7 +53315,7 @@
        "untested": false
       },
       {
-       "line": 174,
+       "line": 188,
        "text": "A source in `sources.toml` that has published nothing is flagged and gets an Overview row saying so. `scripts/test_report.py::Report::test_sources_that_published_nothing_are_flagged_and_listed`",
        "tests": [
         "scripts/test_report.py::Report::test_sources_that_published_nothing_are_flagged_and_listed"
@@ -52795,7 +53323,7 @@
        "untested": false
       },
       {
-       "line": 176,
+       "line": 190,
        "text": "Critical or high advisories at measurement are flagged with their scanner; none is not flagged. `scripts/test_report.py::Report::test_critical_or_high_advisories_are_flagged_with_their_scanner` `scripts/test_report.py::Report::test_no_advisories_is_not_flagged`",
        "tests": [
         "scripts/test_report.py::Report::test_critical_or_high_advisories_are_flagged_with_their_scanner",
@@ -52804,7 +53332,7 @@
        "untested": false
       },
       {
-       "line": 179,
+       "line": 193,
        "text": "A failed gate and failed tests are flagged. `scripts/test_report.py::Report::test_failed_gates_and_tests_are_flagged`",
        "tests": [
         "scripts/test_report.py::Report::test_failed_gates_and_tests_are_flagged"
@@ -52812,7 +53340,7 @@
        "untested": false
       },
       {
-       "line": 181,
+       "line": 195,
        "text": "A newest measurement more than 7 days old is flagged. `scripts/test_report.py::Report::test_a_measurement_older_than_a_week_is_flagged`",
        "tests": [
         "scripts/test_report.py::Report::test_a_measurement_older_than_a_week_is_flagged"
@@ -52820,7 +53348,7 @@
        "untested": false
       },
       {
-       "line": 183,
+       "line": 197,
        "text": "Secrets found are flagged once per repository with the tag, from its newest measurement that counted them; 0 or not counted is not flagged. `scripts/test_report.py::Report::test_secrets_found_are_flagged_once_per_repository_with_the_tag` `scripts/test_report.py::Report::test_one_secret_is_singular` `scripts/test_report.py::Report::test_no_secrets_or_none_counted_is_not_flagged` `scripts/test_report.py::Report::test_the_newest_count_stands_for_the_repository`",
        "tests": [
         "scripts/test_report.py::Report::test_secrets_found_are_flagged_once_per_repository_with_the_tag",
@@ -52831,7 +53359,7 @@
        "untested": false
       },
       {
-       "line": 189,
+       "line": 203,
        "text": "With nothing to flag the section says \"Nothing.\". `scripts/test_report.py::Report::test_nothing_to_flag_says_so`",
        "tests": [
         "scripts/test_report.py::Report::test_nothing_to_flag_says_so"
@@ -52839,7 +53367,7 @@
        "untested": false
       },
       {
-       "line": 194,
+       "line": 208,
        "text": "Each entry shows its tag, date, age and commits since with their basis; an age of one day is singular; package names with no path are shown beside the count. `scripts/test_report.py::Report::test_the_releases_table_shows_tag_date_age_and_the_commits_with_their_basis` `scripts/test_report.py::Report::test_an_age_of_one_day_is_singular` `scripts/test_report.py::Report::test_a_package_with_no_path_is_shown_beside_the_repository_count`",
        "tests": [
         "scripts/test_report.py::Report::test_the_releases_table_shows_tag_date_age_and_the_commits_with_their_basis",
@@ -52849,7 +53377,7 @@
        "untested": false
       },
       {
-       "line": 199,
+       "line": 213,
        "text": "\"No release\" and \"not collected yet\" are different rows, and neither is flagged. `scripts/test_report.py::Report::test_no_release_and_not_collected_yet_are_different_rows` `scripts/test_report.py::Report::test_no_release_and_not_collected_are_never_flagged`",
        "tests": [
         "scripts/test_report.py::Report::test_no_release_and_not_collected_yet_are_different_rows",
@@ -52858,7 +53386,7 @@
        "untested": false
       },
       {
-       "line": 202,
+       "line": 216,
        "text": "A latest release more than `release_overdue_days` whole days old is flagged (at 29 days with the default 28, not at 28 days 23 hours), per artifact or for the repository; `main` reads the setting from `sources.toml`. `scripts/test_report.py::Report::test_a_release_older_than_the_setting_is_flagged_at_29_days_and_not_at_28` `scripts/test_report.py::Report::test_the_overdue_setting_is_a_parameter` `scripts/test_report.py::Report::test_a_repository_with_only_repository_level_releases_is_still_flagged` `scripts/test_report.py::Report::test_a_pre_split_release_adds_nothing_and_finance_is_flagged_by_its_own_age_only` `scripts/test_report.py::Report::test_main_reads_the_overdue_setting_and_defaults_to_28`",
        "tests": [
         "scripts/test_report.py::Report::test_a_release_older_than_the_setting_is_flagged_at_29_days_and_not_at_28",
@@ -52870,7 +53398,7 @@
        "untested": false
       },
       {
-       "line": 209,
+       "line": 223,
        "text": "Each release in `missing_metrics` is flagged and all are listed in one row; a source with only those is not also \"no release\". `scripts/test_report.py::Report::test_a_release_without_metrics_json_is_flagged_and_listed_in_one_row` `scripts/test_report.py::Report::test_a_source_with_only_missing_releases_is_not_also_no_release`",
        "tests": [
         "scripts/test_report.py::Report::test_a_release_without_metrics_json_is_flagged_and_listed_in_one_row",
@@ -52879,7 +53407,7 @@
        "untested": false
       },
       {
-       "line": 213,
+       "line": 227,
        "text": "A status checked more than a day ago says so in every row of its source, the missing row included. `scripts/test_report.py::Report::test_a_status_checked_more_than_a_day_ago_says_so_in_every_row_of_its_source` `scripts/test_report.py::Report::test_the_missing_row_says_when_the_status_is_frozen`",
        "tests": [
         "scripts/test_report.py::Report::test_a_status_checked_more_than_a_day_ago_says_so_in_every_row_of_its_source",
@@ -52888,7 +53416,7 @@
        "untested": false
       },
       {
-       "line": 216,
+       "line": 230,
        "text": "`releases.json` is not a measurement for the trends. `scripts/test_report.py::Report::test_releases_json_is_not_a_measurement_for_the_trends`",
        "tests": [
         "scripts/test_report.py::Report::test_releases_json_is_not_a_measurement_for_the_trends"
@@ -52896,7 +53424,7 @@
        "untested": false
       },
       {
-       "line": 221,
+       "line": 235,
        "text": "Each job is a row with its cron lines and cadence, its last run (linked, with its conclusion), its last success and its state; a job that never ran reads \"never\", and cron lines without a cadence stand alone. `scripts/test_report.py::ScheduledJobs::test_each_job_is_a_row_with_its_schedule_last_run_last_success_and_state` `scripts/test_report.py::ScheduledJobs::test_a_job_that_never_ran_and_a_schedule_without_words_read_as_such`",
        "tests": [
         "scripts/test_report.py::ScheduledJobs::test_each_job_is_a_row_with_its_schedule_last_run_last_success_and_state",
@@ -52905,7 +53433,7 @@
        "untested": false
       },
       {
-       "line": 225,
+       "line": 239,
        "text": "A repository without scheduled workflows has a row saying so; one not read says why and from when its jobs are. `scripts/test_report.py::ScheduledJobs::test_a_repository_without_scheduled_workflows_says_so` `scripts/test_report.py::ScheduledJobs::test_a_repository_not_read_says_why_and_since_when_its_jobs_are_kept`",
        "tests": [
         "scripts/test_report.py::ScheduledJobs::test_a_repository_without_scheduled_workflows_says_so",
@@ -52914,7 +53442,7 @@
        "untested": false
       },
       {
-       "line": 228,
+       "line": 242,
        "text": "When the jobs were checked is said under the table, with its age when over a day. `scripts/test_report.py::ScheduledJobs::test_a_check_older_than_a_day_says_so`",
        "tests": [
         "scripts/test_report.py::ScheduledJobs::test_a_check_older_than_a_day_says_so"
@@ -52922,7 +53450,7 @@
        "untested": false
       },
       {
-       "line": 230,
+       "line": 244,
        "text": "A failing job (with the run and its last success, or \"never succeeded\"), a late one (since when, or \"has never run\", with its cadence) and a disabled one are flagged under Needs attention; an ok one is not. `scripts/test_report.py::ScheduledJobs::test_failing_late_and_disabled_jobs_need_attention_and_ok_ones_do_not`",
        "tests": [
         "scripts/test_report.py::ScheduledJobs::test_failing_late_and_disabled_jobs_need_attention_and_ok_ones_do_not"
@@ -52930,7 +53458,7 @@
        "untested": false
       },
       {
-       "line": 233,
+       "line": 247,
        "text": "A watched workflow (#176, `kind` `watched`, or the old `watched` flag) shows its events as its schedule and is flagged as a \"watched workflow\"; a missing one reads \"\u2753 missing\" and is flagged as not in GitHub Actions, pointing at `watch` in `sources.toml`. `scripts/test_report.py::ScheduledJobs::test_a_watched_workflow_reads_as_such_and_a_missing_one_needs_attention` `scripts/test_jobs.py::Kind::test_each_kind_has_its_text`",
        "tests": [
         "scripts/test_report.py::ScheduledJobs::test_a_watched_workflow_reads_as_such_and_a_missing_one_needs_attention",
@@ -52939,7 +53467,7 @@
        "untested": false
       },
       {
-       "line": 238,
+       "line": 252,
        "text": "A Dependabot entry whose run titles are not recognised reads \"\u2753 unrecognised\"; the repository gets one line under Needs attention, counting its entries and naming `RUN_TITLE` in `scripts/schedules.py` as the cause (#184). `scripts/test_report.py::ScheduledJobs::test_unrecognised_dependabot_run_titles_are_one_flag_per_repository_naming_the_cause`",
        "tests": [
         "scripts/test_report.py::ScheduledJobs::test_unrecognised_dependabot_run_titles_are_one_flag_per_repository_naming_the_cause"
@@ -52947,7 +53475,7 @@
        "untested": false
       },
       {
-       "line": 241,
+       "line": 255,
        "text": "Without `schedules.json` there is no section and no such flag; the section comes after Releases and before Performance. `scripts/test_report.py::ScheduledJobs::test_without_schedules_json_there_is_no_section_and_nothing_to_flag` `scripts/test_report.py::ScheduledJobs::test_the_section_comes_after_the_releases_and_before_the_performance`",
        "tests": [
         "scripts/test_report.py::ScheduledJobs::test_without_schedules_json_there_is_no_section_and_nothing_to_flag",
@@ -52956,7 +53484,7 @@
        "untested": false
       },
       {
-       "line": 248,
+       "line": 262,
        "text": "Over the window: the releases, the median lead time over all their commits, and fix releases among the settled ones; a window that started before the first counted release reads \"since\" that date. `scripts/test_report.py::Performance::test_figures_over_the_window_with_a_median_lead_time_and_fix_releases`",
        "tests": [
         "scripts/test_report.py::Performance::test_figures_over_the_window_with_a_median_lead_time_and_fix_releases"
@@ -52964,7 +53492,7 @@
        "untested": false
       },
       {
-       "line": 251,
+       "line": 265,
        "text": "Releases before the window are left out, a full window is named \"last N days\", and a lead time of 48 hours or more reads in days. `scripts/test_report.py::Performance::test_releases_before_the_window_are_left_out_and_a_full_window_is_named`",
        "tests": [
         "scripts/test_report.py::Performance::test_releases_before_the_window_are_left_out_and_a_full_window_is_named"
@@ -52972,7 +53500,7 @@
        "untested": false
       },
       {
-       "line": 254,
+       "line": 268,
        "text": "A release younger than the fix window without a next one is not settled; one release has no lead time. `scripts/test_report.py::Performance::test_a_release_younger_than_the_fix_window_without_a_next_one_is_not_settled`",
        "tests": [
         "scripts/test_report.py::Performance::test_a_release_younger_than_the_fix_window_without_a_next_one_is_not_settled"
@@ -52980,7 +53508,7 @@
        "untested": false
       },
       {
-       "line": 256,
+       "line": 270,
        "text": "`dora_window_days` and `fix_release_days` change the window and the fix releases. `scripts/test_report.py::Performance::test_the_settings_change_the_window_and_the_fix_releases`",
        "tests": [
         "scripts/test_report.py::Performance::test_the_settings_change_the_window_and_the_fix_releases"
@@ -52988,7 +53516,7 @@
        "untested": false
       },
       {
-       "line": 258,
+       "line": 272,
        "text": "Each artifact has its own row with its Lighthouse score, _not measured_ without one. `scripts/test_report.py::Performance::test_each_artifact_has_its_own_row_with_its_lighthouse_score`",
        "tests": [
         "scripts/test_report.py::Performance::test_each_artifact_has_its_own_row_with_its_lighthouse_score"
@@ -52996,7 +53524,7 @@
        "untested": false
       },
       {
-       "line": 260,
+       "line": 274,
        "text": "A `deliveries.json` checked more than a day ago is marked. `scripts/test_report.py::Performance::test_a_file_the_collector_has_not_refreshed_is_marked`",
        "tests": [
         "scripts/test_report.py::Performance::test_a_file_the_collector_has_not_refreshed_is_marked"
@@ -53004,7 +53532,7 @@
        "untested": false
       },
       {
-       "line": 262,
+       "line": 276,
        "text": "Without any history the section says so, and nothing in it is flagged. `scripts/test_report.py::Performance::test_without_any_history_the_section_says_so_and_nothing_is_flagged`",
        "tests": [
         "scripts/test_report.py::Performance::test_without_any_history_the_section_says_so_and_nothing_is_flagged"
@@ -53012,7 +53540,7 @@
        "untested": false
       },
       {
-       "line": 264,
+       "line": 278,
        "text": "`main` reads `dora_window_days` and `fix_release_days` from `sources.toml`. `scripts/test_report.py::Report::test_main_reads_the_delivery_window_and_the_fix_release_days_from_sources_toml`",
        "tests": [
         "scripts/test_report.py::Report::test_main_reads_the_delivery_window_and_the_fix_release_days_from_sources_toml"
@@ -53020,7 +53548,7 @@
        "untested": false
       },
       {
-       "line": 269,
+       "line": 283,
        "text": "The Security section comes after Performance and before the repository sections, with Exposure before Practices; its note says a high Scorecard is not the absence of exposure; each artifact's row shows its advisories and secrets found. `scripts/test_report.py::Report::test_the_security_section_separates_exposure_from_practices`",
        "tests": [
         "scripts/test_report.py::Report::test_the_security_section_separates_exposure_from_practices"
@@ -53028,7 +53556,7 @@
        "untested": false
       },
       {
-       "line": 273,
+       "line": 287,
        "text": "Secrets found above 0 are marked \ud83d\udd34 in the Exposure table; not counted is _not measured_. `scripts/test_report.py::Report::test_secrets_found_above_zero_are_marked_in_the_exposure_table` `scripts/test_report.py::Report::test_the_security_section_separates_exposure_from_practices`",
        "tests": [
         "scripts/test_report.py::Report::test_secrets_found_above_zero_are_marked_in_the_exposure_table",
@@ -53037,7 +53565,7 @@
        "untested": false
       },
       {
-       "line": 276,
+       "line": 290,
        "text": "The list of advisories is under Security, named with its artifact, and the repository section keeps only the counts. `scripts/test_report.py::Report::test_the_advisory_list_is_in_the_security_section_not_the_repository_section`",
        "tests": [
         "scripts/test_report.py::Report::test_the_advisory_list_is_in_the_security_section_not_the_repository_section"
@@ -53045,7 +53573,7 @@
        "untested": false
       },
       {
-       "line": 278,
+       "line": 292,
        "text": "Advisories outside GitHub's stated range name their artifact. `scripts/test_report.py::Report::test_advisories_outside_the_stated_range_name_their_repository_in_the_security_section`",
        "tests": [
         "scripts/test_report.py::Report::test_advisories_outside_the_stated_range_name_their_repository_in_the_security_section"
@@ -53053,7 +53581,7 @@
        "untested": false
       },
       {
-       "line": 280,
+       "line": 294,
        "text": "The \"only a CVSS v4 one\" note counts only advisories without an analysis, as the unscored count does. `scripts/test_report.py::Report::test_the_unscored_note_counts_only_advisories_without_an_analysis`",
        "tests": [
         "scripts/test_report.py::Report::test_the_unscored_note_counts_only_advisories_without_an_analysis"
@@ -53061,7 +53589,7 @@
        "untested": false
       },
       {
-       "line": 285,
+       "line": 299,
        "text": "Without any result the section says so, and the cell is _not measured_. `scripts/test_report.py::Report::test_without_results_the_section_says_so_and_the_cell_is_not_measured`",
        "tests": [
         "scripts/test_report.py::Report::test_without_results_the_section_says_so_and_the_cell_is_not_measured"
@@ -53069,7 +53597,7 @@
        "untested": false
       },
       {
-       "line": 287,
+       "line": 301,
        "text": "Checks are compared side by side, an undecided one is \"\u2014\", and the overall scores are said not to be a ranking. `scripts/test_report.py::Report::test_checks_are_compared_side_by_side_and_an_undecided_one_is_a_dash`",
        "tests": [
         "scripts/test_report.py::Report::test_checks_are_compared_side_by_side_and_an_undecided_one_is_a_dash"
@@ -53077,7 +53605,7 @@
        "untested": false
       },
       {
-       "line": 289,
+       "line": 303,
        "text": "Checks that reward a second reviewer are marked not actionable. `scripts/test_report.py::Report::test_checks_that_need_a_second_reviewer_are_marked_not_actionable`",
        "tests": [
         "scripts/test_report.py::Report::test_checks_that_need_a_second_reviewer_are_marked_not_actionable"
@@ -53085,7 +53613,7 @@
        "untested": false
       },
       {
-       "line": 291,
+       "line": 305,
        "text": "The Overview and the section show the overall score with its version, and the section how many checks were decided. `scripts/test_report.py::Report::test_the_overview_and_the_section_show_the_overall_score_and_version`",
        "tests": [
         "scripts/test_report.py::Report::test_the_overview_and_the_section_show_the_overall_score_and_version"
@@ -53093,7 +53621,7 @@
        "untested": false
       },
       {
-       "line": 293,
+       "line": 307,
        "text": "A Scorecard version change between a repository's last two results is noted; the same version is not. `scripts/test_report.py::Report::test_a_version_change_between_the_last_two_results_is_noted` `scripts/test_report.py::Report::test_the_same_version_is_not_noted`",
        "tests": [
         "scripts/test_report.py::Report::test_a_version_change_between_the_last_two_results_is_noted",
@@ -53102,7 +53630,7 @@
        "untested": false
       },
       {
-       "line": 299,
+       "line": 313,
        "text": "After the Dependencies section, a line links `DEPENDENCIES.md` when any `components.json` is stored. `scripts/test_third_party.py::ReportLink::test_report_links_the_page_only_when_a_components_file_exists`",
        "tests": [
         "scripts/test_third_party.py::ReportLink::test_report_links_the_page_only_when_a_components_file_exists"
@@ -53110,7 +53638,7 @@
        "untested": false
       },
       {
-       "line": 304,
+       "line": 318,
        "text": "A chart needs two measurements with coverage; with one the repository is named, with none the section says so. `scripts/test_report.py::Report::test_a_trend_needs_two_measurements_with_coverage` `scripts/test_report.py::Report::test_artifacts_are_shown_separately`",
        "tests": [
         "scripts/test_report.py::Report::test_a_trend_needs_two_measurements_with_coverage",
@@ -53119,7 +53647,7 @@
        "untested": false
       },
       {
-       "line": 307,
+       "line": 321,
        "text": "Coverage is drawn in time order, on an axis from 2 below the lowest to 1 above the highest value, rounded outwards. `scripts/test_report.py::Report::test_a_trend_shows_coverage_in_time_order`",
        "tests": [
         "scripts/test_report.py::Report::test_a_trend_shows_coverage_in_time_order"
@@ -53127,7 +53655,7 @@
        "untested": false
       },
       {
-       "line": 309,
+       "line": 323,
        "text": "Two measurements on one day are labelled with their UTC time. `scripts/test_report.py::Report::test_two_measurements_on_one_day_get_their_time`",
        "tests": [
         "scripts/test_report.py::Report::test_two_measurements_on_one_day_get_their_time"
@@ -53135,7 +53663,7 @@
        "untested": false
       },
       {
-       "line": 311,
+       "line": 325,
        "text": "A chart shows only the newest 30 measurements with coverage. `scripts/test_report.py::Report::test_a_chart_shows_only_the_newest_30_measurements_with_coverage`",
        "tests": [
         "scripts/test_report.py::Report::test_a_chart_shows_only_the_newest_30_measurements_with_coverage"
@@ -54165,11 +54693,11 @@
     "features_without_spec": 0,
     "features_first_cut": 0,
     "specs": 15,
-    "statements": 425,
-    "statements_citing_tests": 425,
+    "statements": 431,
+    "statements_citing_tests": 431,
     "statements_untested": 0,
-    "tests": 693,
-    "tests_cited": 685,
+    "tests": 705,
+    "tests_cited": 697,
     "tests_uncited": 8,
     "adrs": 43,
     "adrs_by_status": {
@@ -54178,12 +54706,15 @@
      "Superseded": 3
     },
     "adrs_unnamed": 15,
-    "loc": 7955,
-    "loc_files": 46
-   }
+    "loc": 8084,
+    "loc_files": 47,
+    "infrastructure_not_in_code": 19,
+    "open_issues": 9
+   },
+   "changes": {}
   },
   "jan-ru/.github": {
-   "checked_at": "2026-12-20T06:40:04Z",
+   "checked_at": "2026-12-21T06:50:58Z",
    "branch": "main",
    "commit": "ce8b4e995a1ac8557cf32472ec81b18a0a5315a3",
    "private": false,
@@ -54660,11 +55191,13 @@
     },
     "adrs_unnamed": 2,
     "loc": 0,
-    "loc_files": 0
-   }
+    "loc_files": 0,
+    "open_issues": 2
+   },
+   "changes": {}
   },
   "jan-ru/a-bos-effect": {
-   "checked_at": "2026-12-20T06:40:04Z",
+   "checked_at": "2026-12-21T06:50:58Z",
    "branch": "main",
    "commit": "3ade57bca22975c38fe4191fe6fd1e81b64d4ee1",
    "private": false,
@@ -55587,11 +56120,13 @@
     "adrs_by_status": {},
     "adrs_unnamed": 0,
     "loc": 4047,
-    "loc_files": 42
-   }
+    "loc_files": 42,
+    "open_issues": 1
+   },
+   "changes": {}
   },
   "jan-ru/infra": {
-   "checked_at": "2026-12-20T06:40:04Z",
+   "checked_at": "2026-12-21T06:50:58Z",
    "branch": "main",
    "commit": "edeb9db0434418aa409a68455d087a1d4c2119d2",
    "private": true,
@@ -55759,7 +56294,8 @@
     "adrs_unnamed": 1,
     "loc": 324,
     "loc_files": 6
-   }
+   },
+   "changes": {}
   }
  }
 }
