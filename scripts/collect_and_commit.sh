@@ -5,7 +5,7 @@
 #   scripts/collect_and_commit.sh HISTORY
 #
 # HISTORY is the checked-out history branch, with an origin to push to. The scripts beside this one run in order:
-# collect.py, schedules.py, dependencies.py, index.py, report.py, third_party.py. Each failure is remembered rather
+# collect.py, schedules.py, availability.py, dependencies.py, index.py, report.py, third_party.py. Each failure is remembered rather
 # than stopping the step (the last failing status is kept), so the later scripts still run and the day's data is
 # committed and pushed before the step fails with that status (#145, #150). For the what-got-worse step (ADR-0028), the
 # index from before index.py is copied to $RUNNER_TEMP/previous-index.json and schedules.json from before schedules.py
@@ -24,6 +24,7 @@ status=0
 python3 "$here/collect.py" "$history" || status=$?
 if [ -f "$history/schedules.json" ]; then cp "$history/schedules.json" "$runner_temp/previous-schedules.json"; fi
 python3 "$here/schedules.py" "$history" || status=$?
+python3 "$here/availability.py" "$history" || status=$?
 python3 "$here/dependencies.py" "$history" || status=$?
 if [ -f "$history/index.json" ]; then cp "$history/index.json" "$runner_temp/previous-index.json"; fi
 python3 "$here/index.py" "$history" || status=$?

@@ -55,6 +55,7 @@ key is an error, not a setting that silently does nothing.
 | `kind` | both | `release` or `artifact`; anything else stops the run before it starts (exit 2) |
 | `releases` | `release` | how many of the newest releases (pre-releases included) to read `metrics.json` from; 10 by default |
 | `name`, `branch` | `artifact` | the newest unexpired workflow artifact called `name` from a run on `branch` |
+| `probe` | both | optional, `true`: the repository runs a scheduled production probe, whose results `scripts/availability.py` reads from its `probe-*` artifacts ([availability](availability.md), #91) |
 | `watch` | both | optional: workflow files (a name, or a path under `.github/workflows/`) without a schedule to show under Scheduled jobs (#176) |
 
 Today: cap-tools, finance-tools, my-svelte-app and businessglossary by release, control-tower itself by artifact

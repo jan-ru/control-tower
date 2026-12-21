@@ -7,6 +7,10 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Added
 
+- **The report shows production availability** (#91): `scripts/availability.py` reads the `probe-*` artifacts of each
+  source with `probe = true` (my-svelte-app) into `<owner>/<name>/probe.json`, and `REPORT.md` gains a Production
+  availability section: the last result, the failed days of the month against the 2 the Service Level Policy allows,
+  and the share of the last 30 days that passed. More than 2 failed days in a month is a line under Needs attention.
 - **The report shows the accepted non-conformances** (#90): a Non-conformances section with, per repository, `untested`
   statements, ratchet baselines (the entries of `*_baseline.txt` files) and listed known test failures
   (`docs/known-test-failures.tsv`), each with its last move (▲ or ▼, earlier value, date), and the size of the list of

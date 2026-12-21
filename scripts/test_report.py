@@ -107,6 +107,46 @@ class Report(unittest.TestCase):
         self.store(measurement())
         self.assertIn("No index yet.", self.non_conformances(self.render()))
 
+    def probe(self, repo, *runs):
+        path = self.history / repo
+        path.mkdir(parents=True, exist_ok=True)
+        (path / "probe.json").write_text(json.dumps({"checked_at": "2026-11-20T06:00:00Z", "runs": [
+            {"id": f"probe-{i}-1", "at": at, "outcome": outcome,
+             "pages": [{"path": "/", "outcome": "up" if outcome == "ok" else "down", "ms": 100},
+                       {"path": "/financials", "outcome": "up", "ms": 100}]} for i, (at, outcome) in enumerate(runs)]}))
+
+    def availability(self, text):
+        return text.split("## Production availability")[1].split("\n## ")[0]
+
+    def test_the_availability_shows_the_last_result_the_month_s_failed_days_and_the_window(self):
+        self.store(measurement("jan-ru/my-svelte-app"))
+        self.probe("jan-ru/my-svelte-app", ("2026-11-01T07:00:00Z", "incident"), ("2026-11-02T07:00:00Z", "ok"),
+                   ("2026-11-19T07:00:00Z", "ok"), ("2026-11-20T07:00:00Z", "incident"))
+        text = self.availability(self.render())
+        self.assertIn("2026-11-20 07:00 UTC ❌ incident: `/` down", text)
+        self.assertIn("| 2 <sub>of at most 2</sub> | 2 of 4 | 75.0 % <sub>6 of 8</sub> |", text)
+        self.assertNotIn("failed its daily production check", self.render().split("## Overview")[0])
+
+    def test_a_day_s_result_is_its_newest_run_so_a_rerun_after_a_fix_restores_the_day(self):
+        self.store(measurement("jan-ru/my-svelte-app"))
+        self.probe("jan-ru/my-svelte-app", ("2026-11-05T07:00:00Z", "incident"), ("2026-11-05T09:00:00Z", "ok"))
+        self.assertIn("| 0 <sub>of at most 2</sub> | 1 of 1 |", self.availability(self.render()))
+
+    def test_more_failed_days_this_month_than_the_policy_allows_is_flagged_and_other_months_do_not_count(self):
+        self.store(measurement("jan-ru/my-svelte-app"))
+        self.probe("jan-ru/my-svelte-app", ("2026-10-30T07:00:00Z", "incident"), ("2026-11-03T07:00:00Z", "incident"),
+                   ("2026-11-04T07:00:00Z", "incident"), ("2026-11-09T07:00:00Z", "incident"))
+        header = self.render().split("## Overview")[0]
+        self.assertIn("🔴 **my-svelte-app**: failed its daily production check on 3 days of 2026-11 (03, 04, 09); "
+                      "the Service Level Policy allows 2", header)
+
+    def test_a_probe_without_results_is_not_measured_and_without_a_probe_there_is_no_section(self):
+        self.store(measurement("jan-ru/my-svelte-app"))
+        self.assertNotIn("Production availability", self.render())
+        self.probe("jan-ru/my-svelte-app")
+        text = self.availability(self.render())
+        self.assertIn("| my-svelte-app | _no result yet_ | _not measured_ | _not measured_ | _not measured_ |", text)
+
     def several(self, finance, education, modules, loc=1000):
         self.store(measurement("jan-ru/finance-tools", artifact="finance", packages=[{"name": n} for n in finance]),
                    measurement("jan-ru/finance-tools", artifact="education", packages=[{"name": n} for n in education]))

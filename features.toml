@@ -28,6 +28,13 @@ code = ["scripts/collect.py", "scripts/github.py", "scripts/releases.py", "scrip
         "scripts/timestamps.py", "scripts/jobs.py", "scripts/test_jobs.py"]
 
 [[feature]]
+id = "availability"
+name = "The probe's daily results of each web application, in the weekly view"
+spec = "docs/specs/availability.md"
+code = ["scripts/availability.py", "scripts/test_availability.py", "scripts/report_availability.py",
+        "scripts/test_report.py", "scripts/test_sources.py", "scripts/test_collect_and_commit.py"]
+
+[[feature]]
 id = "what-got-worse"
 name = "The daily issue of what got worse since the index before"
 spec = "docs/specs/what-got-worse.md"

@@ -74,19 +74,23 @@ root, and writes `HISTORY/REPORT.md`. Settings from `sources.toml`:
    (▲ rise, ▼ fall, the earlier value and the date), and the size of the list of infrastructure not yet in code.
    A repository without the file is _not measured_ for that count, never 0. Nothing here is flagged: the weekly review
    (step 5) reads it. Recorded "not affected" analyses stay under Advisories.
-5. **Dependencies**, only when `dependencies.json` exists ([dependency graph](dependency-graph.md)); after it, a line
+5. **Production availability** (#91), only when a repository has probe results ([availability](availability.md)): per
+   repository the last result, the failed days of the calendar month against the 2 the Service Level Policy allows, the
+   days passed of the last 30 days with a result, and the share of page checks up. More than 2 failed days this month
+   is a line under "Needs attention".
+6. **Dependencies**, only when `dependencies.json` exists ([dependency graph](dependency-graph.md)); after it, a line
    linking `DEPENDENCIES.md` when any `components.json` is stored ([third-party dependencies](third-party-dependencies.md)).
-6. **Releases** (ADR-0007): per entry the tag, date, age and commits since with their basis (`in its packages` or
+7. **Releases** (ADR-0007): per entry the tag, date, age and commits since with their basis (`in its packages` or
    `whole repository`, plus the package names with no path); one row per source with `missing_metrics`; `_no
    release_` and `_not collected yet_` rows; "checked N days ago" on a status over a day old.
-7. **Scheduled jobs** (#157, #163), only when `schedules.json` exists: per job (a scheduled workflow or a Dependabot
+8. **Scheduled jobs** (#157, #163), only when `schedules.json` exists: per job (a scheduled workflow or a Dependabot
    entry) its repository, workflow, cron lines or Dependabot interval with their cadence, last run with its conclusion, last success, and state; a row for a repository without scheduled
    workflows; under the table, why a repository was not read and since when its jobs are kept, and when the jobs were
    checked, with its age when over a day.
-8. **Performance** (ADR-0010): per artifact, releases in the window, median lead time (hours under 48, else days)
+9. **Performance** (ADR-0010): per artifact, releases in the window, median lead time (hours under 48, else days)
    with its commit count, fix releases as "f of s settled" with a percentage, the window ("last N days", or "since"
    the first counted release), Lighthouse.
-9. **Security** (#13): a note separating exposure from practices, then
+10. **Security** (#13): a note separating exposure from practices, then
    - **Exposure** (ADR-0008, ADR-0011): one row per repository and artifact with its advisories (the current OSV count,
      or the count at measurement with its scanner) and secrets found (🔴 above 0); under it, per artifact with a current
      count, its advisories collapsed (id, package, severity, age and analysis) and those outside GitHub's stated range,
@@ -94,10 +98,10 @@ root, and writes `HISTORY/REPORT.md`. Settings from `sources.toml`:
    - **Practices: OpenSSF Scorecard** (ADR-0005): checks as rows and repositories as columns, "—" for a check not
      decided, the overall score in italics, `Code-Review`, `Contributors` and `CII-Best-Practices` marked not
      actionable, and a note when a repository's last two results came from different Scorecard versions.
-10. **One section per repository and artifact**: ref, commit and time; a table of coverage, tests, type and lint
+11. **One section per repository and artifact**: ref, commit and time; a table of coverage, tests, type and lint
    errors, advisories (counts only; the list is under Security), secrets found, Scorecard and Lighthouse; the gates, collapsed, when there are more than one;
    the packages, with an advisories column only when a package has some; `extra` in small print.
-11. **Trends**: a Mermaid `xychart-beta` line of coverage per repository and artifact, over its newest 30 stored
+12. **Trends**: a Mermaid `xychart-beta` line of coverage per repository and artifact, over its newest 30 stored
    measurements that have coverage.
 
 ## Behaviour
