@@ -22,6 +22,8 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Changed
 
+- **ADR-0044 proposes that `finance-courses` is not backed up off the machine** (#199): it changes the Information
+  Protection Policy's §4 to agree with the Service Continuity Policy. Proposed, for the owner's decision.
 - **`finance-courses` is a cache of Brightspace** (#119): the Service Continuity Policy (version 0.3) says it is downloaded
   again, not restored, and leaves it out of the off-site backup; Brightspace is added to the approved third parties
   (version 0.7).
