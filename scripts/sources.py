@@ -13,7 +13,7 @@ import tomllib
 from pathlib import Path
 
 SETTINGS = ("release_overdue_days", "advisory_grace_days", "dora_window_days", "fix_release_days")  # whole days
-COMMON = ("repo", "kind", "watch")  # keys of every source; `watch` is optional
+COMMON = ("repo", "kind", "watch", "probe")  # keys of every source; `watch` and `probe` are optional
 KINDS = {"release": {"required": (), "optional": ("releases",)},  # what a source can be, with its own keys
          "artifact": {"required": ("name", "branch"), "optional": ()}}
 REPO = re.compile(r"^[\w.-]+/[\w.-]+$")
@@ -56,6 +56,8 @@ def _source_problems(index: int, source: dict) -> list[str]:
     watch = source.get("watch", [])
     if not isinstance(watch, list) or not all(isinstance(w, str) and w for w in watch):
         out.append(f"{repo}: watch is not a list of workflow files")
+    if "probe" in source and not isinstance(source["probe"], bool):
+        out.append(f"{repo}: probe is not true or false")
     return out
 
 

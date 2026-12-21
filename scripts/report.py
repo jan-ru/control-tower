@@ -58,7 +58,7 @@ are named under the list, not counted.
 
 This module assembles the page and its Needs attention list; each section is its own module (#186): report_repos
 (overview sizes, the section per repository), report_security, report_advisories, report_releases, report_schedules,
-report_performance, report_trends, report_dependencies and report_nonconformance, with the shared cells in report_text.
+report_performance, report_trends, report_dependencies, report_nonconformance and report_availability, with the shared cells in report_text.
 
 Standard library only, Python 3.14+.
 """
@@ -73,6 +73,7 @@ from pathlib import Path
 
 import sources as sources_toml
 from report_advisories import Current, advisories_short, current_flags, current_short, read_advisories
+from report_availability import availability_flags, availability_section, read_availability
 from report_dependencies import dependencies_section, third_party_line
 from report_nonconformance import nonconformance_section
 from report_performance import performance_section, read_deliveries
@@ -157,6 +158,8 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
     schedules = read_schedules(history)
     flags = attention(docs, silent, now, released, overdue_days, without_metrics, current, without_sbom, grace_days)
     flags += schedule_flags(schedules)
+    probes = read_availability(history, listed)
+    flags += availability_flags(probes, now)
     out += ["## Needs attention", "", *([f"- {f}" for f in flags] or ["Nothing."]), ""]
 
     index = read_index(history)
@@ -197,6 +200,7 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
             "release like the other columns (docs/adr/0035-size-is-lines-of-code-without-tests.md)." + "".join(f" {n}" for n in note) + "</sub>", "", f"<sub>{total_note}</sub>", ""]
 
     out += nonconformance_section(index)
+    out += availability_section(probes, now)
 
     out += dependencies_section(history) + third_party_line(history)
 

@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parent / "collect_and_commit.sh"
-STEPS = ["collect.py", "schedules.py", "dependencies.py", "index.py", "report.py", "third_party.py"]
+STEPS = ["collect.py", "schedules.py", "availability.py", "dependencies.py", "index.py", "report.py", "third_party.py"]
 BOT = ["-c", "user.name=test", "-c", "user.email=test@example.invalid"]
 
 

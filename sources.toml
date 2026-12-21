@@ -11,6 +11,9 @@
 # that failed, timed out or succeeded; one that is not there is flagged as missing. A file name, or its path under
 # .github/workflows/.
 #
+# probe (optional, true or false): the repository runs a scheduled production probe whose daily results the collector
+# reads from its `probe-*` workflow artifacts (scripts/availability.py, #91), for the report's Production availability.
+#
 # release_overdue_days: the report flags a repository, or one of its artifacts, whose latest release is more than
 # this many whole days old (docs/adr/0007-release-status.md). A repository that has never released is shown as "no release" and
 # is not flagged. Left out, it is 28.
@@ -48,6 +51,7 @@ releases = 10
 repo = "jan-ru/my-svelte-app"
 kind = "release"
 releases = 10
+probe = true # its probe.yml (ADR-018) runs daily
 
 [[source]]
 # Public. Releases from semver tags (v0.1.0 onwards). Its own release-assets.yml attaches metrics.json, measured at the

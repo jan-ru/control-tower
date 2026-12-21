@@ -34,6 +34,9 @@ name: Collect metrics
 # The scheduled jobs (#157): scripts/schedules.py lists each source's workflows, reads their files for `cron:` lines and
 # asks for their latest scheduled runs, with the same token (Actions: read, Contents: read). Newly needed: none.
 #
+# The production availability (#91): scripts/availability.py downloads the `probe-*` workflow artifacts of each source with
+# `probe = true` with the same token (Actions: read). Newly needed: none.
+#
 # What got worse (docs/adr/0028-the-quality-loop.md): the index before this run is kept, compared with the new one, and
 # one issue labelled what-got-worse is opened, updated or closed here, with GITHUB_TOKEN. Newly needed: issues: write.
 on:
