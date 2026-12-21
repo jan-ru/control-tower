@@ -1,6 +1,6 @@
 # Service Continuity Policy
 
-- **Status:** Draft, version 0.2, 2026-12-13
+- **Status:** Draft, version 0.3, 2026-12-21
 - **Owner:** the owner (see the [System Control Policy](system-control.md))
 - **Approved:** not yet
 - **ITIL 4 practice:** service continuity management ([ADR-0031](../adr/0031-itil-4-is-the-reference-for-the-practices.md))
@@ -48,7 +48,7 @@ objective) for each kind of asset. Times count working days of the owner.
 | Infrastructure not yet in code | Public | The providers' dashboards | Rebuilt by hand, from its row in the [list](infrastructure-not-in-code.md) | None | Not promised: one more reason the list only shrinks |
 | Secrets | Secret | The secret stores | Reissued at their issuer (principle 2) | Not applicable | 1 working day |
 | `finance-data`: the companies' data | Confidential | The owner's machine | Restored from the backup | 1 day; a week when the machine and the local backup are lost together | 2 working days |
-| `finance-courses`: students' data | Confidential | The owner's machine | Restored from the backup | 1 day | 2 working days |
+| `finance-courses`: students' data, a cache of Brightspace | Confidential | The owner's machine; the original is in the school's learning environment (Brightspace) | Downloaded again from Brightspace, not restored: the off-site backup leaves it out | None: the school holds the original | 2 working days |
 | a-bos-effect's D1 database | Public: made-up data only | Cloudflare | Its migrations and seed, by deploying again | None | 1 working day |
 | The applications in production | Public | Their hosts (Vercel, Cloudflare) | Deploying the last release from its tag | None | 1 working day, as the [Service Level Policy](service-level.md) sets (§5, Restored) |
 
@@ -56,7 +56,7 @@ A new kind of asset is added to this table before it holds data.
 
 ## 5. Backups
 
-- **What.** The data stores; a copy of every repository with all its branches and history; and an export of every
+- **What.** The data stores, except `finance-courses`, which is downloaded again from Brightspace (§4); a copy of every repository with all its branches and history; and an export of every
   repository's issues and pull requests, which are the system's records. The loss of GitHub then takes neither the
   code nor the records with it.
 - **How often.** Automatically, without the owner's action: the local backup daily, the off-site backup at least
@@ -85,7 +85,7 @@ A new kind of asset is added to this table before it holds data.
 
 | What is lost | What happens |
 |---|---|
-| **The owner's machine**, broken, lost or stolen | Disk encryption protects the data stores at rest. A lost or stolen machine is still an incident to assess ([Information Protection Policy](information-protection.md), §9). On a new machine: restore the data stores from the backup, clone the repositories, and reissue every secret the old machine held (its tokens and sign-ins). |
+| **The owner's machine**, broken, lost or stolen | Disk encryption protects the data stores at rest. A lost or stolen machine is still an incident to assess ([Information Protection Policy](information-protection.md), §9). On a new machine: restore `finance-data` from the backup, download `finance-courses` again from Brightspace, clone the repositories, and reissue every secret the old machine held (its tokens and sign-ins). |
 | **The GitHub account, or a repository** | Push the repositories from a clone or the backup to a new home. Until the rulesets and checks run again, no change reaches the system: everything stops, and the applications keep running. |
 | **A hosting provider** (Vercel, Cloudflare) | Deploy the applications to another host from their code; rebuild by hand what the [list of infrastructure not yet in code](infrastructure-not-in-code.md) names for that provider. |
 | **The backup's provider** | The data stores and the local backup are intact. Choose another approved provider and take a full backup within one week. |

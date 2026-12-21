@@ -22,6 +22,9 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Changed
 
+- **`finance-courses` is a cache of Brightspace** (#119): the Service Continuity Policy (version 0.3) says it is downloaded
+  again, not restored, and leaves it out of the off-site backup; Brightspace is added to the approved third parties
+  (version 0.7).
 - **The map of where the system runs shows my-svelte-app calling Yahoo** (it did already, through `yahoo.ts`), and names
   my-svelte-app's weekly source check as a use of the FMP and Eulerpool keys, held as GitHub Actions secrets
   (`docs/services.md`, `docs/policies/third-parties.md`).

@@ -1,6 +1,6 @@
 # Approved third parties
 
-- **Status:** Draft, version 0.6, 2026-12-12
+- **Status:** Draft, version 0.7, 2026-12-21
 - **Governed by:** [Information Protection Policy](information-protection.md), §7
 
 Only a party listed here receives the system's information, and only the classes its row names. Only the owner adds,
@@ -22,3 +22,4 @@ changes or removes a row, by a pull request in control-tower.
 | Coolify (hosted) | Deploying the containers from GitHub to the Hetzner server, until jan-ru/infra's host replaces it and Coolify is shut down (infra ADR-0001, §10) | Public (source and images); Secret (the apps' environment variables, and its access to the server) |
 | Sentry | Observability: the errors, traces and logs that every app reports through OpenTelemetry (infra ADR-0001, §8) | Internal (errors, traces and logs, with personal data kept out by the app and scrubbed by Sentry; never Confidential); Secret (its own DSN and auth token) |
 | Bitwarden (Secrets Manager, EU region) | The value of every key, which jan-ru/infra's deploy fetches (infra ADR-0001, §6) | Secret |
+| Brightspace (the school's learning environment) | The source of a course's students' data. finance-tools' Brightspace extractor reads it through the owner's own signed-in browser and keeps the result in `finance-courses` ([Service Continuity Policy](service-continuity.md), §4). The school decides about that data ([Engagement](../procedures/engagement.md)) | Nothing is sent to it by the system. It already holds the students' data, which is Confidential |
