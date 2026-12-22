@@ -1,10 +1,11 @@
 /** `check-live` against a fake GitHub, and `generate`'s files. */
 import { NodeServices } from "@effect/platform-node"
 import { describe, expect, it } from "@effect/vitest"
-import { ConfigProvider, Console, Effect, Layer } from "effect"
+import { ConfigProvider, Console, Effect, FileSystem, Layer } from "effect"
 import { Command } from "effect/cli"
+import { fileURLToPath } from "node:url"
 import { afterEach, vi } from "vitest"
-import { block } from "../src/Agents.ts"
+import { block, OPEN, splice } from "../src/Agents.ts"
 import { boardReport, CHECKS_FAILED, cli, findings, generatedFiles, notChecked, POLICY } from "../src/Cli.ts"
 import type { BoardData } from "../src/Board.ts"
 import { GitHub, GitHubError, type LiveSettings, type Reader } from "../src/GitHub.ts"
@@ -340,4 +341,107 @@ describe("the check-live command", () => {
       expect(run.stderr).toEqual(["error: set GITHUB_TOKEN to a token that can read the repositories"])
       expect(run.requests).toEqual([])
     }))
+})
+
+/** `github-config agents <checkout>` on `dir`: what it printed and the exit code it set. */
+const agents = (dir: string) =>
+  Effect.gen(function*() {
+    const stdout: Array<string> = []
+    const stderr: Array<string> = []
+    const console: Console.Console = Object.assign(Object.create(globalThis.console), {
+      log: (...args: ReadonlyArray<unknown>) => stdout.push(args.join(" ")),
+      error: (...args: ReadonlyArray<unknown>) => stderr.push(args.join(" "))
+    })
+    process.exitCode = undefined
+    yield* Command.runWith(cli, { version: "0.1.0" })(["agents", dir]).pipe(
+      Effect.provideService(Console.Console, console),
+      Effect.provide(NodeServices.layer)
+    )
+    return { stdout, stderr, exitCode: process.exitCode }
+  })
+
+/** A temporary directory with a `.git` in it, and the shared block the real policy yields. */
+const checkout = Effect.gen(function*() {
+  const fs = yield* FileSystem.FileSystem
+  const dir = yield* fs.makeTempDirectoryScoped()
+  yield* fs.makeDirectory(`${dir}/.git`)
+  const policy = yield* fs.readFileString(fileURLToPath(POLICY))
+  const spliced = splice(undefined, block(policy))
+  if (!spliced.ok) throw new Error(spliced.problem)
+  return { fs, dir, policy, fresh: spliced.text }
+})
+
+describe("the agents command", () => {
+  it.effect("writes the block into an empty checkout and links CLAUDE.md", () =>
+    Effect.gen(function*() {
+      const { fs, dir, fresh } = yield* checkout
+      const run = yield* agents(dir)
+      expect(yield* fs.readFileString(`${dir}/AGENTS.md`)).toBe(fresh)
+      expect(yield* fs.readLink(`${dir}/CLAUDE.md`)).toBe("AGENTS.md")
+      expect(run.stdout).toEqual([`wrote ${dir}/AGENTS.md`, `linked ${dir}/CLAUDE.md -> AGENTS.md`])
+      expect(run.stderr).toEqual([])
+      expect(run.exitCode ?? 0).toBe(0)
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)))
+
+  it.effect("is idempotent: the second run says it is up to date", () =>
+    Effect.gen(function*() {
+      const { fs, dir, fresh } = yield* checkout
+      yield* agents(dir)
+      const run = yield* agents(dir)
+      expect(run.stdout).toEqual([`${dir}/AGENTS.md is up to date`])
+      expect(yield* fs.readFileString(`${dir}/AGENTS.md`)).toBe(fresh)
+      expect(run.exitCode ?? 0).toBe(0)
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)))
+
+  it.effect("keeps a repository's own rules below the block", () =>
+    Effect.gen(function*() {
+      const { fs, dir } = yield* checkout
+      yield* fs.writeFileString(`${dir}/AGENTS.md`, "# AGENTS.md\n\n## Own\n\nUse tabs.\n")
+      yield* agents(dir)
+      const text = yield* fs.readFileString(`${dir}/AGENTS.md`)
+      expect(text).toContain("## Own\n\nUse tabs.\n")
+      expect(text.indexOf("## Own")).toBeGreaterThan(text.indexOf("<!--"))
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)))
+
+  it.effect("stops when CLAUDE.md is a separate file, and writes nothing", () =>
+    Effect.gen(function*() {
+      const { fs, dir } = yield* checkout
+      yield* fs.writeFileString(`${dir}/CLAUDE.md`, "my rules\n")
+      const run = yield* agents(dir)
+      expect(run.stderr).toEqual(["error: CLAUDE.md is a separate file; merge it into AGENTS.md by hand first"])
+      expect(run.exitCode).toBe(1)
+      expect(yield* fs.exists(`${dir}/AGENTS.md`)).toBe(false)
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)))
+
+  it.effect("stops when CLAUDE.md links elsewhere", () =>
+    Effect.gen(function*() {
+      const { fs, dir } = yield* checkout
+      yield* fs.symlink("OTHER.md", `${dir}/CLAUDE.md`)
+      const run = yield* agents(dir)
+      expect(run.stderr).toEqual(["error: CLAUDE.md links to OTHER.md, not AGENTS.md"])
+      expect(run.exitCode).toBe(1)
+      expect(yield* fs.exists(`${dir}/AGENTS.md`)).toBe(false)
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)))
+
+  it.effect("stops on a broken AGENTS.md and leaves it unchanged", () =>
+    Effect.gen(function*() {
+      const { fs, dir } = yield* checkout
+      const broken = `# AGENTS.md\n\n${OPEN}\nhalf\n`
+      yield* fs.writeFileString(`${dir}/AGENTS.md`, broken)
+      const run = yield* agents(dir)
+      expect(run.stderr).toEqual(["error: AGENTS.md has an opening marker without its closing one"])
+      expect(run.exitCode).toBe(1)
+      expect(yield* fs.readFileString(`${dir}/AGENTS.md`)).toBe(broken)
+      expect(yield* fs.exists(`${dir}/CLAUDE.md`)).toBe(false)
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)))
+
+  it.effect("stops when the directory is not a git checkout", () =>
+    Effect.gen(function*() {
+      const fs = yield* FileSystem.FileSystem
+      const dir = yield* fs.makeTempDirectoryScoped()
+      const run = yield* agents(dir)
+      expect(run.stderr).toEqual([`error: ${dir} is not a git checkout`])
+      expect(run.exitCode).toBe(1)
+      expect(yield* fs.exists(`${dir}/AGENTS.md`)).toBe(false)
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)))
 })
