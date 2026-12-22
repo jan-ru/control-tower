@@ -4,7 +4,8 @@ import { describe, expect, it } from "@effect/vitest"
 import { ConfigProvider, Console, Effect, Layer } from "effect"
 import { Command } from "effect/cli"
 import { afterEach, vi } from "vitest"
-import { boardReport, CHECKS_FAILED, cli, findings, generatedFiles } from "../src/Cli.ts"
+import { block } from "../src/Agents.ts"
+import { boardReport, CHECKS_FAILED, cli, findings, generatedFiles, notChecked, POLICY } from "../src/Cli.ts"
 import type { BoardData } from "../src/Board.ts"
 import { GitHub, GitHubError, type LiveSettings, type Reader } from "../src/GitHub.ts"
 import { managed } from "../src/Repos.ts"
@@ -28,11 +29,15 @@ const liveOf = (name: string): LiveSettings => {
 }
 
 /** A GitHub where every repository matches `Repos.ts` and private ones point to @jan-ru. */
+const POLICY_TEXT = "# P\n\nrule\n"
+
 const conforming: Reader = {
   settings: (repo) => Effect.succeed(liveOf(repo)),
   entry: () => Effect.succeed({ kind: "link", target: "AGENTS.md" } as const),
   file: (repo, path) =>
-    Effect.succeed(
+    path === "AGENTS.md"
+      ? Effect.succeed(`# AGENTS.md\n\n${block(POLICY_TEXT)}\n## Own\n`)
+      : Effect.succeed(
       path === Rulesets.RULESET_FILE
         ? managed.find((m) => m.name === repo)?.rulesetFile
           ? Rulesets.render(Rulesets.declared(managed.find((m) => m.name === repo)!))
@@ -51,7 +56,7 @@ const conforming: Reader = {
   board: () => Effect.succeed({ workflows: [], items: [], hidden: 0 })
 }
 
-const run = (reader: Reader) => findings.pipe(Effect.provide(Layer.succeed(GitHub, reader)))
+const run = (reader: Reader) => findings(POLICY_TEXT).pipe(Effect.provide(Layer.succeed(GitHub, reader)))
 
 describe("check-live", () => {
   it.effect("finds nothing when GitHub matches the config", () =>
@@ -65,7 +70,7 @@ describe("check-live", () => {
         ...conforming,
         settings: (repo) =>
           Effect.succeed(repo === "syncdb" ? { ...liveOf(repo), deleteBranchOnMerge: false } : liveOf(repo)),
-        file: (repo, path) => repo === ".github" ? Effect.succeed("# edited by hand\n") : conforming.file(repo, path)
+        file: (repo, path) => repo === ".github" && path !== "AGENTS.md" ? Effect.succeed("# edited by hand\n") : conforming.file(repo, path)
       })
       expect(found).toEqual([
         { repository: "syncdb", problem: "deploy would change delete branch on merge: false → true" },
@@ -141,6 +146,40 @@ describe("check-live", () => {
       })
       expect(found).toEqual([{ repository: "cap-tools", problem: "does not exist; a deploy would create it" }])
     }))
+
+  it.effect("reports a repository whose AGENTS.md has no block and whose CLAUDE.md is a file", () =>
+    Effect.gen(function*() {
+      const found = yield* run({
+        ...conforming,
+        file: (repo, path) => (repo === "syncdb" && path === "AGENTS.md" ? Effect.succeed("# AGENTS.md\n") : conforming.file(repo, path)),
+        entry: (repo) => Effect.succeed(repo === "syncdb" ? { kind: "file" } as const : { kind: "link", target: "AGENTS.md" } as const)
+      })
+      expect(found).toEqual([
+        { repository: "syncdb", problem: "AGENTS.md has no shared block" },
+        { repository: "syncdb", problem: "CLAUDE.md is a file, not a link to AGENTS.md" }
+      ])
+    }))
+
+  it.effect("does not read the AGENTS.md of a repository that does not exist", () =>
+    Effect.gen(function*() {
+      const asked: Array<string> = []
+      yield* run({
+        ...conforming,
+        settings: (repo) => Effect.succeed(repo === "syncdb" ? undefined : liveOf(repo)),
+        entry: (repo, path) => (asked.push(`${repo}/${path}`), conforming.entry(repo, path))
+      })
+      expect(asked).not.toContain("syncdb/CLAUDE.md")
+    }))
+})
+
+describe("agents opt-out", () => {
+  it("lists no repository, since none opts out", () => {
+    expect(notChecked).toEqual([])
+  })
+
+  it("gives each opt-out a reason", () => {
+    expect(managed.every((r) => r.agentsOptOut === undefined || r.agentsOptOut.trim() !== "")).toBe(true)
+  })
 })
 
 describe("generate", () => {
@@ -281,6 +320,7 @@ describe("the check-live command", () => {
       expect(run.stderr).toEqual([])
       expect(run.stdout).toContain("jan-ru/syncdb: does not exist; a deploy would create it")
       expect(run.stdout.at(-1)).toMatch(/^\d+ finding\(s\)$/)
+      expect(run.stdout.some((l) => l.includes("AGENTS.md"))).toBe(false)
     }))
 
   it.effect("reports a GitHub error in one line on stderr and exits 1", () =>

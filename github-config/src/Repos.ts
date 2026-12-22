@@ -42,6 +42,11 @@ export interface Settings {
    * and a token is created by hand, then stored with `gh secret set NAME --app dependabot`.
    */
   readonly dependabotSecrets?: ReadonlyArray<string>
+  /**
+   * Why the repository does not carry the shared block of `docs/policies/agents.md` in its
+   * `AGENTS.md`. `check-live` then skips it and prints this reason. No repository sets it today.
+   */
+  readonly agentsOptOut?: string
 }
 
 /** Squash only, as the ruleset allows (ADR-0020 decision 3): GitHub then offers no other button. */
