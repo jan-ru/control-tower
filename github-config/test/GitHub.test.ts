@@ -62,6 +62,29 @@ describe("the live reader", () => {
       )
     }))
 
+  it.effect("reads a link's target from its blob, asking for the tree of HEAD", () =>
+    Effect.gen(function*() {
+      const asked: Array<string> = []
+      const github = yield* reader((url) => {
+        asked.push(url)
+        return url.includes("/git/blobs/")
+          ? new Response("AGENTS.md\n", { status: 200 })
+          : new Response(JSON.stringify({ tree: [{ path: "CLAUDE.md", mode: "120000", type: "blob", sha: "abc123" }] }), { status: 200 })
+      })
+      expect(yield* github.entry("syncdb", "CLAUDE.md")).toEqual({ kind: "link", target: "AGENTS.md" })
+      expect(asked[0]).toMatch(/\/repos\/jan-ru\/syncdb\/git\/trees\/HEAD$/)
+      expect(asked[1]).toMatch(/\/git\/blobs\/abc123$/)
+    }))
+
+  it.effect("reads a 404 or 409 tree as missing, and fails on any other refusal", () =>
+    Effect.gen(function*() {
+      expect(yield* (yield* reader(status(404))).entry("syncdb", "CLAUDE.md")).toEqual({ kind: "missing" })
+      expect(yield* (yield* reader(status(409))).entry("syncdb", "CLAUDE.md")).toEqual({ kind: "missing" })
+      expect(yield* Effect.exit((yield* reader(status(500))).entry("syncdb", "CLAUDE.md"))).toEqual(
+        Exit.fail(new GitHubError({ message: "GitHub refused syncdb's tree", status: 500 }))
+      )
+    }))
+
   it.effect("reads a 404 or 422 on private reporting as cannot say", () =>
     Effect.gen(function*() {
       expect(yield* (yield* reader(status(404))).privateReporting("syncdb")).toBeUndefined()

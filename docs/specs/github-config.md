@@ -7,8 +7,9 @@
   generated, `check-live`), [ADR-0020](../adr/0020-one-ruleset-on-every-default-branch.md) (one ruleset on every
   default branch), [ADR-0045](../adr/0045-every-agents-md-carries-the-shared-rules.md) (the shared `AGENTS.md` block)
 - **Code:** [`github-config/`](../../github-config/README.md): `src/Repos.ts` (the config), `alchemy.run.ts` (the
-  stack), `src/Rulesets.ts`, `src/Settings.ts`, `src/Security.ts`, `src/Matrix.ts`, `src/Agents.ts`, `src/GitHub.ts`, `src/Cli.ts`;
-  tests in `github-config/test/` (Vitest); CI in [`github-config.yml`](../../.github/workflows/github-config.yml)
+  stack), `src/Rulesets.ts`, `src/Settings.ts`, `src/Security.ts`, `src/Matrix.ts`, `src/Agents.ts`, `src/GitHub.ts`,
+  `src/Cli.ts`; tests in `github-config/test/` (Vitest); CI in
+  [`github-config.yml`](../../.github/workflows/github-config.yml)
 - **Related:** [self-metrics](self-metrics.md) (its tests and `pnpm audit` are the `github-config` package of
   control-tower's own `metrics.json`)
 
@@ -235,10 +236,13 @@ GitHub replaced by a fake layer.
   `github-config/test/Agents.test.ts::problems::reports a block that differs, with the first line that does`
   `github-config/test/Agents.test.ts::problems::reports a CLAUDE.md that is a file, links elsewhere, or is neither`
 - A tree entry is a link when its mode is 120000, a file otherwise, other for a directory and missing when the path is
-  not in the tree; the live reader reads the git tree because the contents API follows a link and shows its target as
-  a file. The live reader's `entry` is `untested`.
+  not in the tree.
   `github-config/test/GitHub.test.ts::entryOf::tells a link from a file by its mode, as the contents API cannot`
   `github-config/test/GitHub.test.ts::entryOf::calls a directory other, and a path that is not there missing`
+- The live reader reads the git tree of HEAD, because the contents API follows a link and shows its target as a
+  file; a link's target is the body of its blob, a 404 or 409 tree is a missing path, and any other refusal fails.
+  `github-config/test/GitHub.test.ts::the live reader::reads a link's target from its blob, asking for the tree of HEAD`
+  `github-config/test/GitHub.test.ts::the live reader::reads a 404 or 409 tree as missing, and fails on any other refusal`
 - `check-live` reports a repository whose `AGENTS.md` has no block and whose `CLAUDE.md` is a file, and does not read
   a repository that does not exist.
   `github-config/test/Cli.test.ts::check-live::reports a repository whose AGENTS.md has no block and whose CLAUDE.md is a file`
