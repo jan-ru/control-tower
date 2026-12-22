@@ -1,0 +1,292 @@
+{
+ "repo": "jan-ru/my-svelte-app",
+ "checked_at": "2026-12-22T06:43:05Z",
+ "runs": [
+  {
+   "id": "probe-48255055122-1",
+   "at": "2026-12-09T07:48:07Z",
+   "outcome": "ok",
+   "pages": [
+    {
+     "path": "/",
+     "outcome": "up",
+     "ms": 142
+    },
+    {
+     "path": "/industries",
+     "outcome": "up",
+     "ms": 119
+    },
+    {
+     "path": "/financials",
+     "outcome": "up",
+     "ms": 1648
+    }
+   ]
+  },
+  {
+   "id": "probe-48493543353-1",
+   "at": "2026-12-10T07:11:43Z",
+   "outcome": "ok",
+   "pages": [
+    {
+     "path": "/",
+     "outcome": "up",
+     "ms": 601
+    },
+    {
+     "path": "/industries",
+     "outcome": "up",
+     "ms": 555
+    },
+    {
+     "path": "/financials",
+     "outcome": "up",
+     "ms": 1968
+    }
+   ]
+  },
+  {
+   "id": "probe-48734219289-1",
+   "at": "2026-12-11T07:11:05Z",
+   "outcome": "ok",
+   "pages": [
+    {
+     "path": "/",
+     "outcome": "up",
+     "ms": 559
+    },
+    {
+     "path": "/industries",
+     "outcome": "up",
+     "ms": 541
+    },
+    {
+     "path": "/financials",
+     "outcome": "up",
+     "ms": 1958
+    }
+   ]
+  },
+  {
+   "id": "probe-48945408225-1",
+   "at": "2026-12-12T07:09:40Z",
+   "outcome": "ok",
+   "pages": [
+    {
+     "path": "/",
+     "outcome": "up",
+     "ms": 407
+    },
+    {
+     "path": "/industries",
+     "outcome": "up",
+     "ms": 377
+    },
+    {
+     "path": "/financials",
+     "outcome": "up",
+     "ms": 1777
+    }
+   ]
+  },
+  {
+   "id": "probe-49080315615-1",
+   "at": "2026-12-13T07:09:27Z",
+   "outcome": "ok",
+   "pages": [
+    {
+     "path": "/",
+     "outcome": "up",
+     "ms": 262
+    },
+    {
+     "path": "/industries",
+     "outcome": "up",
+     "ms": 232
+    },
+    {
+     "path": "/financials",
+     "outcome": "up",
+     "ms": 1672
+    }
+   ]
+  },
+  {
+   "id": "probe-49234449490-1",
+   "at": "2026-12-14T07:21:09Z",
+   "outcome": "ok",
+   "pages": [
+    {
+     "path": "/",
+     "outcome": "up",
+     "ms": 204
+    },
+    {
+     "path": "/industries",
+     "outcome": "up",
+     "ms": 174
+    },
+    {
+     "path": "/financials",
+     "outcome": "up",
+     "ms": 1668
+    }
+   ]
+  },
+  {
+   "id": "probe-49485727473-1",
+   "at": "2026-12-15T07:11:23Z",
+   "outcome": "ok",
+   "pages": [
+    {
+     "path": "/",
+     "outcome": "up",
+     "ms": 500
+    },
+    {
+     "path": "/industries",
+     "outcome": "up",
+     "ms": 460
+    },
+    {
+     "path": "/financials",
+     "outcome": "up",
+     "ms": 1856
+    }
+   ]
+  },
+  {
+   "id": "probe-49740967568-1",
+   "at": "2026-12-16T07:08:34Z",
+   "outcome": "ok",
+   "pages": [
+    {
+     "path": "/",
+     "outcome": "up",
+     "ms": 503
+    },
+    {
+     "path": "/industries",
+     "outcome": "up",
+     "ms": 430
+    },
+    {
+     "path": "/financials",
+     "outcome": "up",
+     "ms": 1924
+    }
+   ]
+  },
+  {
+   "id": "probe-49997885824-1",
+   "at": "2026-12-17T07:07:45Z",
+   "outcome": "ok",
+   "pages": [
+    {
+     "path": "/",
+     "outcome": "up",
+     "ms": 389
+    },
+    {
+     "path": "/industries",
+     "outcome": "up",
+     "ms": 364
+    },
+    {
+     "path": "/financials",
+     "outcome": "up",
+     "ms": 2027
+    }
+   ]
+  },
+  {
+   "id": "probe-50245511051-1",
+   "at": "2026-12-18T07:07:45Z",
+   "outcome": "ok",
+   "pages": [
+    {
+     "path": "/",
+     "outcome": "up",
+     "ms": 556
+    },
+    {
+     "path": "/industries",
+     "outcome": "up",
+     "ms": 489
+    },
+    {
+     "path": "/financials",
+     "outcome": "up",
+     "ms": 1828
+    }
+   ]
+  },
+  {
+   "id": "probe-50457989662-1",
+   "at": "2026-12-19T07:07:21Z",
+   "outcome": "ok",
+   "pages": [
+    {
+     "path": "/",
+     "outcome": "up",
+     "ms": 598
+    },
+    {
+     "path": "/industries",
+     "outcome": "up",
+     "ms": 2010
+    },
+    {
+     "path": "/financials",
+     "outcome": "up",
+     "ms": 1686
+    }
+   ]
+  },
+  {
+   "id": "probe-50594788610-1",
+   "at": "2026-12-20T07:08:52Z",
+   "outcome": "ok",
+   "pages": [
+    {
+     "path": "/",
+     "outcome": "up",
+     "ms": 567
+    },
+    {
+     "path": "/industries",
+     "outcome": "up",
+     "ms": 488
+    },
+    {
+     "path": "/financials",
+     "outcome": "up",
+     "ms": 1715
+    }
+   ]
+  },
+  {
+   "id": "probe-50748730270-1",
+   "at": "2026-12-21T07:09:07Z",
+   "outcome": "ok",
+   "pages": [
+    {
+     "path": "/",
+     "outcome": "up",
+     "ms": 459
+    },
+    {
+     "path": "/industries",
+     "outcome": "up",
+     "ms": 429
+    },
+    {
+     "path": "/financials",
+     "outcome": "up",
+     "ms": 1728
+    }
+   ]
+  }
+ ]
+}

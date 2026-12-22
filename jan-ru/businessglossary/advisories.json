@@ -1,6 +1,6 @@
 {
   "repo": "jan-ru/businessglossary",
-  "checked_at": "2026-12-21T06:48:47Z",
+  "checked_at": "2026-12-22T06:42:01Z",
   "source": "osv",
   "releases": [
     {
@@ -12,11 +12,23 @@
         "high": 0,
         "medium": 0,
         "low": 0,
-        "unscored": 0,
+        "unscored": 1,
         "not_affected": 0
       },
       "ignored_analyses": 0,
-      "advisories": []
+      "advisories": [
+        {
+          "id": "GHSA-rr9w-vmjp-9cg9",
+          "aliases": [
+            "CVE-2026-137940"
+          ],
+          "purl": "pkg:pypi/pillow@13.0.0",
+          "severity": "unscored",
+          "score": null,
+          "published": "2026-12-22T00:26:04Z",
+          "unscored": "cvss_v4_only"
+        }
+      ]
     }
   ]
 }

@@ -1,32 +1,32 @@
 {
  "version": 3,
- "generated_at": "2026-12-21T06:50:58Z",
+ "generated_at": "2026-12-22T06:44:06Z",
  "metrics": {
-  "features": 128,
-  "features_with_spec": 75,
+  "features": 129,
+  "features_with_spec": 76,
   "features_without_spec": 4,
   "features_first_cut": 49,
-  "specs": 75,
-  "statements": 1556,
-  "statements_citing_tests": 1551,
+  "specs": 76,
+  "statements": 1569,
+  "statements_citing_tests": 1564,
   "statements_untested": 5,
-  "tests": 20424,
-  "tests_cited": 2968,
-  "tests_uncited": 17456,
-  "adrs": 231,
-  "adrs_unnamed": 203,
-  "loc": 287583,
-  "loc_files": 2057,
+  "tests": 20455,
+  "tests_cited": 2982,
+  "tests_uncited": 17473,
+  "adrs": 233,
+  "adrs_unnamed": 205,
+  "loc": 287935,
+  "loc_files": 2059,
   "adrs_by_status": {
    "": 1,
    "Accepted": 175,
-   "Proposed": 18,
-   "Superseded": 37
+   "Proposed": 19,
+   "Superseded": 38
   }
  },
  "repos": {
   "jan-ru/cap-tools": {
-   "checked_at": "2026-12-21T06:50:58Z",
+   "checked_at": "2026-12-22T06:44:06Z",
    "branch": "main",
    "commit": "98425281177f36f657b8f017907557ad74d86d16",
    "private": true,
@@ -9182,9 +9182,9 @@
    "changes": {}
   },
   "jan-ru/finance-tools": {
-   "checked_at": "2026-12-21T06:50:58Z",
+   "checked_at": "2026-12-22T06:44:06Z",
    "branch": "main",
-   "commit": "583e29ee715f051de91aebfe3c13df485f512633",
+   "commit": "553c2792539d2d1206c74caa9e048766fbe6823f",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -9260,7 +9260,7 @@
      "name": "finance-tools-js",
      "manifest": "package.json",
      "workspace": "pnpm",
-     "lines": 44299
+     "lines": 44344
     },
     {
      "path": "B2T/engine",
@@ -9309,7 +9309,7 @@
      "name": "brightspace-feedback-extractor",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 29987
+     "lines": 30095
     },
     {
      "path": "apps/connectors/edumundo",
@@ -12517,7 +12517,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 617
+     "lines": 725
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/query.py",
@@ -18090,7 +18090,7 @@
       "repo-checks",
       "clock-reads"
      ],
-     "lines": 73
+     "lines": 100
     },
     {
      "path": "scripts/checks/_concept_links_cases.py",
@@ -18398,7 +18398,7 @@
       "repo-checks",
       "clock-reads"
      ],
-     "lines": 163
+     "lines": 181
     },
     {
      "path": "scripts/checks/concept_links.py",
@@ -19907,7 +19907,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 293,
+     "files": 294,
      "home": {
       "kind": "repo",
       "path": "."
@@ -22582,6 +22582,30 @@
       },
       {
        "line": 20,
+       "text": "It is a finding as a class-body attribute, annotated (`now: Now = system_now` in a dataclass or pydantic model) or plain (`clock = time.time`). `scripts/checks/_clock_reads_cases.py::test_a_class_attribute_default_is_found`",
+       "tests": [
+        "scripts/checks/_clock_reads_cases.py::test_a_class_attribute_default_is_found"
+       ],
+       "untested": false
+      },
+      {
+       "line": 21,
+       "text": "It is a finding as a `default=` argument of any call. `scripts/checks/_clock_reads_cases.py::test_a_default_keyword_is_found`",
+       "tests": [
+        "scripts/checks/_clock_reads_cases.py::test_a_default_keyword_is_found"
+       ],
+       "untested": false
+      },
+      {
+       "line": 22,
+       "text": "It is a finding as the first positional argument of a call named `Field` (pydantic's default), matched by name. `scripts/checks/_clock_reads_cases.py::test_a_positional_field_default_is_found`",
+       "tests": [
+        "scripts/checks/_clock_reads_cases.py::test_a_positional_field_default_is_found"
+       ],
+       "untested": false
+      },
+      {
+       "line": 23,
        "text": "It is a finding as a lambda's default. `scripts/checks/_clock_reads_cases.py::test_a_lambda_default_is_found`",
        "tests": [
         "scripts/checks/_clock_reads_cases.py::test_a_lambda_default_is_found"
@@ -22589,8 +22613,8 @@
        "untested": false
       },
       {
-       "line": 21,
-       "text": "A marked default passes, and so do `time.monotonic` and a non-clock default. `scripts/checks/_clock_reads_cases.py::test_a_marked_default_passes` `scripts/checks/_clock_reads_cases.py::test_a_monotonic_or_plain_default_passes`",
+       "line": 24,
+       "text": "A marked default passes, a class attribute or `default=` argument included, and so do `time.monotonic` and a non-clock default. `scripts/checks/_clock_reads_cases.py::test_a_marked_default_passes` `scripts/checks/_clock_reads_cases.py::test_a_monotonic_or_plain_default_passes`",
        "tests": [
         "scripts/checks/_clock_reads_cases.py::test_a_marked_default_passes",
         "scripts/checks/_clock_reads_cases.py::test_a_monotonic_or_plain_default_passes"
@@ -22598,7 +22622,7 @@
        "untested": false
       },
       {
-       "line": 25,
+       "line": 28,
        "text": "A read marked `# clock-read: <why>` on any of its lines passes; a marker with no reason does not. `scripts/checks/_clock_reads_cases.py::test_a_marker_with_a_reason_excuses_the_read` `scripts/checks/_clock_reads_cases.py::test_a_bare_marker_does_not` `scripts/checks/_clock_reads_cases.py::test_a_marker_on_any_line_of_a_wrapped_call_counts`",
        "tests": [
         "scripts/checks/_clock_reads_cases.py::test_a_marker_with_a_reason_excuses_the_read",
@@ -22608,7 +22632,7 @@
        "untested": false
       },
       {
-       "line": 26,
+       "line": 29,
        "text": "A CLI module (`cli.py`, `__main__.py`, anything under `cli/` or `commands/`) is the edge and is not read; tests and tooling are out of library scope. `scripts/checks/_clock_reads_cases.py::test_cli_modules_are_the_edge`",
        "tests": [
         "scripts/checks/_clock_reads_cases.py::test_cli_modules_are_the_edge"
@@ -23100,6 +23124,12 @@
      "test_glob_helpers_reject_traversal",
      "test_writer_accepts_safe_run_id",
      "test_writer_rejects_unsafe_run_id"
+    ],
+    "B2T/engine/tests/unit/test_clock_read_order.py": [
+     "TestConnectorOutageStamp::test_an_outage_is_stamped_after_the_source_is_marked_unavailable",
+     "TestMetricsServiceStamp::test_the_computed_metrics_are_stamped_after_the_drain_and_before_the_write",
+     "TestProcessCycleReadsAfterItsWrites::test_the_confirmation_instant_is_read_after_the_flush",
+     "TestProcessCycleReadsAfterItsWrites::test_the_prune_cutoff_is_read_after_the_flush_and_the_repository_writes"
     ],
     "B2T/engine/tests/unit/test_confirmation.py": [
      "TestConfirmedMoveRecording::test_confirmed_move_has_correct_instrument_id",
@@ -28890,6 +28920,21 @@
      "TestTheGroupIsReadAgainOnceTheCopyIsOpen::test_a_published_group_retracted_to_a_draft_is_refused_and_discarded",
      "TestTheGroupIsReadAgainOnceTheCopyIsOpen::test_a_refusal_after_the_re_read_whose_discard_fails_says_the_copy_may_be_open",
      "TestTheGroupIsReadAgainOnceTheCopyIsOpen::test_an_unchanged_group_is_read_twice_and_written",
+     "TestTheRubricAssessmentIsChecked::test_a_criterion_entity_without_its_criterion_link_is_no_criterion",
+     "TestTheRubricAssessmentIsChecked::test_a_criterion_the_assessment_does_not_offer_for_this_copy_is_refused",
+     "TestTheRubricAssessmentIsChecked::test_a_failed_assessment_read_is_refused_and_discarded",
+     "TestTheRubricAssessmentIsChecked::test_a_failed_assessment_read_whose_discard_fails_says_the_copy_may_be_open",
+     "TestTheRubricAssessmentIsChecked::test_a_non_string_href_is_a_missing_link",
+     "TestTheRubricAssessmentIsChecked::test_a_refusal_whose_discard_fails_says_the_copy_may_be_open",
+     "TestTheRubricAssessmentIsChecked::test_a_rel_is_matched_on_its_whole_last_segment",
+     "TestTheRubricAssessmentIsChecked::test_an_ambiguous_assessment_is_refused_even_when_both_agree",
+     "TestTheRubricAssessmentIsChecked::test_an_assessment_read_that_gets_no_answer_is_refused_and_discarded",
+     "TestTheRubricAssessmentIsChecked::test_an_assessment_that_is_not_ours_in_this_copy_is_refused_and_discarded",
+     "TestTheRubricAssessmentIsChecked::test_the_assessment_is_read_in_the_copy_with_the_token_after_the_re_read",
+     "TestTheRubricAssessmentIsChecked::test_the_assessment_s_hrefs_are_compared_by_resource_not_by_spelling",
+     "TestTheRubricAssessmentIsChecked::test_the_evaluation_s_rubric_link_is_not_used",
+     "TestTheRubricAssessmentIsChecked::test_the_live_shape_is_written",
+     "TestTheRubricAssessmentIsChecked::test_what_the_check_does_not_use_need_not_be_well_formed",
      "TestTheThreeCalls::test_a_feedback_only_write_keeps_the_current_level_and_score",
      "TestTheThreeCalls::test_a_group_is_written_as_a_post_per_criterion_then_a_patch_then_a_put",
      "TestTheThreeCalls::test_a_revert_sends_the_old_html_it_was_given",
@@ -28914,22 +28959,18 @@
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_failed_write_discards_the_copy_and_raises_its_own_error",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_first_grading_commits_with_the_entitys_publish_href",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_first_grading_whose_evaluation_offers_no_publish_is_refused_and_discarded",
-     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_link_whose_rel_only_contains_the_rubric_rel_is_not_the_rubric_link",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_published_group_commits_with_the_entitys_update_href",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_published_group_whose_evaluation_offers_no_update_is_refused_and_discarded",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_refusal_whose_discard_fails_says_the_copy_may_be_open",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_refused_opening_is_a_write_error_with_its_status_and_nothing_sent",
-     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_rubric_link_without_an_href_is_refused_and_discarded",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_self_href_without_a_working_copy_is_refused_cleanly",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_self_link_without_an_href_is_not_the_opened_copy",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_an_action_method_is_read_without_its_case",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_an_action_or_link_the_writer_does_not_use_need_not_be_well_formed",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_an_entity_without_a_class_is_written",
-     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_an_evaluation_of_another_rubric_is_refused",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_an_evaluation_whose_self_is_not_the_opened_copy_is_refused_with_no_call",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_an_evaluation_with_no_actions_says_it_offers_nothing",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_an_evaluation_without_a_self_link_is_refused_with_no_call",
-     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_an_evaluation_without_its_rubric_link_is_refused",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_an_opening_that_gets_no_answer_is_a_write_error_with_nothing_sent",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_the_first_call_after_the_token_opens_the_copy_every_write_then_uses",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_the_rubric_link_is_compared_by_resource_not_by_spelling",
@@ -30632,10 +30673,12 @@
      "TestEngagementStamps::test_set_period_stamps_updated_at",
      "TestEngagementStamps::test_set_reporting_attributes_stamps_updated_at",
      "TestFunctionsTakingTheTime::test_a_sign_off_carries_the_moment_it_was_given",
+     "TestFunctionsTakingTheTime::test_export_reads_the_clock_after_every_query_and_before_the_write",
      "TestFunctionsTakingTheTime::test_export_stamps_exported_at_with_one_reading",
      "TestLegalEntityStamps::test_create_stamps_created_at_and_updated_at",
      "TestLegalEntityStamps::test_each_write_stamps_updated_at",
      "TestRenderStamps::test_the_report_is_generated_at_one_reading_and_the_render_logged_at_the_next",
+     "TestTrialBalanceAndMappingStamps::test_a_mapping_audit_stamp_is_read_after_the_mapping_is_saved",
      "TestTrialBalanceAndMappingStamps::test_a_mapping_change_stamps_its_audit_event",
      "TestTrialBalanceAndMappingStamps::test_an_adjusting_entry_stamps_created_at",
      "TestTrialBalanceAndMappingStamps::test_an_import_stamps_every_row",
@@ -41482,12 +41525,14 @@
     {
      "path": "docs/adr/workspace/0144-a-first-grading-is-planned-as-a-write-that-cannot-be-undone.md",
      "title": "ADR-144: A brightspace write is applied from a saved plan, and a first grading is planned as a write that cannot be undone",
-     "status": "Accepted",
+     "status": "Superseded by ADR-146",
      "date": "2026-12-19",
      "supersedes": [
       "docs/adr/workspace/0093-brightspace-writes-follow-a-saved-plan.md"
      ],
-     "superseded_by": []
+     "superseded_by": [
+      "docs/adr/workspace/0146-a-first-grading-is-reverted-to-an-unpublished-empty-draft.md"
+     ]
     },
     {
      "path": "docs/adr/workspace/0145-the-clock-is-a-parameter.md",
@@ -41495,6 +41540,16 @@
      "status": "Accepted",
      "date": "2026-12-20",
      "supersedes": [],
+     "superseded_by": []
+    },
+    {
+     "path": "docs/adr/workspace/0146-a-first-grading-is-reverted-to-an-unpublished-empty-draft.md",
+     "title": "ADR-146: A brightspace write is applied from a saved plan, and a first grading is reverted to an unpublished, empty draft",
+     "status": "Accepted",
+     "date": "2026-12-21",
+     "supersedes": [
+      "docs/adr/workspace/0144-a-first-grading-is-planned-as-a-write-that-cannot-be-undone.md"
+     ],
      "superseded_by": []
     }
    ],
@@ -41504,21 +41559,21 @@
     "features_without_spec": 0,
     "features_first_cut": 45,
     "specs": 9,
-    "statements": 246,
-    "statements_citing_tests": 244,
+    "statements": 249,
+    "statements_citing_tests": 247,
     "statements_untested": 2,
-    "tests": 15540,
+    "tests": 15557,
     "tests_cited": 491,
-    "tests_uncited": 15049,
-    "adrs": 155,
+    "tests_uncited": 15066,
+    "adrs": 156,
     "adrs_by_status": {
      "": 1,
      "Accepted": 107,
      "Proposed": 15,
-     "Superseded": 32
+     "Superseded": 33
     },
-    "adrs_unnamed": 155,
-    "loc": 199444,
+    "adrs_unnamed": 156,
+    "loc": 199597,
     "loc_files": 1266,
     "baseline_files": 22,
     "baseline_entries": 455,
@@ -41527,7 +41582,7 @@
    "changes": {}
   },
   "jan-ru/my-svelte-app": {
-   "checked_at": "2026-12-21T06:50:58Z",
+   "checked_at": "2026-12-22T06:44:06Z",
    "branch": "main",
    "commit": "be11c1f9510604ceabd80c9c688d9dc2f99d68b7",
    "private": false,
@@ -48314,12 +48369,12 @@
     "adrs_unnamed": 20,
     "loc": 18077,
     "loc_files": 215,
-    "open_issues": 5
+    "open_issues": 6
    },
    "changes": {}
   },
   "jan-ru/businessglossary": {
-   "checked_at": "2026-12-21T06:50:58Z",
+   "checked_at": "2026-12-22T06:44:06Z",
    "branch": "main",
    "commit": "86548c1b8db7f4ecf44903fbb72dfee05b399e95",
    "private": false,
@@ -49295,12 +49350,12 @@
     "adrs_unnamed": 0,
     "loc": 1477,
     "loc_files": 15,
-    "open_issues": 0
+    "open_issues": 1
    },
    "changes": {}
   },
   "jan-ru/design-tokens": {
-   "checked_at": "2026-12-21T06:50:58Z",
+   "checked_at": "2026-12-22T06:44:06Z",
    "branch": "main",
    "commit": "b37a1f0410ac6303e3eefc6ccd449d388e703eeb",
    "private": false,
@@ -49807,14 +49862,14 @@
     "adrs_unnamed": 0,
     "loc": 313,
     "loc_files": 5,
-    "open_issues": 0
+    "open_issues": 1
    },
    "changes": {}
   },
   "jan-ru/control-tower": {
-   "checked_at": "2026-12-21T06:50:58Z",
+   "checked_at": "2026-12-22T06:44:06Z",
    "branch": "main",
-   "commit": "ef675f1e75e08b7f724acd14169c77d93971a521",
+   "commit": "48d0a9ea992452fe0d93c387f7b9a6dee4510282",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -49952,6 +50007,14 @@
      "lines": 334
     },
     {
+     "path": "scripts/availability.py",
+     "package": null,
+     "features": [
+      "availability"
+     ],
+     "lines": 108
+    },
+    {
      "path": "scripts/collect.py",
      "package": null,
      "features": [
@@ -49969,7 +50032,7 @@
       "collector",
       "third-party-dependencies"
      ],
-     "lines": 42
+     "lines": 43
     },
     {
      "path": "scripts/components.py",
@@ -50054,7 +50117,7 @@
       "dependency-graph",
       "report"
      ],
-     "lines": 185
+     "lines": 189
     },
     {
      "path": "scripts/report_advisories.py",
@@ -50064,6 +50127,15 @@
       "report"
      ],
      "lines": 117
+    },
+    {
+     "path": "scripts/report_availability.py",
+     "package": null,
+     "features": [
+      "availability",
+      "report"
+     ],
+     "lines": 84
     },
     {
      "path": "scripts/report_dependencies.py",
@@ -50162,7 +50234,7 @@
      "features": [
       "collector"
      ],
-     "lines": 77
+     "lines": 79
     },
     {
      "path": "scripts/third_party.py",
@@ -50243,6 +50315,18 @@
       "docs/adr/0010-delivery-performance.md"
      ],
      "files": 16,
+     "home": {
+      "kind": "repo",
+      "path": "."
+     }
+    },
+    {
+     "id": "availability",
+     "name": "The probe's daily results of each web application, in the weekly view",
+     "spec": "docs/specs/availability.md",
+     "first_cut": false,
+     "adrs": [],
+     "files": 6,
      "home": {
       "kind": "repo",
       "path": "."
@@ -50336,7 +50420,7 @@
       "docs/adr/0011-secret-scanning.md",
       "docs/adr/0035-size-is-lines-of-code-without-tests.md"
      ],
-     "files": 12,
+     "files": 13,
      "home": {
       "kind": "repo",
       "path": "."
@@ -50760,6 +50844,100 @@
      ]
     },
     {
+     "path": "docs/specs/availability.md",
+     "features": [
+      "availability"
+     ],
+     "statements": [
+      {
+       "line": 43,
+       "text": "A probe artifact becomes a run with its artifact name, start time, outcome and each page's outcome and time; a file that is not a result this reads (another schema, an unknown outcome, no pages, a bad time) is none. `scripts/test_availability.py::Parse::test_a_result_is_reduced_to_when_it_started_its_outcome_and_each_page` `scripts/test_availability.py::Parse::test_a_file_this_does_not_read_is_none`",
+       "tests": [
+        "scripts/test_availability.py::Parse::test_a_result_is_reduced_to_when_it_started_its_outcome_and_each_page",
+        "scripts/test_availability.py::Parse::test_a_file_this_does_not_read_is_none"
+       ],
+       "untested": false
+      },
+      {
+       "line": 47,
+       "text": "Each unexpired `probe-*` artifact not stored yet is downloaded and added, in time order; other artifacts are ignored, and listing stops at the first page whose probe artifacts are all stored. `scripts/test_availability.py::Collect::test_each_probe_artifact_becomes_a_run_in_time_order_and_other_artifacts_are_ignored` `scripts/test_availability.py::Collect::test_listing_pages_until_a_page_holds_only_artifacts_already_stored`",
+       "tests": [
+        "scripts/test_availability.py::Collect::test_each_probe_artifact_becomes_a_run_in_time_order_and_other_artifacts_are_ignored",
+        "scripts/test_availability.py::Collect::test_listing_pages_until_a_page_holds_only_artifacts_already_stored"
+       ],
+       "untested": false
+      },
+      {
+       "line": 51,
+       "text": "A stored run is kept as it was and not downloaded again. `scripts/test_availability.py::Collect::test_a_stored_run_is_kept_and_not_downloaded_again`",
+       "tests": [
+        "scripts/test_availability.py::Collect::test_a_stored_run_is_kept_and_not_downloaded_again"
+       ],
+       "untested": false
+      },
+      {
+       "line": 53,
+       "text": "An artifact that is not a result is skipped, counted on stderr and never stored. `scripts/test_availability.py::Collect::test_an_artifact_that_is_not_a_result_is_skipped_and_counted_never_stored`",
+       "tests": [
+        "scripts/test_availability.py::Collect::test_an_artifact_that_is_not_a_result_is_skipped_and_counted_never_stored"
+       ],
+       "untested": false
+      },
+      {
+       "line": 55,
+       "text": "A repository that cannot be read keeps its runs and records why; the others are still read, and the run exits 1. `scripts/test_availability.py::Collect::test_a_repository_that_cannot_be_read_keeps_its_runs_and_says_why`",
+       "tests": [
+        "scripts/test_availability.py::Collect::test_a_repository_that_cannot_be_read_keeps_its_runs_and_says_why"
+       ],
+       "untested": false
+      },
+      {
+       "line": 57,
+       "text": "The repositories read are those whose source says `probe = true`, once each; my-svelte-app is one. `scripts/test_availability.py::Collect::test_the_repositories_are_those_whose_source_says_probe_true_once_each` `scripts/test_availability.py::Collect::test_the_repository_s_own_sources_toml_lists_my_svelte_app_as_probed` `scripts/test_sources.py::Check::test_a_source_may_say_it_probes` `scripts/test_sources.py::Check::test_values_have_their_type`",
+       "tests": [
+        "scripts/test_availability.py::Collect::test_the_repositories_are_those_whose_source_says_probe_true_once_each",
+        "scripts/test_availability.py::Collect::test_the_repository_s_own_sources_toml_lists_my_svelte_app_as_probed",
+        "scripts/test_sources.py::Check::test_a_source_may_say_it_probes",
+        "scripts/test_sources.py::Check::test_values_have_their_type"
+       ],
+       "untested": false
+      },
+      {
+       "line": 62,
+       "text": "The Production availability section shows, per repository, the last result (a failed one names its pages), the failed days of the calendar month against the allowance, the days passed of those with a result in the last 30 days, and the share of page checks that were up. A probe with no result yet is _not measured_, and without a probe there is no section. `scripts/test_report.py::Report::test_the_availability_shows_the_last_result_the_month_s_failed_days_and_the_window` `scripts/test_report.py::Report::test_a_probe_without_results_is_not_measured_and_without_a_probe_there_is_no_section`",
+       "tests": [
+        "scripts/test_report.py::Report::test_the_availability_shows_the_last_result_the_month_s_failed_days_and_the_window",
+        "scripts/test_report.py::Report::test_a_probe_without_results_is_not_measured_and_without_a_probe_there_is_no_section"
+       ],
+       "untested": false
+      },
+      {
+       "line": 68,
+       "text": "A day's result is its newest run. `scripts/test_report.py::Report::test_a_day_s_result_is_its_newest_run_so_a_rerun_after_a_fix_restores_the_day`",
+       "tests": [
+        "scripts/test_report.py::Report::test_a_day_s_result_is_its_newest_run_so_a_rerun_after_a_fix_restores_the_day"
+       ],
+       "untested": false
+      },
+      {
+       "line": 70,
+       "text": "More than 2 failed days in the calendar month is a line under Needs attention, naming the days; two or fewer, and failed days of other months, raise nothing. `scripts/test_report.py::Report::test_more_failed_days_this_month_than_the_policy_allows_is_flagged_and_other_months_do_not_count`",
+       "tests": [
+        "scripts/test_report.py::Report::test_more_failed_days_this_month_than_the_policy_allows_is_flagged_and_other_months_do_not_count"
+       ],
+       "untested": false
+      },
+      {
+       "line": 73,
+       "text": "The daily run runs `availability.py` after `schedules.py`. `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_scripts_run_in_order_and_a_clean_run_exits_0`",
+       "tests": [
+        "scripts/test_collect_and_commit.py::CollectAndCommit::test_the_scripts_run_in_order_and_a_clean_run_exits_0"
+       ],
+       "untested": false
+      }
+     ]
+    },
+    {
      "path": "docs/specs/browser.md",
      "features": [
       "browser"
@@ -51082,7 +51260,7 @@
      ],
      "statements": [
       {
-       "line": 158,
+       "line": 159,
        "text": "A valid file is stored under its repository, artifact and commit; one that names no artifact under `_repository`. `scripts/test_collect.py::Collect::test_stores_a_valid_file_by_repo_artifact_and_commit` `scripts/test_collect.py::Collect::test_a_named_artifact_gets_its_own_directory`",
        "tests": [
         "scripts/test_collect.py::Collect::test_stores_a_valid_file_by_repo_artifact_and_commit",
@@ -51091,7 +51269,7 @@
        "untested": false
       },
       {
-       "line": 161,
+       "line": 162,
        "text": "A commit already stored is never replaced. `scripts/test_collect.py::Collect::test_a_commit_already_stored_is_not_replaced`",
        "tests": [
         "scripts/test_collect.py::Collect::test_a_commit_already_stored_is_not_replaced"
@@ -51099,7 +51277,7 @@
        "untested": false
       },
       {
-       "line": 163,
+       "line": 164,
        "text": "A file that is not JSON, fails the schema, names another repository or repeats a package name is reported, not stored. `scripts/test_collect.py::Collect::test_not_json_is_reported` `scripts/test_collect.py::Collect::test_schema_failure_is_reported_not_stored` `scripts/test_collect.py::Collect::test_a_file_naming_another_repo_is_rejected` `scripts/test_collect.py::Collect::test_duplicate_package_names_are_rejected`",
        "tests": [
         "scripts/test_collect.py::Collect::test_not_json_is_reported",
@@ -51110,7 +51288,7 @@
        "untested": false
       },
       {
-       "line": 169,
+       "line": 170,
        "text": "All files of a run go to one schema process, which says which files fail; a check that fails without naming a file fails every file. `scripts/test_collect_io.py::SchemaBatch::test_one_process_says_which_files_fail` `scripts/test_collect_io.py::SchemaBatch::test_a_check_that_fails_without_naming_a_file_fails_every_file`",
        "tests": [
         "scripts/test_collect_io.py::SchemaBatch::test_one_process_says_which_files_fail",
@@ -51119,7 +51297,7 @@
        "untested": false
       },
       {
-       "line": 173,
+       "line": 174,
        "text": "The real schema accepts `examples/valid/` and rejects a file from `examples/invalid/`. `scripts/test_collect.py::RealSchema::test_valid_examples_pass_and_an_invalid_one_fails`",
        "tests": [
         "scripts/test_collect.py::RealSchema::test_valid_examples_pass_and_an_invalid_one_fails"
@@ -51127,7 +51305,7 @@
        "untested": false
       },
       {
-       "line": 175,
+       "line": 176,
        "text": "A source that fails does not stop the others; one that has published nothing yet is not a failure. `scripts/test_collect.py::Collect::test_a_source_that_fails_does_not_stop_the_others` `scripts/test_collect.py::Collect::test_nothing_published_is_not_a_failure`",
        "tests": [
         "scripts/test_collect.py::Collect::test_a_source_that_fails_does_not_stop_the_others",
@@ -51136,7 +51314,7 @@
        "untested": false
       },
       {
-       "line": 178,
+       "line": 179,
        "text": "`latest.json` holds one entry per repository and artifact, the newest by `measured_at` compared as instants. `scripts/test_collect.py::Collect::test_latest_compares_instants_not_strings` `scripts/test_collect.py::Collect::test_latest_has_one_entry_per_repo_and_artifact`",
        "tests": [
         "scripts/test_collect.py::Collect::test_latest_compares_instants_not_strings",
@@ -51145,7 +51323,7 @@
        "untested": false
       },
       {
-       "line": 181,
+       "line": 182,
        "text": "An `artifact` source takes `metrics.json` from the newest unexpired artifact from its branch; none yet is empty, a zip without the file is an error. A `release` source takes only `metrics.json` assets. `scripts/test_collect.py::Fetchers::test_artifact_takes_the_newest_unexpired_one_from_the_branch` `scripts/test_collect.py::Fetchers::test_no_artifact_yet_is_empty` `scripts/test_collect.py::Fetchers::test_artifact_without_metrics_json_is_an_error` `scripts/test_collect.py::Fetchers::test_releases_take_only_metrics_json_assets`",
        "tests": [
         "scripts/test_collect.py::Fetchers::test_artifact_takes_the_newest_unexpired_one_from_the_branch",
@@ -51156,7 +51334,7 @@
        "untested": false
       },
       {
-       "line": 190,
+       "line": 191,
        "text": "A release counts for the artifact of the stored file at its tag; for a moved tag the newest stored file decides, by instant; a file that names no artifact counts for the repository. `scripts/test_collect.py::Releases::test_a_release_counts_for_the_artifact_of_the_stored_file_at_its_tag` `scripts/test_collect.py::Releases::test_for_a_moved_tag_the_newest_stored_file_decides_by_instant` `scripts/test_collect.py::Releases::test_a_file_at_the_tag_that_names_no_artifact_counts_for_the_repository_by_its_commits`",
        "tests": [
         "scripts/test_collect.py::Releases::test_a_release_counts_for_the_artifact_of_the_stored_file_at_its_tag",
@@ -51166,7 +51344,7 @@
        "untested": false
       },
       {
-       "line": 195,
+       "line": 196,
        "text": "The newest release per artifact is taken by instant, and drafts are skipped; before any stored file, the newest release is the single repository entry. `scripts/test_collect.py::Releases::test_the_newest_release_per_key_by_instant_and_drafts_are_skipped` `scripts/test_collect.py::Releases::test_before_any_file_the_newest_release_is_the_single_repository_entry`",
        "tests": [
         "scripts/test_collect.py::Releases::test_the_newest_release_per_key_by_instant_and_drafts_are_skipped",
@@ -51175,7 +51353,7 @@
        "untested": false
       },
       {
-       "line": 199,
+       "line": 200,
        "text": "The split point is the oldest release with a stored file, compared as instants, a tie counting as after; releases after it without a file are `missing_metrics`, newest first, and those before it are ignored. `scripts/test_collect.py::Releases::test_the_split_point_is_compared_as_instants_and_a_tie_counts_as_after` `scripts/test_collect.py::Releases::test_the_split_point_is_the_oldest_release_with_a_file_and_edu_before_or_after_finance` `scripts/test_collect.py::Releases::test_a_release_without_a_file_after_the_first_one_is_listed_as_missing_metrics_newest_first` `scripts/test_collect.py::Releases::test_a_release_without_a_file_before_the_first_one_with_a_file_is_ignored` `scripts/test_collect.py::Releases::test_missing_releases_are_sorted_newest_first_by_instant_whatever_order_and_offsets_the_api_gives`",
        "tests": [
         "scripts/test_collect.py::Releases::test_the_split_point_is_compared_as_instants_and_a_tie_counts_as_after",
@@ -51187,7 +51365,7 @@
        "untested": false
       },
       {
-       "line": 206,
+       "line": 207,
        "text": "Releases are read across all pages; a missing release never costs a compare. `scripts/test_collect.py::Releases::test_the_releases_are_paged_so_an_artifact_is_not_lost_past_the_first_page` `scripts/test_collect.py::Releases::test_a_missing_release_never_costs_a_compare`",
        "tests": [
         "scripts/test_collect.py::Releases::test_the_releases_are_paged_so_an_artifact_is_not_lost_past_the_first_page",
@@ -51196,7 +51374,7 @@
        "untested": false
       },
       {
-       "line": 209,
+       "line": 210,
        "text": "Commits since a release count only those touching the artifact's package paths, once each; a package that is no path, or a compare that lists fewer commits than `ahead_by`, counts every commit and says so. `scripts/test_collect.py::Releases::test_only_commits_touching_a_package_path_count_and_a_commit_counts_once` `scripts/test_collect.py::Releases::test_a_package_that_is_no_path_falls_back_to_every_commit_and_says_which` `scripts/test_collect.py::Releases::test_a_compare_that_lists_fewer_commits_than_ahead_by_counts_every_commit` `scripts/test_collect.py::Releases::test_another_api_error_is_an_error_and_not_a_fallback`",
        "tests": [
         "scripts/test_collect.py::Releases::test_only_commits_touching_a_package_path_count_and_a_commit_counts_once",
@@ -51207,7 +51385,7 @@
        "untested": false
       },
       {
-       "line": 215,
+       "line": 216,
        "text": "A repository count is one compare call; every unreleased commit is read across compare pages; a compare that never lists anything ends. `scripts/test_collect.py::Releases::test_a_repository_count_is_one_compare_call_however_many_commits` `scripts/test_collect.py::Releases::test_every_unreleased_commit_is_read_across_compare_pages` `scripts/test_collect.py::Releases::test_a_compare_that_never_lists_anything_ends`",
        "tests": [
         "scripts/test_collect.py::Releases::test_a_repository_count_is_one_compare_call_however_many_commits",
@@ -51217,7 +51395,7 @@
        "untested": false
       },
       {
-       "line": 220,
+       "line": 221,
        "text": "Tags, branches and package paths are quoted in URLs; a commit's files are fetched once per source. `scripts/test_collect.py::Releases::test_a_tag_and_branch_are_quoted_in_the_compare_url` `scripts/test_collect.py::Releases::test_a_package_path_and_the_branch_are_quoted_when_checked` `scripts/test_collect.py::Releases::test_a_commits_files_are_fetched_once_per_source_for_two_artifacts_at_one_tag`",
        "tests": [
         "scripts/test_collect.py::Releases::test_a_tag_and_branch_are_quoted_in_the_compare_url",
@@ -51227,7 +51405,7 @@
        "untested": false
       },
       {
-       "line": 224,
+       "line": 225,
        "text": "A source whose releases cannot be read keeps its old file, and the others are written. `scripts/test_collect.py::Releases::test_a_source_whose_releases_cannot_be_read_keeps_its_old_file_and_the_others_are_written`",
        "tests": [
         "scripts/test_collect.py::Releases::test_a_source_whose_releases_cannot_be_read_keeps_its_old_file_and_the_others_are_written"
@@ -51235,7 +51413,7 @@
        "untested": false
       },
       {
-       "line": 226,
+       "line": 227,
        "text": "No release is an empty list with the branch and the time checked; `releases.json` is not a measurement. `scripts/test_collect.py::Releases::test_no_release_is_an_empty_list_with_the_branch_and_the_time_checked` `scripts/test_collect.py::Releases::test_releases_json_is_not_a_measurement`",
        "tests": [
         "scripts/test_collect.py::Releases::test_no_release_is_an_empty_list_with_the_branch_and_the_time_checked",
@@ -51244,7 +51422,7 @@
        "untested": false
       },
       {
-       "line": 232,
+       "line": 233,
        "text": "Lead time runs from each commit's committer date to the release; each artifact compares with its own previous release and counts its packages' commits. `scripts/test_collect.py::Deliveries::test_lead_time_runs_from_each_commits_committer_date_to_the_release` `scripts/test_collect.py::Deliveries::test_each_artifact_compares_with_its_own_previous_release_and_counts_its_packages` `scripts/test_collect.py::Deliveries::test_a_package_that_is_no_path_counts_every_commit`",
        "tests": [
         "scripts/test_collect.py::Deliveries::test_lead_time_runs_from_each_commits_committer_date_to_the_release",
@@ -51254,7 +51432,7 @@
        "untested": false
       },
       {
-       "line": 237,
+       "line": 238,
        "text": "Releases before the first with a stored file, and those without one, are not counted. `scripts/test_collect.py::Deliveries::test_releases_before_the_first_with_a_file_and_without_one_are_not_counted`",
        "tests": [
         "scripts/test_collect.py::Deliveries::test_releases_before_the_first_with_a_file_and_without_one_are_not_counted"
@@ -51262,7 +51440,7 @@
        "untested": false
       },
       {
-       "line": 239,
+       "line": 240,
        "text": "A stored entry with the same previous release is reused and costs no compare; one whose previous release changed is recomputed. `scripts/test_collect.py::Deliveries::test_a_stored_entry_is_reused_and_costs_no_compare` `scripts/test_collect.py::Deliveries::test_an_entry_is_recomputed_when_its_previous_release_changed`",
        "tests": [
         "scripts/test_collect.py::Deliveries::test_a_stored_entry_is_reused_and_costs_no_compare",
@@ -51271,7 +51449,7 @@
        "untested": false
       },
       {
-       "line": 243,
+       "line": 244,
        "text": "A compare is read to its last page, and one that lists fewer commits than `ahead_by` counts every commit. `scripts/test_collect.py::Deliveries::test_a_compare_over_several_pages_is_read_to_the_end` `scripts/test_collect.py::Deliveries::test_a_compare_that_lists_fewer_commits_than_ahead_by_counts_every_commit`",
        "tests": [
         "scripts/test_collect.py::Deliveries::test_a_compare_over_several_pages_is_read_to_the_end",
@@ -51280,7 +51458,7 @@
        "untested": false
       },
       {
-       "line": 246,
+       "line": 247,
        "text": "A path lookup is shared with the release status. `scripts/test_collect.py::Deliveries::test_a_path_lookup_is_shared_with_the_release_status`",
        "tests": [
         "scripts/test_collect.py::Deliveries::test_a_path_lookup_is_shared_with_the_release_status"
@@ -51288,7 +51466,7 @@
        "untested": false
       },
       {
-       "line": 248,
+       "line": 249,
        "text": "When a compare fails, the old file stays and the run fails. `scripts/test_collect.py::Deliveries::test_when_a_compare_fails_the_old_file_stays_and_the_run_fails`",
        "tests": [
         "scripts/test_collect.py::Deliveries::test_when_a_compare_fails_the_old_file_stays_and_the_run_fails"
@@ -51296,7 +51474,7 @@
        "untested": false
       },
       {
-       "line": 263,
+       "line": 264,
        "text": "The cron lines are read quoted either way or not, with or without a comment; a workflow without a schedule has none. `scripts/test_schedules.py::Cron::test_cron_lines_are_read_from_the_workflow_text_quoted_or_not_with_or_without_a_comment` `scripts/test_schedules.py::Cron::test_a_workflow_without_a_schedule_has_no_cron_lines`",
        "tests": [
         "scripts/test_schedules.py::Cron::test_cron_lines_are_read_from_the_workflow_text_quoted_or_not_with_or_without_a_comment",
@@ -51305,7 +51483,7 @@
        "untested": false
       },
       {
-       "line": 266,
+       "line": 267,
        "text": "The cadence reads in plain words for the schedules in use (every N minutes, hourly, daily, weekly or on named days, monthly), in UTC; another schedule has none. `scripts/test_schedules.py::Cron::test_the_cadence_reads_in_plain_words` `scripts/test_schedules.py::Cron::test_a_schedule_with_no_short_description_has_no_cadence`",
        "tests": [
         "scripts/test_schedules.py::Cron::test_the_cadence_reads_in_plain_words",
@@ -51314,7 +51492,7 @@
        "untested": false
       },
       {
-       "line": 270,
+       "line": 271,
        "text": "The interval is the longest gap between two consecutive runs over five years, all of a workflow's cron lines together, so a weekday job is not late on a Monday; with day of month and day of week both restricted, a day matching either fires, as in cron. A line that cannot be read (names, `@daily`, a value out of range) or that never fires has no interval and no cadence, and is kept as written. `scripts/test_schedules.py::Cron::test_the_interval_is_the_longest_gap_between_two_runs` `scripts/test_schedules.py::Cron::test_day_of_month_and_day_of_week_both_restricted_fire_on_either` `scripts/test_schedules.py::Cron::test_a_line_that_cannot_be_read_has_no_interval_or_cadence` `scripts/test_schedules.py::Fetch::test_a_schedule_that_cannot_be_read_is_kept_as_written_without_cadence_or_interval`",
        "tests": [
         "scripts/test_schedules.py::Cron::test_the_interval_is_the_longest_gap_between_two_runs",
@@ -51325,7 +51503,7 @@
        "untested": false
       },
       {
-       "line": 278,
+       "line": 279,
        "text": "The state is `disabled` when GitHub does not run the workflow; else `late` when the last scheduled run (or, if it never ran, the time the workflow was added) is more than twice the interval ago; else `failing` when the latest completed scheduled run failed, timed out or could not start (cancelled is not failing); else `ok`. Without an interval only the latest run counts. `scripts/test_schedules.py::State::test_a_run_within_twice_the_interval_that_succeeded_is_ok` `scripts/test_schedules.py::State::test_no_run_within_twice_the_interval_is_late` `scripts/test_schedules.py::State::test_a_workflow_that_never_ran_is_late_only_twice_the_interval_after_it_was_added` `scripts/test_schedules.py::State::test_the_latest_run_that_failed_is_failing` `scripts/test_schedules.py::State::test_late_comes_before_failing` `scripts/test_schedules.py::State::test_a_disabled_workflow_is_disabled` `scripts/test_schedules.py::State::test_without_an_interval_only_the_latest_run_counts`",
        "tests": [
         "scripts/test_schedules.py::State::test_a_run_within_twice_the_interval_that_succeeded_is_ok",
@@ -51339,7 +51517,7 @@
        "untested": false
       },
       {
-       "line": 289,
+       "line": 290,
        "text": "Only workflows with a schedule are listed, with their last completed run (one in progress is not it) and last success; workflows without a file (`dynamic/...`: Dependabot, CodeQL, Pages) have no file to read (Dependabot's entries are below), and one whose file is gone is left out. A repository without scheduled workflows has no jobs. `scripts/test_schedules.py::Fetch::test_only_workflows_with_a_schedule_are_listed_with_their_runs_and_state` `scripts/test_schedules.py::Fetch::test_a_repository_without_scheduled_workflows_has_no_jobs` `scripts/test_schedules.py::Fetch::test_a_workflow_whose_file_is_gone_is_left_out` `scripts/test_schedules.py::Fetch::test_a_job_that_never_ran_has_no_runs_and_is_measured_from_when_it_was_added`",
        "tests": [
         "scripts/test_schedules.py::Fetch::test_only_workflows_with_a_schedule_are_listed_with_their_runs_and_state",
@@ -51350,7 +51528,7 @@
        "untested": false
       },
       {
-       "line": 296,
+       "line": 297,
        "text": "Each entry of `.github/dependabot.yml` (or `.yaml`) is a job after the workflows (#163), named `dependabot`, its ecosystem and first directory (`+N` for more), with the config as its `path`. No YAML parser: the entries' ecosystem, `directory` or `directories` (listed or in brackets) and schedule are read by indentation, quoted or not, with comments; the lists under `ignore:` and `groups:` are not directories. A repository without the file has none. `scripts/test_schedules.py::Dependabot::test_entries_are_read_with_their_directories_and_schedule_and_nothing_from_ignore_or_groups` `scripts/test_schedules.py::Dependabot::test_a_list_at_the_left_margin_and_a_directories_list_in_brackets_are_read` `scripts/test_schedules.py::Dependabot::test_a_repository_without_a_dependabot_config_has_no_dependabot_jobs_and_yaml_is_read_too`",
        "tests": [
         "scripts/test_schedules.py::Dependabot::test_entries_are_read_with_their_directories_and_schedule_and_nothing_from_ignore_or_groups",
@@ -51360,7 +51538,7 @@
        "untested": false
       },
       {
-       "line": 303,
+       "line": 304,
        "text": "An entry's schedule is its `cronjob` (interval and cadence as for a workflow, in its `timezone`) or its interval: daily runs on weekdays, so its longest gap is 3 days; weekly 7 (on its `day` when one is set, else GitHub picks the day); monthly 31. Another interval has no interval or cadence, so only its latest run counts. `scripts/test_schedules.py::Dependabot::test_the_schedule_gives_the_interval_and_cadence`",
        "tests": [
         "scripts/test_schedules.py::Dependabot::test_the_schedule_gives_the_interval_and_cadence"
@@ -51368,7 +51546,7 @@
        "untested": false
       },
       {
-       "line": 307,
+       "line": 308,
        "text": "An entry's runs are the full update runs of the `dependabot-updates` workflow whose title names its ecosystem and the same directories (`/.` is `/`, in any order); a targeted run (`... for <dependencies> - Update`, a rebase, recreate or security update of one pull request) does not count. The state follows the rules above, with the workflow's own state for `disabled`, and an entry that never ran measured from the config's last commit. `scripts/test_schedules.py::Dependabot::test_a_full_run_title_names_its_ecosystem_and_directories_and_a_targeted_one_names_none` `scripts/test_schedules.py::Dependabot::test_each_entry_is_a_job_with_its_latest_full_run_and_targeted_runs_do_not_count` `scripts/test_schedules.py::Dependabot::test_an_entry_that_never_ran_is_measured_from_the_last_change_of_the_config` `scripts/test_schedules.py::Dependabot::test_a_disabled_dependabot_workflow_makes_its_entries_disabled`",
        "tests": [
         "scripts/test_schedules.py::Dependabot::test_a_full_run_title_names_its_ecosystem_and_directories_and_a_targeted_one_names_none",
@@ -51379,7 +51557,7 @@
        "untested": false
       },
       {
-       "line": 315,
+       "line": 316,
        "text": "Dependabot's completed runs are read 100 at a time, newest first, until each entry has its latest run and its latest success, or after 10 pages; what is not found by then is null. `scripts/test_schedules.py::Dependabot::test_runs_are_read_a_page_at_a_time_until_each_entry_has_its_latest_run_and_success` `scripts/test_schedules.py::Dependabot::test_reading_runs_stops_at_the_cap_and_what_was_not_found_is_none`",
        "tests": [
         "scripts/test_schedules.py::Dependabot::test_runs_are_read_a_page_at_a_time_until_each_entry_has_its_latest_run_and_success",
@@ -51388,7 +51566,7 @@
        "untested": false
       },
       {
-       "line": 319,
+       "line": 320,
        "text": "When not one of Dependabot's 5 newest runs has a title in the form a run is matched by (`<ecosystem> in <directories> - Update #N`, with or without `for`) for an ecosystem of the configuration, every Dependabot entry of the repository is `unrecognised` (#184), not never run and later late. The newest decide, so older runs with the old form do not hide a change; one recognised title among them is enough; no runs at all is not unrecognised. A change to the directories part alone is not caught. `scripts/test_schedules.py::Dependabot::test_runs_whose_titles_are_all_unrecognised_make_every_entry_unrecognised_not_never_run` `scripts/test_schedules.py::Dependabot::test_the_newest_runs_decide_so_old_titles_further_back_do_not_hide_a_change` `scripts/test_schedules.py::Dependabot::test_a_title_of_the_right_form_for_an_ecosystem_not_configured_is_unrecognised` `scripts/test_schedules.py::Dependabot::test_no_runs_at_all_is_not_unrecognised`",
        "tests": [
         "scripts/test_schedules.py::Dependabot::test_runs_whose_titles_are_all_unrecognised_make_every_entry_unrecognised_not_never_run",
@@ -51399,7 +51577,7 @@
        "untested": false
       },
       {
-       "line": 328,
+       "line": 329,
        "text": "Every job says its `kind` (#183): `schedule`, `dependabot` or `watched`, and all three have one shape, built by `Job` in `scripts/jobs.py`; the `watched` flag of #176 is gone. A job written before `kind` (its `watched` flag, or a `dependabot.yml` path) still reads as its kind. `scripts/test_schedules.py::Watch::test_every_job_names_its_kind_and_none_carries_the_old_watched_flag` `scripts/test_jobs.py::Kind::test_a_job_names_its_kind` `scripts/test_jobs.py::Kind::test_a_job_from_before_kind_reads_its_kind_from_what_it_had` `scripts/test_jobs.py::Kind::test_a_job_becomes_the_dict_schedules_json_holds`",
        "tests": [
         "scripts/test_schedules.py::Watch::test_every_job_names_its_kind_and_none_carries_the_old_watched_flag",
@@ -51410,7 +51588,7 @@
        "untested": false
       },
       {
-       "line": 335,
+       "line": 336,
        "text": "A workflow listed under its source's `watch` (#176) is a job after the scheduled workflows, of kind `watched`, with the events under its `on:` (a name, a list or a mapping, `\"on\"` or `true` as the key) as its schedule. Its last run is the newest of its latest failed, timed-out and successful runs, on any branch and for any event, so the skipped and cancelled runs that a pull-request workflow mostly has do not hide a failure; it has no interval, so it is never late. One GitHub does not list, or whose file is gone, is `missing`. One that also has a schedule is listed once, as scheduled. `main` reads the lists from `sources.toml`. `scripts/test_schedules.py::Watch::test_triggers_are_read_from_the_on_key_in_each_form` `scripts/test_schedules.py::Watch::test_a_watched_workflow_is_a_job_with_its_triggers_and_its_latest_run_skipped_ones_left_out` `scripts/test_schedules.py::Watch::test_a_watched_workflow_is_never_late_and_one_that_only_skipped_is_ok_without_a_run` `scripts/test_schedules.py::Watch::test_a_watched_workflow_that_is_not_there_is_missing` `scripts/test_schedules.py::Watch::test_a_watched_workflow_that_has_a_schedule_is_listed_once_as_scheduled` `scripts/test_schedules.py::Collect::test_the_watched_workflows_of_each_source_come_from_sources_toml`",
        "tests": [
         "scripts/test_schedules.py::Watch::test_triggers_are_read_from_the_on_key_in_each_form",
@@ -51423,7 +51601,7 @@
        "untested": false
       },
       {
-       "line": 347,
+       "line": 348,
        "text": "Each repository is checked once, in the order of `sources.toml`. `scripts/test_schedules.py::Collect::test_each_repository_is_checked_once_in_the_order_of_the_sources`",
        "tests": [
         "scripts/test_schedules.py::Collect::test_each_repository_is_checked_once_in_the_order_of_the_sources"
@@ -51431,7 +51609,7 @@
        "untested": false
       },
       {
-       "line": 349,
+       "line": 350,
        "text": "A repository that cannot be read keeps its jobs and `checked_at` from the run before, with the error; one never read has no jobs. `main` writes `schedules.json` and then exits 1 when any repository could not be read, else 0. `scripts/test_schedules.py::Collect::test_a_repository_that_cannot_be_read_keeps_its_jobs_from_the_run_before_and_says_why` `scripts/test_schedules.py::Collect::test_a_repository_never_read_has_no_jobs_and_the_error` `scripts/test_schedules.py::Collect::test_main_writes_schedules_json_and_fails_when_a_repository_could_not_be_read`",
        "tests": [
         "scripts/test_schedules.py::Collect::test_a_repository_that_cannot_be_read_keeps_its_jobs_from_the_run_before_and_says_why",
@@ -51441,7 +51619,7 @@
        "untested": false
       },
       {
-       "line": 357,
+       "line": 358,
        "text": "Each source is timed in both phases, even when it fails; its `metrics` time is its fetch and its share of the schema check and storing. `scripts/test_collect.py::RunTiming::test_each_source_is_timed_in_both_phases_even_when_it_fails` `scripts/test_collect.py::RunTiming::test_a_sources_metrics_time_is_its_fetch_and_its_share_of_the_schema_check_and_storing`",
        "tests": [
         "scripts/test_collect.py::RunTiming::test_each_source_is_timed_in_both_phases_even_when_it_fails",
@@ -51450,7 +51628,7 @@
        "untested": false
       },
       {
-       "line": 361,
+       "line": 362,
        "text": "`run.json` has the start, finish, duration, sources and, in Actions, the run's link; a local run has none. `scripts/test_collect.py::RunTiming::test_the_run_record_has_start_finish_duration_sources_and_the_run_link` `scripts/test_collect.py::RunTiming::test_a_local_run_has_no_link`",
        "tests": [
         "scripts/test_collect.py::RunTiming::test_the_run_record_has_start_finish_duration_sources_and_the_run_link",
@@ -51459,7 +51637,7 @@
        "untested": false
       },
       {
-       "line": 364,
+       "line": 365,
        "text": "The summary lists each release status, and a source without a release as such. `scripts/test_collect.py::Releases::test_the_summary_lists_each_release_status` `scripts/test_collect.py::Releases::test_a_source_without_a_release_is_summarised_as_such`",
        "tests": [
         "scripts/test_collect.py::Releases::test_the_summary_lists_each_release_status",
@@ -51468,7 +51646,7 @@
        "untested": false
       },
       {
-       "line": 367,
+       "line": 368,
        "text": "A whole run over a fake GitHub on localhost, through the real client, stores, checks and times each source; a source that cannot be listed fails both stages and no other. `scripts/test_collect_io.py::Run::test_a_run_over_a_fake_github_stores_checks_and_times_each_source` `scripts/test_collect_io.py::Run::test_a_source_that_cannot_be_listed_fails_both_stages_and_not_the_others`",
        "tests": [
         "scripts/test_collect_io.py::Run::test_a_run_over_a_fake_github_stores_checks_and_times_each_source",
@@ -51477,7 +51655,7 @@
        "untested": false
       },
       {
-       "line": 374,
+       "line": 375,
        "text": "`collect.yml`'s *Collect and commit* step runs `scripts/collect_and_commit.sh` on the history worktree. `scripts/test_collect.py::DailyRun::test_the_collect_step_runs_collect_and_commit_on_the_history_worktree`",
        "tests": [
         "scripts/test_collect.py::DailyRun::test_the_collect_step_runs_collect_and_commit_on_the_history_worktree"
@@ -51485,7 +51663,7 @@
        "untested": false
       },
       {
-       "line": 376,
+       "line": 377,
        "text": "It runs `collect.py`, `schedules.py`, `dependencies.py`, `index.py`, `report.py` and `third_party.py` in that order, commits and pushes, and exits 0 when none failed. `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_scripts_run_in_order_and_a_clean_run_exits_0`",
        "tests": [
         "scripts/test_collect_and_commit.py::CollectAndCommit::test_the_scripts_run_in_order_and_a_clean_run_exits_0"
@@ -51493,7 +51671,7 @@
        "untested": false
       },
       {
-       "line": 379,
+       "line": 380,
        "text": "A failing script does not stop the later ones: the run is committed and pushed, and only then fails with that status. `scripts/test_collect_and_commit.py::CollectAndCommit::test_a_failing_script_still_has_the_run_committed_and_pushed_and_then_fails_it`",
        "tests": [
         "scripts/test_collect_and_commit.py::CollectAndCommit::test_a_failing_script_still_has_the_run_committed_and_pushed_and_then_fails_it"
@@ -51501,7 +51679,7 @@
        "untested": false
       },
       {
-       "line": 381,
+       "line": 382,
        "text": "When several fail, the run fails with the last failing status. `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_last_failing_status_is_the_run_s`",
        "tests": [
         "scripts/test_collect_and_commit.py::CollectAndCommit::test_the_last_failing_status_is_the_run_s"
@@ -51509,7 +51687,7 @@
        "untested": false
       },
       {
-       "line": 383,
+       "line": 384,
        "text": "The index from before `index.py` is kept as `$RUNNER_TEMP/previous-index.json` for the what-got-worse step; without one there is nothing to keep. `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_index_from_before_index_py_is_kept_for_the_comparison` `scripts/test_collect_and_commit.py::CollectAndCommit::test_without_an_index_before_there_is_nothing_to_keep`",
        "tests": [
         "scripts/test_collect_and_commit.py::CollectAndCommit::test_the_index_from_before_index_py_is_kept_for_the_comparison",
@@ -51518,7 +51696,7 @@
        "untested": false
       },
       {
-       "line": 387,
+       "line": 388,
        "text": "So is `schedules.json` from before `schedules.py`, as `$RUNNER_TEMP/previous-schedules.json` (#157). `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_schedules_from_before_schedules_py_are_kept_for_the_comparison` `scripts/test_collect_and_commit.py::CollectAndCommit::test_without_schedules_before_there_are_none_to_keep`",
        "tests": [
         "scripts/test_collect_and_commit.py::CollectAndCommit::test_the_schedules_from_before_schedules_py_are_kept_for_the_comparison",
@@ -51527,7 +51705,7 @@
        "untested": false
       },
       {
-       "line": 390,
+       "line": 391,
        "text": "`REPORT.md` is appended to the step summary only when it was written. `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_report_is_appended_to_the_step_summary_only_when_it_was_written`",
        "tests": [
         "scripts/test_collect_and_commit.py::CollectAndCommit::test_the_report_is_appended_to_the_step_summary_only_when_it_was_written"
@@ -51535,7 +51713,7 @@
        "untested": false
       },
       {
-       "line": 392,
+       "line": 393,
        "text": "A run that added no measurement is committed as `report: refreshed`; one that changed nothing commits nothing. `scripts/test_collect_and_commit.py::CollectAndCommit::test_a_run_that_wrote_no_measurement_is_committed_as_report_refreshed` `scripts/test_collect_and_commit.py::CollectAndCommit::test_a_run_that_changed_nothing_commits_nothing`",
        "tests": [
         "scripts/test_collect_and_commit.py::CollectAndCommit::test_a_run_that_wrote_no_measurement_is_committed_as_report_refreshed",
@@ -51544,7 +51722,7 @@
        "untested": false
       },
       {
-       "line": 398,
+       "line": 399,
        "text": "The client reuses one connection and carries the token; a 404 reads as not found and names the endpoint; a download follows the redirect without the token. `scripts/test_collect_io.py::Client::test_answers_reuse_one_connection_and_carry_the_token` `scripts/test_collect_io.py::Client::test_a_404_reads_as_not_found_and_names_the_endpoint` `scripts/test_collect_io.py::Client::test_a_download_follows_the_redirect_without_the_token`",
        "tests": [
         "scripts/test_collect_io.py::Client::test_answers_reuse_one_connection_and_carry_the_token",
@@ -51554,7 +51732,7 @@
        "untested": false
       },
       {
-       "line": 403,
+       "line": 404,
        "text": "An error from `gh` carries its stderr into the report and still reads as not found; the endpoint is named in the errors of the metrics fetch and the release step. `scripts/test_collect.py::Releases::test_an_error_from_gh_carries_its_stderr_into_the_report` `scripts/test_collect.py::Releases::test_gh_raises_an_error_that_shows_stderr_and_still_reads_as_not_found` `scripts/test_collect.py::Releases::test_the_endpoint_is_named_in_the_errors_of_the_metrics_fetch_and_of_the_release_step` `scripts/test_collect.py::Releases::test_the_release_step_error_names_its_own_endpoint`",
        "tests": [
         "scripts/test_collect.py::Releases::test_an_error_from_gh_carries_its_stderr_into_the_report",
@@ -51565,7 +51743,7 @@
        "untested": false
       },
       {
-       "line": 409,
+       "line": 410,
        "text": "An unknown `kind` in `sources.toml` stops the run before it starts (exit 2). `scripts/test_collect.py::Main::test_an_unknown_kind_stops_the_run_before_it_starts`",
        "tests": [
         "scripts/test_collect.py::Main::test_an_unknown_kind_stops_the_run_before_it_starts"
@@ -51573,7 +51751,7 @@
        "untested": false
       },
       {
-       "line": 411,
+       "line": 412,
        "text": "A misspelt key in `sources.toml` stops the run before it starts (exit 2), naming the key and its repository. `scripts/test_collect.py::Main::test_a_misspelt_key_stops_the_run_before_it_starts_and_names_it`",
        "tests": [
         "scripts/test_collect.py::Main::test_a_misspelt_key_stops_the_run_before_it_starts_and_names_it"
@@ -51581,7 +51759,7 @@
        "untested": false
       },
       {
-       "line": 413,
+       "line": 414,
        "text": "`sources.toml` is read and checked in one place, `scripts/sources.py`: unknown keys and settings, keys of the other kind, missing keys and wrong types are refused, every problem named at once; one repository may still be several sources; the repository's own file passes. `scripts/test_sources.py::Check::test_an_unknown_key_of_a_source_is_named_with_its_repository` `scripts/test_sources.py::Check::test_a_key_of_the_other_kind_is_refused` `scripts/test_sources.py::Check::test_an_unknown_setting_is_named` `scripts/test_sources.py::Check::test_required_keys_must_be_there` `scripts/test_sources.py::Check::test_values_have_their_type` `scripts/test_sources.py::Check::test_one_repository_may_be_several_sources` `scripts/test_sources.py::Check::test_every_problem_is_reported_at_once_in_the_error_text` `scripts/test_sources.py::Load::test_the_repository_s_own_sources_toml_is_valid`",
        "tests": [
         "scripts/test_sources.py::Check::test_an_unknown_key_of_a_source_is_named_with_its_repository",
@@ -51596,7 +51774,7 @@
        "untested": false
       },
       {
-       "line": 424,
+       "line": 425,
        "text": "Timestamps are read by one `instant()` (`scripts/timestamps.py`): `Z` or an offset becomes UTC; one without an offset is taken as UTC. `scripts/test_sources.py::Instant::test_a_timestamp_reads_in_utc_whatever_its_offset` `scripts/test_sources.py::Instant::test_a_timestamp_without_an_offset_is_taken_as_utc`",
        "tests": [
         "scripts/test_sources.py::Instant::test_a_timestamp_reads_in_utc_whatever_its_offset",
@@ -53121,7 +53299,7 @@
      ],
      "statements": [
       {
-       "line": 111,
+       "line": 115,
        "text": "The header says when the collection ran, how long it took and links the run; the time per source is listed by phase; a local run has no link, and without `run.json` there is no such line. `scripts/test_report.py::Report::test_the_header_says_when_the_collection_ran_and_how_long_it_took` `scripts/test_report.py::Report::test_the_time_per_source_is_listed_by_phase` `scripts/test_report.py::Report::test_a_local_run_has_no_link` `scripts/test_report.py::Report::test_without_a_run_record_there_is_no_collection_line`",
        "tests": [
         "scripts/test_report.py::Report::test_the_header_says_when_the_collection_ran_and_how_long_it_took",
@@ -53132,7 +53310,7 @@
        "untested": false
       },
       {
-       "line": 117,
+       "line": 121,
        "text": "Durations read in seconds under a minute, then minutes and seconds, then hours and minutes. `scripts/test_report.py::Report::test_durations_read_in_seconds_minutes_and_hours`",
        "tests": [
         "scripts/test_report.py::Report::test_durations_read_in_seconds_minutes_and_hours"
@@ -53140,7 +53318,7 @@
        "untested": false
       },
       {
-       "line": 119,
+       "line": 123,
        "text": "An empty history renders, with 0 sources reporting. `scripts/test_report.py::Report::test_an_empty_history_renders`",
        "tests": [
         "scripts/test_report.py::Report::test_an_empty_history_renders"
@@ -53148,7 +53326,7 @@
        "untested": false
       },
       {
-       "line": 121,
+       "line": 125,
        "text": "A field left out reads _not measured_, and 0 stays 0. `scripts/test_report.py::Report::test_an_omitted_field_is_not_measured_and_zero_is_zero`",
        "tests": [
         "scripts/test_report.py::Report::test_an_omitted_field_is_not_measured_and_zero_is_zero"
@@ -53156,7 +53334,7 @@
        "untested": false
       },
       {
-       "line": 123,
+       "line": 127,
        "text": "Each artifact of a repository gets its own Overview row and section, and the repository counts once as reporting. `scripts/test_report.py::Report::test_artifacts_are_shown_separately`",
        "tests": [
         "scripts/test_report.py::Report::test_artifacts_are_shown_separately"
@@ -53164,7 +53342,7 @@
        "untested": false
       },
       {
-       "line": 125,
+       "line": 129,
        "text": "A package listed by name only is not measured; the packages table has an advisories column only when a package has advisories. `scripts/test_report.py::Report::test_a_package_with_only_its_name_is_not_measured` `scripts/test_report.py::Report::test_package_advisories_get_a_column_when_any_package_has_them`",
        "tests": [
         "scripts/test_report.py::Report::test_a_package_with_only_its_name_is_not_measured",
@@ -53173,7 +53351,7 @@
        "untested": false
       },
       {
-       "line": 129,
+       "line": 133,
        "text": "Text from a file cannot break a table: `|` is escaped in `extra` and in gate names, and several gates are listed one per line. `scripts/test_report.py::Report::test_text_from_a_file_cannot_break_a_table`",
        "tests": [
         "scripts/test_report.py::Report::test_text_from_a_file_cannot_break_a_table"
@@ -53181,7 +53359,7 @@
        "untested": false
       },
       {
-       "line": 132,
+       "line": 136,
        "text": "Every valid example renders under its own section. `scripts/test_report.py::Report::test_the_real_examples_render`",
        "tests": [
         "scripts/test_report.py::Report::test_the_real_examples_render"
@@ -53189,7 +53367,7 @@
        "untested": false
       },
       {
-       "line": 134,
+       "line": 138,
        "text": "The Releases section comes after the Overview and before the repository sections. `scripts/test_report.py::Report::test_the_releases_section_comes_after_the_overview_and_before_the_sections`",
        "tests": [
         "scripts/test_report.py::Report::test_the_releases_section_comes_after_the_overview_and_before_the_sections"
@@ -53197,7 +53375,7 @@
        "untested": false
       },
       {
-       "line": 136,
+       "line": 140,
        "text": "The Overview's date links to the measurement's CI run when it names one. `scripts/test_report.py::Report::test_the_overview_date_links_to_the_run_that_measured_it_when_it_names_one`",
        "tests": [
         "scripts/test_report.py::Report::test_the_overview_date_links_to_the_run_that_measured_it_when_it_names_one"
@@ -53205,7 +53383,7 @@
        "untested": false
       },
       {
-       "line": 138,
+       "line": 142,
        "text": "The Size cell is the whole repository's lines on its default branch, with branch and short commit, and the note explains it. `scripts/test_report.py::Report::test_the_size_is_the_whole_repository_s_lines_on_its_default_branch`",
        "tests": [
         "scripts/test_report.py::Report::test_the_size_is_the_whole_repository_s_lines_on_its_default_branch"
@@ -53213,7 +53391,7 @@
        "untested": false
       },
       {
-       "line": 141,
+       "line": 145,
        "text": "The Non-conformances section shows each count with the earlier value and date of its last move, a count a repository does not record as _not measured_, and the infrastructure list's size; without an index it says so. `scripts/test_report.py::Report::test_the_non_conformances_show_each_count_with_where_it_last_moved` `scripts/test_report.py::Report::test_without_an_index_the_non_conformances_say_so`",
        "tests": [
         "scripts/test_report.py::Report::test_the_non_conformances_show_each_count_with_where_it_last_moved",
@@ -53222,7 +53400,7 @@
        "untested": false
       },
       {
-       "line": 145,
+       "line": 149,
        "text": "For a repository with several artifacts, each artifact's cell sums the lines of the index's modules that lie in the paths its metrics.json lists (a path need not be an index package), each module once. `scripts/test_report.py::Report::test_an_artifact_of_a_repository_with_several_counts_the_lines_of_the_modules_in_its_paths` `scripts/test_report.py::Report::test_a_module_counts_once_when_the_listed_paths_overlap_or_nest`",
        "tests": [
         "scripts/test_report.py::Report::test_an_artifact_of_a_repository_with_several_counts_the_lines_of_the_modules_in_its_paths",
@@ -53231,7 +53409,7 @@
        "untested": false
       },
       {
-       "line": 149,
+       "line": 153,
        "text": "A listed path that holds no module is named and the rest is still summed; when none holds a module the whole repository is shown, marked, with the names. An artifact that lists no paths shows the whole repository, marked. `scripts/test_report.py::Report::test_a_listed_path_with_no_module_is_named_and_the_rest_is_still_summed` `scripts/test_report.py::Report::test_when_no_listed_path_holds_a_module_the_whole_repository_is_shown_and_they_are_named` `scripts/test_report.py::Report::test_an_artifact_that_lists_no_packages_in_a_repository_with_several_shows_the_whole_repository`",
        "tests": [
         "scripts/test_report.py::Report::test_a_listed_path_with_no_module_is_named_and_the_rest_is_still_summed",
@@ -53241,7 +53419,7 @@
        "untested": false
       },
       {
-       "line": 154,
+       "line": 158,
        "text": "A repository that published nothing still has its size. `scripts/test_report.py::Report::test_a_repository_that_published_nothing_still_has_its_size`",
        "tests": [
         "scripts/test_report.py::Report::test_a_repository_that_published_nothing_still_has_its_size"
@@ -53249,7 +53427,7 @@
        "untested": false
       },
       {
-       "line": 156,
+       "line": 160,
        "text": "Without an index or a count it is _not measured_, and Size raises nothing in \"Needs attention\". `scripts/test_report.py::Report::test_without_an_index_or_a_count_the_size_is_not_measured_and_raises_nothing`",
        "tests": [
         "scripts/test_report.py::Report::test_without_an_index_or_a_count_the_size_is_not_measured_and_raises_nothing"
@@ -53257,7 +53435,7 @@
        "untested": false
       },
       {
-       "line": 158,
+       "line": 162,
        "text": "The Open issues cell is the number of open issues (pull requests not counted) that the index read for the repository (#75), _not measured_ when it could not be read, never 0. The Total row sums it, \"over k of n\", and the note names who is left out. `scripts/test_report.py::Report::test_the_overview_shows_each_repository_s_open_issues_and_their_sum`",
        "tests": [
         "scripts/test_report.py::Report::test_the_overview_shows_each_repository_s_open_issues_and_their_sum"
@@ -53265,7 +53443,7 @@
        "untested": false
       },
       {
-       "line": 165,
+       "line": 169,
        "text": "Coverage is each repository's coverage weighted by its Size, labelled size-weighted, since `metrics.json` carries no covered and total line counts and an average of percentages is not coverage (ADR-0004). `scripts/test_report.py::Report::test_the_total_coverage_is_weighted_by_each_repository_s_size_and_labelled`",
        "tests": [
         "scripts/test_report.py::Report::test_the_total_coverage_is_weighted_by_each_repository_s_size_and_labelled"
@@ -53273,7 +53451,7 @@
        "untested": false
       },
       {
-       "line": 168,
+       "line": 172,
        "text": "An artifact standing in for its repository weighs its coverage by the lines in its packages, as its Size cell shows; the Size total still counts the whole repository once. `scripts/test_report.py::Report::test_an_artifact_standing_in_for_its_repository_weighs_its_coverage_by_the_lines_in_its_packages`",
        "tests": [
         "scripts/test_report.py::Report::test_an_artifact_standing_in_for_its_repository_weighs_its_coverage_by_the_lines_in_its_packages"
@@ -53281,7 +53459,7 @@
        "untested": false
       },
       {
-       "line": 171,
+       "line": 175,
        "text": "A repository with several artifacts counts once: the artifact whose packages include every other's stands for it (finance-tools: finance, whose packages include education's), and the note says which. When none does, the repository is left out of tests and coverage and named. `scripts/test_report.py::Report::test_the_total_counts_a_repository_with_several_artifacts_once` `scripts/test_report.py::Report::test_a_repository_whose_artifacts_do_not_nest_is_left_out_of_tests_and_coverage_and_named`",
        "tests": [
         "scripts/test_report.py::Report::test_the_total_counts_a_repository_with_several_artifacts_once",
@@ -53290,7 +53468,7 @@
        "untested": false
       },
       {
-       "line": 176,
+       "line": 180,
        "text": "A repository that does not measure a column is left out of that column's total, not counted as 0: each total says \"over k of n\", and the note names who is left out. Coverage needs a Size to weigh by. `scripts/test_report.py::Report::test_an_unmeasured_column_leaves_the_repository_out_not_zero_and_names_it` `scripts/test_report.py::Report::test_a_repository_with_coverage_but_no_size_is_left_out_of_the_coverage_total`",
        "tests": [
         "scripts/test_report.py::Report::test_an_unmeasured_column_leaves_the_repository_out_not_zero_and_names_it",
@@ -53299,7 +53477,7 @@
        "untested": false
       },
       {
-       "line": 180,
+       "line": 184,
        "text": "Scorecard is the mean of each repository's newest overall score, once per repository, labelled \"mean, not a ranking\", and the note says each score is computed over a different set of checks. `scripts/test_report.py::Report::test_the_total_scorecard_is_the_mean_once_per_repository_and_labelled`",
        "tests": [
         "scripts/test_report.py::Report::test_the_total_scorecard_is_the_mean_once_per_repository_and_labelled"
@@ -53307,7 +53485,7 @@
        "untested": false
       },
       {
-       "line": 183,
+       "line": 187,
        "text": "With nothing measured, each total reads _not measured_. `scripts/test_report.py::Report::test_with_nothing_measured_the_total_reads_not_measured`",
        "tests": [
         "scripts/test_report.py::Report::test_with_nothing_measured_the_total_reads_not_measured"
@@ -53315,7 +53493,7 @@
        "untested": false
       },
       {
-       "line": 188,
+       "line": 192,
        "text": "A source in `sources.toml` that has published nothing is flagged and gets an Overview row saying so. `scripts/test_report.py::Report::test_sources_that_published_nothing_are_flagged_and_listed`",
        "tests": [
         "scripts/test_report.py::Report::test_sources_that_published_nothing_are_flagged_and_listed"
@@ -53323,7 +53501,7 @@
        "untested": false
       },
       {
-       "line": 190,
+       "line": 194,
        "text": "Critical or high advisories at measurement are flagged with their scanner; none is not flagged. `scripts/test_report.py::Report::test_critical_or_high_advisories_are_flagged_with_their_scanner` `scripts/test_report.py::Report::test_no_advisories_is_not_flagged`",
        "tests": [
         "scripts/test_report.py::Report::test_critical_or_high_advisories_are_flagged_with_their_scanner",
@@ -53332,7 +53510,7 @@
        "untested": false
       },
       {
-       "line": 193,
+       "line": 197,
        "text": "A failed gate and failed tests are flagged. `scripts/test_report.py::Report::test_failed_gates_and_tests_are_flagged`",
        "tests": [
         "scripts/test_report.py::Report::test_failed_gates_and_tests_are_flagged"
@@ -53340,7 +53518,7 @@
        "untested": false
       },
       {
-       "line": 195,
+       "line": 199,
        "text": "A newest measurement more than 7 days old is flagged. `scripts/test_report.py::Report::test_a_measurement_older_than_a_week_is_flagged`",
        "tests": [
         "scripts/test_report.py::Report::test_a_measurement_older_than_a_week_is_flagged"
@@ -53348,7 +53526,7 @@
        "untested": false
       },
       {
-       "line": 197,
+       "line": 201,
        "text": "Secrets found are flagged once per repository with the tag, from its newest measurement that counted them; 0 or not counted is not flagged. `scripts/test_report.py::Report::test_secrets_found_are_flagged_once_per_repository_with_the_tag` `scripts/test_report.py::Report::test_one_secret_is_singular` `scripts/test_report.py::Report::test_no_secrets_or_none_counted_is_not_flagged` `scripts/test_report.py::Report::test_the_newest_count_stands_for_the_repository`",
        "tests": [
         "scripts/test_report.py::Report::test_secrets_found_are_flagged_once_per_repository_with_the_tag",
@@ -53359,7 +53537,7 @@
        "untested": false
       },
       {
-       "line": 203,
+       "line": 207,
        "text": "With nothing to flag the section says \"Nothing.\". `scripts/test_report.py::Report::test_nothing_to_flag_says_so`",
        "tests": [
         "scripts/test_report.py::Report::test_nothing_to_flag_says_so"
@@ -53367,7 +53545,7 @@
        "untested": false
       },
       {
-       "line": 208,
+       "line": 212,
        "text": "Each entry shows its tag, date, age and commits since with their basis; an age of one day is singular; package names with no path are shown beside the count. `scripts/test_report.py::Report::test_the_releases_table_shows_tag_date_age_and_the_commits_with_their_basis` `scripts/test_report.py::Report::test_an_age_of_one_day_is_singular` `scripts/test_report.py::Report::test_a_package_with_no_path_is_shown_beside_the_repository_count`",
        "tests": [
         "scripts/test_report.py::Report::test_the_releases_table_shows_tag_date_age_and_the_commits_with_their_basis",
@@ -53377,7 +53555,7 @@
        "untested": false
       },
       {
-       "line": 213,
+       "line": 217,
        "text": "\"No release\" and \"not collected yet\" are different rows, and neither is flagged. `scripts/test_report.py::Report::test_no_release_and_not_collected_yet_are_different_rows` `scripts/test_report.py::Report::test_no_release_and_not_collected_are_never_flagged`",
        "tests": [
         "scripts/test_report.py::Report::test_no_release_and_not_collected_yet_are_different_rows",
@@ -53386,7 +53564,7 @@
        "untested": false
       },
       {
-       "line": 216,
+       "line": 220,
        "text": "A latest release more than `release_overdue_days` whole days old is flagged (at 29 days with the default 28, not at 28 days 23 hours), per artifact or for the repository; `main` reads the setting from `sources.toml`. `scripts/test_report.py::Report::test_a_release_older_than_the_setting_is_flagged_at_29_days_and_not_at_28` `scripts/test_report.py::Report::test_the_overdue_setting_is_a_parameter` `scripts/test_report.py::Report::test_a_repository_with_only_repository_level_releases_is_still_flagged` `scripts/test_report.py::Report::test_a_pre_split_release_adds_nothing_and_finance_is_flagged_by_its_own_age_only` `scripts/test_report.py::Report::test_main_reads_the_overdue_setting_and_defaults_to_28`",
        "tests": [
         "scripts/test_report.py::Report::test_a_release_older_than_the_setting_is_flagged_at_29_days_and_not_at_28",
@@ -53398,7 +53576,7 @@
        "untested": false
       },
       {
-       "line": 223,
+       "line": 227,
        "text": "Each release in `missing_metrics` is flagged and all are listed in one row; a source with only those is not also \"no release\". `scripts/test_report.py::Report::test_a_release_without_metrics_json_is_flagged_and_listed_in_one_row` `scripts/test_report.py::Report::test_a_source_with_only_missing_releases_is_not_also_no_release`",
        "tests": [
         "scripts/test_report.py::Report::test_a_release_without_metrics_json_is_flagged_and_listed_in_one_row",
@@ -53407,7 +53585,7 @@
        "untested": false
       },
       {
-       "line": 227,
+       "line": 231,
        "text": "A status checked more than a day ago says so in every row of its source, the missing row included. `scripts/test_report.py::Report::test_a_status_checked_more_than_a_day_ago_says_so_in_every_row_of_its_source` `scripts/test_report.py::Report::test_the_missing_row_says_when_the_status_is_frozen`",
        "tests": [
         "scripts/test_report.py::Report::test_a_status_checked_more_than_a_day_ago_says_so_in_every_row_of_its_source",
@@ -53416,7 +53594,7 @@
        "untested": false
       },
       {
-       "line": 230,
+       "line": 234,
        "text": "`releases.json` is not a measurement for the trends. `scripts/test_report.py::Report::test_releases_json_is_not_a_measurement_for_the_trends`",
        "tests": [
         "scripts/test_report.py::Report::test_releases_json_is_not_a_measurement_for_the_trends"
@@ -53424,7 +53602,7 @@
        "untested": false
       },
       {
-       "line": 235,
+       "line": 239,
        "text": "Each job is a row with its cron lines and cadence, its last run (linked, with its conclusion), its last success and its state; a job that never ran reads \"never\", and cron lines without a cadence stand alone. `scripts/test_report.py::ScheduledJobs::test_each_job_is_a_row_with_its_schedule_last_run_last_success_and_state` `scripts/test_report.py::ScheduledJobs::test_a_job_that_never_ran_and_a_schedule_without_words_read_as_such`",
        "tests": [
         "scripts/test_report.py::ScheduledJobs::test_each_job_is_a_row_with_its_schedule_last_run_last_success_and_state",
@@ -53433,7 +53611,7 @@
        "untested": false
       },
       {
-       "line": 239,
+       "line": 243,
        "text": "A repository without scheduled workflows has a row saying so; one not read says why and from when its jobs are. `scripts/test_report.py::ScheduledJobs::test_a_repository_without_scheduled_workflows_says_so` `scripts/test_report.py::ScheduledJobs::test_a_repository_not_read_says_why_and_since_when_its_jobs_are_kept`",
        "tests": [
         "scripts/test_report.py::ScheduledJobs::test_a_repository_without_scheduled_workflows_says_so",
@@ -53442,7 +53620,7 @@
        "untested": false
       },
       {
-       "line": 242,
+       "line": 246,
        "text": "When the jobs were checked is said under the table, with its age when over a day. `scripts/test_report.py::ScheduledJobs::test_a_check_older_than_a_day_says_so`",
        "tests": [
         "scripts/test_report.py::ScheduledJobs::test_a_check_older_than_a_day_says_so"
@@ -53450,7 +53628,7 @@
        "untested": false
       },
       {
-       "line": 244,
+       "line": 248,
        "text": "A failing job (with the run and its last success, or \"never succeeded\"), a late one (since when, or \"has never run\", with its cadence) and a disabled one are flagged under Needs attention; an ok one is not. `scripts/test_report.py::ScheduledJobs::test_failing_late_and_disabled_jobs_need_attention_and_ok_ones_do_not`",
        "tests": [
         "scripts/test_report.py::ScheduledJobs::test_failing_late_and_disabled_jobs_need_attention_and_ok_ones_do_not"
@@ -53458,7 +53636,7 @@
        "untested": false
       },
       {
-       "line": 247,
+       "line": 251,
        "text": "A watched workflow (#176, `kind` `watched`, or the old `watched` flag) shows its events as its schedule and is flagged as a \"watched workflow\"; a missing one reads \"\u2753 missing\" and is flagged as not in GitHub Actions, pointing at `watch` in `sources.toml`. `scripts/test_report.py::ScheduledJobs::test_a_watched_workflow_reads_as_such_and_a_missing_one_needs_attention` `scripts/test_jobs.py::Kind::test_each_kind_has_its_text`",
        "tests": [
         "scripts/test_report.py::ScheduledJobs::test_a_watched_workflow_reads_as_such_and_a_missing_one_needs_attention",
@@ -53467,7 +53645,7 @@
        "untested": false
       },
       {
-       "line": 252,
+       "line": 256,
        "text": "A Dependabot entry whose run titles are not recognised reads \"\u2753 unrecognised\"; the repository gets one line under Needs attention, counting its entries and naming `RUN_TITLE` in `scripts/schedules.py` as the cause (#184). `scripts/test_report.py::ScheduledJobs::test_unrecognised_dependabot_run_titles_are_one_flag_per_repository_naming_the_cause`",
        "tests": [
         "scripts/test_report.py::ScheduledJobs::test_unrecognised_dependabot_run_titles_are_one_flag_per_repository_naming_the_cause"
@@ -53475,7 +53653,7 @@
        "untested": false
       },
       {
-       "line": 255,
+       "line": 259,
        "text": "Without `schedules.json` there is no section and no such flag; the section comes after Releases and before Performance. `scripts/test_report.py::ScheduledJobs::test_without_schedules_json_there_is_no_section_and_nothing_to_flag` `scripts/test_report.py::ScheduledJobs::test_the_section_comes_after_the_releases_and_before_the_performance`",
        "tests": [
         "scripts/test_report.py::ScheduledJobs::test_without_schedules_json_there_is_no_section_and_nothing_to_flag",
@@ -53484,7 +53662,7 @@
        "untested": false
       },
       {
-       "line": 262,
+       "line": 266,
        "text": "Over the window: the releases, the median lead time over all their commits, and fix releases among the settled ones; a window that started before the first counted release reads \"since\" that date. `scripts/test_report.py::Performance::test_figures_over_the_window_with_a_median_lead_time_and_fix_releases`",
        "tests": [
         "scripts/test_report.py::Performance::test_figures_over_the_window_with_a_median_lead_time_and_fix_releases"
@@ -53492,7 +53670,7 @@
        "untested": false
       },
       {
-       "line": 265,
+       "line": 269,
        "text": "Releases before the window are left out, a full window is named \"last N days\", and a lead time of 48 hours or more reads in days. `scripts/test_report.py::Performance::test_releases_before_the_window_are_left_out_and_a_full_window_is_named`",
        "tests": [
         "scripts/test_report.py::Performance::test_releases_before_the_window_are_left_out_and_a_full_window_is_named"
@@ -53500,7 +53678,7 @@
        "untested": false
       },
       {
-       "line": 268,
+       "line": 272,
        "text": "A release younger than the fix window without a next one is not settled; one release has no lead time. `scripts/test_report.py::Performance::test_a_release_younger_than_the_fix_window_without_a_next_one_is_not_settled`",
        "tests": [
         "scripts/test_report.py::Performance::test_a_release_younger_than_the_fix_window_without_a_next_one_is_not_settled"
@@ -53508,7 +53686,7 @@
        "untested": false
       },
       {
-       "line": 270,
+       "line": 274,
        "text": "`dora_window_days` and `fix_release_days` change the window and the fix releases. `scripts/test_report.py::Performance::test_the_settings_change_the_window_and_the_fix_releases`",
        "tests": [
         "scripts/test_report.py::Performance::test_the_settings_change_the_window_and_the_fix_releases"
@@ -53516,7 +53694,7 @@
        "untested": false
       },
       {
-       "line": 272,
+       "line": 276,
        "text": "Each artifact has its own row with its Lighthouse score, _not measured_ without one. `scripts/test_report.py::Performance::test_each_artifact_has_its_own_row_with_its_lighthouse_score`",
        "tests": [
         "scripts/test_report.py::Performance::test_each_artifact_has_its_own_row_with_its_lighthouse_score"
@@ -53524,7 +53702,7 @@
        "untested": false
       },
       {
-       "line": 274,
+       "line": 278,
        "text": "A `deliveries.json` checked more than a day ago is marked. `scripts/test_report.py::Performance::test_a_file_the_collector_has_not_refreshed_is_marked`",
        "tests": [
         "scripts/test_report.py::Performance::test_a_file_the_collector_has_not_refreshed_is_marked"
@@ -53532,7 +53710,7 @@
        "untested": false
       },
       {
-       "line": 276,
+       "line": 280,
        "text": "Without any history the section says so, and nothing in it is flagged. `scripts/test_report.py::Performance::test_without_any_history_the_section_says_so_and_nothing_is_flagged`",
        "tests": [
         "scripts/test_report.py::Performance::test_without_any_history_the_section_says_so_and_nothing_is_flagged"
@@ -53540,7 +53718,7 @@
        "untested": false
       },
       {
-       "line": 278,
+       "line": 282,
        "text": "`main` reads `dora_window_days` and `fix_release_days` from `sources.toml`. `scripts/test_report.py::Report::test_main_reads_the_delivery_window_and_the_fix_release_days_from_sources_toml`",
        "tests": [
         "scripts/test_report.py::Report::test_main_reads_the_delivery_window_and_the_fix_release_days_from_sources_toml"
@@ -53548,7 +53726,7 @@
        "untested": false
       },
       {
-       "line": 283,
+       "line": 287,
        "text": "The Security section comes after Performance and before the repository sections, with Exposure before Practices; its note says a high Scorecard is not the absence of exposure; each artifact's row shows its advisories and secrets found. `scripts/test_report.py::Report::test_the_security_section_separates_exposure_from_practices`",
        "tests": [
         "scripts/test_report.py::Report::test_the_security_section_separates_exposure_from_practices"
@@ -53556,7 +53734,7 @@
        "untested": false
       },
       {
-       "line": 287,
+       "line": 291,
        "text": "Secrets found above 0 are marked \ud83d\udd34 in the Exposure table; not counted is _not measured_. `scripts/test_report.py::Report::test_secrets_found_above_zero_are_marked_in_the_exposure_table` `scripts/test_report.py::Report::test_the_security_section_separates_exposure_from_practices`",
        "tests": [
         "scripts/test_report.py::Report::test_secrets_found_above_zero_are_marked_in_the_exposure_table",
@@ -53565,7 +53743,7 @@
        "untested": false
       },
       {
-       "line": 290,
+       "line": 294,
        "text": "The list of advisories is under Security, named with its artifact, and the repository section keeps only the counts. `scripts/test_report.py::Report::test_the_advisory_list_is_in_the_security_section_not_the_repository_section`",
        "tests": [
         "scripts/test_report.py::Report::test_the_advisory_list_is_in_the_security_section_not_the_repository_section"
@@ -53573,7 +53751,7 @@
        "untested": false
       },
       {
-       "line": 292,
+       "line": 296,
        "text": "Advisories outside GitHub's stated range name their artifact. `scripts/test_report.py::Report::test_advisories_outside_the_stated_range_name_their_repository_in_the_security_section`",
        "tests": [
         "scripts/test_report.py::Report::test_advisories_outside_the_stated_range_name_their_repository_in_the_security_section"
@@ -53581,7 +53759,7 @@
        "untested": false
       },
       {
-       "line": 294,
+       "line": 298,
        "text": "The \"only a CVSS v4 one\" note counts only advisories without an analysis, as the unscored count does. `scripts/test_report.py::Report::test_the_unscored_note_counts_only_advisories_without_an_analysis`",
        "tests": [
         "scripts/test_report.py::Report::test_the_unscored_note_counts_only_advisories_without_an_analysis"
@@ -53589,7 +53767,7 @@
        "untested": false
       },
       {
-       "line": 299,
+       "line": 303,
        "text": "Without any result the section says so, and the cell is _not measured_. `scripts/test_report.py::Report::test_without_results_the_section_says_so_and_the_cell_is_not_measured`",
        "tests": [
         "scripts/test_report.py::Report::test_without_results_the_section_says_so_and_the_cell_is_not_measured"
@@ -53597,7 +53775,7 @@
        "untested": false
       },
       {
-       "line": 301,
+       "line": 305,
        "text": "Checks are compared side by side, an undecided one is \"\u2014\", and the overall scores are said not to be a ranking. `scripts/test_report.py::Report::test_checks_are_compared_side_by_side_and_an_undecided_one_is_a_dash`",
        "tests": [
         "scripts/test_report.py::Report::test_checks_are_compared_side_by_side_and_an_undecided_one_is_a_dash"
@@ -53605,7 +53783,7 @@
        "untested": false
       },
       {
-       "line": 303,
+       "line": 307,
        "text": "Checks that reward a second reviewer are marked not actionable. `scripts/test_report.py::Report::test_checks_that_need_a_second_reviewer_are_marked_not_actionable`",
        "tests": [
         "scripts/test_report.py::Report::test_checks_that_need_a_second_reviewer_are_marked_not_actionable"
@@ -53613,7 +53791,7 @@
        "untested": false
       },
       {
-       "line": 305,
+       "line": 309,
        "text": "The Overview and the section show the overall score with its version, and the section how many checks were decided. `scripts/test_report.py::Report::test_the_overview_and_the_section_show_the_overall_score_and_version`",
        "tests": [
         "scripts/test_report.py::Report::test_the_overview_and_the_section_show_the_overall_score_and_version"
@@ -53621,7 +53799,7 @@
        "untested": false
       },
       {
-       "line": 307,
+       "line": 311,
        "text": "A Scorecard version change between a repository's last two results is noted; the same version is not. `scripts/test_report.py::Report::test_a_version_change_between_the_last_two_results_is_noted` `scripts/test_report.py::Report::test_the_same_version_is_not_noted`",
        "tests": [
         "scripts/test_report.py::Report::test_a_version_change_between_the_last_two_results_is_noted",
@@ -53630,7 +53808,7 @@
        "untested": false
       },
       {
-       "line": 313,
+       "line": 317,
        "text": "After the Dependencies section, a line links `DEPENDENCIES.md` when any `components.json` is stored. `scripts/test_third_party.py::ReportLink::test_report_links_the_page_only_when_a_components_file_exists`",
        "tests": [
         "scripts/test_third_party.py::ReportLink::test_report_links_the_page_only_when_a_components_file_exists"
@@ -53638,7 +53816,7 @@
        "untested": false
       },
       {
-       "line": 318,
+       "line": 322,
        "text": "A chart needs two measurements with coverage; with one the repository is named, with none the section says so. `scripts/test_report.py::Report::test_a_trend_needs_two_measurements_with_coverage` `scripts/test_report.py::Report::test_artifacts_are_shown_separately`",
        "tests": [
         "scripts/test_report.py::Report::test_a_trend_needs_two_measurements_with_coverage",
@@ -53647,7 +53825,7 @@
        "untested": false
       },
       {
-       "line": 321,
+       "line": 325,
        "text": "Coverage is drawn in time order, on an axis from 2 below the lowest to 1 above the highest value, rounded outwards. `scripts/test_report.py::Report::test_a_trend_shows_coverage_in_time_order`",
        "tests": [
         "scripts/test_report.py::Report::test_a_trend_shows_coverage_in_time_order"
@@ -53655,7 +53833,7 @@
        "untested": false
       },
       {
-       "line": 323,
+       "line": 327,
        "text": "Two measurements on one day are labelled with their UTC time. `scripts/test_report.py::Report::test_two_measurements_on_one_day_get_their_time`",
        "tests": [
         "scripts/test_report.py::Report::test_two_measurements_on_one_day_get_their_time"
@@ -53663,7 +53841,7 @@
        "untested": false
       },
       {
-       "line": 325,
+       "line": 329,
        "text": "A chart shows only the newest 30 measurements with coverage. `scripts/test_report.py::Report::test_a_chart_shows_only_the_newest_30_measurements_with_coverage`",
        "tests": [
         "scripts/test_report.py::Report::test_a_chart_shows_only_the_newest_30_measurements_with_coverage"
@@ -54685,36 +54863,44 @@
      "date": "2026-12-18",
      "supersedes": [],
      "superseded_by": []
+    },
+    {
+     "path": "docs/adr/0044-finance-courses-is-not-backed-up-off-the-machine.md",
+     "title": "ADR-0044: `finance-courses` is a cache of Brightspace and is not backed up off the machine",
+     "status": "Proposed",
+     "date": "2026-12-21",
+     "supersedes": [],
+     "superseded_by": []
     }
    ],
    "metrics": {
-    "features": 15,
-    "features_with_spec": 15,
+    "features": 16,
+    "features_with_spec": 16,
     "features_without_spec": 0,
     "features_first_cut": 0,
-    "specs": 15,
-    "statements": 431,
-    "statements_citing_tests": 431,
+    "specs": 16,
+    "statements": 441,
+    "statements_citing_tests": 441,
     "statements_untested": 0,
-    "tests": 705,
-    "tests_cited": 697,
+    "tests": 719,
+    "tests_cited": 711,
     "tests_uncited": 8,
-    "adrs": 43,
+    "adrs": 44,
     "adrs_by_status": {
      "Accepted": 38,
-     "Proposed": 2,
+     "Proposed": 3,
      "Superseded": 3
     },
-    "adrs_unnamed": 15,
-    "loc": 8084,
-    "loc_files": 47,
+    "adrs_unnamed": 16,
+    "loc": 8283,
+    "loc_files": 49,
     "infrastructure_not_in_code": 19,
-    "open_issues": 9
+    "open_issues": 8
    },
    "changes": {}
   },
   "jan-ru/.github": {
-   "checked_at": "2026-12-21T06:50:58Z",
+   "checked_at": "2026-12-22T06:44:06Z",
    "branch": "main",
    "commit": "ce8b4e995a1ac8557cf32472ec81b18a0a5315a3",
    "private": false,
@@ -55192,12 +55378,12 @@
     "adrs_unnamed": 2,
     "loc": 0,
     "loc_files": 0,
-    "open_issues": 2
+    "open_issues": 3
    },
    "changes": {}
   },
   "jan-ru/a-bos-effect": {
-   "checked_at": "2026-12-21T06:50:58Z",
+   "checked_at": "2026-12-22T06:44:06Z",
    "branch": "main",
    "commit": "3ade57bca22975c38fe4191fe6fd1e81b64d4ee1",
    "private": false,
@@ -56121,12 +56307,12 @@
     "adrs_unnamed": 0,
     "loc": 4047,
     "loc_files": 42,
-    "open_issues": 1
+    "open_issues": 2
    },
    "changes": {}
   },
   "jan-ru/infra": {
-   "checked_at": "2026-12-21T06:50:58Z",
+   "checked_at": "2026-12-22T06:44:06Z",
    "branch": "main",
    "commit": "edeb9db0434418aa409a68455d087a1d4c2119d2",
    "private": true,
