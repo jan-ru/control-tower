@@ -5,9 +5,9 @@
   lists all ten repositories, each with its ruleset `main`. CI only type-checks and tests it, offline.
 - **Decision records:** [ADR-0012](../adr/0012-github-config-as-code.md) (settings with Alchemy, shared files
   generated, `check-live`), [ADR-0020](../adr/0020-one-ruleset-on-every-default-branch.md) (one ruleset on every
-  default branch)
+  default branch), [ADR-0045](../adr/0045-every-agents-md-carries-the-shared-rules.md) (the shared `AGENTS.md` block)
 - **Code:** [`github-config/`](../../github-config/README.md): `src/Repos.ts` (the config), `alchemy.run.ts` (the
-  stack), `src/Rulesets.ts`, `src/Settings.ts`, `src/Security.ts`, `src/Matrix.ts`, `src/GitHub.ts`, `src/Cli.ts`;
+  stack), `src/Rulesets.ts`, `src/Settings.ts`, `src/Security.ts`, `src/Matrix.ts`, `src/Agents.ts`, `src/GitHub.ts`, `src/Cli.ts`;
   tests in `github-config/test/` (Vitest); CI in [`github-config.yml`](../../.github/workflows/github-config.yml)
 - **Related:** [self-metrics](self-metrics.md) (its tests and `pnpm audit` are the `github-config` package of
   control-tower's own `metrics.json`)
@@ -33,6 +33,11 @@ default branch, and how a vulnerability is reported.
 - **The security convention:** a public repository takes reports through **Report a vulnerability** with private
   reporting on; a private one names @jan-ru or an issue and does not offer the button; no policy gives an email
   address.
+- **One shared block in every `AGENTS.md`** (ADR-0045): the rules that hold in every repository are written once, in
+  `docs/policies/agents.md`, and spliced into a repository's `AGENTS.md` between two markers; what is outside the
+  markers is the repository's own and is never touched. `CLAUDE.md` is a symbolic link to `AGENTS.md`. `check-live`
+  compares each managed repository with the policy; a repository opts out only with a written reason
+  (`agentsOptOut`), and none does.
 - **Dependabot secrets are declared, not managed.** A repository names the Dependabot secrets its workflows
   expect (`dependabotSecrets`, by name only; cap-tools declares `DEPENDABOT_DOCS_TOKEN`) and `check-live` reports
   one that is not set. Alchemy has no Dependabot secret resource, and a fine-grained token cannot be created through
@@ -47,7 +52,8 @@ default branch, and how a vulnerability is reported.
 | `pnpm check` | no | type-check with Effect's diagnostics (`effect-tsgo tsc`), then the dependency check (`pnpm deps`), then Vitest; what CI runs |
 | `pnpm deps` | no | `knip --dependencies`: fails on a declared dependency nothing uses, or a used one not declared; its exceptions, each with a reason, are in `knip.jsonc` (#142) |
 | `pnpm generate [--out DIR]` | no | writes the generated files under `DIR/<repo>/` (default `out`) |
-| `pnpm check-live` | yes, read-only | each setting a deploy would change, ruleset differences, declared Dependabot secrets that are not set, policy findings and generated files that drifted; exit 3 if any, 1 on an error |
+| `pnpm check-live` | yes, read-only | each setting a deploy would change, ruleset differences, declared Dependabot secrets that are not set, policy findings, generated files that drifted and a repository whose `AGENTS.md` or `CLAUDE.md` differs from the shared block; exit 3 if any, 1 on an error |
+| `pnpm agents <checkout>` | no | splices the shared block of `docs/policies/agents.md` into the checkout's `AGENTS.md` (creating it) and links `CLAUDE.md` to it; says `is up to date` when nothing changes |
 | `pnpm matrix [--config]` | yes, unless `--config` | repositories × settings, a `*` on each value a deploy would change |
 | `pnpm board` | yes, read-only, with `BOARD_TOKEN` | per managed repository whether an auto-add workflow of the System board watches it and its item count, then the other workflows, unattributed ones and unmanaged repositories; exit 3 if a managed repository is not auto-added, 1 on an error |
 | `pnpm plan`, `pnpm run deploy` | yes | `alchemy plan --adopt`, `alchemy deploy --adopt` (asks first) |
@@ -199,6 +205,59 @@ GitHub replaced by a fake layer.
   `github-config/test/Stack.test.ts::the stack::declares one repository and one ruleset per managed repository`
   `github-config/test/Stack.test.ts::the stack::offers only the squash merge button on every repository`
   `github-config/test/Stack.test.ts::the stack::never declares an archived repository`
+
+### The shared AGENTS.md
+
+- The block is the policy below its title, between an opening and a closing marker.
+  `github-config/test/Agents.test.ts::block::is the policy below its title, between the markers`
+- Reading a file finds no block, the block from its opening line through its closing line, or a broken file: an
+  opening marker without its closing one, a closing one without its opening one, or two blocks.
+  `github-config/test/Agents.test.ts::read::finds no block in a file without markers`
+  `github-config/test/Agents.test.ts::read::returns the block from its opening line through its closing line`
+  `github-config/test/Agents.test.ts::read::calls an opening marker without its closing one broken`
+  `github-config/test/Agents.test.ts::read::calls a closing marker without its opening one broken`
+  `github-config/test/Agents.test.ts::read::calls two blocks broken`
+- Splicing creates an `AGENTS.md` with the block and an empty section, puts the block right after the title of a file
+  without one (at the top of a file without a title), replaces only the old block leaving the rest byte for byte,
+  refuses a broken file naming the problem, and changes nothing the second time.
+  `github-config/test/Agents.test.ts::splice::creates an AGENTS.md with the block and an empty section when there is none`
+  `github-config/test/Agents.test.ts::splice::puts the block right after the title of a file without one`
+  `github-config/test/Agents.test.ts::splice::puts the block at the top of a file without a title`
+  `github-config/test/Agents.test.ts::splice::replaces only the old block, leaving the rest byte for byte`
+  `github-config/test/Agents.test.ts::splice::refuses a file whose block is broken, naming the problem`
+  `github-config/test/Agents.test.ts::splice::changes nothing the second time`
+- A repository conforms when its `AGENTS.md` carries the block unchanged and its `CLAUDE.md` links to `AGENTS.md`;
+  each of these is otherwise a problem, a differing block with the first line that differs: a missing file, a file
+  without the block or with a broken one, and a `CLAUDE.md` that is a file, links elsewhere or is neither.
+  `github-config/test/Agents.test.ts::problems::finds none when the block matches and CLAUDE.md links to AGENTS.md`
+  `github-config/test/Agents.test.ts::problems::reports a missing AGENTS.md and a missing CLAUDE.md`
+  `github-config/test/Agents.test.ts::problems::reports a file without the block, and a broken one`
+  `github-config/test/Agents.test.ts::problems::reports a block that differs, with the first line that does`
+  `github-config/test/Agents.test.ts::problems::reports a CLAUDE.md that is a file, links elsewhere, or is neither`
+- A tree entry is a link when its mode is 120000, a file otherwise, other for a directory and missing when the path is
+  not in the tree; the live reader reads the git tree because the contents API follows a link and shows its target as
+  a file. The live reader's `entry` is `untested`.
+  `github-config/test/GitHub.test.ts::entryOf::tells a link from a file by its mode, as the contents API cannot`
+  `github-config/test/GitHub.test.ts::entryOf::calls a directory other, and a path that is not there missing`
+- `check-live` reports a repository whose `AGENTS.md` has no block and whose `CLAUDE.md` is a file, and does not read
+  a repository that does not exist.
+  `github-config/test/Cli.test.ts::check-live::reports a repository whose AGENTS.md has no block and whose CLAUDE.md is a file`
+  `github-config/test/Cli.test.ts::check-live::does not read the AGENTS.md of a repository that does not exist`
+- No repository opts out of the block, and an opt-out always has a reason, which `check-live` prints before its
+  findings.
+  `github-config/test/Cli.test.ts::agents opt-out::lists no repository, since none opts out`
+  `github-config/test/Cli.test.ts::agents opt-out::gives each opt-out a reason`
+- `agents <checkout>` writes the block into an empty checkout and links `CLAUDE.md`, says `is up to date` the second
+  time, and keeps the repository's own rules below the block.
+  `github-config/test/Cli.test.ts::the agents command::writes the block into an empty checkout and links CLAUDE.md`
+  `github-config/test/Cli.test.ts::the agents command::is idempotent: the second run says it is up to date`
+  `github-config/test/Cli.test.ts::the agents command::keeps a repository's own rules below the block`
+- It stops in one line on stderr, exit 1 and nothing written, when `CLAUDE.md` is a separate file or links elsewhere,
+  when `AGENTS.md` is broken (left unchanged), and when the directory is not a git checkout.
+  `github-config/test/Cli.test.ts::the agents command::stops when CLAUDE.md is a separate file, and writes nothing`
+  `github-config/test/Cli.test.ts::the agents command::stops when CLAUDE.md links elsewhere`
+  `github-config/test/Cli.test.ts::the agents command::stops on a broken AGENTS.md and leaves it unchanged`
+  `github-config/test/Cli.test.ts::the agents command::stops when the directory is not a git checkout`
 
 ### The board
 

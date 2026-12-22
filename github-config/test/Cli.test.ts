@@ -1,4 +1,4 @@
-/** `check-live` against a fake GitHub, and `generate`'s files. */
+/** `check-live` against a fake GitHub, `generate`'s files and the `agents` command on a temporary checkout. */
 import { NodeServices } from "@effect/platform-node"
 import { describe, expect, it } from "@effect/vitest"
 import { ConfigProvider, Console, Effect, FileSystem, Layer } from "effect"
