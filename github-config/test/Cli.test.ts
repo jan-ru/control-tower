@@ -3,9 +3,10 @@ import { NodeServices } from "@effect/platform-node"
 import { describe, expect, it } from "@effect/vitest"
 import { ConfigProvider, Console, Effect, FileSystem, Layer } from "effect"
 import { Command } from "effect/cli"
+import { readFileSync, readlinkSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { afterEach, vi } from "vitest"
-import { block, OPEN, splice } from "../src/Agents.ts"
+import { block, OPEN, problems, splice } from "../src/Agents.ts"
 import { boardReport, CHECKS_FAILED, cli, findings, generatedFiles, notChecked, POLICY } from "../src/Cli.ts"
 import type { BoardData } from "../src/Board.ts"
 import { GitHub, GitHubError, type LiveSettings, type Reader } from "../src/GitHub.ts"
@@ -29,9 +30,10 @@ const liveOf = (name: string): LiveSettings => {
   }
 }
 
-/** A GitHub where every repository matches `Repos.ts` and private ones point to @jan-ru. */
+/** A stand-in for docs/policies/agents.md, so the fake GitHub's AGENTS.md need not track the real one. */
 const POLICY_TEXT = "# P\n\nrule\n"
 
+/** A GitHub where every repository matches `Repos.ts` and private ones point to @jan-ru. */
 const conforming: Reader = {
   settings: (repo) => Effect.succeed(liveOf(repo)),
   entry: () => Effect.succeed({ kind: "link", target: "AGENTS.md" } as const),
@@ -39,18 +41,18 @@ const conforming: Reader = {
     path === "AGENTS.md"
       ? Effect.succeed(`# AGENTS.md\n\n${block(POLICY_TEXT)}\n## Own\n`)
       : Effect.succeed(
-      path === Rulesets.RULESET_FILE
-        ? managed.find((m) => m.name === repo)?.rulesetFile
-          ? Rulesets.render(Rulesets.declared(managed.find((m) => m.name === repo)!))
+        path === Rulesets.RULESET_FILE
+          ? managed.find((m) => m.name === repo)?.rulesetFile
+            ? Rulesets.render(Rulesets.declared(managed.find((m) => m.name === repo)!))
+            : undefined
+          : path !== "SECURITY.md"
+          ? undefined
+          : repo === ".github"
+          ? accountDefault("jan-ru")
+          : managed.find((m) => m.name === repo)?.visibility === "private"
+          ? "Tell @jan-ru directly."
           : undefined
-        : path !== "SECURITY.md"
-        ? undefined
-        : repo === ".github"
-        ? accountDefault("jan-ru")
-        : managed.find((m) => m.name === repo)?.visibility === "private"
-        ? "Tell @jan-ru directly."
-        : undefined
-    ),
+      ),
   privateReporting: () => Effect.succeed(true),
   ruleset: (repo) => Effect.succeed(Rulesets.declared(managed.find((m) => m.name === repo)!)),
   dependabotSecret: () => Effect.succeed(true),
@@ -167,10 +169,24 @@ describe("check-live", () => {
       yield* run({
         ...conforming,
         settings: (repo) => Effect.succeed(repo === "syncdb" ? undefined : liveOf(repo)),
-        entry: (repo, path) => (asked.push(`${repo}/${path}`), conforming.entry(repo, path))
+        entry: (repo, path) => (asked.push(`${repo}/${path}`), conforming.entry(repo, path)),
+        file: (repo, path) => (asked.push(`${repo}/${path}`), conforming.file(repo, path))
       })
+      // Both spies are wired: another repository's two paths are asked for.
+      expect(asked).toContain("cap-tools/AGENTS.md")
+      expect(asked).toContain("cap-tools/CLAUDE.md")
+      expect(asked).not.toContain("syncdb/AGENTS.md")
       expect(asked).not.toContain("syncdb/CLAUDE.md")
     }))
+})
+
+describe("control-tower's own AGENTS.md", () => {
+  it("carries the block the policy yields, and CLAUDE.md links to it", () => {
+    const own = readFileSync(fileURLToPath(new URL("../../AGENTS.md", POLICY)), "utf8")
+    const policy = readFileSync(fileURLToPath(POLICY), "utf8")
+    expect(problems(own, { kind: "link", target: "AGENTS.md" }, block(policy))).toEqual([])
+    expect(readlinkSync(fileURLToPath(new URL("../../CLAUDE.md", POLICY)))).toBe("AGENTS.md")
+  })
 })
 
 describe("agents opt-out", () => {
@@ -378,7 +394,7 @@ describe("the agents command", () => {
       const run = yield* agents(dir)
       expect(yield* fs.readFileString(`${dir}/AGENTS.md`)).toBe(fresh)
       expect(yield* fs.readLink(`${dir}/CLAUDE.md`)).toBe("AGENTS.md")
-      expect(run.stdout).toEqual([`wrote ${dir}/AGENTS.md`, `linked ${dir}/CLAUDE.md -> AGENTS.md`])
+      expect(run.stdout).toEqual([`linked ${dir}/CLAUDE.md -> AGENTS.md`, `wrote ${dir}/AGENTS.md`])
       expect(run.stderr).toEqual([])
       expect(run.exitCode ?? 0).toBe(0)
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)))

@@ -12,10 +12,22 @@ export const CLOSE = "<!-- /shared -->"
 export const FILE = "AGENTS.md"
 export const LINK = "CLAUDE.md"
 
-const isOpen = (line: string) => line.startsWith("<!-- shared:")
+const isOpen = (line: string) => line.trimStart().startsWith("<!-- shared:")
 const isClose = (line: string) => line.trim() === CLOSE
 
-/** The block for `policy`: the policy below its first `# ` line, trimmed, between the markers. */
+/**
+ * A file's title: its first non-blank line, and only if that starts with `# `; the index, or -1 when there is none.
+ * A `# ` line further down (a comment in a code fence, a heading after front matter) is never taken for it.
+ */
+const titleIndex = (lines: ReadonlyArray<string>): number => {
+  const first = lines.findIndex((line) => line.trim() !== "")
+  return first !== -1 && lines[first]!.startsWith("# ") ? first : -1
+}
+
+/**
+ * The block for `policy`: the policy below its first `# ` line, trimmed, between the markers. Not `titleIndex`: the
+ * policy opens with a source note above its title, and is control-tower's own text, with no fence before the title.
+ */
 export const block = (policy: string): string => {
   const lines = policy.split("\n")
   const title = lines.findIndex((line) => line.startsWith("# "))
@@ -52,7 +64,11 @@ export const read = (text: string): Read => {
 
 export type Spliced = { readonly ok: true; readonly text: string } | { readonly ok: false; readonly problem: string }
 
-/** `existing` with `shared` in place of its block, or after its title, or a new AGENTS.md when there is none. */
+/**
+ * `existing` with `shared` in place of its block; else right after its title (the text above and including it kept
+ * byte for byte, the blank lines after it collapsed to one); else at the top of the whole text, unchanged; or a new
+ * AGENTS.md when there is no file.
+ */
 export const splice = (existing: string | undefined, shared: string): Spliced => {
   if (existing === undefined) return { ok: true, text: `# AGENTS.md\n\n${shared}\n## This repository\n` }
   const lines = existing.split("\n")
@@ -62,12 +78,12 @@ export const splice = (existing: string | undefined, shared: string): Spliced =>
   if (at.kind === "block") {
     return { ok: true, text: [...lines.slice(0, at.from), ...sharedLines, ...lines.slice(at.to + 1)].join("\n") }
   }
-  const title = lines.findIndex((line) => line.startsWith("# "))
+  const title = titleIndex(lines)
+  if (title === -1) return { ok: true, text: `${shared}\n${existing}` }
   const rest = lines.slice(title + 1)
   const firstContent = rest.findIndex((line) => line.trim() !== "")
   const tail = (firstContent === -1 ? [] : rest.slice(firstContent)).join("\n")
-  const head = title === -1 ? "" : `${lines[title]}\n\n`
-  return { ok: true, text: `${head}${shared}\n${tail}` }
+  return { ok: true, text: `${lines.slice(0, title + 1).join("\n")}\n\n${shared}\n${tail}` }
 }
 
 /** What `CLAUDE.md` is in a repository: absent, a regular file, a symlink (with its target), or something else. */

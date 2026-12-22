@@ -225,15 +225,16 @@ const agents = Command.make("agents", {
     const existing = (yield* fs.exists(agentsFile)) ? yield* fs.readFileString(agentsFile) : undefined
     const spliced = splice(existing, block(policy))
     if (!spliced.ok) return yield* stop(`${FILE} ${spliced.problem}`)
+    // Every check is done. The link goes first: alone it is harmless, and a re-run writes AGENTS.md.
+    if (createLink) {
+      yield* fs.symlink(FILE, claudeFile)
+      yield* Console.log(`linked ${claudeFile} -> ${FILE}`)
+    }
     if (spliced.text === existing) {
       yield* Console.log(`${agentsFile} is up to date`)
     } else {
       yield* fs.writeFileString(agentsFile, spliced.text)
       yield* Console.log(`wrote ${agentsFile}`)
-    }
-    if (createLink) {
-      yield* fs.symlink(FILE, claudeFile)
-      yield* Console.log(`linked ${claudeFile} -> ${FILE}`)
     }
   }))
 
