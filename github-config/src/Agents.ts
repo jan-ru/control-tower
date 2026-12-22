@@ -69,3 +69,39 @@ export const splice = (existing: string | undefined, shared: string): Spliced =>
   const head = title === -1 ? "" : `${lines[title]}\n\n`
   return { ok: true, text: `${head}${shared}\n${tail}` }
 }
+
+/** What `CLAUDE.md` is in a repository: absent, a regular file, a symlink (with its target), or something else. */
+export type Entry =
+  | { readonly kind: "missing" }
+  | { readonly kind: "file" }
+  | { readonly kind: "link"; readonly target: string }
+  | { readonly kind: "other" }
+
+/** The 1-based line within the blocks where they first differ, or the shorter one's length + 1. */
+const firstDifference = (a: string, b: string): number => {
+  const x = a.split("\n")
+  const y = b.split("\n")
+  const at = x.findIndex((line, i) => line !== y[i])
+  return (at === -1 ? Math.min(x.length, y.length) : at) + 1
+}
+
+/** What is wrong with a repository's AGENTS.md (its text, or undefined) and CLAUDE.md (its entry), against `shared`. */
+export const problems = (agents: string | undefined, claude: Entry, shared: string): ReadonlyArray<string> => {
+  const found: Array<string> = []
+  if (agents === undefined) {
+    found.push(`${FILE} is missing`)
+  } else {
+    const had = read(agents)
+    if (had.kind === "broken") found.push(`${FILE} ${had.problem}`)
+    else if (had.kind === "none") found.push(`${FILE} has no shared block`)
+    else if (had.text !== shared) {
+      found.push(`${FILE}'s shared block differs from docs/policies/agents.md (first at line ${firstDifference(had.text, shared)})`)
+    }
+  }
+  if (claude.kind === "missing") found.push(`${LINK} is missing; it should be a link to ${FILE}`)
+  else if (claude.kind === "file") found.push(`${LINK} is a file, not a link to ${FILE}`)
+  else if (claude.kind === "link") {
+    if (claude.target !== FILE) found.push(`${LINK} links to ${claude.target}, not ${FILE}`)
+  } else found.push(`${LINK} is not a link to ${FILE}`)
+  return found
+}

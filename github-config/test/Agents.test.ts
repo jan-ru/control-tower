@@ -1,6 +1,6 @@
 /** The shared block: built from the policy, read out of an AGENTS.md, spliced into one. */
 import { describe, expect, it } from "vitest"
-import { block, CLOSE, OPEN, read, splice } from "../src/Agents.ts"
+import { block, CLOSE, OPEN, problems, read, splice } from "../src/Agents.ts"
 
 const POLICY = "<!-- source note -->\n# Shared agent instructions\n\nThese rules hold.\n\n1. **One.**\n"
 const B = block(POLICY)
@@ -55,5 +55,35 @@ describe("splice", () => {
       const once = ok(splice(start, B))
       expect(ok(splice(once, B))).toBe(once)
     }
+  })
+})
+
+const LINKED = { kind: "link", target: "AGENTS.md" } as const
+const GOOD = `# AGENTS.md\n\n${B}\n## Own\n`
+
+describe("problems", () => {
+  it("finds none when the block matches and CLAUDE.md links to AGENTS.md", () => {
+    expect(problems(GOOD, LINKED, B)).toEqual([])
+  })
+  it("reports a missing AGENTS.md and a missing CLAUDE.md", () => {
+    expect(problems(undefined, { kind: "missing" }, B)).toEqual([
+      "AGENTS.md is missing",
+      "CLAUDE.md is missing; it should be a link to AGENTS.md"
+    ])
+  })
+  it("reports a file without the block, and a broken one", () => {
+    expect(problems("# AGENTS.md\n", LINKED, B)).toEqual(["AGENTS.md has no shared block"])
+    expect(problems(`${OPEN}\n`, LINKED, B)).toEqual(["AGENTS.md has an opening marker without its closing one"])
+  })
+  it("reports a block that differs, with the first line that does", () => {
+    const drifted = GOOD.replace("1. **One.**", "1. **Uno.**")
+    expect(problems(drifted, LINKED, B)).toEqual([
+      "AGENTS.md's shared block differs from docs/policies/agents.md (first at line 4)"
+    ])
+  })
+  it("reports a CLAUDE.md that is a file, links elsewhere, or is neither", () => {
+    expect(problems(GOOD, { kind: "file" }, B)).toEqual(["CLAUDE.md is a file, not a link to AGENTS.md"])
+    expect(problems(GOOD, { kind: "link", target: "docs/x.md" }, B)).toEqual(["CLAUDE.md links to docs/x.md, not AGENTS.md"])
+    expect(problems(GOOD, { kind: "other" }, B)).toEqual(["CLAUDE.md is not a link to AGENTS.md"])
   })
 })

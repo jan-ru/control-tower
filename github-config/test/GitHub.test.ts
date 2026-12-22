@@ -2,7 +2,7 @@
 import { describe, expect, it } from "@effect/vitest"
 import { ConfigProvider, Effect, Exit, Layer } from "effect"
 import { afterEach, vi } from "vitest"
-import { BOARD_PERMISSION, GitHub, GitHubError, rulesetNames } from "../src/GitHub.ts"
+import { BOARD_PERMISSION, GitHub, entryOf, GitHubError, rulesetNames } from "../src/GitHub.ts"
 
 describe("rulesetNames", () => {
   const rulesets = [{ id: 1, name: "Basic_Rules" }, { id: 2, name: "Protect_main" }]
@@ -231,4 +231,24 @@ describe("the live reader of the board", () => {
       expect(http.message).toBe("GitHub refused the board")
       expect(http.status).toBe(500)
     }))
+})
+
+describe("entryOf", () => {
+  // Recorded from GET /repos/jan-ru/finance-tools/git/trees/HEAD on 2026-12-22, cut to three entries.
+  const tree = {
+    tree: [
+      { path: "AGENTS.md", mode: "100644", type: "blob", sha: "f16eb95cda7c688e7e78c556038552daf8161d4f" },
+      { path: "CLAUDE.md", mode: "120000", type: "blob", sha: "47dc3e3d863cfb5727b87d785d09abf9743c0a72" },
+      { path: "docs", mode: "040000", type: "tree", sha: "0000000000000000000000000000000000000000" }
+    ]
+  }
+  it("tells a link from a file by its mode, as the contents API cannot", () => {
+    expect(entryOf(tree, "CLAUDE.md")).toEqual({ kind: "link", sha: "47dc3e3d863cfb5727b87d785d09abf9743c0a72" })
+    expect(entryOf(tree, "AGENTS.md")).toEqual({ kind: "file" })
+  })
+  it("calls a directory other, and a path that is not there missing", () => {
+    expect(entryOf(tree, "docs")).toEqual({ kind: "other" })
+    expect(entryOf(tree, "GEMINI.md")).toEqual({ kind: "missing" })
+    expect(entryOf({}, "CLAUDE.md")).toEqual({ kind: "missing" })
+  })
 })

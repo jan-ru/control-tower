@@ -95,6 +95,7 @@ describe("liveMatrix", () => {
             deleteBranchOnMerge: r.deleteBranchOnMerge
           })
         },
+        entry: () => Effect.succeed({ kind: "missing" } as const),
         file: () => Effect.succeed(undefined),
         privateReporting: () => Effect.succeed(undefined),
         ruleset: () => Effect.succeed(undefined),

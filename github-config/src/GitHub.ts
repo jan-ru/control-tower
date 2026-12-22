@@ -11,6 +11,7 @@
  * ignored.
  */
 import { Config, Context, Effect, Layer, Redacted, Schema } from "effect"
+import type { Entry } from "./Agents.ts"
 import type { BoardData } from "./Board.ts"
 
 export class GitHubError extends Schema.TaggedError<GitHubError>()("GitHubError", {
@@ -39,6 +40,11 @@ export interface Reader {
   readonly settings: (repo: string) => Effect.Effect<LiveSettings | undefined, GitHubError>
   /** The text of `path` on the default branch, or `undefined` if there is no such file. */
   readonly file: (repo: string, path: string) => Effect.Effect<string | undefined, GitHubError>
+  /**
+   * What the root path `path` is on the default branch. The contents API follows a symlink and reports its
+   * target as a file, so the git tree is read instead; a link's target is the body of its blob.
+   */
+  readonly entry: (repo: string, path: string) => Effect.Effect<Entry, GitHubError>
   /** Whether private vulnerability reporting is on; `undefined` where GitHub does not say. */
   readonly privateReporting: (repo: string) => Effect.Effect<boolean | undefined, GitHubError>
   /**
@@ -168,6 +174,21 @@ export const boardPage = (answer: unknown, owner: string, number: number): Board
   }
 }
 
+/** The entry for the root path `path` in a GET /git/trees answer; a link's target is read separately. */
+export const entryOf = (tree: unknown, path: string):
+  | { readonly kind: "missing" }
+  | { readonly kind: "file" }
+  | { readonly kind: "link"; readonly sha: string }
+  | { readonly kind: "other" } => {
+  const entries = (tree as { readonly tree?: unknown } | null | undefined)?.tree
+  if (!Array.isArray(entries)) return { kind: "missing" }
+  const found = (entries as ReadonlyArray<{ readonly path?: unknown; readonly mode?: unknown; readonly sha?: unknown }>)
+    .find((e) => e.path === path)
+  if (found === undefined) return { kind: "missing" }
+  if (found.mode === "120000" && typeof found.sha === "string") return { kind: "link", sha: found.sha }
+  return found.mode === "100644" || found.mode === "100755" ? { kind: "file" } : { kind: "other" }
+}
+
 const live = (owner: string, token: Redacted.Redacted<string>): Reader => {
   const get = (path: string, accept: string) =>
     Effect.tryPromise({
@@ -278,6 +299,18 @@ const live = (owner: string, token: Redacted.Redacted<string>): Reader => {
         if (response.status === 404) return undefined
         if (!response.ok) return yield* refused(`${repo}/${path}`, response)
         return yield* text(response)
+      }),
+    entry: (repo, path) =>
+      Effect.gen(function*() {
+        const listing = yield* get(`${repo}/git/trees/HEAD`, "application/vnd.github+json")
+        // An empty repository has no tree: GitHub answers 409 (or 404 where there is no such branch).
+        if (listing.status === 404 || listing.status === 409) return { kind: "missing" } as const
+        if (!listing.ok) return yield* refused(`${repo}'s tree`, listing)
+        const found = entryOf(JSON.parse(yield* text(listing)) as unknown, path)
+        if (found.kind !== "link") return found
+        const blob = yield* get(`${repo}/git/blobs/${found.sha}`, "application/vnd.github.raw")
+        if (!blob.ok) return yield* refused(`${repo}/${path}`, blob)
+        return { kind: "link", target: (yield* text(blob)).trim() } as const
       }),
     privateReporting: (repo) =>
       Effect.gen(function*() {

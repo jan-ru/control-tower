@@ -30,6 +30,7 @@ const liveOf = (name: string): LiveSettings => {
 /** A GitHub where every repository matches `Repos.ts` and private ones point to @jan-ru. */
 const conforming: Reader = {
   settings: (repo) => Effect.succeed(liveOf(repo)),
+  entry: () => Effect.succeed({ kind: "link", target: "AGENTS.md" } as const),
   file: (repo, path) =>
     Effect.succeed(
       path === Rulesets.RULESET_FILE
