@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-22
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0045: Every repository's AGENTS.md carries the shared rules, generated from one policy here
 
 - **Proposed:** 2026-12-22, with #198 (epic #197)
+- **Accepted:** 2026-12-22, by the owner's merge of #201.
 - **Component:** `docs/policies/agents.md`, github-config's `Agents.ts`, `agents` command and `check-live`
 - **Related:** [ADR-0012](0012-github-config-as-code.md) (generated shared files, `check-live`),
   [ADR-0020](0020-one-ruleset-on-every-default-branch.md) (`main.json`, generated the same way),
