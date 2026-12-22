@@ -15,6 +15,7 @@
     "check": "pnpm typecheck && pnpm deps && pnpm test",
     "generate": "node src/bin.ts generate",
     "check-live": "node src/bin.ts check-live",
+    "agents": "node src/bin.ts agents",
     "matrix": "node src/bin.ts matrix",
     "board": "node src/bin.ts board",
     "plan": "alchemy plan --adopt",

@@ -18,8 +18,9 @@ package; the Python next to it does not use it.
 | [`src/Settings.ts`](src/Settings.ts) | The compared settings, and declared against live: what a deploy would change. Pure. |
 | [`src/Matrix.ts`](src/Matrix.ts) | The `matrix` table: repositories as rows, settings as columns. Pure. |
 | [`src/Board.ts`](src/Board.ts) | The `board` report: which managed repositories an auto-add workflow of the System board watches, and their item counts. Pure. |
+| [`src/Agents.ts`](src/Agents.ts) | The shared `AGENTS.md` block ([ADR-0045](../docs/adr/0045-every-agents-md-carries-the-shared-rules.md)): built from `docs/policies/agents.md`, read out of a file, spliced into one, and compared with a repository's `AGENTS.md` and `CLAUDE.md`. Pure. |
 | [`src/GitHub.ts`](src/GitHub.ts) | The read-only GitHub reader `check-live`, `matrix` and `board` use, as an Effect service. |
-| [`src/Cli.ts`](src/Cli.ts), [`src/bin.ts`](src/bin.ts) | The `generate`, `check-live`, `matrix` and `board` commands. |
+| [`src/Cli.ts`](src/Cli.ts), [`src/bin.ts`](src/bin.ts) | The `generate`, `check-live`, `matrix`, `board` and `agents` commands. |
 | `test/` | Vitest, offline; GitHub is a fake layer. |
 
 ## Commands
@@ -31,7 +32,8 @@ pnpm check               # type-check (with Effect's diagnostics), dependency ch
 pnpm deps                # knip: unused or undeclared dependencies (exceptions in knip.jsonc, each with a reason)
 
 pnpm generate            # writes out/<repo>/…: jan-ru/.github's SECURITY.md and each kept .github/rulesets/main.json
-pnpm check-live          # read-only: what differs between GitHub and the config (exit 3 if anything)
+pnpm check-live          # read-only: what differs between GitHub and the config, AGENTS.md and CLAUDE.md included (exit 3 if anything)
+pnpm agents <checkout>   # splices the shared block of docs/policies/agents.md into <checkout>/AGENTS.md and links CLAUDE.md to it
 pnpm matrix              # read-only: repositories × settings, live, marking what a deploy would change;
                          #   the last column, shown and not managed, names the rulesets on each default branch
 pnpm matrix --config     # the same table from Repos.ts alone; reads nothing

@@ -7,7 +7,8 @@
  *   into those repositories by pull requests there. Offline.
  * - `check-live` reads every managed repository's settings, `SECURITY.md` and private
  *   reporting flag, each repository's ruleset `main`, whether each declared Dependabot secret
- *   exists, and every generated file, and lists
+ *   exists, every generated file, and each repository's `AGENTS.md` and what its `CLAUDE.md` is
+ *   (against `docs/policies/agents.md`), and lists
  *   where they differ from `Repos.ts` and the convention. Read-only; needs `GITHUB_TOKEN`. Exit 3 when it finds something.
  *   A settings difference is what the next `pnpm deploy` would change.
  * - `matrix [--config]` prints the managed repositories as rows and their settings as
@@ -20,10 +21,15 @@
  *   (a fine-grained one cannot read a user-owned project). Exit 3 when a managed repository is not
  *   auto-added.
  *
+ * - `agents <checkout>` writes the shared block into that checkout's `AGENTS.md` and links `CLAUDE.md`
+ *   to it. Offline; writes nothing until every check has passed.
+ *
  * Repository settings are not here: `alchemy.run.ts` manages those.
  */
+import { fileURLToPath } from "node:url"
 import { Console, Effect, FileSystem, Path } from "effect"
-import { Command, Flag } from "effect/cli"
+import { Argument, Command, Flag } from "effect/cli"
+import { block, FILE, LINK, problems, splice } from "./Agents.ts"
 import { GitHub, GitHubError } from "./GitHub.ts"
 import { BOARD, DOT_GITHUB, managed, OWNER } from "./Repos.ts"
 import * as Board from "./Board.ts"
@@ -130,15 +136,41 @@ const missingSecrets = Effect.gen(function*() {
   return found.flat()
 })
 
-/** The findings of `check-live`, without printing them. */
-export const findings = Effect.gen(function*() {
+/** docs/policies/agents.md, found from this file so it works from any directory. */
+export const POLICY: URL = new URL("../../docs/policies/agents.md", import.meta.url)
+
+/**
+ * Each managed repository, unless it opted out, whose `AGENTS.md` lacks the shared block of `policy`
+ * or whose `CLAUDE.md` is not a link to it. A repository that does not exist is skipped, as in `rulesetDrift`.
+ */
+const agentsDrift = (policy: string) =>
+  Effect.gen(function*() {
+    const github = yield* GitHub
+    const shared = block(policy)
+    const found = yield* Effect.forEach(managed.filter((repo) => repo.agentsOptOut === undefined), (repo) =>
+      Effect.gen(function*() {
+        if ((yield* github.settings(repo.name)) === undefined) return []
+        const agents = yield* github.file(repo.name, FILE)
+        const claude = yield* github.entry(repo.name, LINK)
+        return problems(agents, claude, shared).map((problem) => ({ repository: repo.name, problem }))
+      }), { concurrency: 4 })
+    return found.flat()
+  })
+
+/** The repositories that opted out of the shared block, as lines check-live prints apart from its findings. */
+export const notChecked: ReadonlyArray<string> = managed.flatMap((repo) =>
+  repo.agentsOptOut === undefined ? [] : [`${OWNER}/${repo.name}: AGENTS.md not checked: ${repo.agentsOptOut}`])
+
+/** The findings of check-live for the policy text `policy`, without printing them. */
+export const findings = (policy: string) => Effect.gen(function*() {
   const observed = yield* observe
   return [
     ...(yield* settingsDrift),
     ...(yield* rulesetDrift),
     ...(yield* missingSecrets),
     ...observed.flatMap((repo) => Security.audit(OWNER, repo)),
-    ...(yield* drift)
+    ...(yield* drift),
+    ...(yield* agentsDrift(policy))
   ]
 })
 
@@ -150,13 +182,61 @@ const withGitHub = <A>(effect: Effect.Effect<A, GitHubError, GitHub>, tokenVaria
     Effect.catchTag("ConfigError", () => stop(`set ${tokenVariable} to ${needs}`))
   )
 
+/** The text of docs/policies/agents.md, or a one-line stop when it cannot be read. */
+const readPolicy = Effect.gen(function*() {
+  const fs = yield* FileSystem.FileSystem
+  const policy = yield* fs.readFileString(fileURLToPath(POLICY)).pipe(Effect.option)
+  return policy._tag === "None" ? undefined : policy.value
+})
+
 const checkLive = Command.make("check-live", {}, () =>
-  withGitHub(Effect.gen(function*() {
-    const found = yield* findings
-    for (const f of found) yield* Console.log(`${OWNER}/${f.repository}: ${f.problem}`)
-    yield* Console.log(found.length === 0 ? "all repositories follow the convention" : `${found.length} finding(s)`)
-    if (found.length > 0) process.exitCode = CHECKS_FAILED
-  })))
+  Effect.gen(function*() {
+    const policy = yield* readPolicy
+    if (policy === undefined) return yield* stop("cannot read docs/policies/agents.md")
+    yield* withGitHub(Effect.gen(function*() {
+      const found = yield* findings(policy)
+      for (const line of notChecked) yield* Console.log(line)
+      for (const f of found) yield* Console.log(`${OWNER}/${f.repository}: ${f.problem}`)
+      yield* Console.log(found.length === 0 ? "all repositories follow the convention" : `${found.length} finding(s)`)
+      if (found.length > 0) process.exitCode = CHECKS_FAILED
+    }))
+  }))
+
+const agents = Command.make("agents", {
+  checkout: Argument.String("checkout").pipe(Argument.withDescription("A git checkout whose AGENTS.md gets the shared block."))
+}, ({ checkout }) =>
+  Effect.gen(function*() {
+    const fs = yield* FileSystem.FileSystem
+    const path = yield* Path.Path
+    if (!(yield* fs.exists(path.join(checkout, ".git")))) return yield* stop(`${checkout} is not a git checkout`)
+    const policy = yield* readPolicy
+    if (policy === undefined) return yield* stop("cannot read docs/policies/agents.md")
+    const agentsFile = path.join(checkout, FILE)
+    const claudeFile = path.join(checkout, LINK)
+    const target = yield* fs.readLink(claudeFile).pipe(Effect.option)
+    let createLink = false
+    if (target._tag === "Some") {
+      if (target.value !== FILE) return yield* stop(`${LINK} links to ${target.value}, not ${FILE}`)
+    } else if (yield* fs.exists(claudeFile)) {
+      return yield* stop(`${LINK} is a separate file; merge it into ${FILE} by hand first`)
+    } else {
+      createLink = true
+    }
+    const existing = (yield* fs.exists(agentsFile)) ? yield* fs.readFileString(agentsFile) : undefined
+    const spliced = splice(existing, block(policy))
+    if (!spliced.ok) return yield* stop(`${FILE} ${spliced.problem}`)
+    // Every check is done. The link goes first: alone it is harmless, and a re-run writes AGENTS.md.
+    if (createLink) {
+      yield* fs.symlink(FILE, claudeFile)
+      yield* Console.log(`linked ${claudeFile} -> ${FILE}`)
+    }
+    if (spliced.text === existing) {
+      yield* Console.log(`${agentsFile} is up to date`)
+    } else {
+      yield* fs.writeFileString(agentsFile, spliced.text)
+      yield* Console.log(`wrote ${agentsFile}`)
+    }
+  }))
 
 /** The live matrix: every managed repository's settings, read from GitHub. */
 export const liveMatrix = Effect.gen(function*() {
@@ -190,5 +270,5 @@ const stop = (message: string) =>
 
 export const cli = Command.make("github-config").pipe(
   Command.withDescription("jan-ru's repositories: generate the shared files, check the live ones, show their settings, and show the board's auto-add coverage."),
-  Command.withSubcommands([generate, checkLive, matrix, board])
+  Command.withSubcommands([generate, checkLive, agents, matrix, board])
 )

@@ -7,6 +7,11 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Added
 
+- **One shared AGENTS.md for every repository** (#198, epic #197, ADR-0045): the rules that hold in every repository
+  are written once in `docs/policies/agents.md`. `github-config agents <checkout>` splices them into a checkout's
+  `AGENTS.md` as a marked block and links `CLAUDE.md` to it; `check-live` reports a repository whose block is missing,
+  broken or different, or whose `CLAUDE.md` is not a link to `AGENTS.md` (read from the git tree, as the contents API
+  follows links). control-tower's own `AGENTS.md` is the first copy.
 - **The report shows production availability** (#91): `scripts/availability.py` reads the `probe-*` artifacts of each
   source with `probe = true` (my-svelte-app) into `<owner>/<name>/probe.json`, and `REPORT.md` gains a Production
   availability section: the last result, the failed days of the month against the 2 the Service Level Policy allows,

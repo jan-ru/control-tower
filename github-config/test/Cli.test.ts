@@ -1,10 +1,13 @@
-/** `check-live` against a fake GitHub, and `generate`'s files. */
+/** `check-live` against a fake GitHub, `generate`'s files and the `agents` command on a temporary checkout. */
 import { NodeServices } from "@effect/platform-node"
 import { describe, expect, it } from "@effect/vitest"
-import { ConfigProvider, Console, Effect, Layer } from "effect"
+import { ConfigProvider, Console, Effect, FileSystem, Layer } from "effect"
 import { Command } from "effect/cli"
+import { readFileSync, readlinkSync } from "node:fs"
+import { fileURLToPath } from "node:url"
 import { afterEach, vi } from "vitest"
-import { boardReport, CHECKS_FAILED, cli, findings, generatedFiles } from "../src/Cli.ts"
+import { block, OPEN, problems, splice } from "../src/Agents.ts"
+import { boardReport, CHECKS_FAILED, cli, findings, generatedFiles, notChecked, POLICY } from "../src/Cli.ts"
 import type { BoardData } from "../src/Board.ts"
 import { GitHub, GitHubError, type LiveSettings, type Reader } from "../src/GitHub.ts"
 import { managed } from "../src/Repos.ts"
@@ -27,30 +30,36 @@ const liveOf = (name: string): LiveSettings => {
   }
 }
 
+/** A stand-in for docs/policies/agents.md, so the fake GitHub's AGENTS.md need not track the real one. */
+const POLICY_TEXT = "# P\n\nrule\n"
+
 /** A GitHub where every repository matches `Repos.ts` and private ones point to @jan-ru. */
 const conforming: Reader = {
   settings: (repo) => Effect.succeed(liveOf(repo)),
+  entry: () => Effect.succeed({ kind: "link", target: "AGENTS.md" } as const),
   file: (repo, path) =>
-    Effect.succeed(
-      path === Rulesets.RULESET_FILE
-        ? managed.find((m) => m.name === repo)?.rulesetFile
-          ? Rulesets.render(Rulesets.declared(managed.find((m) => m.name === repo)!))
+    path === "AGENTS.md"
+      ? Effect.succeed(`# AGENTS.md\n\n${block(POLICY_TEXT)}\n## Own\n`)
+      : Effect.succeed(
+        path === Rulesets.RULESET_FILE
+          ? managed.find((m) => m.name === repo)?.rulesetFile
+            ? Rulesets.render(Rulesets.declared(managed.find((m) => m.name === repo)!))
+            : undefined
+          : path !== "SECURITY.md"
+          ? undefined
+          : repo === ".github"
+          ? accountDefault("jan-ru")
+          : managed.find((m) => m.name === repo)?.visibility === "private"
+          ? "Tell @jan-ru directly."
           : undefined
-        : path !== "SECURITY.md"
-        ? undefined
-        : repo === ".github"
-        ? accountDefault("jan-ru")
-        : managed.find((m) => m.name === repo)?.visibility === "private"
-        ? "Tell @jan-ru directly."
-        : undefined
-    ),
+      ),
   privateReporting: () => Effect.succeed(true),
   ruleset: (repo) => Effect.succeed(Rulesets.declared(managed.find((m) => m.name === repo)!)),
   dependabotSecret: () => Effect.succeed(true),
   board: () => Effect.succeed({ workflows: [], items: [], hidden: 0 })
 }
 
-const run = (reader: Reader) => findings.pipe(Effect.provide(Layer.succeed(GitHub, reader)))
+const run = (reader: Reader) => findings(POLICY_TEXT).pipe(Effect.provide(Layer.succeed(GitHub, reader)))
 
 describe("check-live", () => {
   it.effect("finds nothing when GitHub matches the config", () =>
@@ -64,7 +73,7 @@ describe("check-live", () => {
         ...conforming,
         settings: (repo) =>
           Effect.succeed(repo === "syncdb" ? { ...liveOf(repo), deleteBranchOnMerge: false } : liveOf(repo)),
-        file: (repo, path) => repo === ".github" ? Effect.succeed("# edited by hand\n") : conforming.file(repo, path)
+        file: (repo, path) => repo === ".github" && path !== "AGENTS.md" ? Effect.succeed("# edited by hand\n") : conforming.file(repo, path)
       })
       expect(found).toEqual([
         { repository: "syncdb", problem: "deploy would change delete branch on merge: false → true" },
@@ -140,6 +149,54 @@ describe("check-live", () => {
       })
       expect(found).toEqual([{ repository: "cap-tools", problem: "does not exist; a deploy would create it" }])
     }))
+
+  it.effect("reports a repository whose AGENTS.md has no block and whose CLAUDE.md is a file", () =>
+    Effect.gen(function*() {
+      const found = yield* run({
+        ...conforming,
+        file: (repo, path) => (repo === "syncdb" && path === "AGENTS.md" ? Effect.succeed("# AGENTS.md\n") : conforming.file(repo, path)),
+        entry: (repo) => Effect.succeed(repo === "syncdb" ? { kind: "file" } as const : { kind: "link", target: "AGENTS.md" } as const)
+      })
+      expect(found).toEqual([
+        { repository: "syncdb", problem: "AGENTS.md has no shared block" },
+        { repository: "syncdb", problem: "CLAUDE.md is a file, not a link to AGENTS.md" }
+      ])
+    }))
+
+  it.effect("does not read the AGENTS.md of a repository that does not exist", () =>
+    Effect.gen(function*() {
+      const asked: Array<string> = []
+      yield* run({
+        ...conforming,
+        settings: (repo) => Effect.succeed(repo === "syncdb" ? undefined : liveOf(repo)),
+        entry: (repo, path) => (asked.push(`${repo}/${path}`), conforming.entry(repo, path)),
+        file: (repo, path) => (asked.push(`${repo}/${path}`), conforming.file(repo, path))
+      })
+      // Both spies are wired: another repository's two paths are asked for.
+      expect(asked).toContain("cap-tools/AGENTS.md")
+      expect(asked).toContain("cap-tools/CLAUDE.md")
+      expect(asked).not.toContain("syncdb/AGENTS.md")
+      expect(asked).not.toContain("syncdb/CLAUDE.md")
+    }))
+})
+
+describe("control-tower's own AGENTS.md", () => {
+  it("carries the block the policy yields, and CLAUDE.md links to it", () => {
+    const own = readFileSync(fileURLToPath(new URL("../../AGENTS.md", POLICY)), "utf8")
+    const policy = readFileSync(fileURLToPath(POLICY), "utf8")
+    expect(problems(own, { kind: "link", target: "AGENTS.md" }, block(policy))).toEqual([])
+    expect(readlinkSync(fileURLToPath(new URL("../../CLAUDE.md", POLICY)))).toBe("AGENTS.md")
+  })
+})
+
+describe("agents opt-out", () => {
+  it("lists no repository, since none opts out", () => {
+    expect(notChecked).toEqual([])
+  })
+
+  it("gives each opt-out a reason", () => {
+    expect(managed.every((r) => r.agentsOptOut === undefined || r.agentsOptOut.trim() !== "")).toBe(true)
+  })
 })
 
 describe("generate", () => {
@@ -280,6 +337,7 @@ describe("the check-live command", () => {
       expect(run.stderr).toEqual([])
       expect(run.stdout).toContain("jan-ru/syncdb: does not exist; a deploy would create it")
       expect(run.stdout.at(-1)).toMatch(/^\d+ finding\(s\)$/)
+      expect(run.stdout.some((l) => l.includes("AGENTS.md"))).toBe(false)
     }))
 
   it.effect("reports a GitHub error in one line on stderr and exits 1", () =>
@@ -299,4 +357,107 @@ describe("the check-live command", () => {
       expect(run.stderr).toEqual(["error: set GITHUB_TOKEN to a token that can read the repositories"])
       expect(run.requests).toEqual([])
     }))
+})
+
+/** `github-config agents <checkout>` on `dir`: what it printed and the exit code it set. */
+const agents = (dir: string) =>
+  Effect.gen(function*() {
+    const stdout: Array<string> = []
+    const stderr: Array<string> = []
+    const console: Console.Console = Object.assign(Object.create(globalThis.console), {
+      log: (...args: ReadonlyArray<unknown>) => stdout.push(args.join(" ")),
+      error: (...args: ReadonlyArray<unknown>) => stderr.push(args.join(" "))
+    })
+    process.exitCode = undefined
+    yield* Command.runWith(cli, { version: "0.1.0" })(["agents", dir]).pipe(
+      Effect.provideService(Console.Console, console),
+      Effect.provide(NodeServices.layer)
+    )
+    return { stdout, stderr, exitCode: process.exitCode }
+  })
+
+/** A temporary directory with a `.git` in it, and the shared block the real policy yields. */
+const checkout = Effect.gen(function*() {
+  const fs = yield* FileSystem.FileSystem
+  const dir = yield* fs.makeTempDirectoryScoped()
+  yield* fs.makeDirectory(`${dir}/.git`)
+  const policy = yield* fs.readFileString(fileURLToPath(POLICY))
+  const spliced = splice(undefined, block(policy))
+  if (!spliced.ok) throw new Error(spliced.problem)
+  return { fs, dir, policy, fresh: spliced.text }
+})
+
+describe("the agents command", () => {
+  it.effect("writes the block into an empty checkout and links CLAUDE.md", () =>
+    Effect.gen(function*() {
+      const { fs, dir, fresh } = yield* checkout
+      const run = yield* agents(dir)
+      expect(yield* fs.readFileString(`${dir}/AGENTS.md`)).toBe(fresh)
+      expect(yield* fs.readLink(`${dir}/CLAUDE.md`)).toBe("AGENTS.md")
+      expect(run.stdout).toEqual([`linked ${dir}/CLAUDE.md -> AGENTS.md`, `wrote ${dir}/AGENTS.md`])
+      expect(run.stderr).toEqual([])
+      expect(run.exitCode ?? 0).toBe(0)
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)))
+
+  it.effect("is idempotent: the second run says it is up to date", () =>
+    Effect.gen(function*() {
+      const { fs, dir, fresh } = yield* checkout
+      yield* agents(dir)
+      const run = yield* agents(dir)
+      expect(run.stdout).toEqual([`${dir}/AGENTS.md is up to date`])
+      expect(yield* fs.readFileString(`${dir}/AGENTS.md`)).toBe(fresh)
+      expect(run.exitCode ?? 0).toBe(0)
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)))
+
+  it.effect("keeps a repository's own rules below the block", () =>
+    Effect.gen(function*() {
+      const { fs, dir } = yield* checkout
+      yield* fs.writeFileString(`${dir}/AGENTS.md`, "# AGENTS.md\n\n## Own\n\nUse tabs.\n")
+      yield* agents(dir)
+      const text = yield* fs.readFileString(`${dir}/AGENTS.md`)
+      expect(text).toContain("## Own\n\nUse tabs.\n")
+      expect(text.indexOf("## Own")).toBeGreaterThan(text.indexOf("<!--"))
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)))
+
+  it.effect("stops when CLAUDE.md is a separate file, and writes nothing", () =>
+    Effect.gen(function*() {
+      const { fs, dir } = yield* checkout
+      yield* fs.writeFileString(`${dir}/CLAUDE.md`, "my rules\n")
+      const run = yield* agents(dir)
+      expect(run.stderr).toEqual(["error: CLAUDE.md is a separate file; merge it into AGENTS.md by hand first"])
+      expect(run.exitCode).toBe(1)
+      expect(yield* fs.exists(`${dir}/AGENTS.md`)).toBe(false)
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)))
+
+  it.effect("stops when CLAUDE.md links elsewhere", () =>
+    Effect.gen(function*() {
+      const { fs, dir } = yield* checkout
+      yield* fs.symlink("OTHER.md", `${dir}/CLAUDE.md`)
+      const run = yield* agents(dir)
+      expect(run.stderr).toEqual(["error: CLAUDE.md links to OTHER.md, not AGENTS.md"])
+      expect(run.exitCode).toBe(1)
+      expect(yield* fs.exists(`${dir}/AGENTS.md`)).toBe(false)
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)))
+
+  it.effect("stops on a broken AGENTS.md and leaves it unchanged", () =>
+    Effect.gen(function*() {
+      const { fs, dir } = yield* checkout
+      const broken = `# AGENTS.md\n\n${OPEN}\nhalf\n`
+      yield* fs.writeFileString(`${dir}/AGENTS.md`, broken)
+      const run = yield* agents(dir)
+      expect(run.stderr).toEqual(["error: AGENTS.md has an opening marker without its closing one"])
+      expect(run.exitCode).toBe(1)
+      expect(yield* fs.readFileString(`${dir}/AGENTS.md`)).toBe(broken)
+      expect(yield* fs.exists(`${dir}/CLAUDE.md`)).toBe(false)
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)))
+
+  it.effect("stops when the directory is not a git checkout", () =>
+    Effect.gen(function*() {
+      const fs = yield* FileSystem.FileSystem
+      const dir = yield* fs.makeTempDirectoryScoped()
+      const run = yield* agents(dir)
+      expect(run.stderr).toEqual([`error: ${dir} is not a git checkout`])
+      expect(run.exitCode).toBe(1)
+      expect(yield* fs.exists(`${dir}/AGENTS.md`)).toBe(false)
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)))
 })
