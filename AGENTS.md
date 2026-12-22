@@ -2,7 +2,7 @@
 
 <!-- shared: generated from jan-ru/control-tower docs/policies/agents.md; edit it there, not here -->
 These rules hold in every jan-ru repository. They are a floor: this repository's own rules, below this block, may be
-stricter but never weaker. Each rule cites its source; read it there when a case is unclear.
+stricter but never weaker. Where a rule has a source, it cites it; read it there when a case is unclear.
 
 1. **Changes follow the [change procedure](https://github.com/jan-ru/control-tower/blob/main/docs/procedures/change.md).**
    Working documents (designs and plans) go in `docs/designs/`, never `docs/superpowers/`, and are removed in the build
@@ -34,9 +34,10 @@ stricter but never weaker. Each rule cites its source; read it there when a case
    commits, branches, pull request and issue text, test fixtures (use made-up data) and allowlists, where a false
    positive's entry never contains a real value. A log shows a person only as a keyed hash. A leak is handled by §9:
    a secret is revoked at once, and the incident's issue never repeats the content.
-10. **Nothing about the owner or a client goes to an outside service** unless the owner asks (§7). Credentials come
-    from Bitwarden through the owner: an agent never searches dotfiles, `.env` or token files for them, and hands the
-    step that needs them to the owner.
+10. **Nothing about the owner or a client goes to an outside service** unless the owner asks
+    ([Information Protection Policy](https://github.com/jan-ru/control-tower/blob/main/docs/policies/information-protection.md)
+    §7). Credentials come from Bitwarden through the owner: an agent never searches dotfiles, `.env` or token files for
+    them, and hands the step that needs them to the owner.
 11. **Read a file before overwriting it;** if it has content, edit it in place.
 <!-- /shared -->
 
