@@ -1,6 +1,6 @@
 {
   "repo": "jan-ru/infra",
-  "checked_at": "2026-12-22T06:42:01Z",
+  "checked_at": "2026-12-23T06:42:06Z",
   "source": "osv",
   "releases": [
     {
@@ -11,12 +11,23 @@
         "critical": 0,
         "high": 0,
         "medium": 0,
-        "low": 0,
+        "low": 1,
         "unscored": 0,
         "not_affected": 0
       },
       "ignored_analyses": 0,
-      "advisories": []
+      "advisories": [
+        {
+          "id": "GHSA-fchq-xxfc-3c5m",
+          "aliases": [
+            "CVE-2026-154431"
+          ],
+          "purl": "pkg:npm/hono@4.13.24",
+          "severity": "low",
+          "score": 3.7,
+          "published": "2026-12-22T18:47:27Z"
+        }
+      ]
     }
   ]
 }

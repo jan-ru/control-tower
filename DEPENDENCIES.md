@@ -1,6 +1,6 @@
 # Third-party dependencies
 
-Generated 2026-12-22 06:45 UTC
+Generated 2026-12-23 06:44 UTC
 
 <sub>Read from each latest release's `sbom.cdx.json` and its dependency graph (docs/adr/0037-direct-dependencies-from-the-sboms-graph.md). Footprint: the components a direct dependency alone brings in, itself included, which leave the artifact with it. A footprint of 0 means another direct dependency also brings it in. This page is shown, never flagged: drift and size are input for decisions, not failures.</sub>
 

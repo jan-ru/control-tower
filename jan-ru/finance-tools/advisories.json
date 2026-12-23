@@ -1,6 +1,6 @@
 {
   "repo": "jan-ru/finance-tools",
-  "checked_at": "2026-12-22T06:42:01Z",
+  "checked_at": "2026-12-23T06:42:06Z",
   "source": "osv",
   "releases": [
     {
@@ -41,7 +41,7 @@
         "high": 1,
         "medium": 3,
         "low": 0,
-        "unscored": 2,
+        "unscored": 3,
         "not_affected": 6
       },
       "ignored_analyses": 0,
@@ -204,6 +204,17 @@
             "justification": "requires_configuration",
             "detail": "diskcache 5.6.3 pickle cache (CVE-2025-69872), no fixed release; openbb-ecb requires it. The pickle cache is opened only when openbb-ecb's cache is enabled, and connectors/ecb forces OPENBB_ECB_NO_CACHE=1, so it is never opened (pinned by TestDiskCacheIsOff); accepted in #1397. (jan-ru/finance-tools#2102)"
           }
+        },
+        {
+          "id": "GHSA-xmww-55xg-h3vc",
+          "aliases": [
+            "CVE-2026-112307"
+          ],
+          "purl": "pkg:pypi/sqlparse@0.6.0",
+          "severity": "unscored",
+          "score": null,
+          "published": "2026-12-22T18:37:19Z",
+          "unscored": "cvss_v4_only"
         }
       ]
     }

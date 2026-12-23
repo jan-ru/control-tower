@@ -1,34 +1,34 @@
 {
  "version": 3,
- "generated_at": "2026-12-22T06:44:06Z",
+ "generated_at": "2026-12-23T06:43:52Z",
  "metrics": {
-  "features": 129,
-  "features_with_spec": 76,
+  "features": 130,
+  "features_with_spec": 77,
   "features_without_spec": 4,
   "features_first_cut": 49,
-  "specs": 76,
-  "statements": 1569,
-  "statements_citing_tests": 1564,
+  "specs": 77,
+  "statements": 1597,
+  "statements_citing_tests": 1592,
   "statements_untested": 5,
-  "tests": 20455,
-  "tests_cited": 2982,
-  "tests_uncited": 17473,
-  "adrs": 233,
-  "adrs_unnamed": 205,
-  "loc": 287935,
-  "loc_files": 2059,
+  "tests": 20717,
+  "tests_cited": 3033,
+  "tests_uncited": 17684,
+  "adrs": 236,
+  "adrs_unnamed": 207,
+  "loc": 290592,
+  "loc_files": 2066,
   "adrs_by_status": {
    "": 1,
-   "Accepted": 175,
+   "Accepted": 176,
    "Proposed": 19,
-   "Superseded": 38
+   "Superseded": 40
   }
  },
  "repos": {
   "jan-ru/cap-tools": {
-   "checked_at": "2026-12-22T06:44:06Z",
+   "checked_at": "2026-12-23T06:43:52Z",
    "branch": "main",
-   "commit": "98425281177f36f657b8f017907557ad74d86d16",
+   "commit": "10757e1916170ebcc3b0eefbb244f626bc4ad38d",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -9182,9 +9182,9 @@
    "changes": {}
   },
   "jan-ru/finance-tools": {
-   "checked_at": "2026-12-22T06:44:06Z",
+   "checked_at": "2026-12-23T06:43:52Z",
    "branch": "main",
-   "commit": "553c2792539d2d1206c74caa9e048766fbe6823f",
+   "commit": "c58420756262ed3b70f642975ed75b918e758a2f",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -9260,7 +9260,7 @@
      "name": "finance-tools-js",
      "manifest": "package.json",
      "workspace": "pnpm",
-     "lines": 44344
+     "lines": 44704
     },
     {
      "path": "B2T/engine",
@@ -9309,7 +9309,7 @@
      "name": "brightspace-feedback-extractor",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 30095
+     "lines": 31331
     },
     {
      "path": "apps/connectors/edumundo",
@@ -9358,7 +9358,7 @@
      "name": "caseware",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 22550
+     "lines": 22697
     },
     {
      "path": "ci/js-smoke",
@@ -9470,7 +9470,7 @@
      "name": "data-conversion-tool-backend",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 3685
+     "lines": 3730
     },
     {
      "path": "excel2budget/frontend",
@@ -9484,7 +9484,7 @@
      "name": "fintran",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 28214
+     "lines": 28788
     },
     {
      "path": "fintran/src/fintran/lineage/viewer",
@@ -9498,14 +9498,14 @@
      "name": "fpa-xaf",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 5001
+     "lines": 5000
     },
     {
      "path": "overview",
      "name": "overview",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 6060
+     "lines": 6067
     },
     {
      "path": "shared-js/errors",
@@ -9575,14 +9575,14 @@
      "name": "pipeline",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 189
+     "lines": 222
     },
     {
      "path": "shared/result",
      "name": "result",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 141
+     "lines": 140
     },
     {
      "path": "shared/rgs",
@@ -11850,7 +11850,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 282
+     "lines": 287
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/aggregation.py",
@@ -11922,7 +11922,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 96
+     "lines": 97
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/browser.py",
@@ -12010,7 +12010,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 967
+     "lines": 973
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/cli_feedback.py",
@@ -12051,14 +12051,6 @@
       "brightspace"
      ],
      "lines": 220
-    },
-    {
-     "path": "apps/connectors/brightspace/src/brightspace_extractor/cli_publish.py",
-     "package": "apps/connectors/brightspace",
-     "features": [
-      "brightspace"
-     ],
-     "lines": 532
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/cli_session.py",
@@ -12461,26 +12453,50 @@
      "features": [
       "brightspace"
      ],
-     "lines": 335
+     "lines": 309
     },
     {
-     "path": "apps/connectors/brightspace/src/brightspace_extractor/publish_apply.py",
+     "path": "apps/connectors/brightspace/src/brightspace_extractor/publish/__init__.py",
      "package": "apps/connectors/brightspace",
      "features": [
       "brightspace"
      ],
-     "lines": 105
+     "lines": 1
     },
     {
-     "path": "apps/connectors/brightspace/src/brightspace_extractor/publish_grade.py",
+     "path": "apps/connectors/brightspace/src/brightspace_extractor/publish/apply.py",
      "package": "apps/connectors/brightspace",
      "features": [
       "brightspace"
      ],
-     "lines": 92
+     "lines": 144
     },
     {
-     "path": "apps/connectors/brightspace/src/brightspace_extractor/publish_matching.py",
+     "path": "apps/connectors/brightspace/src/brightspace_extractor/publish/assessment.py",
+     "package": "apps/connectors/brightspace",
+     "features": [
+      "brightspace"
+     ],
+     "lines": 166
+    },
+    {
+     "path": "apps/connectors/brightspace/src/brightspace_extractor/publish/cli.py",
+     "package": "apps/connectors/brightspace",
+     "features": [
+      "brightspace"
+     ],
+     "lines": 629
+    },
+    {
+     "path": "apps/connectors/brightspace/src/brightspace_extractor/publish/grade.py",
+     "package": "apps/connectors/brightspace",
+     "features": [
+      "brightspace"
+     ],
+     "lines": 340
+    },
+    {
+     "path": "apps/connectors/brightspace/src/brightspace_extractor/publish/matching.py",
      "package": "apps/connectors/brightspace",
      "features": [
       "brightspace"
@@ -12488,36 +12504,52 @@
      "lines": 99
     },
     {
-     "path": "apps/connectors/brightspace/src/brightspace_extractor/publish_plan.py",
+     "path": "apps/connectors/brightspace/src/brightspace_extractor/publish/plan.py",
      "package": "apps/connectors/brightspace",
      "features": [
       "brightspace"
      ],
-     "lines": 458
+     "lines": 682
     },
     {
-     "path": "apps/connectors/brightspace/src/brightspace_extractor/publish_preflight.py",
+     "path": "apps/connectors/brightspace/src/brightspace_extractor/publish/preflight.py",
      "package": "apps/connectors/brightspace",
      "features": [
       "brightspace"
      ],
-     "lines": 366
+     "lines": 399
     },
     {
-     "path": "apps/connectors/brightspace/src/brightspace_extractor/publish_review.py",
+     "path": "apps/connectors/brightspace/src/brightspace_extractor/publish/revert.py",
      "package": "apps/connectors/brightspace",
      "features": [
       "brightspace"
      ],
-     "lines": 382
+     "lines": 267
     },
     {
-     "path": "apps/connectors/brightspace/src/brightspace_extractor/publish_write.py",
+     "path": "apps/connectors/brightspace/src/brightspace_extractor/publish/review.py",
      "package": "apps/connectors/brightspace",
      "features": [
       "brightspace"
      ],
-     "lines": 725
+     "lines": 386
+    },
+    {
+     "path": "apps/connectors/brightspace/src/brightspace_extractor/publish/working_copy.py",
+     "package": "apps/connectors/brightspace",
+     "features": [
+      "brightspace"
+     ],
+     "lines": 505
+    },
+    {
+     "path": "apps/connectors/brightspace/src/brightspace_extractor/publish/write.py",
+     "package": "apps/connectors/brightspace",
+     "features": [
+      "brightspace"
+     ],
+     "lines": 360
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/query.py",
@@ -12938,7 +12970,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 721
+     "lines": 751
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/write_plan.py",
@@ -12946,7 +12978,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 478
+     "lines": 479
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/write_spelling.py",
@@ -13506,7 +13538,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 296
+     "lines": 305
     },
     {
      "path": "caseware/src/caseware/cli/statement_commands.py",
@@ -13562,7 +13594,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 294
+     "lines": 297
     },
     {
      "path": "caseware/src/caseware/core/average_employees.py",
@@ -13586,7 +13618,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 280
+     "lines": 289
     },
     {
      "path": "caseware/src/caseware/core/concept_overrides.py",
@@ -13634,7 +13666,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 96
+     "lines": 101
     },
     {
      "path": "caseware/src/caseware/core/entity_register.py",
@@ -13642,7 +13674,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 729
+     "lines": 740
     },
     {
      "path": "caseware/src/caseware/core/fintran_bridge.py",
@@ -13658,7 +13690,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 90
+     "lines": 96
     },
     {
      "path": "caseware/src/caseware/core/lifecycle.py",
@@ -13666,7 +13698,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 51
+     "lines": 52
     },
     {
      "path": "caseware/src/caseware/core/mapping_doubt.py",
@@ -13714,7 +13746,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 345
+     "lines": 354
     },
     {
      "path": "caseware/src/caseware/core/note_overrides.py",
@@ -13722,7 +13754,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 164
+     "lines": 175
     },
     {
      "path": "caseware/src/caseware/core/note_row_order.py",
@@ -13746,7 +13778,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 255
+     "lines": 261
     },
     {
      "path": "caseware/src/caseware/core/notes_request.py",
@@ -13778,7 +13810,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 189
+     "lines": 198
     },
     {
      "path": "caseware/src/caseware/core/sbr_export_request.py",
@@ -13794,7 +13826,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 574
+     "lines": 576
     },
     {
      "path": "caseware/src/caseware/core/semantic_mapping_check.py",
@@ -13810,7 +13842,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 597
+     "lines": 603
     },
     {
      "path": "caseware/src/caseware/core/statement_facts.py",
@@ -13842,7 +13874,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 242
+     "lines": 246
     },
     {
      "path": "caseware/src/caseware/core/working_papers_engine.py",
@@ -13850,7 +13882,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 419
+     "lines": 426
     },
     {
      "path": "caseware/src/caseware/core/xaf_identity.py",
@@ -13874,7 +13906,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 50
+     "lines": 48
     },
     {
      "path": "caseware/src/caseware/models/audit.py",
@@ -13899,14 +13931,6 @@
       "caseware"
      ],
      "lines": 98
-    },
-    {
-     "path": "caseware/src/caseware/models/errors.py",
-     "package": "caseware",
-     "features": [
-      "caseware"
-     ],
-     "lines": 31
     },
     {
      "path": "caseware/src/caseware/models/mapping.py",
@@ -14010,7 +14034,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 778
+     "lines": 782
     },
     {
      "path": "caseware/src/caseware/persistence/decimal_binding.py",
@@ -14034,7 +14058,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 444
+     "lines": 448
     },
     {
      "path": "caseware/src/caseware/persistence/guards.py",
@@ -14114,7 +14138,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 242
+     "lines": 247
     },
     {
      "path": "caseware/src/caseware/persistence/trial_balances.py",
@@ -14178,7 +14202,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 1393
+     "lines": 1396
     },
     {
      "path": "caseware/src/caseware/rendering/typst_text.py",
@@ -14210,7 +14234,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 143
+     "lines": 150
     },
     {
      "path": "caseware/src/caseware/services/engagement_service.py",
@@ -14218,7 +14242,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 776
+     "lines": 790
     },
     {
      "path": "caseware/src/caseware/services/legal_entity_service.py",
@@ -14234,7 +14258,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 505
+     "lines": 517
     },
     {
      "path": "caseware/src/caseware/services/report_service.py",
@@ -14242,7 +14266,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 659
+     "lines": 665
     },
     {
      "path": "caseware/src/caseware/services/statement_service.py",
@@ -14250,7 +14274,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 316
+     "lines": 328
     },
     {
      "path": "caseware/src/caseware/services/trial_balance_service.py",
@@ -14258,7 +14282,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 381
+     "lines": 396
     },
     {
      "path": "caseware/src/caseware/services/validation_service.py",
@@ -15122,7 +15146,7 @@
      "features": [
       "excel2budget"
      ],
-     "lines": 267
+     "lines": 266
     },
     {
      "path": "excel2budget/backend/app/context_builder.py",
@@ -15186,7 +15210,7 @@
      "features": [
       "excel2budget"
      ],
-     "lines": 268
+     "lines": 271
     },
     {
      "path": "excel2budget/backend/app/core/validation.py",
@@ -15314,7 +15338,7 @@
      "features": [
       "excel2budget"
      ],
-     "lines": 230
+     "lines": 273
     },
     {
      "path": "excel2budget/backend/app/main.py",
@@ -15850,7 +15874,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 270
+     "lines": 272
     },
     {
      "path": "fintran/src/fintran/cli/commands/assemble.py",
@@ -15858,7 +15882,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 233
+     "lines": 232
     },
     {
      "path": "fintran/src/fintran/cli/commands/batch.py",
@@ -15930,7 +15954,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 84
+     "lines": 91
     },
     {
      "path": "fintran/src/fintran/cli/commands/micro.py",
@@ -16251,7 +16275,7 @@
       "camt053-reader",
       "fintran"
      ],
-     "lines": 276
+     "lines": 279
     },
     {
      "path": "fintran/src/fintran/readers/_dutch_number.py",
@@ -16267,7 +16291,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 23
+     "lines": 39
     },
     {
      "path": "fintran/src/fintran/readers/_mastercard_pdf.py",
@@ -16300,7 +16324,7 @@
       "camt053-reader",
       "fintran"
      ],
-     "lines": 211
+     "lines": 226
     },
     {
      "path": "fintran/src/fintran/readers/figures.py",
@@ -16308,7 +16332,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 148
+     "lines": 147
     },
     {
      "path": "fintran/src/fintran/readers/ghostfolio.py",
@@ -16316,7 +16340,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 126
+     "lines": 141
     },
     {
      "path": "fintran/src/fintran/readers/ibkr.py",
@@ -16349,7 +16373,7 @@
       "rabobank-reader",
       "fintran"
      ],
-     "lines": 180
+     "lines": 204
     },
     {
      "path": "fintran/src/fintran/readers/trial_balance.py",
@@ -16357,7 +16381,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 168
+     "lines": 187
     },
     {
      "path": "fintran/src/fintran/readers/twinfield.py",
@@ -16365,7 +16389,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 143
+     "lines": 165
     },
     {
      "path": "fintran/src/fintran/readers/vpbank.py",
@@ -16397,7 +16421,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 54
+     "lines": 55
     },
     {
      "path": "fintran/src/fintran/reconcile.py",
@@ -16413,7 +16437,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 893
+     "lines": 1199
     },
     {
      "path": "fintran/src/fintran/report/__init__.py",
@@ -16941,7 +16965,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 17
+     "lines": 19
     },
     {
      "path": "fintran/src/fintran/writers/beancount.py",
@@ -16949,7 +16973,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 411
+     "lines": 463
     },
     {
      "path": "fintran/src/fintran/writers/commodity.py",
@@ -16965,7 +16989,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 34
+     "lines": 71
     },
     {
      "path": "fintran/src/fintran/writers/csv_safety.py",
@@ -17014,7 +17038,7 @@
       "mt940-writer",
       "fintran"
      ],
-     "lines": 301
+     "lines": 316
     },
     {
      "path": "fintran/src/fintran/writers/parquet.py",
@@ -17022,7 +17046,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 32
+     "lines": 53
     },
     {
      "path": "fintran/src/fintran/writers/price_directives.py",
@@ -17086,7 +17110,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 31
+     "lines": 50
     },
     {
      "path": "fpa_xaf/dbt_project/models/intermediate/int_account_balances.sql",
@@ -17318,7 +17342,7 @@
      "features": [
       "fpa-xaf"
      ],
-     "lines": 139
+     "lines": 138
     },
     {
      "path": "fpa_xaf/src/fpa_xaf/pipelines/schema.py",
@@ -17598,7 +17622,7 @@
      "features": [
       "ft-overview"
      ],
-     "lines": 206
+     "lines": 213
     },
     {
      "path": "overview/src/overview/collect/process.py",
@@ -18073,7 +18097,7 @@
      "features": [
       "repo-checks"
      ],
-     "lines": 228
+     "lines": 245
     },
     {
      "path": "scripts/checks/_cli_boundary_cases.py",
@@ -18182,6 +18206,15 @@
       "repo-checks"
      ],
      "lines": 81
+    },
+    {
+     "path": "scripts/checks/_returned_errors_cases.py",
+     "package": ".",
+     "features": [
+      "repo-checks",
+      "returned-errors"
+     ],
+     "lines": 88
     },
     {
      "path": "scripts/checks/_risk_register_view_cases.py",
@@ -18341,7 +18374,7 @@
      "features": [
       "repo-checks"
      ],
-     "lines": 504
+     "lines": 551
     },
     {
      "path": "scripts/checks/builtin_raises.py",
@@ -18431,7 +18464,7 @@
      "features": [
       "repo-checks"
      ],
-     "lines": 224
+     "lines": 242
     },
     {
      "path": "scripts/checks/docs_commands.py",
@@ -18592,6 +18625,15 @@
       "repo-checks"
      ],
      "lines": 326
+    },
+    {
+     "path": "scripts/checks/returned_errors.py",
+     "package": ".",
+     "features": [
+      "repo-checks",
+      "returned-errors"
+     ],
+     "lines": 190
     },
     {
      "path": "scripts/checks/risk_register_view.py",
@@ -19448,7 +19490,7 @@
      "features": [
       "shared-pipeline"
      ],
-     "lines": 26
+     "lines": 40
     },
     {
      "path": "shared/pipeline/src/pipeline/executor.py",
@@ -19457,7 +19499,7 @@
       "pipeline-executor",
       "shared-pipeline"
      ],
-     "lines": 124
+     "lines": 125
     },
     {
      "path": "shared/pipeline/src/pipeline/protocols.py",
@@ -19465,7 +19507,7 @@
      "features": [
       "shared-pipeline"
      ],
-     "lines": 39
+     "lines": 57
     },
     {
      "path": "shared/result/src/result/__init__.py",
@@ -19481,7 +19523,7 @@
      "features": [
       "shared-result"
      ],
-     "lines": 119
+     "lines": 118
     },
     {
      "path": "shared/rgs/src/rgs/__init__.py",
@@ -19883,7 +19925,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 500,
+     "files": 501,
      "home": {
       "kind": "repo",
       "path": "."
@@ -19895,7 +19937,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 328,
+     "files": 327,
      "home": {
       "kind": "package",
       "path": "caseware"
@@ -20063,7 +20105,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 420,
+     "files": 425,
      "home": {
       "kind": "package",
       "path": "apps/connectors/brightspace"
@@ -20363,7 +20405,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 255,
+     "files": 258,
      "home": {
       "kind": "repo",
       "path": "."
@@ -20388,6 +20430,18 @@
      "first_cut": false,
      "adrs": [],
      "files": 4,
+     "home": {
+      "kind": "repo",
+      "path": "."
+     }
+    },
+    {
+     "id": "returned-errors",
+     "name": "The returned_errors check: a returned error is a Result (ADR-147)",
+     "spec": "scripts/checks/spec/returned_errors.md",
+     "first_cut": false,
+     "adrs": [],
+     "files": 2,
      "home": {
       "kind": "repo",
       "path": "."
@@ -20423,7 +20477,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 45,
+     "files": 41,
      "home": {
       "kind": "repo",
       "path": "."
@@ -21852,7 +21906,7 @@
       },
       {
        "line": 26,
-       "text": "The raw `write_mt940` function does not check event types; only the registered writer does. `fintran/tests/cli/test_writer_spec.py::test_the_raw_mt940_function_stays_unguarded`",
+       "text": "The pure `render_mt940` step does not check event types; only the bound writer does. `fintran/tests/cli/test_writer_spec.py::test_the_raw_mt940_function_stays_unguarded`",
        "tests": [
         "fintran/tests/cli/test_writer_spec.py::test_the_raw_mt940_function_stays_unguarded"
        ],
@@ -22854,13 +22908,159 @@
      ]
     },
     {
+     "path": "scripts/checks/spec/returned_errors.md",
+     "features": [
+      "returned-errors"
+     ],
+     "statements": [
+      {
+       "line": 10,
+       "text": "A function's return annotation that is a top-level union with at least one error member and at least one value member is a finding. `scripts/checks/_returned_errors_cases.py::test_a_value_or_error_return_is_found`",
+       "tests": [
+        "scripts/checks/_returned_errors_cases.py::test_a_value_or_error_return_is_found"
+       ],
+       "untested": false
+      },
+      {
+       "line": 11,
+       "text": "An `async def` is checked like a `def`. `scripts/checks/_returned_errors_cases.py::test_async_def_is_found`",
+       "tests": [
+        "scripts/checks/_returned_errors_cases.py::test_async_def_is_found"
+       ],
+       "untested": false
+      },
+      {
+       "line": 12,
+       "text": "A `type X = ...` alias with that shape is a finding. `scripts/checks/_returned_errors_cases.py::test_a_type_alias_is_found`",
+       "tests": [
+        "scripts/checks/_returned_errors_cases.py::test_a_type_alias_is_found"
+       ],
+       "untested": false
+      },
+      {
+       "line": 13,
+       "text": "A module- or class-level `X = <union>` assignment, and `X: TypeAlias = <union>` (bare or `typing.`), are checked like a `type` alias; a plain assignment with no error member (`X = A | B`, `X = AError | None`, `flags = READ | WRITE`) passes. `scripts/checks/_returned_errors_cases.py::test_an_assignment_alias_is_found` `scripts/checks/_returned_errors_cases.py::test_a_type_alias_annotation_is_found` `scripts/checks/_returned_errors_cases.py::test_an_assignment_without_an_error_and_value_pair_passes`",
+       "tests": [
+        "scripts/checks/_returned_errors_cases.py::test_an_assignment_alias_is_found",
+        "scripts/checks/_returned_errors_cases.py::test_a_type_alias_annotation_is_found",
+        "scripts/checks/_returned_errors_cases.py::test_an_assignment_without_an_error_and_value_pair_passes"
+       ],
+       "untested": false
+      },
+      {
+       "line": 14,
+       "text": "The union can be written with `|` or as `Union[...]`, and a quoted annotation is parsed too. `Optional[X]` (bare or `typing.`-qualified) is `X | None`, and unions are flattened to any depth through `|`, `Union[...]` and `Optional[...]`; containers stay opaque. `scripts/checks/_returned_errors_cases.py::test_union_spelling_and_quotes_are_found` `scripts/checks/_returned_errors_cases.py::test_nested_and_optional_unions_are_found`",
+       "tests": [
+        "scripts/checks/_returned_errors_cases.py::test_union_spelling_and_quotes_are_found",
+        "scripts/checks/_returned_errors_cases.py::test_nested_and_optional_unions_are_found"
+       ],
+       "untested": false
+      },
+      {
+       "line": 15,
+       "text": "An error member is a name, bare or dotted, ending in `Error` or `Exception`; a value member is anything else except `None`. `scripts/checks/_returned_errors_cases.py::test_a_value_or_error_return_is_found` `scripts/checks/_returned_errors_cases.py::test_exception_suffix_is_an_error`",
+       "tests": [
+        "scripts/checks/_returned_errors_cases.py::test_a_value_or_error_return_is_found",
+        "scripts/checks/_returned_errors_cases.py::test_exception_suffix_is_an_error"
+       ],
+       "untested": false
+      },
+      {
+       "line": 19,
+       "text": "`Result[T, E]` passes. `scripts/checks/_returned_errors_cases.py::test_result_passes`",
+       "tests": [
+        "scripts/checks/_returned_errors_cases.py::test_result_passes"
+       ],
+       "untested": false
+      },
+      {
+       "line": 20,
+       "text": "A lone error, errors only, or errors with `None` pass. `scripts/checks/_returned_errors_cases.py::test_errors_only_or_none_passes`",
+       "tests": [
+        "scripts/checks/_returned_errors_cases.py::test_errors_only_or_none_passes"
+       ],
+       "untested": false
+      },
+      {
+       "line": 21,
+       "text": "An error or union inside a container or `type[...]` passes. `scripts/checks/_returned_errors_cases.py::test_containers_and_type_pass`",
+       "tests": [
+        "scripts/checks/_returned_errors_cases.py::test_containers_and_type_pass"
+       ],
+       "untested": false
+      },
+      {
+       "line": 22,
+       "text": "Parameters and annotated variables (other than `TypeAlias`) are not checked. `scripts/checks/_returned_errors_cases.py::test_parameters_and_variables_are_not_checked`",
+       "tests": [
+        "scripts/checks/_returned_errors_cases.py::test_parameters_and_variables_are_not_checked"
+       ],
+       "untested": false
+      },
+      {
+       "line": 23,
+       "text": "A `# returned-error: <why>` marker on any line of the annotation, or of the alias statement excuses it; a marker with no reason does not. `scripts/checks/_returned_errors_cases.py::test_a_marker_with_a_reason_excuses_it` `scripts/checks/_returned_errors_cases.py::test_a_marked_assignment_passes` `scripts/checks/_returned_errors_cases.py::test_a_bare_marker_does_not` `scripts/checks/_returned_errors_cases.py::test_a_marker_in_the_body_does_not_excuse_the_return`",
+       "tests": [
+        "scripts/checks/_returned_errors_cases.py::test_a_marker_with_a_reason_excuses_it",
+        "scripts/checks/_returned_errors_cases.py::test_a_marked_assignment_passes",
+        "scripts/checks/_returned_errors_cases.py::test_a_bare_marker_does_not",
+        "scripts/checks/_returned_errors_cases.py::test_a_marker_in_the_body_does_not_excuse_the_return"
+       ],
+       "untested": false
+      },
+      {
+       "line": 27,
+       "text": "The check covers library scope with CLI modules included, and has no baseline. `scripts/checks/_returned_errors_cases.py::test_cli_modules_are_in_scope_and_tests_are_not`",
+       "tests": [
+        "scripts/checks/_returned_errors_cases.py::test_cli_modules_are_in_scope_and_tests_are_not"
+       ],
+       "untested": false
+      }
+     ]
+    },
+    {
      "path": "shared/pipeline/spec.md",
      "features": [
       "pipeline-executor"
      ],
      "statements": [
       {
-       "line": 12,
+       "line": 13,
+       "text": "`Reader` is path in, frame out, and `Writer` is frame and path in, file out; where an entry is split, each is composed from a pure step (`Parse`: bytes to frame; `Render`: frame to bytes) and an effect step. `fintran/tests/cli/test_split_registry.py::TestBytesReader::test_bind_reader_loads_then_parses_with_the_path_as_source`, `fintran/tests/cli/test_split_registry.py::TestBytesWriter::test_bind_writer_renders_then_stores`",
+       "tests": [
+        "fintran/tests/cli/test_split_registry.py::TestBytesReader::test_bind_reader_loads_then_parses_with_the_path_as_source",
+        "fintran/tests/cli/test_split_registry.py::TestBytesWriter::test_bind_writer_renders_then_stores"
+       ],
+       "untested": false
+      },
+      {
+       "line": 17,
+       "text": "`Parse` and `Render` can be bound alone, with no file. `fintran/tests/cli/test_split_registry.py::TestBytesReader::test_bind_parser_returns_the_pure_step`, `fintran/tests/cli/test_split_registry.py::TestBytesWriter::test_bind_render_returns_the_pure_step`",
+       "tests": [
+        "fintran/tests/cli/test_split_registry.py::TestBytesReader::test_bind_parser_returns_the_pure_step",
+        "fintran/tests/cli/test_split_registry.py::TestBytesWriter::test_bind_render_returns_the_pure_step"
+       ],
+       "untested": false
+      },
+      {
+       "line": 20,
+       "text": "`NO_SOURCE` (`PurePath(\"<bytes>\")`) is the one default of a pure step's reserved `source` label: every built-in `Parse` and `Render` defaults to that object, not a copy of it. `fintran/tests/cli/test_split_registry.py::test_every_pure_step_defaults_source_to_the_one_shared_label`",
+       "tests": [
+        "fintran/tests/cli/test_split_registry.py::test_every_pure_step_defaults_source_to_the_one_shared_label"
+       ],
+       "untested": false
+      },
+      {
+       "line": 23,
+       "text": "`PathEffect` is the closed set of reasons to keep a path (`lazy_scan`, `large_file`, `pdf`); `PATH_EFFECTS` lists its members for the runtime check. `fintran/tests/cli/test_split_registry.py::TestPathReader::test_a_path_reader_needs_an_exception_from_the_set`, `fintran/tests/cli/test_split_registry.py::TestBytesWriter::test_a_path_writer_needs_an_exception_from_the_set`",
+       "tests": [
+        "fintran/tests/cli/test_split_registry.py::TestPathReader::test_a_path_reader_needs_an_exception_from_the_set",
+        "fintran/tests/cli/test_split_registry.py::TestBytesWriter::test_a_path_writer_needs_an_exception_from_the_set"
+       ],
+       "untested": false
+      },
+      {
+       "line": 30,
        "text": "The reader is called with the input path, each transform in turn, and the writer with the final frame and the output path; the final frame is returned. `shared/pipeline/tests/test_executor.py::TestHappyPath::test_read_transform_write`",
        "tests": [
         "shared/pipeline/tests/test_executor.py::TestHappyPath::test_read_transform_write"
@@ -22868,7 +23068,7 @@
        "untested": false
       },
       {
-       "line": 15,
+       "line": 33,
        "text": "The schema validator runs on the reader's output and again after the transforms; with no transforms it runs once. `shared/pipeline/tests/test_executor.py::TestHappyPath::test_schema_validator_runs_at_both_boundaries`, `shared/pipeline/tests/test_executor.py::TestHappyPath::test_no_transforms_validates_once`",
        "tests": [
         "shared/pipeline/tests/test_executor.py::TestHappyPath::test_schema_validator_runs_at_both_boundaries",
@@ -22877,7 +23077,7 @@
        "untested": false
       },
       {
-       "line": 18,
+       "line": 36,
        "text": "A business validator runs after schema validation; when it passes, the frame is written. `shared/pipeline/tests/test_executor.py::TestFailures::test_business_validator_pass_writes`",
        "tests": [
         "shared/pipeline/tests/test_executor.py::TestFailures::test_business_validator_pass_writes"
@@ -22885,7 +23085,7 @@
        "untested": false
       },
       {
-       "line": 23,
+       "line": 41,
        "text": "A transform that returns the frame it was given, instead of a new one, is refused. `shared/pipeline/tests/test_executor.py::TestFailures::test_immutability_violation_raises`",
        "tests": [
         "shared/pipeline/tests/test_executor.py::TestFailures::test_immutability_violation_raises"
@@ -22893,7 +23093,7 @@
        "untested": false
       },
       {
-       "line": 25,
+       "line": 43,
        "text": "A business validator's rejection is a `PipelineError` whose `step` is `validate_business_rules`. `shared/pipeline/tests/test_executor.py::TestFailures::test_business_validator_rejection`",
        "tests": [
         "shared/pipeline/tests/test_executor.py::TestFailures::test_business_validator_rejection"
@@ -22901,7 +23101,7 @@
        "untested": false
       },
       {
-       "line": 27,
+       "line": 45,
        "text": "An `AppError` raised by a component passes through unchanged. `shared/pipeline/tests/test_executor.py::TestFailures::test_app_error_from_validator_passes_through`",
        "tests": [
         "shared/pipeline/tests/test_executor.py::TestFailures::test_app_error_from_validator_passes_through"
@@ -22909,7 +23109,7 @@
        "untested": false
       },
       {
-       "line": 29,
+       "line": 47,
        "text": "Any other exception is wrapped in a `PipelineError` naming the step it came from. `shared/pipeline/tests/test_executor.py::TestFailures::test_unexpected_exception_wrapped_with_step`",
        "tests": [
         "shared/pipeline/tests/test_executor.py::TestFailures::test_unexpected_exception_wrapped_with_step"
@@ -26826,15 +27026,17 @@
      "test_a_clean_file_reads_and_reports_without_writing",
      "test_a_draft_of_another_assignment_id_is_refused_before_any_read",
      "test_a_draft_of_the_same_assignment_id_is_planned",
+     "test_a_dry_run_lists_the_groups_whose_general_feedback_a_plan_writes",
      "test_a_feedback_file_without_entries_is_an_input_error",
      "test_a_file_naming_its_assignment_is_planned_under_any_name",
      "test_a_file_naming_two_assignments_is_refused",
      "test_a_file_that_does_not_name_its_assignment_is_refused_with_the_line_to_add",
+     "test_a_file_with_only_general_feedback_is_planned_as_a_draft",
      "test_a_file_without_a_draft_id_suffix_is_planned_as_before",
      "test_a_file_without_general_prints_no_notice",
      "test_a_file_without_the_line_and_without_entries_is_refused_for_the_line",
      "test_a_group_filter_matching_nothing_keeps_its_message_when_general_exists",
-     "test_a_group_filter_matching_only_general_entries_gets_the_same_message",
+     "test_a_group_filter_matching_only_general_entries_still_plans_them",
      "test_a_group_filter_that_leaves_no_general_prints_no_notice",
      "test_a_group_filter_that_matches_nothing_is_a_usage_error",
      "test_a_group_that_would_misdirect_the_write_exits_3",
@@ -26847,20 +27049,20 @@
      "test_a_score_without_a_cell_fails_unless_scores_are_not_applied",
      "test_a_scored_general_entry_is_refused_naming_the_group",
      "test_a_scored_general_entry_outside_the_group_filter_is_still_refused",
+     "test_a_slide_reference_in_general_feedback_is_refused",
      "test_a_symlink_is_judged_by_the_content_it_points_to",
      "test_an_assignment_id_of_non_ascii_digits_is_refused_as_a_usage_error",
      "test_an_assignment_id_that_is_not_digits_is_refused_before_any_read",
      "test_an_assignment_that_cannot_be_read_stops_the_plan",
      "test_an_empty_file_keeps_the_original_message",
-     "test_an_only_general_file_says_so_with_the_input_error_code",
      "test_an_unknown_assignment_exits_4",
      "test_force_with_dry_run_is_a_usage_error",
-     "test_general_sections_get_one_notice_on_stderr_and_the_criteria_are_still_published",
-     "test_general_text_is_never_sent_to_a_plan",
+     "test_general_feedback_is_not_planned_with_what_scores",
+     "test_the_group_filter_limits_the_general_feedback_that_is_planned",
      "test_the_group_filter_limits_what_the_gate_checks",
      "test_the_line_under_a_criterion_does_not_name_the_assignment",
-     "test_the_notice_counts_the_groups_left_after_the_group_filter",
-     "test_two_general_sections_of_one_group_count_as_one_group",
+     "test_the_plan_gets_the_criteria_and_the_general_entries",
+     "test_two_general_sections_of_one_group_are_refused",
      "test_warnings_alone_do_not_fail",
      "test_warnings_are_shown_but_do_not_block_a_plan"
     ],
@@ -26868,6 +27070,10 @@
      "test_a_bad_old_apply_value_keeps_its_old_error_and_prints_no_notice",
      "test_a_bad_what_value_is_a_usage_error_that_names_what",
      "test_a_bare_apply_is_a_usage_error_that_names_what",
+     "test_a_draft_plan_is_applied_without_the_first_grading_flag",
+     "test_a_draft_plan_is_refused_again_once_the_group_holds_the_draft",
+     "test_a_first_grading_reverted_to_an_empty_draft_can_be_saved_as_a_draft",
+     "test_a_general_text_the_group_holds_already_plans_nothing",
      "test_a_group_that_is_not_published_is_left_out_and_listed_by_plan_and_dry_run",
      "test_a_hand_set_grade_is_left_out_and_listed_by_plan_and_dry_run",
      "test_a_live_run_without_a_plan_is_refused_and_writes_nothing",
@@ -26877,7 +27083,10 @@
      "test_a_plan_of_more_groups_than_the_cap_is_refused_without_allow_large",
      "test_a_plan_older_than_max_age_is_refused_and_nothing_is_written",
      "test_a_receipt_kept_after_an_unexpected_failure_can_be_reverted",
-     "test_a_revert_puts_back_the_others_and_names_the_first_grading_it_leaves",
+     "test_a_receipt_that_wrote_general_feedback_is_left_out_of_a_revert",
+     "test_a_revert_of_a_first_grading_plans_and_writes_the_empty_draft",
+     "test_a_revert_of_only_a_partial_first_grading_is_refused_and_saves_no_plan",
+     "test_a_revert_puts_back_a_regrade_and_a_first_grading_together",
      "test_a_write_brightspace_refuses_exits_5_and_saves_a_receipt_of_what_was_written",
      "test_allow_large_lets_a_plan_past_the_cap_through",
      "test_an_app_error_other_than_the_typed_ones_arrives_unchanged_at_the_caller",
@@ -26886,8 +27095,7 @@
      "test_an_unexpected_stop_is_logged_with_the_receipt_path",
      "test_apply_and_revert_carry_the_overall_grade",
      "test_apply_needs_the_digest",
-     "test_apply_of_a_first_grading_with_the_flag_writes_it_and_saves_a_receipt",
-     "test_apply_of_a_first_grading_without_the_flag_exits_3_and_writes_nothing",
+     "test_apply_of_a_first_grading_needs_no_flag_and_saves_a_receipt",
      "test_apply_passes_the_limits_the_course_and_the_browser_it_was_asked_for",
      "test_apply_plan_and_revert_stand_alone",
      "test_apply_refuses_a_group_that_moved_since_the_plan",
@@ -26896,6 +27104,10 @@
      "test_apply_writes_the_plan_and_saves_a_receipt",
      "test_dry_run_lists_the_first_gradings_too",
      "test_dry_run_prints_the_same_left_out_list_as_plan",
+     "test_general_alone_on_a_group_not_graded_yet_is_saved_as_a_draft",
+     "test_general_alone_on_a_published_group_is_planned_applied_and_read_back",
+     "test_general_feedback_to_a_heading_that_matches_no_group_is_a_preflight_error",
+     "test_general_is_written_beside_the_criteria_in_one_target",
      "test_plan_and_dry_run_list_nothing_for_a_no_op_with_a_problem",
      "test_plan_does_not_combine_with_apply_plan_or_revert_even_without_input",
      "test_plan_does_not_combine_with_force_or_dry_run",
@@ -26905,16 +27117,24 @@
      "test_plan_with_nothing_to_write_saves_no_file",
      "test_plan_with_one_group_left_out_saves_the_other_without_the_left_out_one",
      "test_plan_with_preflight_errors_exits_3_and_saves_nothing",
+     "test_plan_with_save_draft_marks_a_first_grading_as_a_draft",
      "test_planning_the_same_multi_line_file_again_finds_nothing_to_change",
      "test_revert_is_given_the_receipt_it_was_asked_for",
      "test_revert_plans_the_undo_and_applying_it_restores_the_old_grades",
-     "test_reverting_only_first_gradings_is_refused_and_saves_no_plan",
+     "test_reverting_a_draft_receipt_leaves_it_out_and_says_it_was_a_draft",
+     "test_save_draft_does_not_combine_with_apply_plan_or_revert",
+     "test_save_draft_goes_with_plan_only",
+     "test_save_draft_leaves_a_group_that_is_already_graded_out",
+     "test_save_draft_leaves_general_for_a_published_group_out",
+     "test_save_draft_with_feedback_only_plans_nothing_because_it_is_no_first_grading",
+     "test_the_digest_of_a_draft_plan_differs_from_that_of_a_publish_plan",
      "test_the_first_grading_flag_goes_with_apply_plan_only",
      "test_the_first_grading_flag_is_parsed_from_the_command_line_and_shown_in_help",
      "test_the_first_grading_flag_on_a_plan_without_one_is_harmless",
      "test_the_input_digest_follows_the_file_and_the_flags_it_was_made_from",
-     "test_the_json_revert_names_the_first_gradings_it_leaves_and_only_then",
+     "test_the_json_revert_names_what_it_leaves_and_what_ends_as_a_draft_and_only_then",
      "test_the_old_apply_value_plans_what_what_plans_and_says_so_once",
+     "test_the_old_first_grading_flag_says_it_is_not_needed_and_writes_the_same",
      "test_what_and_the_old_apply_with_one_value_are_one_notice",
      "test_what_and_the_old_apply_with_two_values_are_a_usage_error_and_save_nothing",
      "test_what_chooses_scores_feedback_or_both",
@@ -26931,7 +27151,7 @@
      "TestApplyBackstop::test_one_target_with_a_reference_refuses_the_whole_plan_before_any_write",
      "TestApplyPlan::test_apply_plan_writes_the_resolved_text_of_the_saved_plan",
      "TestPlan::test_a_plan_without_references_reads_no_deck_list_and_prints_no_slide_line",
-     "TestPlan::test_a_reference_in_general_feedback_is_ignored_by_publish_as_before",
+     "TestPlan::test_a_reference_in_general_feedback_is_refused_not_written_as_typed",
      "TestPlan::test_an_unresolvable_reference_exits_3_with_a_fixed_message_and_writes_nothing",
      "TestPlan::test_dry_run_resolves_too_and_blocks_alike_and_writes_nothing",
      "TestPlan::test_scores_only_writes_no_text_so_references_are_not_looked_at",
@@ -28565,21 +28785,23 @@
     ],
     "apps/connectors/brightspace/tests/test_plan_apply.py": [
      "test_a_failed_write_is_returned_as_data",
+     "test_a_first_grading_with_feedback_before_it_is_not_reverted",
      "test_a_publish_plan_holds_the_command_the_tool_version_the_course_and_the_inputs",
      "test_a_receipt_that_cannot_be_saved_is_returned_beside_what_was_written",
+     "test_a_revert_of_a_first_grading_plans_it_back_to_the_empty_state",
+     "test_a_revert_plan_whose_after_is_empty_is_accepted_by_the_plan_checks",
      "test_a_stopped_run_is_returned_as_data_with_its_receipt_and_never_raised",
-     "test_a_target_with_one_ungraded_criterion_among_scored_ones_needs_the_flag_too",
+     "test_a_target_with_an_ungraded_criterion_beside_a_graded_one_is_still_not_reverted",
      "test_another_commands_plan_needs_no_flag",
      "test_checked_plan_enforces_confirm_command_course_age_and_size",
-     "test_checked_plan_refuses_a_first_grading_without_the_flag",
-     "test_checked_plan_takes_a_first_grading_with_the_flag",
+     "test_checked_plan_takes_a_draft_first_grading_without_a_flag",
+     "test_checked_plan_takes_a_first_grading_without_a_flag",
      "test_the_cli_wrapper_hands_the_apply_the_system_clock",
      "test_the_core_and_the_cli_wrapper_write_the_same_targets_and_save_the_same_receipt",
      "test_the_core_module_names_no_opener_and_no_exit",
      "test_the_core_returns_the_written_ids_and_the_receipt_and_prints_nothing",
      "test_the_receipt_is_stamped_after_the_writes",
-     "test_the_write_entry_itself_refuses_a_first_grading_without_the_flag",
-     "test_the_write_entry_takes_a_first_grading_with_the_flag",
+     "test_the_write_entry_takes_a_first_grading_without_a_flag",
      "test_two_applies_in_one_second_each_save_their_receipt"
     ],
     "apps/connectors/brightspace/tests/test_platform_support.py": [
@@ -28620,11 +28842,22 @@
      "TestMultilineFeedback::test_m6_the_html_gets_no_tolerance_for_its_own_line_breaks",
      "TestMultilineFeedback::test_the_tolerance_is_per_criterion",
      "TestPublishIo::test_a_criterion_with_no_outcome_reads_as_ungraded",
+     "TestPublishIo::test_a_general_only_plan_is_applied_and_read_back",
+     "TestPublishIo::test_a_general_text_that_differs_from_the_plan_reads_as_it_is_live",
+     "TestPublishIo::test_a_general_text_whose_line_breaks_were_dropped_reads_as_the_planned_text",
+     "TestPublishIo::test_a_general_write_that_does_not_stick_fails_the_read_back",
+     "TestPublishIo::test_a_group_with_no_general_feedback_reads_empty",
      "TestPublishIo::test_a_target_id_that_is_not_assignment_slash_group_is_a_bad_plan",
+     "TestPublishIo::test_read_gives_the_general_feedback_text_and_html_of_the_group",
      "TestPublishIo::test_read_gives_the_keys_the_target_holds_from_the_live_values",
      "TestPublishIo::test_read_takes_only_the_targets_own_group",
+     "TestPublishIo::test_the_commit_command_is_handed_to_the_writer_and_read_back_as_sent",
      "TestPublishIo::test_values_that_are_not_criterion_mappings_are_a_bad_plan",
      "TestPublishIo::test_write_hands_the_session_the_ids_and_the_after_values",
+     "TestTheReadBackOfARevertedFirstGrading::test_a_score_only_revert_still_checks_that_the_feedback_is_empty",
+     "TestTheReadBackOfARevertedFirstGrading::test_an_empty_draft_reads_back_as_reverted",
+     "TestTheReadBackOfARevertedFirstGrading::test_an_ordinary_target_reads_back_on_its_values_alone_at_any_status",
+     "TestTheReadBackOfARevertedFirstGrading::test_anything_but_the_empty_draft_does_not_read_back",
      "test_a_revert_of_a_regrade_from_g_to_zg_writes_g_back"
     ],
     "apps/connectors/brightspace/tests/test_publish_matching.py": [
@@ -28654,6 +28887,26 @@
      "test_two_shared_long_words_match_when_the_start_differs"
     ],
     "apps/connectors/brightspace/tests/test_publish_plan.py": [
+     "TestAddGeneral::test_a_draft_first_grading_keeps_its_draft_commit",
+     "TestAddGeneral::test_a_group_that_cannot_take_it_is_listed_with_why",
+     "TestAddGeneral::test_a_heading_that_matches_no_group_is_left_to_the_preflight",
+     "TestAddGeneral::test_a_target_that_writes_general_feedback_is_not_the_revert_s_empty_state",
+     "TestAddGeneral::test_a_text_that_differs_only_by_the_line_breaks_brightspace_dropped_is_not_planned",
+     "TestAddGeneral::test_a_text_the_group_holds_already_is_not_planned",
+     "TestAddGeneral::test_it_is_listed_and_a_target_that_wrote_it_is_not_reverted",
+     "TestAddGeneral::test_it_joins_the_target_of_a_first_grading_and_leaves_it_one",
+     "TestAddGeneral::test_on_a_draft_that_holds_levels_it_is_added_and_the_levels_stay",
+     "TestAddGeneral::test_on_a_published_group_alone_it_is_an_update_with_nothing_else",
+     "TestAddGeneral::test_on_a_submitted_group_alone_it_is_saved_as_a_draft",
+     "TestAddGeneral::test_save_draft_leaves_a_published_group_out_and_names_it",
+     "TestAddGeneral::test_the_plan_listing_says_a_revert_does_not_restore_it",
+     "TestAddGeneral::test_two_sections_that_reach_one_group_are_both_left_out",
+     "TestAddGeneral::test_what_is_left_out_is_listed_one_per_line",
+     "TestAnEmptyDraftIsUngraded::test_a_draft_holding_anything_is_left_out_as_a_regrade_is",
+     "TestAnEmptyDraftIsUngraded::test_a_graded_draft_whose_criteria_could_be_undone_is_still_left_out_as_a_draft",
+     "TestAnEmptyDraftIsUngraded::test_an_empty_draft_is_planned_exactly_as_a_submitted_group",
+     "TestAnEmptyDraftIsUngraded::test_an_empty_draft_not_scored_on_every_criterion_is_left_out_whole",
+     "TestAnEmptyDraftIsUngraded::test_the_empty_draft_as_read_live_is_planned_as_a_first_grading",
      "TestAnUnknownGradeScale::test_a_score_change_leaves_the_group_out_naming_the_scale",
      "TestAnUnknownGradeScale::test_feedback_only_is_still_planned",
      "TestFirstGrading::test_a_criterion_the_run_does_not_score_leaves_the_group_out_whole",
@@ -28669,10 +28922,12 @@
      "TestFirstGrading::test_only_a_target_whose_every_criterion_had_no_score_is_a_first_grading",
      "TestFirstGradingSingleCellAndIds::test_a_score_two_cells_share_leaves_the_first_grading_out_with_the_level_reason",
      "TestFirstGradingSingleCellAndIds::test_a_submitted_group_without_an_id_is_left_out_with_the_id_reason",
-     "TestFormatFirstGradings::test_each_first_grading_is_listed_as_not_undoable",
+     "TestFormatFirstGradings::test_each_first_grading_is_listed_with_what_its_revert_gives_back",
      "TestFormatFirstGradings::test_no_first_grading_prints_nothing",
      "TestFormatNotUndoable::test_each_criterion_is_listed_with_its_group_and_why",
      "TestFormatNotUndoable::test_nothing_left_out_prints_nothing",
+     "TestFormatRevertedToDraft::test_a_revert_of_a_first_grading_is_named_with_its_end_state",
+     "TestFormatRevertedToDraft::test_a_revert_of_a_regrade_names_nothing",
      "TestGrade::test_a_feedback_only_write_leaves_the_grade_alone",
      "TestGrade::test_a_hand_set_grade_does_not_stop_a_feedback_only_write",
      "TestGrade::test_a_hand_set_grade_leaves_the_group_out_whole_naming_the_grade",
@@ -28727,6 +28982,22 @@
      "TestPublishTargets::test_two_offenders_in_one_group_each_keep_their_own_reason_and_the_first_is_named",
      "TestPublishedOnly::test_a_published_group_is_planned",
      "TestPublishedOnly::test_any_other_status_leaves_the_whole_group_out_with_a_reason",
+     "TestRound3PlannerAndPredicates::test_a_left_out_empty_draft_names_the_criterion_that_cannot_be_graded",
+     "TestRound3PlannerAndPredicates::test_a_submitted_group_holding_only_criterion_feedback_html_is_partly_graded",
+     "TestRound3PlannerAndPredicates::test_general_content_counts_for_a_draft_only",
+     "TestRound3PlannerAndPredicates::test_is_empty_state_holds_only_for_the_empty_state",
+     "TestRound3PlannerAndPredicates::test_no_other_status_is_ungraded",
+     "TestRound3PlannerAndPredicates::test_the_listing_and_the_revert_agree_on_every_planned_first_grading",
+     "TestSaveDraft::test_a_draft_holding_grades_is_not_saved_as_a_draft",
+     "TestSaveDraft::test_a_draft_is_left_out_of_a_revert_with_its_own_reason",
+     "TestSaveDraft::test_a_first_grading_carries_the_save_draft_commit_beside_its_values",
+     "TestSaveDraft::test_a_group_that_is_already_graded_is_left_out_and_named",
+     "TestSaveDraft::test_a_plan_without_the_flag_is_listed_as_a_first_grading_and_not_as_a_draft",
+     "TestSaveDraft::test_an_empty_draft_is_planned_as_a_draft_too",
+     "TestSaveDraft::test_the_digest_moves_with_the_flag_and_not_otherwise",
+     "TestSaveDraft::test_the_draft_is_listed_as_a_draft_and_not_as_a_first_grading",
+     "TestSaveDraft::test_the_groups_left_out_are_listed",
+     "TestSaveDraft::test_without_the_flag_there_is_no_commit_key",
      "TestTheRubricTotal::test_a_feedback_only_write_does_not_need_a_trustworthy_total",
      "TestTheRubricTotal::test_a_total_that_is_not_the_sum_of_its_criteria_leaves_the_group_out",
      "TestTheRubricTotal::test_an_overridden_total_leaves_the_group_out",
@@ -28734,6 +29005,12 @@
      "test_the_input_digest_is_the_hash_of_the_file_and_the_flags_that_shape_the_plan"
     ],
     "apps/connectors/brightspace/tests/test_publish_preflight.py": [
+     "TestGeneralFindings::test_a_heading_is_checked_once_however_many_entries_name_it",
+     "TestGeneralFindings::test_a_heading_that_matches_a_group_has_no_finding",
+     "TestGeneralFindings::test_a_heading_that_matches_no_group_is_an_error",
+     "TestGeneralFindings::test_a_published_group_gets_the_published_warning",
+     "TestGeneralFindings::test_an_assignment_without_groups_is_one_error",
+     "TestGeneralFindings::test_no_general_entry_has_no_finding",
      "test_a_clean_file_has_no_findings_and_a_plan",
      "test_a_comma_decimal_is_an_error_naming_the_cells",
      "test_a_criterion_heading_that_fits_two_is_an_error_even_with_nothing_to_write",
@@ -28878,11 +29155,42 @@
      "TestRead::test_references_read_the_deck_list_once_and_the_kept_index_only"
     ],
     "apps/connectors/brightspace/tests/test_publish_write.py": [
-     "TestAFirstGradingOfASubmittedGroup::test_a_draft_or_an_absent_entity_is_still_refused_for_a_first_grading",
      "TestAFirstGradingOfASubmittedGroup::test_a_feedback_only_write_on_a_submitted_group_is_refused",
      "TestAFirstGradingOfASubmittedGroup::test_a_first_grading_of_a_submitted_group_is_written_and_committed",
      "TestAFirstGradingOfASubmittedGroup::test_a_submitted_group_not_scored_on_every_criterion_is_refused_with_no_call",
      "TestAFirstGradingOfASubmittedGroup::test_a_submitted_group_that_now_has_a_grade_is_refused",
+     "TestAFirstGradingOfASubmittedGroup::test_an_absent_entity_is_still_refused_for_a_first_grading",
+     "TestAFirstGradingOfAnEmptyDraft::test_a_draft_holding_anything_is_refused_with_no_call",
+     "TestAFirstGradingOfAnEmptyDraft::test_an_empty_draft_given_less_than_a_first_grading_is_refused_with_no_call",
+     "TestAFirstGradingOfAnEmptyDraft::test_an_empty_draft_is_written_and_committed_with_publish",
+     "TestAFirstGradingOfAnEmptyDraft::test_an_empty_draft_that_gained_general_feedback_on_the_re_read_is_refused",
+     "TestAFirstGradingOfAnEmptyDraft::test_an_empty_draft_that_was_published_since_is_refused",
+     "TestARevertOfAFirstGrading::test_a_clear_that_is_not_the_one_wanted_is_refused_before_any_write",
+     "TestARevertOfAFirstGrading::test_a_copy_2_that_offers_no_retract_is_the_same_failure_and_is_discarded",
+     "TestARevertOfAFirstGrading::test_a_criterion_that_still_has_a_level_after_the_clear_is_refused",
+     "TestARevertOfAFirstGrading::test_a_criterion_update_that_is_not_the_one_wanted_is_refused_before_any_commit",
+     "TestARevertOfAFirstGrading::test_a_criterion_update_with_a_score_but_no_level_is_refused",
+     "TestARevertOfAFirstGrading::test_a_failed_discard_after_a_failure_in_copy_1_says_it_may_be_open",
+     "TestARevertOfAFirstGrading::test_a_failed_read_before_the_retract_says_the_read_failed",
+     "TestARevertOfAFirstGrading::test_a_failed_retract_after_copy_1_is_committed_says_so_exactly",
+     "TestARevertOfAFirstGrading::test_a_failure_before_copy_1_is_committed_discards_it_and_commits_nothing",
+     "TestARevertOfAFirstGrading::test_a_group_that_is_not_empty_before_the_retract_is_left_as_is",
+     "TestARevertOfAFirstGrading::test_a_retract_asking_for_another_field_is_refused_and_copy_2_discarded",
+     "TestARevertOfAFirstGrading::test_a_revert_of_a_criterion_the_rubric_lacks_makes_no_call",
+     "TestARevertOfAFirstGrading::test_a_revert_shape_for_a_group_that_is_not_published_is_refused_with_no_call",
+     "TestARevertOfAFirstGrading::test_a_revert_where_the_assignment_has_no_rubric_makes_no_call",
+     "TestARevertOfAFirstGrading::test_a_save_grade_that_is_not_the_one_wanted_is_refused_before_any_write",
+     "TestARevertOfAFirstGrading::test_a_target_with_no_grade_key_is_not_the_revert_and_is_refused_as_before",
+     "TestARevertOfAFirstGrading::test_a_wrong_rubric_assessment_refuses_the_revert_before_any_write",
+     "TestARevertOfAFirstGrading::test_each_leftover_alone_before_the_retract_leaves_the_group_as_is",
+     "TestARevertOfAFirstGrading::test_each_request_carries_the_body_the_live_actions_took",
+     "TestARevertOfAFirstGrading::test_the_calls_are_exactly_these_in_order_each_from_its_entity",
+     "TestARevertOfAFirstGrading::test_the_group_is_read_again_in_each_copy_before_it_is_changed",
+     "TestARevertOfAFirstGrading::test_the_retract_offers_keep_changes_and_is_sent_with_it_unchecked",
+     "TestARevertOfAFirstGrading::test_the_revert_ends_as_an_unpublished_empty_draft",
+     "TestAScoreOnlyRevertKeepsFeedbackItDidNotWrite::test_a_score_only_revert_with_no_feedback_there_is_written",
+     "TestAScoreOnlyRevertKeepsFeedbackItDidNotWrite::test_feedback_added_between_the_first_read_and_the_copy_is_refused_and_discarded",
+     "TestAScoreOnlyRevertKeepsFeedbackItDidNotWrite::test_feedback_on_a_criterion_the_revert_did_not_write_refuses_before_any_call",
      "TestFailures::test_a_failing_criterion_post_sends_nothing_more_and_commits_nothing",
      "TestFailures::test_a_failing_patch_sends_no_put",
      "TestFailures::test_a_failing_put_says_the_commit_is_unknown",
@@ -28894,6 +29202,19 @@
      "TestFailures::test_a_second_criterion_failing_sends_no_patch_and_no_put",
      "TestFailures::test_an_unknown_commit_says_which_group_to_read_back",
      "TestFailures::test_every_failure_names_the_call_the_group_and_the_assignment",
+     "TestGeneralFeedback::test_a_failed_savefeedback_commits_nothing_and_discards_the_copy",
+     "TestGeneralFeedback::test_a_first_grading_with_general_can_be_saved_as_a_draft",
+     "TestGeneralFeedback::test_a_general_draft_is_refused_for_a_group_published_since_it_was_planned",
+     "TestGeneralFeedback::test_a_general_entry_without_text_is_refused_before_any_call",
+     "TestGeneralFeedback::test_a_savefeedback_for_another_copy_is_refused_and_discarded",
+     "TestGeneralFeedback::test_an_evaluation_that_offers_no_savefeedback_is_refused_and_discarded",
+     "TestGeneralFeedback::test_general_alone_is_added_to_a_group_that_already_holds_a_draft",
+     "TestGeneralFeedback::test_general_alone_on_a_group_with_nothing_submitted_is_refused",
+     "TestGeneralFeedback::test_general_alone_on_a_published_group_is_one_patch_and_an_update",
+     "TestGeneralFeedback::test_general_alone_on_a_submitted_group_is_saved_as_a_draft",
+     "TestGeneralFeedback::test_general_alone_on_an_unpublished_group_needs_the_draft_command",
+     "TestGeneralFeedback::test_general_follows_the_criteria_and_the_grade_in_a_first_grading",
+     "TestGeneralFeedback::test_general_joins_a_regrade_of_a_published_group",
      "TestNoneNeverReachesTheService::test_a_none_grade_refuses_before_any_call",
      "TestNoneNeverReachesTheService::test_a_none_score_refuses_before_any_call",
      "TestOnlyAPublishedGroupIsWritten::test_a_group_that_is_now_a_draft_refuses_with_no_call_sent",
@@ -28912,6 +29233,20 @@
      "TestPreconditions::test_a_score_no_level_is_worth_refuses_before_any_call",
      "TestPreconditions::test_an_assignment_without_a_rubric_refuses_before_any_call",
      "TestPreconditions::test_the_tenant_and_token_are_resolved_once_per_run",
+     "TestSaveDraft::test_a_commit_command_that_is_not_save_draft_is_refused_before_any_call",
+     "TestSaveDraft::test_a_draft_holding_grades_is_still_refused_for_save_draft_before_any_write",
+     "TestSaveDraft::test_a_draft_is_confirmed_unpublished_by_one_more_read_after_the_commit",
+     "TestSaveDraft::test_a_draft_is_refused_for_a_group_neither_submitted_nor_an_empty_draft",
+     "TestSaveDraft::test_a_draft_that_cannot_be_read_back_is_reported_not_assumed",
+     "TestSaveDraft::test_a_failed_save_draft_commit_is_not_discarded_and_says_it_is_unknown",
+     "TestSaveDraft::test_a_first_grading_commits_with_the_entitys_save_draft_href",
+     "TestSaveDraft::test_a_group_found_published_after_the_draft_commit_is_reported",
+     "TestSaveDraft::test_a_publish_is_not_read_again_after_the_commit",
+     "TestSaveDraft::test_a_published_group_is_refused_before_any_call",
+     "TestSaveDraft::test_an_empty_draft_is_saved_as_a_draft_with_save_draft",
+     "TestSaveDraft::test_an_evaluation_that_offers_no_save_draft_is_refused_and_discarded",
+     "TestSaveDraft::test_the_commit_key_is_not_posted_as_a_criterion",
+     "TestSaveDraft::test_without_the_key_a_first_grading_still_publishes",
      "TestTheGroupIsReadAgainOnceTheCopyIsOpen::test_a_failed_re_read_is_a_write_error_and_the_copy_is_discarded",
      "TestTheGroupIsReadAgainOnceTheCopyIsOpen::test_a_first_grading_that_became_partly_graded_is_refused_and_discarded",
      "TestTheGroupIsReadAgainOnceTheCopyIsOpen::test_a_first_grading_whose_criterion_got_feedback_only_on_the_re_read_is_refused",
@@ -28930,6 +29265,7 @@
      "TestTheRubricAssessmentIsChecked::test_an_ambiguous_assessment_is_refused_even_when_both_agree",
      "TestTheRubricAssessmentIsChecked::test_an_assessment_read_that_gets_no_answer_is_refused_and_discarded",
      "TestTheRubricAssessmentIsChecked::test_an_assessment_that_is_not_ours_in_this_copy_is_refused_and_discarded",
+     "TestTheRubricAssessmentIsChecked::test_an_unused_link_whose_rel_will_not_parse_is_no_reason_to_refuse",
      "TestTheRubricAssessmentIsChecked::test_the_assessment_is_read_in_the_copy_with_the_token_after_the_re_read",
      "TestTheRubricAssessmentIsChecked::test_the_assessment_s_hrefs_are_compared_by_resource_not_by_spelling",
      "TestTheRubricAssessmentIsChecked::test_the_evaluation_s_rubric_link_is_not_used",
@@ -28963,6 +29299,7 @@
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_published_group_whose_evaluation_offers_no_update_is_refused_and_discarded",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_refusal_whose_discard_fails_says_the_copy_may_be_open",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_refused_opening_is_a_write_error_with_its_status_and_nothing_sent",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_self_href_that_is_not_a_string_is_refused_not_a_crash",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_self_href_without_a_working_copy_is_refused_cleanly",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_a_self_link_without_an_href_is_not_the_opened_copy",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_an_action_method_is_read_without_its_case",
@@ -28972,6 +29309,8 @@
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_an_evaluation_with_no_actions_says_it_offers_nothing",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_an_evaluation_without_a_self_link_is_refused_with_no_call",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_an_opening_that_gets_no_answer_is_a_write_error_with_nothing_sent",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_an_unparseable_commit_href_is_refused_and_the_copy_discarded",
+     "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_an_unparseable_self_href_is_refused_not_a_crash",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_the_first_call_after_the_token_opens_the_copy_every_write_then_uses",
      "TestTheWorkingCopyIsTheOneBrightspaceOpens::test_the_rubric_link_is_compared_by_resource_not_by_spelling",
      "test_a_reread_of_multi_paragraph_text_is_accepted_with_every_break_removed",
@@ -29968,7 +30307,10 @@
      "test_parse_publish_context_reads_current_values_when_the_category_lists_the_groups",
      "test_parse_publish_context_reads_each_groups_current_criterion_values",
      "test_parse_publish_context_reads_group_entities_only",
+     "test_parse_publish_context_reads_the_general_feedback_of_a_graded_group",
+     "test_parse_publish_context_reads_the_general_feedback_text_and_html",
      "test_parse_publish_context_reads_whether_a_total_was_overridden",
+     "test_parse_publish_context_reads_whether_the_evaluation_holds_general_content",
      "test_parse_publish_context_survives_a_folder_without_a_usable_score_denominator",
      "test_parse_publish_context_without_a_rubric_has_no_criteria",
      "test_parse_publish_context_without_a_rubric_has_no_grade_formula",
@@ -30001,6 +30343,7 @@
      "TestApplyKeepsTheReceipt::test_an_interrupt_is_not_swallowed",
      "TestApplyKeepsTheReceipt::test_no_later_target_is_touched_after_a_failure",
      "TestCheckPlan::test_a_fresh_confirmed_plan_passes",
+     "TestCheckPlan::test_a_plan_for_another_course_says_which_course_flag_applies_it",
      "TestCheckPlan::test_allow_large_lifts_the_cap",
      "TestCheckPlan::test_each_refusal_is_checks_failed",
      "TestCheckPlan::test_the_delete_cap_is_lower",
@@ -34211,21 +34554,29 @@
      "TestBatchTakesAScenario::test_without_it_each_file_fails_with_exit_6_and_nothing_is_written"
     ],
     "fintran/tests/cli/test_beancount_registration.py": [
+     "test_a_broken_option_file_is_a_config_error_with_the_same_message",
      "test_a_broken_profile_is_a_config_error_and_leaves_no_file",
+     "test_a_broken_profile_is_a_config_error_at_bind_time",
      "test_a_mixed_frame_names_only_the_refused_type",
      "test_a_securities_event_is_refused_before_anything_is_written",
+     "test_an_override_error_keeps_its_context",
      "test_bank_events_are_accepted",
      "test_beancount_is_listed_and_consumes_events",
      "test_bind_accepts_a_profile_path",
      "test_bind_refuses_a_bad_option_set_naming_the_valid_ones",
+     "test_check_config_reports_a_broken_payee_map",
      "test_convert_defaults_emit_opens_on",
      "test_convert_refuses_a_balances_reader_before_reading",
+     "test_convert_refuses_a_broken_overrides_file_before_the_output_directory",
      "test_convert_refuses_securities_events_for_beancount",
      "test_convert_reports_a_broken_profile_as_a_config_error",
      "test_convert_writes_what_write_beancount_writes",
      "test_registry_loads_and_binds_without_the_beancount_library",
+     "test_render_beancount_matches_write_beancount",
      "test_the_bank_event_types_are_defined_once",
+     "test_the_journal_bytes",
      "test_the_list_writers_description_is_the_first_docstring_line",
+     "test_the_option_files_are_read_at_bind_time_only",
      "test_the_raw_writers_stay_unguarded",
      "test_validate_config_accepts_an_events_reader_for_beancount",
      "test_validate_config_refuses_a_trial_balance_for_beancount"
@@ -34426,6 +34777,7 @@
      "TestOneLinePerComponent::test_transforms_do_not_crash_when_none_are_registered",
      "TestOneLinePerComponent::test_writers_print_one_line_each",
      "TestTheNameIsFindable::test_each_reader_name_starts_its_own_line",
+     "test_list_readers_marks_a_path_entry_with_its_exception",
      "test_the_exact_text_populated_and_empty"
     ],
     "fintran/tests/cli/test_logging_properties.py": [
@@ -34505,6 +34857,7 @@
     "fintran/tests/cli/test_reader_spec.py": [
      "test_a_reader_can_declare_a_balances_grain",
      "test_a_reader_can_require_the_caller_to_declare_scenario",
+     "test_a_spec_is_either_a_split_or_a_path_entry",
      "test_an_unknown_fixed_scenario_is_rejected_at_registration",
      "test_an_unknown_grain_is_rejected_at_registration",
      "test_grains_are_a_closed_vocabulary",
@@ -34742,6 +35095,23 @@
      "test_unknown_renderer_error_lists_the_available_renderers",
      "test_writer_spec_of_a_renderer_says_renderers_are_not_convert_targets"
     ],
+    "fintran/tests/cli/test_split_registry.py": [
+     "TestBytesReader::test_a_custom_load_is_the_effect_step",
+     "TestBytesReader::test_a_pure_step_error_names_the_path",
+     "TestBytesReader::test_a_pure_step_without_source_is_refused",
+     "TestBytesReader::test_source_is_not_an_option",
+     "TestBytesWriter::test_a_custom_store_is_the_effect_step",
+     "TestBytesWriter::test_a_split_writer_refuses_an_event_type_it_does_not_accept",
+     "TestBytesWriter::test_bind_render_refuses_a_path_writer_naming_its_exception",
+     "TestBytesWriter::test_source_is_not_a_writer_option",
+     "TestPathReader::test_bind_parser_refuses_a_path_reader_naming_its_exception",
+     "TestPathReader::test_bind_reader_returns_the_path_function",
+     "test_a_check_runs_before_load_with_the_bound_options",
+     "test_every_other_entry_is_split",
+     "test_prepare_supplies_the_render_options_at_bind_time",
+     "test_the_path_entries_are_exactly_the_four_the_spec_names",
+     "test_the_transition_helpers_are_gone"
+    ],
     "fintran/tests/cli/test_table.py": [
      "TestFormatAmount::test_custom_currency",
      "TestFormatAmount::test_large_value_with_thousands_separator",
@@ -34771,6 +35141,7 @@
     "fintran/tests/cli/test_writer_spec.py": [
      "test_a_missing_type_counts_as_generic_not_as_nothing",
      "test_a_writer_without_event_types_accepts_every_type",
+     "test_convert_a_broken_beancount_option_file_is_a_config_error_before_the_read",
      "test_convert_writes_a_balances_reader_through_csv",
      "test_dry_run_refuses_securities_events_for_mt940_like_the_real_run",
      "test_dry_run_still_passes_bank_events_for_mt940_and_writes_nothing",
@@ -35247,7 +35618,12 @@
      "TestBalanceControlProperties::test_a_rolling_statement_is_read_and_sums_to_its_movement"
     ],
     "fintran/tests/readers/test_camt053_reader.py": [
-     "TestControls::test_a_debit_opening_balance_rolls_forward"
+     "TestControls::test_a_debit_opening_balance_rolls_forward",
+     "TestParseIsPure::test_a_parse_error_names_its_source_label",
+     "TestParseIsPure::test_a_statement_control_names_its_source_label",
+     "TestParseIsPure::test_parse_camt053_reads_bytes_with_no_file",
+     "TestParseIsPure::test_the_missing_file_message_is_unchanged",
+     "TestParseIsPure::test_the_xml_encoding_declaration_still_governs"
     ],
     "fintran/tests/readers/test_dutch_number.py": [
      "test_parses",
@@ -35285,6 +35661,10 @@
      "TestParquetFigures::test_a_file_that_is_not_parquet_is_a_reader_error",
      "TestParquetFigures::test_a_missing_file_is_a_reader_error",
      "TestParquetFigures::test_the_frame_comes_back_as_written",
+     "TestPureFiguresParsers::test_check_file_still_guards_through_bind_reader",
+     "TestPureFiguresParsers::test_every_error_names_the_file_without_its_directory",
+     "TestPureFiguresParsers::test_parse_csv_figures_reads_bytes",
+     "TestPureFiguresParsers::test_parse_parquet_figures_reads_bytes",
      "TestRegistration::test_a_figures_file_carries_its_scenario_per_row_so_none_is_fixed",
      "TestRegistration::test_both_readers_are_registered_on_the_figures_grain",
      "TestWhitespacePolicy::test_a_blank_cell_of_spaces_is_null",
@@ -35295,6 +35675,11 @@
      "test_spaces_around_a_header_are_stripped"
     ],
     "fintran/tests/readers/test_ghostfolio_reader.py": [
+     "TestParseIsPure::test_a_json_error_position_counts_crlf_as_one_character",
+     "TestParseIsPure::test_a_parse_error_names_its_source_label",
+     "TestParseIsPure::test_parse_ghostfolio_reads_bytes_with_no_file",
+     "TestParseIsPure::test_the_export_is_decoded_as_utf8",
+     "TestParseIsPure::test_the_missing_file_message_is_unchanged",
      "test_bad_date_rejected",
      "test_bad_number_rejected",
      "test_buy_maps_to_positive_quantity_with_lot_date",
@@ -35376,7 +35761,20 @@
      "TestStructuralGuards::test_no_data_rows_raises",
      "TestValidationContract::test_passes_non_strict_and_is_rejected_by_strict"
     ],
+    "fintran/tests/readers/test_rabobank_reader.py": [
+     "TestParseIsPure::test_a_parse_error_names_its_source_label",
+     "TestParseIsPure::test_an_unreadable_path_is_a_reader_error",
+     "TestParseIsPure::test_parse_rabobank_csv_reads_bytes_with_no_file",
+     "TestParseIsPure::test_the_missing_file_message_is_unchanged"
+    ],
     "fintran/tests/readers/test_trial_balance_readers.py": [
+     "TestPureTrialBalanceParsers::test_accepted_difference_a_non_xlsx_file_gives_the_in_memory_engine_error",
+     "TestPureTrialBalanceParsers::test_accepted_differences_of_reading_bytes",
+     "TestPureTrialBalanceParsers::test_an_os_error_from_the_load_is_still_a_reader_error",
+     "TestPureTrialBalanceParsers::test_check_file_still_guards_through_bind_reader",
+     "TestPureTrialBalanceParsers::test_csv_trial_balance_parses_bytes",
+     "TestPureTrialBalanceParsers::test_excel_needs_a_table_name_before_the_file_is_read",
+     "TestPureTrialBalanceParsers::test_excel_parse_step_refuses_an_empty_table_name",
      "test_a_failing_reader_names_the_file",
      "test_a_missing_file_raises_reader_error",
      "test_a_missing_parquet_raises_reader_error",
@@ -35396,6 +35794,8 @@
      "test_xaf_reader_reads_the_trial_balance_section"
     ],
     "fintran/tests/readers/test_twinfield_reader.py": [
+     "test_a_tilde_path_is_read_as_polars_read_it",
+     "test_accepted_difference_a_missing_file_raises_file_not_found",
      "test_ambiguous_text_cell_is_refused",
      "test_amount_is_debit_minus_credit",
      "test_amount_is_exact_decimal_for_dutch_text_cells",
@@ -35408,6 +35808,7 @@
      "test_level_from_niveau_col",
      "test_level_inferred_from_code_length",
      "test_missing_year_is_refused_not_taken_from_the_clock",
+     "test_parse_wide_period_table_reads_bytes",
      "test_read_basic",
      "test_skip_blank_account_rows",
      "test_the_reader_is_named_for_what_it_reads",
@@ -36835,6 +37236,16 @@
      "test_real_symbols_yield_valid_commodities"
     ],
     "fintran/tests/writers/test_data_writers.py": [
+     "TestRenderIsPure::test_a_compressed_suffix_is_refused",
+     "TestRenderIsPure::test_a_home_relative_path_is_expanded",
+     "TestRenderIsPure::test_a_serialisation_failure_names_the_path",
+     "TestRenderIsPure::test_a_store_failure_keeps_its_message",
+     "TestRenderIsPure::test_a_tilde_that_names_no_user_is_written_literally",
+     "TestRenderIsPure::test_render_csv_matches_what_the_writer_stores",
+     "TestRenderIsPure::test_render_parquet_round_trips",
+     "TestRenderIsPure::test_xlsx_is_compared_by_content",
+     "TestRenderIsPure::test_xlsx_without_a_suffix_still_gets_xlsx",
+     "test_a_missing_directory_quotes_pythons_os_error",
      "test_an_unknown_option_is_a_config_error_not_a_write_failure",
      "test_beancount_is_registered",
      "test_csv_config_passthrough",
@@ -36901,6 +37312,12 @@
      "test_project_events_always_passes_the_events_amount_as_statement_cash",
      "test_project_events_dispatches_cash_and_trades",
      "test_project_events_falls_back_to_computed_cash_when_amount_is_unset"
+    ],
+    "fintran/tests/writers/test_mt940_writer.py": [
+     "TestMt940Writer::test_a_refused_option_names_the_output_path",
+     "TestMt940Writer::test_a_store_failure_keeps_its_message",
+     "TestMt940Writer::test_an_encode_failure_names_the_output_path",
+     "TestMt940Writer::test_render_mt940_returns_the_bytes_the_writer_stores"
     ],
     "fintran/tests/writers/test_parquet_categorized.py": [
      "test_categorized_ir_category_values_preserved",
@@ -40748,12 +41165,14 @@
     {
      "path": "docs/adr/pipeline/0056-pipeline-core-v2.md",
      "title": "ADR-056: Shared Pipeline Protocols",
-     "status": "Accepted",
+     "status": "Superseded by ADR-148",
      "date": "2026-09-27",
      "supersedes": [
       "docs/adr/pipeline/0022-pipeline-core.md"
      ],
-     "superseded_by": []
+     "superseded_by": [
+      "docs/adr/workspace/0148-readers-and-writers-split-into-an-effect-step-and-a-pure-step.md"
+     ]
     },
     {
      "path": "docs/adr/workspace/0007-openbb-connector-backing.md",
@@ -40903,12 +41322,14 @@
     {
      "path": "docs/adr/workspace/0054-error-handling-model-v2.md",
      "title": "ADR-054: Error-handling model \u2014 exceptions vs. `returns`-style railway",
-     "status": "Accepted",
+     "status": "Superseded by ADR-147",
      "date": "2026-09-27",
      "supersedes": [
       "docs/adr/workspace/0013-error-handling-model.md"
      ],
-     "superseded_by": []
+     "superseded_by": [
+      "docs/adr/workspace/0147-a-returned-error-is-a-result.md"
+     ]
     },
     {
      "path": "docs/adr/workspace/0063-engagement-profiles-v2.md",
@@ -41551,40 +41972,65 @@
       "docs/adr/workspace/0144-a-first-grading-is-planned-as-a-write-that-cannot-be-undone.md"
      ],
      "superseded_by": []
+    },
+    {
+     "path": "docs/adr/workspace/0147-a-returned-error-is-a-result.md",
+     "title": "ADR-147: A returned error is a `Result`: a function that hands back its failure never returns a bare union",
+     "status": "Accepted",
+     "date": "2026-12-21",
+     "supersedes": [
+      "docs/adr/workspace/0054-error-handling-model-v2.md"
+     ],
+     "superseded_by": []
+    },
+    {
+     "path": "docs/adr/workspace/0148-readers-and-writers-split-into-an-effect-step-and-a-pure-step.md",
+     "title": "ADR-148: Readers and writers split into an effect step and a pure step",
+     "status": "Accepted",
+     "date": "2026-12-22",
+     "supersedes": [
+      "docs/adr/pipeline/0056-pipeline-core-v2.md"
+     ],
+     "superseded_by": []
     }
    ],
    "metrics": {
-    "features": 54,
-    "features_with_spec": 9,
+    "features": 55,
+    "features_with_spec": 10,
     "features_without_spec": 0,
     "features_first_cut": 45,
-    "specs": 9,
-    "statements": 249,
-    "statements_citing_tests": 247,
+    "specs": 10,
+    "statements": 265,
+    "statements_citing_tests": 263,
     "statements_untested": 2,
-    "tests": 15557,
-    "tests_cited": 491,
-    "tests_uncited": 15066,
-    "adrs": 156,
+    "tests": 15775,
+    "tests_cited": 498,
+    "tests_uncited": 15277,
+    "adrs": 158,
     "adrs_by_status": {
      "": 1,
      "Accepted": 107,
      "Proposed": 15,
-     "Superseded": 33
+     "Superseded": 35
     },
-    "adrs_unnamed": 156,
-    "loc": 199597,
-    "loc_files": 1266,
+    "adrs_unnamed": 158,
+    "loc": 201997,
+    "loc_files": 1271,
     "baseline_files": 22,
-    "baseline_entries": 455,
+    "baseline_entries": 446,
     "known_test_failures": 0
    },
-   "changes": {}
+   "changes": {
+    "baseline_entries": {
+     "from": 455,
+     "on": "2026-12-23"
+    }
+   }
   },
   "jan-ru/my-svelte-app": {
-   "checked_at": "2026-12-22T06:44:06Z",
+   "checked_at": "2026-12-23T06:43:52Z",
    "branch": "main",
-   "commit": "be11c1f9510604ceabd80c9c688d9dc2f99d68b7",
+   "commit": "2fb82bc9fc52002a290973b887716955fe945a59",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -41595,7 +42041,7 @@
      "name": "my-svelte-app",
      "manifest": "package.json",
      "workspace": null,
-     "lines": 18077
+     "lines": 18111
     }
    ],
    "modules": [
@@ -42721,6 +43167,14 @@
      "lines": 25
     },
     {
+     "path": "src/lib/server/providers/fixture.ts",
+     "package": ".",
+     "features": [
+      "data-sources"
+     ],
+     "lines": 23
+    },
+    {
      "path": "src/lib/server/providers/fmp.ts",
      "package": ".",
      "features": [
@@ -42742,7 +43196,7 @@
      "features": [
       "data-sources"
      ],
-     "lines": 57
+     "lines": 68
     },
     {
      "path": "src/lib/server/providers/registry.ts",
@@ -43388,7 +43842,7 @@
      "spec": "docs/specs/data-sources.md",
      "first_cut": false,
      "adrs": [],
-     "files": 48,
+     "files": 64,
      "home": {
       "kind": "repo",
       "path": "."
@@ -44041,7 +44495,7 @@
      ],
      "statements": [
       {
-       "line": 196,
+       "line": 199,
        "text": "Every source failure is one of the shared failures and reaches callers as a `SourceError` of the matching kind, with a parser's own `SourceError` kept as it is and its detail kept. `src/lib/server/http-effect.test.ts::toSourceError::keeps the detail and the parser\u2019s own error`",
        "tests": [
         "src/lib/server/http-effect.test.ts::toSourceError::keeps the detail and the parser\u2019s own error"
@@ -44049,7 +44503,7 @@
        "untested": false
       },
       {
-       "line": 199,
+       "line": 202,
        "text": "An HTTP status is sorted the same way for FMP and Eulerpool (`statusFailure`): success is no failure, 401 is `config`, 402 and 403 are `plan`, 429 is `limit`, anything else is `unavailable`. `src/lib/server/http.test.ts::statusError::sorts a status the same way for every source that uses it` `src/lib/server/fmp.test.ts::fetchStatement::maps HTTP statuses to error kinds`",
        "tests": [
         "src/lib/server/http.test.ts::statusError::sorts a status the same way for every source that uses it",
@@ -44058,7 +44512,7 @@
        "untested": false
       },
       {
-       "line": 203,
+       "line": 206,
        "text": "A request carries the shared timeout, a failure to connect says the source could not be reached without the error's text, and a body is capped: a declared length over the cap is refused before reading, a stream that grows past it is refused, and a failed read gives a fixed message. `src/lib/server/http.test.ts::fetchWithTimeout::passes the request on with the shared timeout` `src/lib/server/http.test.ts::fetchWithTimeout::says the source could not be reached, without the error text` `src/lib/server/http.test.ts::readBody::refuses a body whose declared length is over the cap, before reading it` `src/lib/server/http.test.ts::readBody::refuses a body that grows past the cap without declaring it` `src/lib/server/http.test.ts::readBody::says the body could not be read when the stream fails, without the error text` `src/lib/server/http.test.ts::readBytes (#240)::refuses a body over the cap, declared or not`",
        "tests": [
         "src/lib/server/http.test.ts::fetchWithTimeout::passes the request on with the shared timeout",
@@ -44071,7 +44525,7 @@
        "untested": false
       },
       {
-       "line": 212,
+       "line": 215,
        "text": "A parser step keeps a `SourceError` it throws and turns any other throw into \"unavailable\" with only the class name, in `http.ts` and in FMP and Eulerpool. `src/lib/server/http-effect.test.ts::attempt::keeps a SourceError a step threw, and hides the text of anything else`",
        "tests": [
         "src/lib/server/http-effect.test.ts::attempt::keeps a SourceError a step threw, and hides the text of anything else"
@@ -44079,7 +44533,7 @@
        "untested": false
       },
       {
-       "line": 215,
+       "line": 218,
        "text": "`detail` holds a class name and never the upstream's text, for a failed connection or a body that breaks off. `src/lib/server/fmp-effect.test.ts::the log detail::names the class of a failed connection, never its text` `src/lib/server/fmp-effect.test.ts::the log detail::names the class of a body that fails mid-read, never its text` `src/lib/server/eulerpool-effect.test.ts::the log detail::names the class of a failed connection, never its text` `src/lib/server/yahoo.test.ts::errors that look like not-found::carry the library error name and HTTP status for the log, never its text`",
        "tests": [
         "src/lib/server/fmp-effect.test.ts::the log detail::names the class of a failed connection, never its text",
@@ -44090,7 +44544,7 @@
        "untested": false
       },
       {
-       "line": 220,
+       "line": 223,
        "text": "The FMP key is removed from anything FMP echoes, bare or encoded, and from every error message. `src/lib/server/fmp.test.ts::fetchStatement::never leaks the key in an error message` `src/lib/server/fmp.test.ts::fetchStatement::keeps a bare key echoed in a plan error message out of the error` `src/lib/server/fmp-effect.test.ts::the log detail::keeps the key out of a plan message that echoes it`",
        "tests": [
         "src/lib/server/fmp.test.ts::fetchStatement::never leaks the key in an error message",
@@ -44100,7 +44554,7 @@
        "untested": false
       },
       {
-       "line": 224,
+       "line": 227,
        "text": "FMP's own `Error Message` wins over the status, and the status is used when the body is not FMP's error; a success that is not JSON is an unexpected response. `src/lib/server/fmp-effect.test.ts::a failed status::takes FMP\u2019s own message over the status` `src/lib/server/fmp-effect.test.ts::a failed status::falls back to the status when the body is not FMP\u2019s error` `src/lib/server/fmp-effect.test.ts::a failed status::reads a success that is not JSON as an unexpected response` `src/lib/server/fmp.test.ts::parseStatement::maps FMP error bodies to SourceError kinds`",
        "tests": [
         "src/lib/server/fmp-effect.test.ts::a failed status::takes FMP\u2019s own message over the status",
@@ -44111,7 +44565,7 @@
        "untested": false
       },
       {
-       "line": 230,
+       "line": 233,
        "text": "FMP statements are newest first and five at most, and a TTM request uses the `-ttm` endpoint with one row. `src/lib/server/fmp.test.ts::parseStatement::orders years newest first and keeps at most five` `src/lib/server/fmp.test.ts::fetchStatement::uses the -ttm endpoint with limit 1 and no period for TTM`",
        "tests": [
         "src/lib/server/fmp.test.ts::parseStatement::orders years newest first and keeps at most five",
@@ -44120,7 +44574,7 @@
        "untested": false
       },
       {
-       "line": 233,
+       "line": 236,
        "text": "Eulerpool sends its key as a bearer token and never in the URL, and sorts a failed status into a fixed message. `src/lib/server/eulerpool.test.ts::eulerpoolGet::sends the key as a bearer token and never puts it in the URL`",
        "tests": [
         "src/lib/server/eulerpool.test.ts::eulerpoolGet::sends the key as a bearer token and never puts it in the URL"
@@ -44128,7 +44582,7 @@
        "untested": false
       },
       {
-       "line": 235,
+       "line": 238,
        "text": "A security Eulerpool does not know (404) is the empty value of each fetcher, a rejected key is passed on and not turned into an empty table, and a failed currency lookup drops only the currency of a statement. `src/lib/server/eulerpool-effect.test.ts::the currency lookup::drops only the currency when it fails, and the statement still comes` `src/lib/server/eulerpool-effect.test.ts::the currency lookup::does not hide a failed statement` `src/lib/server/eulerpool.test.ts::fetchEulerpoolStatement::passes a rejected key on, not an empty table`",
        "tests": [
         "src/lib/server/eulerpool-effect.test.ts::the currency lookup::drops only the currency when it fails, and the statement still comes",
@@ -44138,7 +44592,7 @@
        "untested": false
       },
       {
-       "line": 240,
+       "line": 243,
        "text": "Yahoo turns only its own not-found wording into an empty result, and never an error that merely looks like it or that is a rate limit, since the cache keeps an empty result for a day. `src/lib/server/yahoo.test.ts::errors::turns not-found answers into empty results` `src/lib/server/yahoo.test.ts::errors that look like not-found::are empty results only for Yahoo's own wording, which the library throws as a plain Error` `src/lib/server/yahoo.test.ts::errors that look like not-found::are not turned into an empty (cached) result when the text is a rate limit`",
        "tests": [
         "src/lib/server/yahoo.test.ts::errors::turns not-found answers into empty results",
@@ -44148,7 +44602,7 @@
        "untested": false
       },
       {
-       "line": 245,
+       "line": 248,
        "text": "Yahoo sorts a failure once, in the order not found, rate limit, unavailable, with fixed messages. `src/lib/server/yahoo-effect.test.ts::each kind of failure::sorts a failure once, in the order not found, rate limit, unavailable` `src/lib/server/yahoo.test.ts::errors::maps rate limits and everything else to SourceError kinds`",
        "tests": [
         "src/lib/server/yahoo-effect.test.ts::each kind of failure::sorts a failure once, in the order not found, rate limit, unavailable",
@@ -44157,7 +44611,7 @@
        "untested": false
       },
       {
-       "line": 248,
+       "line": 251,
        "text": "A Yahoo call stops after `FETCH_TIMEOUT_MS` and is \"unavailable\"; a slow name or currency lookup costs only that part; the library is loaded once on first use, a failed import is retried by the next call, and a library that cannot load is \"unavailable\" without its text. `src/lib/server/yahoo.test.ts::defaultClient::wraps the library, builds it once, and forgets a failed import so the next call retries` `src/lib/server/yahoo-effect.test.ts::each kind of failure::makes a library that cannot load unavailable, without its text` `src/lib/server/yahoo-effect.test.ts::a Yahoo call that does not answer::is only the name lookup for news: the search still runs, for the ticker` `src/lib/server/yahoo-effect.test.ts::a Yahoo call that does not answer::is only the currency lookup for a statement: the statement comes without a currency`",
        "tests": [
         "src/lib/server/yahoo.test.ts::defaultClient::wraps the library, builds it once, and forgets a failed import so the next call retries",
@@ -44168,7 +44622,7 @@
        "untested": false
       },
       {
-       "line": 255,
+       "line": 258,
        "text": "`safeUrl` accepts only absolute `http` and `https` URLs, and the parsers drop an unsafe website or link. `src/lib/safe-url.test.ts::safeUrl::accepts http and https` `src/lib/safe-url.test.ts::safeUrl::rejects other schemes` `src/lib/safe-url.test.ts::safeUrl::rejects relative, malformed, empty and non-string values` `src/lib/server/fmp-info.test.ts::parseProfile::drops an unsafe website` `src/lib/server/fmp-info.test.ts::parseNews::drops items without a title and unsafe urls, and truncates long text` `src/lib/server/yahoo-parse.test.ts::parseYahooProfile::drops an unsafe website`",
        "tests": [
         "src/lib/safe-url.test.ts::safeUrl::accepts http and https",
@@ -44181,7 +44635,7 @@
        "untested": false
       },
       {
-       "line": 262,
+       "line": 265,
        "text": "A cache reuses a value until it expires, shares one load between concurrent callers, serves the stale value when a refresh fails and backs off, remembers a failed first load briefly, and stays within its entry limit, dropping expired entries first and then the oldest. `src/lib/server/cache.test.ts::createCache::reuses a value until it expires` `src/lib/server/cache.test.ts::createCache::shares one load between concurrent callers` `src/lib/server/cache.test.ts::createCache::serves the stale value when a refresh fails` `src/lib/server/cache.test.ts::createCache::backs off for RETRY_MS after a failed refresh` `src/lib/server/cache.test.ts::createCache::rejects when there is nothing to fall back on, then retries after the failure expires` `src/lib/server/cache.test.ts::createCache size limit::drops expired entries first, then the oldest, to stay within maxEntries`",
        "tests": [
         "src/lib/server/cache.test.ts::createCache::reuses a value until it expires",
@@ -44194,7 +44648,7 @@
        "untested": false
       },
       {
-       "line": 271,
+       "line": 274,
        "text": "A statement is cached per kind, ticker and period, anything else per ticker, and the key is never logged; every model has a provider, a lifetime and an event name. `src/lib/server/providers/providers.test.ts::cacheKeyOf::keys a statement by kind, ticker and period, and anything else by ticker, never by the key` `src/lib/server/providers/providers.test.ts::registration: what each provider declares is what it implements::every model has a provider, a cache lifetime and an event name in snake_case` `src/lib/server/financials-yahoo-cache.test.ts::Yahoo caches::keeps prices for 1 h, news for 15 min and the profile for 24 h, per symbol`",
        "tests": [
         "src/lib/server/providers/providers.test.ts::cacheKeyOf::keys a statement by kind, ticker and period, and anything else by ticker, never by the key",
@@ -44204,7 +44658,7 @@
        "untested": false
       },
       {
-       "line": 276,
+       "line": 279,
        "text": "A result out of its model's shape becomes a `SourceError` without the upstream text. `src/lib/server/providers/providers.test.ts::shapeChecked::turns a result out of shape into a SourceError without the upstream text` `src/lib/server/providers/providers.test.ts::MODEL_CHECKS::refuses what drifted: a string for a number, a missing list, a raw response`",
        "tests": [
         "src/lib/server/providers/providers.test.ts::shapeChecked::turns a result out of shape into a SourceError without the upstream text",
@@ -44213,7 +44667,7 @@
        "untested": false
       },
       {
-       "line": 279,
+       "line": 282,
        "text": "`observed` logs `source_call` with the outcome and duration (a failure at `warn`, anything that is not a `SourceError` as `error` without its text), and `sourceCall` logs the cache lookup too, never the ticker or the key. `src/lib/server/source-call.test.ts::observed::logs an ok call with its duration and passes the value through` `src/lib/server/source-call.test.ts::observed::logs a failure with its kind, at warn, and rethrows it` `src/lib/server/source-call.test.ts::observed::calls anything that is not a SourceError error, and never logs its text` `src/lib/server/source-call.test.ts::sourceCall::logs a miss and the call, then a hit, and never the ticker or the key` `src/lib/server/source-call.test.ts::sourceCall::remembers a failure, and says so on the next lookup without calling the source again` `src/lib/server/cache.test.ts::cache events::names a labelled cache in its lookups and its stale copies, never by the key`",
        "tests": [
         "src/lib/server/source-call.test.ts::observed::logs an ok call with its duration and passes the value through",
@@ -44226,7 +44680,7 @@
        "untested": false
       },
       {
-       "line": 287,
+       "line": 290,
        "text": "A visitor reads fixed text for a `SourceError`'s kind and no error's own text, and the log gets its kind and detail. `src/lib/server/source-error.test.ts::sourceFailureMessage::never shows the text of an error that is not a SourceError` `src/lib/server/source-error.test.ts::sourceFailureMessage::names the key of the source that rejected it` `src/lib/server/source-error.test.ts::failureKind::is a SourceError's kind and 'error' for anything else`",
        "tests": [
         "src/lib/server/source-error.test.ts::sourceFailureMessage::never shows the text of an error that is not a SourceError",
@@ -44236,7 +44690,7 @@
        "untested": false
       },
       {
-       "line": 291,
+       "line": 294,
        "text": "Eulerpool's fair value and quality score each fail on their own, say why without the key or a URL, and are cached for a day. `src/lib/server/insight.test.ts::loadInsight::keeps the part that worked when the other fails, and says why without the key or a URL` `src/lib/server/insight.test.ts::loadInsight::never shows the text of an unexpected error` `src/lib/server/insight.test.ts::insightFetchers::are cached for a day`",
        "tests": [
         "src/lib/server/insight.test.ts::loadInsight::keeps the part that worked when the other fails, and says why without the key or a URL",
@@ -44246,7 +44700,7 @@
        "untested": false
       },
       {
-       "line": 296,
+       "line": 299,
        "text": "A source module imports no other source's module, and a file that also runs in the browser takes its types from `source-data`. `src/lib/server/source-boundary.test.ts::source boundaries::no source module imports another source's module` `src/lib/server/source-boundary.test.ts::source boundaries::a file that also runs in the browser imports its types from source-data and not from a server module`",
        "tests": [
         "src/lib/server/source-boundary.test.ts::source boundaries::no source module imports another source's module",
@@ -44255,7 +44709,7 @@
        "untested": false
       },
       {
-       "line": 300,
+       "line": 303,
        "text": "Effect is imported only in the listed source modules, and every listed module does import it. `src/lib/server/effect-boundary.test.ts::the Effect boundary::finds Effect in each allowed file, so the scan reads what it should` `src/lib/server/effect-boundary.test.ts::the Effect boundary::finds it in no other file under src/ or scripts/`",
        "tests": [
         "src/lib/server/effect-boundary.test.ts::the Effect boundary::finds Effect in each allowed file, so the scan reads what it should",
@@ -44264,7 +44718,7 @@
        "untested": false
       },
       {
-       "line": 303,
+       "line": 306,
        "text": "The NYU download rejects with a `SourceError` that names the status and never the URL, refuses a file over the size cap, declared or not, and turns a failed fetch, a file that is not a workbook and a parser bug into \"unavailable\" with only a class name. `src/lib/server/nyu.test.ts::fetchWorkbook::says NYU could not be reached, with the class name only, when the fetch fails` `src/lib/server/nyu.test.ts::fetchWorkbook::says the data is unavailable when the file is not a workbook with the expected sheet` `src/lib/server/nyu-effect.test.ts::fetchWorkbook on Effect::turns a parser bug that carries a URL into \"unavailable\", with the class name only (M9)` `src/lib/server/nyu.test.ts::fetchWorkbook::rejects with a SourceError that names the status and never the URL (#240)` `src/lib/server/nyu.test.ts::fetchWorkbook::rejects a file whose declared size is over the limit` `src/lib/server/nyu.test.ts::fetchWorkbook::rejects a body over the limit even without a content-length header`",
        "tests": [
         "src/lib/server/nyu.test.ts::fetchWorkbook::says NYU could not be reached, with the class name only, when the fetch fails",
@@ -44277,7 +44731,7 @@
        "untested": false
       },
       {
-       "line": 312,
+       "line": 315,
        "text": "A failed workbook is reported on the page without losing the others, and the page shows only a `SourceError`'s message, never another error's text. `src/lib/server/compare.test.ts::getComparison::reports a failed workbook without losing the others` `src/lib/server/compare.test.ts::getComparison::never shows the text of an error that is not a SourceError, which can carry a URL (#240)`",
        "tests": [
         "src/lib/server/compare.test.ts::getComparison::reports a failed workbook without losing the others",
@@ -44286,7 +44740,7 @@
        "untested": false
       },
       {
-       "line": 316,
+       "line": 319,
        "text": "A workbook download is logged as `source_call` and a repeat lookup as a hit, and a failed download logs its status and no URL. `src/lib/server/compare-load.test.ts::loadWorkbook events::logs the download of a workbook as a source_call, and a second lookup as a hit` `src/lib/server/compare-load.test.ts::loadWorkbook events::logs a real download failure with its status as detail, and no URL (#240)`",
        "tests": [
         "src/lib/server/compare-load.test.ts::loadWorkbook events::logs the download of a workbook as a source_call, and a second lookup as a hit",
@@ -44295,7 +44749,7 @@
        "untested": false
       },
       {
-       "line": 320,
+       "line": 323,
        "text": "A Capital IQ ticker maps to a Yahoo symbol or quote link, and to none for an unmapped exchange. `src/lib/yahoo.test.ts::yahooQuote::adds the Yahoo suffix for the exchange` `src/lib/yahoo.test.ts::yahooQuote::has no quote page for unmapped exchanges, odd symbols or missing tickers`",
        "tests": [
         "src/lib/yahoo.test.ts::yahooQuote::adds the Yahoo suffix for the exchange",
@@ -44304,7 +44758,7 @@
        "untested": false
       },
       {
-       "line": 323,
+       "line": 326,
        "text": "FMP's plan message never reaches a visitor: a `plan` failure carries fixed text, and the visitor's message quotes none. `src/lib/server/fmp-effect.test.ts::a failed status::shows a fixed plan message, never FMP\u2019s own text (#264)` `src/lib/server/source-error.test.ts::sourceFailureMessage::never shows the message of a plan failure (#264)`",
        "tests": [
         "src/lib/server/fmp-effect.test.ts::a failed status::shows a fixed plan message, never FMP\u2019s own text (#264)",
@@ -44313,7 +44767,7 @@
        "untested": false
       },
       {
-       "line": 327,
+       "line": 330,
        "text": "Caches are in memory per server instance, so each instance fetches again. `src/lib/server/cache.test.ts::cached::keeps its entries in the memory of one instance, so a fresh module load fetches again`",
        "tests": [
         "src/lib/server/cache.test.ts::cached::keeps its entries in the memory of one instance, so a fresh module load fetches again"
@@ -44321,7 +44775,7 @@
        "untested": false
       },
       {
-       "line": 329,
+       "line": 332,
        "text": "A scheduled contract check sorts each live result as `ok`, `drift` (a shape the model's check refuses, an empty statement or price list, a parser's \"Unexpected response\", or any error that is not a `SourceError`), `credentials` (a rejected key) or `unavailable` (a rate limit, a plan without the model, a timeout or a 5xx). `drift` and `credentials` fail the run; `unavailable` is listed in the job summary and does not. `src/lib/server/providers/contract.test.ts::outcomeOfValue::calls a value in another shape drift` `src/lib/server/providers/contract.test.ts::outcomeOfValue::calls an empty statement or price list drift, since a well-known company has rows` `src/lib/server/providers/contract.test.ts::outcomeOfError::sorts each kind of SourceError` `src/lib/server/providers/contract.test.ts::outcomeOfError::calls a parser's own unexpected-response error drift` `src/lib/server/providers/contract.test.ts::outcomeOfError::calls anything that is not a SourceError drift` `src/lib/server/providers/contract.test.ts::checkModel::returns the outcome of a value or of a thrown error and never throws`",
        "tests": [
         "src/lib/server/providers/contract.test.ts::outcomeOfValue::calls a value in another shape drift",
@@ -44334,10 +44788,21 @@
        "untested": false
       },
       {
-       "line": 339,
+       "line": 342,
        "text": "The check writes only the source, the model and the outcome (to the job summary and the test names): never a key, a URL, upstream text or a response. `src/lib/server/providers/providers.live.ts::live source contracts::every configured source returns every model in its shape`",
        "tests": [
         "src/lib/server/providers/providers.live.ts::live source contracts::every configured source returns every model in its shape"
+       ],
+       "untested": false
+      },
+      {
+       "line": 345,
+       "text": "A recorded fixture has the structure of its model and none of the provider's data, and every model a provider serves has one (Eulerpool's are still to record). `src/lib/server/providers/fixture.test.ts::scrub::keeps the structure and removes the data` `src/lib/server/providers/fixture.test.ts::scrub::keeps the field names of a statement: its lines, and the keys of its values` `src/lib/server/providers/fixtures.test.ts::the recorded fixtures::every recorded model has a fixture in its shape that holds no data` `src/lib/server/providers/fixtures.test.ts::the recorded fixtures::no fixture is left over for a model its provider no longer serves`",
+       "tests": [
+        "src/lib/server/providers/fixture.test.ts::scrub::keeps the structure and removes the data",
+        "src/lib/server/providers/fixture.test.ts::scrub::keeps the field names of a statement: its lines, and the keys of its values",
+        "src/lib/server/providers/fixtures.test.ts::the recorded fixtures::every recorded model has a fixture in its shape that holds no data",
+        "src/lib/server/providers/fixtures.test.ts::the recorded fixtures::no fixture is left over for a model its provider no longer serves"
        ],
        "untested": false
       }
@@ -48355,11 +48820,11 @@
     "features_without_spec": 0,
     "features_first_cut": 0,
     "specs": 17,
-    "statements": 400,
-    "statements_citing_tests": 399,
+    "statements": 401,
+    "statements_citing_tests": 400,
     "statements_untested": 1,
-    "tests": 1443,
-    "tests_cited": 951,
+    "tests": 1447,
+    "tests_cited": 955,
     "tests_uncited": 492,
     "adrs": 20,
     "adrs_by_status": {
@@ -48367,16 +48832,16 @@
      "Superseded": 2
     },
     "adrs_unnamed": 20,
-    "loc": 18077,
-    "loc_files": 215,
-    "open_issues": 6
+    "loc": 18111,
+    "loc_files": 216,
+    "open_issues": 5
    },
    "changes": {}
   },
   "jan-ru/businessglossary": {
-   "checked_at": "2026-12-22T06:44:06Z",
+   "checked_at": "2026-12-23T06:43:52Z",
    "branch": "main",
-   "commit": "86548c1b8db7f4ecf44903fbb72dfee05b399e95",
+   "commit": "d22662ebd46442c08d89595a8c348b335b88c95c",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -49350,14 +49815,14 @@
     "adrs_unnamed": 0,
     "loc": 1477,
     "loc_files": 15,
-    "open_issues": 1
+    "open_issues": 0
    },
    "changes": {}
   },
   "jan-ru/design-tokens": {
-   "checked_at": "2026-12-22T06:44:06Z",
+   "checked_at": "2026-12-23T06:43:52Z",
    "branch": "main",
-   "commit": "b37a1f0410ac6303e3eefc6ccd449d388e703eeb",
+   "commit": "291a120bffeaacfcfd26da73084035e1745c3c57",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -49862,14 +50327,14 @@
     "adrs_unnamed": 0,
     "loc": 313,
     "loc_files": 5,
-    "open_issues": 1
+    "open_issues": 0
    },
    "changes": {}
   },
   "jan-ru/control-tower": {
-   "checked_at": "2026-12-22T06:44:06Z",
+   "checked_at": "2026-12-23T06:43:52Z",
    "branch": "main",
-   "commit": "48d0a9ea992452fe0d93c387f7b9a6dee4510282",
+   "commit": "44720d356aef1cf6d7bdfb42eeedcfa49e8fa18f",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -49917,6 +50382,14 @@
      "lines": 48
     },
     {
+     "path": "github-config/src/Agents.ts",
+     "package": null,
+     "features": [
+      "github-config"
+     ],
+     "lines": 111
+    },
+    {
      "path": "github-config/src/Board.ts",
      "package": null,
      "features": [
@@ -49930,7 +50403,7 @@
      "features": [
       "github-config"
      ],
-     "lines": 177
+     "lines": 252
     },
     {
      "path": "github-config/src/GitHub.ts",
@@ -49938,7 +50411,7 @@
      "features": [
       "github-config"
      ],
-     "lines": 289
+     "lines": 321
     },
     {
      "path": "github-config/src/Matrix.ts",
@@ -49954,7 +50427,7 @@
      "features": [
       "github-config"
      ],
-     "lines": 154
+     "lines": 159
     },
     {
      "path": "github-config/src/Rulesets.ts",
@@ -50448,9 +50921,10 @@
      "first_cut": false,
      "adrs": [
       "docs/adr/0012-github-config-as-code.md",
-      "docs/adr/0020-one-ruleset-on-every-default-branch.md"
+      "docs/adr/0020-one-ruleset-on-every-default-branch.md",
+      "docs/adr/0045-every-agents-md-carries-the-shared-rules.md"
      ],
-     "files": 27,
+     "files": 31,
      "home": {
       "kind": "repo",
       "path": "."
@@ -52375,7 +52849,7 @@
      ],
      "statements": [
       {
-       "line": 67,
+       "line": 74,
        "text": "Each repository is named once, and no archived repository is managed. `github-config/test/Settings.test.ts::the repository list::names each repository once` `github-config/test/Settings.test.ts::the repository list::never manages an archived repository`",
        "tests": [
         "github-config/test/Settings.test.ts::the repository list::names each repository once",
@@ -52384,7 +52858,7 @@
        "untested": false
       },
       {
-       "line": 70,
+       "line": 77,
        "text": "Every repository declares its required checks, and only finance-tools and cap-tools keep a `main.json`. `github-config/test/Rulesets.test.ts::the managed repositories::each declare their checks, and only finance-tools and cap-tools keep a main.json`",
        "tests": [
         "github-config/test/Rulesets.test.ts::the managed repositories::each declare their checks, and only finance-tools and cap-tools keep a main.json"
@@ -52392,7 +52866,7 @@
        "untested": false
       },
       {
-       "line": 72,
+       "line": 79,
        "text": "cap-tools declares, by name, the one Dependabot secret its docs workflow pushes with; no other repository declares one. `github-config/test/Settings.test.ts::the repository list::declares, by name, the Dependabot secret cap-tools' docs workflow pushes with, and no other`",
        "tests": [
         "github-config/test/Settings.test.ts::the repository list::declares, by name, the Dependabot secret cap-tools' docs workflow pushes with, and no other"
@@ -52400,7 +52874,7 @@
        "untested": false
       },
       {
-       "line": 78,
+       "line": 85,
        "text": "The declared ruleset is `main` on the default branch, active, without bypass, forbidding deletion and force pushes, requiring a squash-merged pull request without approval and the repository's checks, strict and pinned to GitHub Actions. `github-config/test/Rulesets.test.ts::declared::is the ruleset ADR-0020 decides, with the repository's checks pinned to GitHub Actions`",
        "tests": [
         "github-config/test/Rulesets.test.ts::declared::is the ruleset ADR-0020 decides, with the repository's checks pinned to GitHub Actions"
@@ -52408,7 +52882,7 @@
        "untested": false
       },
       {
-       "line": 82,
+       "line": 89,
        "text": "A repository without checks gets no required-checks rule, in GitHub's shape and in Alchemy's. `github-config/test/Rulesets.test.ts::declared::has no required-checks rule for a repository without checks` `github-config/test/Rulesets.test.ts::alchemyProps::leaves out the required checks for a repository without them`",
        "tests": [
         "github-config/test/Rulesets.test.ts::declared::has no required-checks rule for a repository without checks",
@@ -52417,7 +52891,7 @@
        "untested": false
       },
       {
-       "line": 85,
+       "line": 92,
        "text": "Alchemy's props say what the GitHub shape says, the extra-approval flag set to false explicitly. `github-config/test/Rulesets.test.ts::alchemyProps::says what declared says, in Alchemy's names`",
        "tests": [
         "github-config/test/Rulesets.test.ts::alchemyProps::says what declared says, in Alchemy's names"
@@ -52425,7 +52899,7 @@
        "untested": false
       },
       {
-       "line": 87,
+       "line": 94,
        "text": "The live ruleset as GitHub returns it matches the declared one: fields and parameters ADR-0020 does not decide, and the order of the checks, are ignored. `github-config/test/Rulesets.test.ts::differences::is empty for the declared ruleset as GitHub returns it` `github-config/test/Rulesets.test.ts::differences::ignores the order of the required checks`",
        "tests": [
         "github-config/test/Rulesets.test.ts::differences::is empty for the declared ruleset as GitHub returns it",
@@ -52434,7 +52908,7 @@
        "untested": false
       },
       {
-       "line": 91,
+       "line": 98,
        "text": "A missing ruleset, each differing setting as `live \u2192 wanted`, a bypass list the token cannot see, a missing or undeclared rule, a differing parameter and an undeclared required check are each reported. `github-config/test/Rulesets.test.ts::differences::reports a missing ruleset` `github-config/test/Rulesets.test.ts::differences::names each setting that differs, with the live and the wanted value` `github-config/test/Rulesets.test.ts::differences::reports a bypass list the token cannot see, rather than reading it as empty` `github-config/test/Rulesets.test.ts::differences::names a rule parameter that differs, a missing rule and an undeclared one` `github-config/test/Rulesets.test.ts::differences::reports a required check that is not declared`",
        "tests": [
         "github-config/test/Rulesets.test.ts::differences::reports a missing ruleset",
@@ -52446,7 +52920,7 @@
        "untested": false
       },
       {
-       "line": 98,
+       "line": 105,
        "text": "`main.json` is the ruleset as GitHub imports it, two-space indented with a final newline. `github-config/test/Rulesets.test.ts::render::is the JSON GitHub imports, indented, with a final newline`",
        "tests": [
         "github-config/test/Rulesets.test.ts::render::is the JSON GitHub imports, indented, with a final newline"
@@ -52454,7 +52928,7 @@
        "untested": false
       },
       {
-       "line": 100,
+       "line": 107,
        "text": "The rulesets on a default branch are named once each, in the order of their first rule; one the listing does not name shows as `#<id>`, and a rule without a ruleset id is skipped. `github-config/test/GitHub.test.ts::rulesetNames::names each ruleset once, in the order of its first rule` `github-config/test/GitHub.test.ts::rulesetNames::is empty when no rule applies` `github-config/test/GitHub.test.ts::rulesetNames::shows a ruleset the list does not name by its id` `github-config/test/GitHub.test.ts::rulesetNames::skips a rule without a ruleset id`",
        "tests": [
         "github-config/test/GitHub.test.ts::rulesetNames::names each ruleset once, in the order of its first rule",
@@ -52465,7 +52939,7 @@
        "untested": false
       },
       {
-       "line": 109,
+       "line": 116,
        "text": "Declared settings against live ones name each one a deploy would change, as `name: live \u2192 declared`: an undeclared homepage or description is not managed, an archived repository is flagged, as are a merge button the config turns off and any ruleset on the default branch other than `main`. `github-config/test/Settings.test.ts::differences::is empty when the declared settings are live, and ignores an undeclared homepage` `github-config/test/Settings.test.ts::differences::names each setting a deploy would change, with the live and the declared value` `github-config/test/Settings.test.ts::differences::flags a managed repository that is archived on GitHub` `github-config/test/Settings.test.ts::differences::reports a merge button the config turns off` `github-config/test/Settings.test.ts::differences::reports a default branch protected by anything but the one ruleset` `github-config/test/Matrix.test.ts::fromLive::shows live values and marks only what the config would change`",
        "tests": [
         "github-config/test/Settings.test.ts::differences::is empty when the declared settings are live, and ignores an undeclared homepage",
@@ -52478,7 +52952,7 @@
        "untested": false
       },
       {
-       "line": 118,
+       "line": 125,
        "text": "The matrix from the config marks nothing; from GitHub it shows live values and marks what the config would change, a missing repository counting as one change. `github-config/test/Matrix.test.ts::fromConfig::has a row per repository and a cell per setting, none marked` `github-config/test/Matrix.test.ts::fromLive::shows live values and marks only what the config would change` `github-config/test/Matrix.test.ts::fromLive::marks a default branch protected by anything but the one ruleset` `github-config/test/Matrix.test.ts::fromLive::counts a missing repository as one change` `github-config/test/Matrix.test.ts::liveMatrix::reads every managed repository from GitHub`",
        "tests": [
         "github-config/test/Matrix.test.ts::fromConfig::has a row per repository and a cell per setting, none marked",
@@ -52490,7 +52964,7 @@
        "untested": false
       },
       {
-       "line": 125,
+       "line": 132,
        "text": "The matrix renders as aligned columns with a note per marked cell, booleans as yes/no and long values shortened. `github-config/test/Matrix.test.ts::render::aligns the columns and lists each marked cell under the table` `github-config/test/Matrix.test.ts::render::shortens long values`",
        "tests": [
         "github-config/test/Matrix.test.ts::render::aligns the columns and lists each marked cell under the table",
@@ -52499,7 +52973,7 @@
        "untested": false
       },
       {
-       "line": 131,
+       "line": 138,
        "text": "jan-ru/.github's `SECURITY.md` sends reporters to the button, names @jan-ru and gives no email address. `github-config/test/Security.test.ts::accountDefault::sends reporters to the button and gives no email address`",
        "tests": [
         "github-config/test/Security.test.ts::accountDefault::sends reporters to the button and gives no email address"
@@ -52507,7 +52981,7 @@
        "untested": false
       },
       {
-       "line": 133,
+       "line": 140,
        "text": "A public repository follows the convention with the button offered (in bold, across a line break too) and private reporting on; it is flagged when reporting is off, when its policy does not name the button, and for an email address. `github-config/test/Security.test.ts::a public repository::follows the convention with the account default and reporting on` `github-config/test/Security.test.ts::a public repository::accepts the button behind the Security tab, across a line break` `github-config/test/Security.test.ts::a public repository::is flagged when private reporting is off` `github-config/test/Security.test.ts::a public repository::is flagged when its own policy does not name the button` `github-config/test/Security.test.ts::a public repository::is flagged for an email address`",
        "tests": [
         "github-config/test/Security.test.ts::a public repository::follows the convention with the account default and reporting on",
@@ -52519,7 +52993,7 @@
        "untested": false
       },
       {
-       "line": 141,
+       "line": 148,
        "text": "A private repository follows it by naming @jan-ru or an issue, and may say the button is not available; it is flagged when it offers the button, names no way to report, or has no policy of its own. `github-config/test/Security.test.ts::a private repository::follows the convention when it points to the maintainer` `github-config/test/Security.test.ts::a private repository::may say the button is not available, and report a vulnerability by issue` `github-config/test/Security.test.ts::a private repository::is flagged when it offers the button` `github-config/test/Security.test.ts::a private repository::is flagged when it names no way to report` `github-config/test/Security.test.ts::a private repository::is flagged when it has no policy of its own`",
        "tests": [
         "github-config/test/Security.test.ts::a private repository::follows the convention when it points to the maintainer",
@@ -52531,7 +53005,7 @@
        "untested": false
       },
       {
-       "line": 151,
+       "line": 158,
        "text": "`check-live` finds nothing when GitHub matches the config; it reports a setting a deploy would change, a ruleset that differs or is missing, and a generated file that drifted; a repository that does not exist is reported once, without reading its ruleset. `github-config/test/Cli.test.ts::check-live::finds nothing when GitHub matches the config` `github-config/test/Cli.test.ts::check-live::reports a setting a deploy would change, and a drifted .github file` `github-config/test/Cli.test.ts::check-live::reports a repository whose ruleset differs, and one without it` `github-config/test/Cli.test.ts::check-live::reports a main.json that differs from what generate writes` `github-config/test/Cli.test.ts::check-live::reports a repository that does not exist once, without reading its ruleset`",
        "tests": [
         "github-config/test/Cli.test.ts::check-live::finds nothing when GitHub matches the config",
@@ -52543,7 +53017,7 @@
        "untested": false
       },
       {
-       "line": 159,
+       "line": 166,
        "text": "`check-live` reports each declared Dependabot secret that is not set, asking only for the declared names, and does not ask for the secrets of a repository that does not exist. `github-config/test/Cli.test.ts::check-live::reports a declared Dependabot secret that is not set, asking only for the declared ones` `github-config/test/Cli.test.ts::check-live::does not ask for the Dependabot secrets of a repository that does not exist`",
        "tests": [
         "github-config/test/Cli.test.ts::check-live::reports a declared Dependabot secret that is not set, asking only for the declared ones",
@@ -52552,7 +53026,7 @@
        "untested": false
       },
       {
-       "line": 163,
+       "line": 170,
        "text": "`generate` writes jan-ru/.github's `SECURITY.md` and finance-tools' and cap-tools' `main.json`, from the same functions `check-live` compares with. `github-config/test/Cli.test.ts::generate::writes jan-ru/.github's SECURITY.md and each kept ruleset file, from the one template`",
        "tests": [
         "github-config/test/Cli.test.ts::generate::writes jan-ru/.github's SECURITY.md and each kept ruleset file, from the one template"
@@ -52560,7 +53034,7 @@
        "untested": false
       },
       {
-       "line": 166,
+       "line": 173,
        "text": "`check-live` exits 3 when it finds something; a GitHub error or a missing `GITHUB_TOKEN` is one line on stderr and exit 1. `github-config/test/Cli.test.ts::the check-live command::exits 3 when it finds something` `github-config/test/Cli.test.ts::the check-live command::reports a GitHub error in one line on stderr and exits 1` `github-config/test/Cli.test.ts::the check-live command::reports a missing GITHUB_TOKEN in one line on stderr and exits 1, without asking GitHub`",
        "tests": [
         "github-config/test/Cli.test.ts::the check-live command::exits 3 when it finds something",
@@ -52570,7 +53044,7 @@
        "untested": false
       },
       {
-       "line": 171,
+       "line": 178,
        "text": "The live reader reads a 404 as absent and a 404 or 422 on private reporting as \"cannot say\". `github-config/test/GitHub.test.ts::the live reader::reads a 404 as no such repository, file or ruleset` `github-config/test/GitHub.test.ts::the live reader::fails on any other refusal rather than reading it as absent` `github-config/test/GitHub.test.ts::the live reader::reads a 404 or 422 on private reporting as cannot say`",
        "tests": [
         "github-config/test/GitHub.test.ts::the live reader::reads a 404 as no such repository, file or ruleset",
@@ -52580,7 +53054,7 @@
        "untested": false
       },
       {
-       "line": 175,
+       "line": 182,
        "text": "The live reader reads a Dependabot secret as set on a 200 and not set on a 404, and fails on any other answer. `github-config/test/GitHub.test.ts::the live reader::reads a Dependabot secret as set (200) or not set (404), and fails on any other answer`",
        "tests": [
         "github-config/test/GitHub.test.ts::the live reader::reads a Dependabot secret as set (200) or not set (404), and fails on any other answer"
@@ -52588,7 +53062,7 @@
        "untested": false
       },
       {
-       "line": 177,
+       "line": 184,
        "text": "The live reader of the board reads the workflows, follows the pages of items while GitHub says there is a next one, and gives each item's repository name (`<owner>/<name>` for another owner's, none for a draft, an issue or a pull request alike); it asks GitHub for the workflows' names and state and each item's type and repository. `github-config/test/GitHub.test.ts::the live reader of the board::reads the workflows and follows the pages of items until there is no next one` `github-config/test/GitHub.test.ts::the live reader of the board::asks for the workflows' names and state and each item's type and, for an issue or a pull request, its repository`",
        "tests": [
         "github-config/test/GitHub.test.ts::the live reader of the board::reads the workflows and follows the pages of items until there is no next one",
@@ -52597,7 +53071,7 @@
        "untested": false
       },
       {
-       "line": 182,
+       "line": 189,
        "text": "Items the token cannot see (type `REDACTED`, no content) are counted apart over all the pages, not as drafts; for a private repository that takes the classic token's `repo` permission as well as `read:project`. `github-config/test/GitHub.test.ts::the live reader of the board::counts the items the token cannot see apart, over all the pages, and not as drafts`",
        "tests": [
         "github-config/test/GitHub.test.ts::the live reader of the board::counts the items the token cannot see apart, over all the pages, and not as drafts"
@@ -52605,7 +53079,7 @@
        "untested": false
       },
       {
-       "line": 185,
+       "line": 192,
        "text": "A project that does not exist (GitHub's `NOT_FOUND` error with a null project, or a null project alone) is the one line \"<owner> has no project <n> that BOARD_TOKEN can read\", which says a fine-grained token cannot read a user's project and a classic one with `read:project` can, and exit 1. `github-config/test/GitHub.test.ts::the live reader of the board::fails with a one-line error when there is no such project: GitHub's NOT_FOUND, or a null project` `github-config/test/Cli.test.ts::the board command::says the number of the project when GitHub has none, in one line, and exits 1`",
        "tests": [
         "github-config/test/GitHub.test.ts::the live reader of the board::fails with a one-line error when there is no such project: GitHub's NOT_FOUND, or a null project",
@@ -52614,7 +53088,7 @@
        "untested": false
       },
       {
-       "line": 190,
+       "line": 197,
        "text": "A refusal of the board says why: 401 is a token that is invalid or expired, a 403 with no rate limit left is the rate limit, and any other 403 or a GraphQL scope error (by its type or by its message) names the `read:project` permission; any other GraphQL error or HTTP refusal fails with its message or status. `github-config/test/GitHub.test.ts::the live reader of the board::reads a 401 as a token that is invalid or expired` `github-config/test/GitHub.test.ts::the live reader of the board::reads a 403 with no calls left as the rate limit, and any other 403 as a missing permission` `github-config/test/GitHub.test.ts::the live reader of the board::names the permission for a GraphQL scope error, by its type alone or by its message alone` `github-config/test/GitHub.test.ts::the live reader of the board::fails with GraphQL's message on any other error, and on any other HTTP refusal`",
        "tests": [
         "github-config/test/GitHub.test.ts::the live reader of the board::reads a 401 as a token that is invalid or expired",
@@ -52625,7 +53099,7 @@
        "untested": false
       },
       {
-       "line": 197,
+       "line": 204,
        "text": "The stack declares one repository and one ruleset per managed entry, with squash-only merge buttons, and never an archived repository. `github-config/test/Stack.test.ts::the stack::declares one repository and one ruleset per managed repository` `github-config/test/Stack.test.ts::the stack::offers only the squash merge button on every repository` `github-config/test/Stack.test.ts::the stack::never declares an archived repository`",
        "tests": [
         "github-config/test/Stack.test.ts::the stack::declares one repository and one ruleset per managed repository",
@@ -52635,7 +53109,124 @@
        "untested": false
       },
       {
-       "line": 205,
+       "line": 212,
+       "text": "The block is the policy below its title, between an opening and a closing marker. `github-config/test/Agents.test.ts::block::is the policy below its title, between the markers`",
+       "tests": [
+        "github-config/test/Agents.test.ts::block::is the policy below its title, between the markers"
+       ],
+       "untested": false
+      },
+      {
+       "line": 214,
+       "text": "Reading a file finds no block, the block from its opening line through its closing line, or a broken file: an opening marker without its closing one, a closing one without its opening one (alone or before it), or two blocks. An opening marker may be indented. `github-config/test/Agents.test.ts::read::finds no block in a file without markers` `github-config/test/Agents.test.ts::read::returns the block from its opening line through its closing line` `github-config/test/Agents.test.ts::read::calls an opening marker without its closing one broken` `github-config/test/Agents.test.ts::read::calls a closing marker without its opening one broken` `github-config/test/Agents.test.ts::read::calls a lone closing marker broken` `github-config/test/Agents.test.ts::read::recognises an indented opening marker` `github-config/test/Agents.test.ts::read::calls two blocks broken`",
+       "tests": [
+        "github-config/test/Agents.test.ts::read::finds no block in a file without markers",
+        "github-config/test/Agents.test.ts::read::returns the block from its opening line through its closing line",
+        "github-config/test/Agents.test.ts::read::calls an opening marker without its closing one broken",
+        "github-config/test/Agents.test.ts::read::calls a closing marker without its opening one broken",
+        "github-config/test/Agents.test.ts::read::calls a lone closing marker broken",
+        "github-config/test/Agents.test.ts::read::recognises an indented opening marker",
+        "github-config/test/Agents.test.ts::read::calls two blocks broken"
+       ],
+       "untested": false
+      },
+      {
+       "line": 224,
+       "text": "Splicing creates an `AGENTS.md` with the block and an empty section, and puts the block right after the title of a file without one, keeping everything up to the title byte for byte. A title is the first non-blank line, and only when it starts with `# `; a file without one gets the block at the top and its whole text below, unchanged, so front matter or a `# ` line in a code fence is never taken for the title. Splicing replaces only the old block, leaving the rest byte for byte (also when the file ends at the closing marker without a final newline, and when the opening marker is indented), refuses a broken file naming the problem, and changes nothing the second time. `github-config/test/Agents.test.ts::splice::creates an AGENTS.md with the block and an empty section when there is none` `github-config/test/Agents.test.ts::splice::puts the block right after the title of a file without one` `github-config/test/Agents.test.ts::splice::puts the block at the top of a file without a title` `github-config/test/Agents.test.ts::splice::takes no title when the first non-blank line is not one, keeping the whole file below the block` `github-config/test/Agents.test.ts::splice::never takes a heading inside a code fence for the title` `github-config/test/Agents.test.ts::splice::keeps the blank lines before a title` `github-config/test/Agents.test.ts::splice::replaces only the old block, leaving the rest byte for byte` `github-config/test/Agents.test.ts::splice::replaces a block that ends the file without a final newline` `github-config/test/Agents.test.ts::splice::replaces an indented opening marker's block` `github-config/test/Agents.test.ts::splice::refuses a file whose block is broken, naming the problem` `github-config/test/Agents.test.ts::splice::changes nothing the second time`",
+       "tests": [
+        "github-config/test/Agents.test.ts::splice::creates an AGENTS.md with the block and an empty section when there is none",
+        "github-config/test/Agents.test.ts::splice::puts the block right after the title of a file without one",
+        "github-config/test/Agents.test.ts::splice::puts the block at the top of a file without a title",
+        "github-config/test/Agents.test.ts::splice::takes no title when the first non-blank line is not one, keeping the whole file below the block",
+        "github-config/test/Agents.test.ts::splice::never takes a heading inside a code fence for the title",
+        "github-config/test/Agents.test.ts::splice::keeps the blank lines before a title",
+        "github-config/test/Agents.test.ts::splice::replaces only the old block, leaving the rest byte for byte",
+        "github-config/test/Agents.test.ts::splice::replaces a block that ends the file without a final newline",
+        "github-config/test/Agents.test.ts::splice::replaces an indented opening marker's block",
+        "github-config/test/Agents.test.ts::splice::refuses a file whose block is broken, naming the problem",
+        "github-config/test/Agents.test.ts::splice::changes nothing the second time"
+       ],
+       "untested": false
+      },
+      {
+       "line": 241,
+       "text": "A repository conforms when its `AGENTS.md` carries the block unchanged and its `CLAUDE.md` links to `AGENTS.md`; each of these is otherwise a problem, a differing block with the first line that differs: a missing file, a file without the block or with a broken one, and a `CLAUDE.md` that is a file, links elsewhere or is neither. `github-config/test/Agents.test.ts::problems::finds none when the block matches and CLAUDE.md links to AGENTS.md` `github-config/test/Agents.test.ts::problems::reports a missing AGENTS.md and a missing CLAUDE.md` `github-config/test/Agents.test.ts::problems::reports a file without the block, and a broken one` `github-config/test/Agents.test.ts::problems::reports a block that differs, with the first line that does` `github-config/test/Agents.test.ts::problems::reports a CLAUDE.md that is a file, links elsewhere, or is neither`",
+       "tests": [
+        "github-config/test/Agents.test.ts::problems::finds none when the block matches and CLAUDE.md links to AGENTS.md",
+        "github-config/test/Agents.test.ts::problems::reports a missing AGENTS.md and a missing CLAUDE.md",
+        "github-config/test/Agents.test.ts::problems::reports a file without the block, and a broken one",
+        "github-config/test/Agents.test.ts::problems::reports a block that differs, with the first line that does",
+        "github-config/test/Agents.test.ts::problems::reports a CLAUDE.md that is a file, links elsewhere, or is neither"
+       ],
+       "untested": false
+      },
+      {
+       "line": 249,
+       "text": "A tree entry is a link when its mode is 120000, a file when its mode is 100644 or 100755, other for any other mode (a directory among them) and missing when the path is not in the tree. `github-config/test/GitHub.test.ts::entryOf::tells a link from a file by its mode, as the contents API cannot` `github-config/test/GitHub.test.ts::entryOf::calls a directory other, and a path that is not there missing`",
+       "tests": [
+        "github-config/test/GitHub.test.ts::entryOf::tells a link from a file by its mode, as the contents API cannot",
+        "github-config/test/GitHub.test.ts::entryOf::calls a directory other, and a path that is not there missing"
+       ],
+       "untested": false
+      },
+      {
+       "line": 253,
+       "text": "The live reader reads the git tree of HEAD, because the contents API follows a link and shows its target as a file; a link's target is the body of its blob, a 404 or 409 tree is a missing path, and any other refusal fails. `github-config/test/GitHub.test.ts::the live reader::reads a link's target from its blob, asking for the tree of HEAD` `github-config/test/GitHub.test.ts::the live reader::reads a 404 or 409 tree as missing, and fails on any other refusal`",
+       "tests": [
+        "github-config/test/GitHub.test.ts::the live reader::reads a link's target from its blob, asking for the tree of HEAD",
+        "github-config/test/GitHub.test.ts::the live reader::reads a 404 or 409 tree as missing, and fails on any other refusal"
+       ],
+       "untested": false
+      },
+      {
+       "line": 257,
+       "text": "`check-live` reports a repository whose `AGENTS.md` has no block and whose `CLAUDE.md` is a file, and does not read either `AGENTS.md` or `CLAUDE.md` of a repository that does not exist. `github-config/test/Cli.test.ts::check-live::reports a repository whose AGENTS.md has no block and whose CLAUDE.md is a file` `github-config/test/Cli.test.ts::check-live::does not read the AGENTS.md of a repository that does not exist`",
+       "tests": [
+        "github-config/test/Cli.test.ts::check-live::reports a repository whose AGENTS.md has no block and whose CLAUDE.md is a file",
+        "github-config/test/Cli.test.ts::check-live::does not read the AGENTS.md of a repository that does not exist"
+       ],
+       "untested": false
+      },
+      {
+       "line": 261,
+       "text": "No repository opts out of the block, and an opt-out always has a reason. `github-config/test/Cli.test.ts::agents opt-out::lists no repository, since none opts out` `github-config/test/Cli.test.ts::agents opt-out::gives each opt-out a reason`",
+       "tests": [
+        "github-config/test/Cli.test.ts::agents opt-out::lists no repository, since none opts out",
+        "github-config/test/Cli.test.ts::agents opt-out::gives each opt-out a reason"
+       ],
+       "untested": false
+      },
+      {
+       "line": 264,
+       "text": "`agents <checkout>` links `CLAUDE.md` and then writes the block into an empty checkout, says `is up to date` the second time, and keeps the repository's own rules below the block. The link comes after every check and before the write: alone it is harmless, and a re-run writes `AGENTS.md`. `github-config/test/Cli.test.ts::the agents command::writes the block into an empty checkout and links CLAUDE.md` `github-config/test/Cli.test.ts::the agents command::is idempotent: the second run says it is up to date` `github-config/test/Cli.test.ts::the agents command::keeps a repository's own rules below the block`",
+       "tests": [
+        "github-config/test/Cli.test.ts::the agents command::writes the block into an empty checkout and links CLAUDE.md",
+        "github-config/test/Cli.test.ts::the agents command::is idempotent: the second run says it is up to date",
+        "github-config/test/Cli.test.ts::the agents command::keeps a repository's own rules below the block"
+       ],
+       "untested": false
+      },
+      {
+       "line": 270,
+       "text": "It stops in one line on stderr, exit 1 and nothing written, when `CLAUDE.md` is a separate file or links elsewhere, when `AGENTS.md` is broken (left unchanged), and when the directory is not a git checkout. `github-config/test/Cli.test.ts::the agents command::stops when CLAUDE.md is a separate file, and writes nothing` `github-config/test/Cli.test.ts::the agents command::stops when CLAUDE.md links elsewhere` `github-config/test/Cli.test.ts::the agents command::stops on a broken AGENTS.md and leaves it unchanged` `github-config/test/Cli.test.ts::the agents command::stops when the directory is not a git checkout`",
+       "tests": [
+        "github-config/test/Cli.test.ts::the agents command::stops when CLAUDE.md is a separate file, and writes nothing",
+        "github-config/test/Cli.test.ts::the agents command::stops when CLAUDE.md links elsewhere",
+        "github-config/test/Cli.test.ts::the agents command::stops on a broken AGENTS.md and leaves it unchanged",
+        "github-config/test/Cli.test.ts::the agents command::stops when the directory is not a git checkout"
+       ],
+       "untested": false
+      },
+      {
+       "line": 276,
+       "text": "control-tower's own `AGENTS.md` carries the block its policy yields and its `CLAUDE.md` links to it, checked offline on every CI run, so the copy cannot drift from `docs/policies/agents.md` unnoticed. `github-config/test/Cli.test.ts::control-tower's own AGENTS.md::carries the block the policy yields, and CLAUDE.md links to it`",
+       "tests": [
+        "github-config/test/Cli.test.ts::control-tower's own AGENTS.md::carries the block the policy yields, and CLAUDE.md links to it"
+       ],
+       "untested": false
+      },
+      {
+       "line": 282,
        "text": "The repository an auto-add workflow watches is read from a naming convention, not from GitHub: a workflow named `Auto-add to project - <repository>` (exactly, case-sensitively, ignoring space around the name) covers that managed repository, `on` when enabled and `off` when disabled; a managed repository without one is `none`, and the repositories keep the order of `Repos.ts`. `github-config/test/Board.test.ts::coverage::covers a repository with the workflow named for it: on when enabled, off when disabled` `github-config/test/Board.test.ts::coverage::reads a repository without such a workflow as none` `github-config/test/Board.test.ts::coverage::matches the repository exactly: a longer name, another case or another dash covers nothing and is unattributed` `github-config/test/Board.test.ts::coverage::ignores space around the name` `github-config/test/Board.test.ts::coverage::keeps the managed repositories in the order of Repos.ts`",
        "tests": [
         "github-config/test/Board.test.ts::coverage::covers a repository with the workflow named for it: on when enabled, off when disabled",
@@ -52647,7 +53238,7 @@
        "untested": false
       },
       {
-       "line": 214,
+       "line": 291,
        "text": "With two workflows for one repository it is `on` when either is enabled. `github-config/test/Board.test.ts::coverage::is on when any of two workflows for one repository is enabled, whichever comes first`",
        "tests": [
         "github-config/test/Board.test.ts::coverage::is on when any of two workflows for one repository is enabled, whichever comes first"
@@ -52655,7 +53246,7 @@
        "untested": false
       },
       {
-       "line": 216,
+       "line": 293,
        "text": "An auto-add workflow with any other name is listed as unattributed and covers nothing; \"Auto-add sub-issues to project\" and a name with another case of the prefix are not auto-add workflows and are listed with the others. `github-config/test/Board.test.ts::coverage::lists an auto-add workflow with another name as unattributed, and lets it cover nothing` `github-config/test/Board.test.ts::coverage::does not take the sub-issues workflow for an auto-add workflow: it is one of the others` `github-config/test/Board.test.ts::coverage::does not recognise a differently cased prefix as an auto-add workflow: it is one of the others`",
        "tests": [
         "github-config/test/Board.test.ts::coverage::lists an auto-add workflow with another name as unattributed, and lets it cover nothing",
@@ -52665,7 +53256,7 @@
        "untested": false
       },
       {
-       "line": 221,
+       "line": 298,
        "text": "Items are counted per managed repository; repositories with items that are not managed are listed with counts, drafts are counted apart, and so are the items the token cannot see. `github-config/test/Board.test.ts::coverage::counts items per managed repository, lists the others with counts, and counts drafts apart` `github-config/test/Board.test.ts::coverage::keeps the items the token cannot see apart from the drafts`",
        "tests": [
         "github-config/test/Board.test.ts::coverage::counts items per managed repository, lists the others with counts, and counts drafts apart",
@@ -52674,7 +53265,7 @@
        "untested": false
       },
       {
-       "line": 225,
+       "line": 302,
        "text": "The report is rows in `Repos.ts` order with each column starting under its header, then only the sections that have something in them (the names of the workflows aligned), and a last line naming every repository that is not `on`, or saying that every one is auto-added. `github-config/test/Board.test.ts::render::prints rows in Repos.ts order, each column starting where its header does` `github-config/test/Board.test.ts::render::aligns the names of the other workflows and the unattributed ones` `github-config/test/Board.test.ts::render::lists the unmanaged repositories' items, the drafts and the hidden items after the rows` `github-config/test/Board.test.ts::render::ends with the exact line naming every repository that is not on, off ones too` `github-config/test/Board.test.ts::render::says repository, not repositories, when one is not auto-added` `github-config/test/Board.test.ts::render::prints no empty section, and says so when every repository is auto-added`",
        "tests": [
         "github-config/test/Board.test.ts::render::prints rows in Repos.ts order, each column starting where its header does",
@@ -52687,7 +53278,7 @@
        "untested": false
       },
       {
-       "line": 234,
+       "line": 311,
        "text": "`board` reads board 4 from the GitHub service and prints the coverage; it exits 3 iff some managed repository is not `on`. `github-config/test/Board.test.ts::allAutoAdded::is true only when every managed repository is on` `github-config/test/Cli.test.ts::the board command::reads board 4 from the GitHub service and prints the coverage, exiting 0 when every repository is auto-added` `github-config/test/Cli.test.ts::the board command::exits 3 when a managed repository is not auto-added, and prints the coverage all the same` `github-config/test/Cli.test.ts::the board command::prints the coverage from GitHub's own answer, and exits 3 where a repository is not auto-added`",
        "tests": [
         "github-config/test/Board.test.ts::allAutoAdded::is true only when every managed repository is on",
@@ -52698,7 +53289,7 @@
        "untested": false
       },
       {
-       "line": 240,
+       "line": 317,
        "text": "`board` reads `BOARD_TOKEN` and not `GITHUB_TOKEN`; without it, or on a refusal, it is one line on stderr naming the permission and exit 1. `github-config/test/Cli.test.ts::the board command::asks for BOARD_TOKEN, naming the permission, and does not take GITHUB_TOKEN for it` `github-config/test/Cli.test.ts::the board command::reports a refusal in one line that names the permission, and exits 1`",
        "tests": [
         "github-config/test/Cli.test.ts::the board command::asks for BOARD_TOKEN, naming the permission, and does not take GITHUB_TOKEN for it",
@@ -54871,6 +55462,14 @@
      "date": "2026-12-21",
      "supersedes": [],
      "superseded_by": []
+    },
+    {
+     "path": "docs/adr/0045-every-agents-md-carries-the-shared-rules.md",
+     "title": "ADR-0045: Every repository's AGENTS.md carries the shared rules, generated from one policy here",
+     "status": "Accepted",
+     "date": "2026-12-22",
+     "supersedes": [],
+     "superseded_by": []
     }
    ],
    "metrics": {
@@ -54879,30 +55478,30 @@
     "features_without_spec": 0,
     "features_first_cut": 0,
     "specs": 16,
-    "statements": 441,
-    "statements_citing_tests": 441,
+    "statements": 452,
+    "statements_citing_tests": 452,
     "statements_untested": 0,
-    "tests": 719,
-    "tests_cited": 711,
+    "tests": 759,
+    "tests_cited": 751,
     "tests_uncited": 8,
-    "adrs": 44,
+    "adrs": 45,
     "adrs_by_status": {
-     "Accepted": 38,
+     "Accepted": 39,
      "Proposed": 3,
      "Superseded": 3
     },
     "adrs_unnamed": 16,
-    "loc": 8283,
-    "loc_files": 49,
+    "loc": 8506,
+    "loc_files": 50,
     "infrastructure_not_in_code": 19,
-    "open_issues": 8
+    "open_issues": 6
    },
    "changes": {}
   },
   "jan-ru/.github": {
-   "checked_at": "2026-12-22T06:44:06Z",
+   "checked_at": "2026-12-23T06:43:52Z",
    "branch": "main",
-   "commit": "ce8b4e995a1ac8557cf32472ec81b18a0a5315a3",
+   "commit": "9a6d3cfb099909353a9d7826226e4dc1de506543",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -55378,14 +55977,14 @@
     "adrs_unnamed": 2,
     "loc": 0,
     "loc_files": 0,
-    "open_issues": 3
+    "open_issues": 2
    },
    "changes": {}
   },
   "jan-ru/a-bos-effect": {
-   "checked_at": "2026-12-22T06:44:06Z",
+   "checked_at": "2026-12-23T06:43:52Z",
    "branch": "main",
-   "commit": "3ade57bca22975c38fe4191fe6fd1e81b64d4ee1",
+   "commit": "0973fabcecdf466729e69da9afe691522ebabd9a",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -56307,14 +56906,14 @@
     "adrs_unnamed": 0,
     "loc": 4047,
     "loc_files": 42,
-    "open_issues": 2
+    "open_issues": 1
    },
    "changes": {}
   },
   "jan-ru/infra": {
-   "checked_at": "2026-12-22T06:44:06Z",
+   "checked_at": "2026-12-23T06:43:52Z",
    "branch": "main",
-   "commit": "edeb9db0434418aa409a68455d087a1d4c2119d2",
+   "commit": "fac5440430c118a7eeead4739b4e9678034f6391",
    "private": true,
    "registry": true,
    "check_errors": [],
