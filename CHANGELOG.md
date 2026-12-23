@@ -7,6 +7,10 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Added
 
+- **Delegation D-3: Dependabot patch and minor updates** (delegation schedule v0.4): an agent may ask Dependabot to
+  rebase such a pull request and merge it by squash once its CI is green and it is up to date with the default branch.
+  It does not cover major updates, runtime-line moves, pull requests with other changes or commits, or
+  `gh pr merge --auto`.
 - **One shared AGENTS.md for every repository** (#198, epic #197, ADR-0045): the rules that hold in every repository
   are written once in `docs/policies/agents.md`. `github-config agents <checkout>` splices them into a checkout's
   `AGENTS.md` as a marked block and links `CLAUDE.md` to it; `check-live` reports a repository whose block is missing,

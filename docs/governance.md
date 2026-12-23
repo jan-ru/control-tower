@@ -17,7 +17,7 @@ flowchart TB
         IPP["<b>Information Protection Policy</b><br/>classes, where, retention, GDPR"]
         SCont["<b>Service Continuity Policy</b><br/>backups, recovery"]
         SLP["<b>Service Level Policy</b><br/>services, targets"]
-        DEL["Delegation schedule<br/>D-1 release, D-2 incident"]
+        DEL["Delegation schedule<br/>D-1 release, D-2 incident,<br/>D-3 Dependabot merges"]
         INF["Infrastructure not yet in code"]
         TP["Approved third parties"]
     end
