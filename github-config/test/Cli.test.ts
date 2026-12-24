@@ -11,6 +11,7 @@ import { acceptedReadme, boardReport, CHECKS_FAILED, cli, findings, generatedFil
 import type { BoardData } from "../src/Board.ts"
 import { GitHub, GitHubError, type LiveSettings, type Reader } from "../src/GitHub.ts"
 import { managed } from "../src/Repos.ts"
+import { shortfalls } from "../src/Readme.ts"
 import * as Rulesets from "../src/Rulesets.ts"
 import { accountDefault } from "../src/Security.ts"
 
@@ -243,6 +244,14 @@ describe("control-tower's own AGENTS.md", () => {
     const policy = readFileSync(fileURLToPath(POLICY), "utf8")
     expect(problems(own, { kind: "link", target: "AGENTS.md" }, block(policy))).toEqual([])
     expect(readlinkSync(fileURLToPath(new URL("../../CLAUDE.md", POLICY)))).toBe("AGENTS.md")
+  })
+})
+
+describe("control-tower's own README.md", () => {
+  it("follows the standard, with nothing accepted", () => {
+    const own = readFileSync(fileURLToPath(new URL("../../README.md", POLICY)), "utf8")
+    expect(shortfalls(own, { name: "control-tower", hasCi: true })).toEqual([])
+    expect(managed.find((m) => m.name === "control-tower")!.readmeShortfalls).toBeUndefined()
   })
 })
 

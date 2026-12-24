@@ -7,6 +7,9 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Added
 
+- **One standard for every repository's README** (#203, ADR-0046): `docs/policies/readme.md` fixes the title, at most
+  three badges, the mission and four section names. `check-live` reports a README that falls short; what fell short on
+  2026-12-24 is accepted per repository in `Repos.ts`. control-tower's own README follows it.
 - **Delegation D-3: Dependabot patch and minor updates** (delegation schedule v0.4): an agent may ask Dependabot to
   rebase such a pull request and merge it by squash once its CI is green and it is up to date with the default branch.
   It does not cover major updates, runtime-line moves, pull requests with other changes or commits, or
@@ -32,7 +35,7 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 ### Changed
 
 - **The README matches `sources.toml` and the releases again**: design-tokens and infra are shown as publishing with each
-  release, design-tokens is among the public sources, and the ADR badge counts 45.
+  release, and design-tokens is among the public sources.
 - **ADR-0044 proposes that `finance-courses` is not backed up off the machine** (#199): it changes the Information
   Protection Policy's §4 to agree with the Service Continuity Policy. Proposed, for the owner's decision.
 - **`finance-courses` is a cache of Brightspace** (#119): the Service Continuity Policy (version 0.3) says it is downloaded

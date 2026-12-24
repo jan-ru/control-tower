@@ -9,8 +9,9 @@
  *   reporting flag, each repository's ruleset `main`, whether each declared Dependabot secret
  *   exists, every generated file, each repository's `AGENTS.md` and what its `CLAUDE.md` is
  *   (against `docs/policies/agents.md`), and each repository's `README.md` (against ADR-0046's
- *   standard), and lists where they differ from `Repos.ts` and the convention. Read-only; needs `GITHUB_TOKEN`. Exit 3 when it finds something.
- *   A settings difference is what the next `pnpm deploy` would change.
+ *   standard), and lists where they differ from `Repos.ts` and the convention. Read-only; needs
+ *   `GITHUB_TOKEN`. Exit 3 when it finds something. A settings difference is what the next
+ *   `pnpm deploy` would change.
  * - `matrix [--config]` prints the managed repositories as rows and their settings as
  *   columns, live from GitHub, marking each value `Repos.ts` would change. Read-only; needs
  *   `GITHUB_TOKEN`. With `--config` it prints what `Repos.ts` declares and reads nothing.
