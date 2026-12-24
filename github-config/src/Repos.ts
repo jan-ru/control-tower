@@ -12,6 +12,7 @@
  * Only the settings named in `Settings` are managed. A setting left out is not reset to a
  * default: Alchemy sends only what is declared (`@alchemy.run/github` Repository.ts).
  */
+import type { Shortfall } from "./Readme.ts"
 
 export const OWNER = "jan-ru"
 
@@ -47,6 +48,11 @@ export interface Settings {
    * `AGENTS.md`. `check-live` then skips it and prints this reason. No repository sets it today.
    */
   readonly agentsOptOut?: string
+  /**
+   * What the root README fell short on when the standard came in (ADR-0046, measured 2026-12-24). `check-live` prints
+   * these apart from its findings, and reports one that no longer holds, to be removed here. The list only shrinks.
+   */
+  readonly readmeShortfalls?: ReadonlyArray<Shortfall>
 }
 
 /** Squash only, as the ruleset allows (ADR-0020 decision 3): GitHub then offers no other button. */
@@ -60,7 +66,8 @@ export const managed: ReadonlyArray<Settings> = [
     description: "A learning port of finance-tools' a-bos to TypeScript with Effect, Effect UI and Alchemy",
     defaultBranch: "main",
     deleteBranchOnMerge: true,
-    requiredChecks: ["check"]
+    requiredChecks: ["check"],
+    readmeShortfalls: ["has no badge", "has no Contents section", "has no Documentation section"]
   },
   {
     name: "my-svelte-app",
@@ -69,7 +76,8 @@ export const managed: ReadonlyArray<Settings> = [
     homepage: "https://my-svelte-app-alpha.vercel.app",
     defaultBranch: "main",
     deleteBranchOnMerge: true,
-    requiredChecks: ["test"]
+    requiredChecks: ["test"],
+    readmeShortfalls: ["has no Contents section"]
   },
   {
     name: ".github",
@@ -77,7 +85,8 @@ export const managed: ReadonlyArray<Settings> = [
     description: "GitHub profile and default community health files",
     defaultBranch: "main",
     deleteBranchOnMerge: true,
-    requiredChecks: ["test", "actionlint"]
+    requiredChecks: ["test", "actionlint"],
+    readmeShortfalls: ["title is not the repository's name", "has no Documentation section"]
   },
   {
     name: "businessglossary",
@@ -87,7 +96,8 @@ export const managed: ReadonlyArray<Settings> = [
     homepage: "https://jan-ru.github.io/businessglossary/",
     defaultBranch: "main",
     deleteBranchOnMerge: true,
-    requiredChecks: ["test (3.14)", "test (3.15)", "secrets"]
+    requiredChecks: ["test (3.14)", "test (3.15)", "secrets"],
+    readmeShortfalls: ["has no badge", "has no Contents section", "has no Documentation section"]
   },
   {
     name: "phd-research",
@@ -95,7 +105,8 @@ export const managed: ReadonlyArray<Settings> = [
     description: "PhD research monorepo (lss_greenbelt, yr2_website, biblatex2qmd)",
     defaultBranch: "main",
     deleteBranchOnMerge: true,
-    requiredChecks: []
+    requiredChecks: [],
+    readmeShortfalls: ["has no Contents section", "has no Documentation section"]
   },
   {
     name: "finance-tools",
@@ -104,7 +115,8 @@ export const managed: ReadonlyArray<Settings> = [
     defaultBranch: "main",
     deleteBranchOnMerge: true,
     requiredChecks: ["QA gate", "Repo guards gate", "Quality checks gate"],
-    rulesetFile: true
+    rulesetFile: true,
+    readmeShortfalls: ["title is not the repository's name", "has more than 3 badges", "has no Contents section"]
   },
   {
     name: "cap-tools",
@@ -117,7 +129,8 @@ export const managed: ReadonlyArray<Settings> = [
     rulesetFile: true,
     // dependabot-quality-docs.yml pushes the regenerated docs/quality with it (cap-tools#233): a
     // fine-grained token, Contents read and write on cap-tools only.
-    dependabotSecrets: ["DEPENDABOT_DOCS_TOKEN"]
+    dependabotSecrets: ["DEPENDABOT_DOCS_TOKEN"],
+    readmeShortfalls: ["has no Contents section"]
   },
   {
     name: "control-tower",
@@ -134,7 +147,8 @@ export const managed: ReadonlyArray<Settings> = [
     description: "Exports MS SQL Server tables to Parquet or DuckDB with Hive-style partitioning",
     defaultBranch: "main",
     deleteBranchOnMerge: true,
-    requiredChecks: []
+    requiredChecks: [],
+    readmeShortfalls: ["title is not the repository's name", "has more than 3 badges", "has no Contents section"]
   },
   {
     name: "infra",
@@ -143,7 +157,8 @@ export const managed: ReadonlyArray<Settings> = [
       "Shared infrastructure for the jan-ru repositories: the Hetzner host, its Docker swarm and the Rivet control plane, with Alchemy and Effect",
     defaultBranch: "main",
     deleteBranchOnMerge: true,
-    requiredChecks: ["features", "Secrets (gitleaks)", "check"]
+    requiredChecks: ["features", "Secrets (gitleaks)", "check"],
+    readmeShortfalls: ["has no badge", "has no Contents section", "has no Documentation section"]
   },
   {
     // Created 2026-12-17 (control-tower#154): the SAP Horizon tokens as one released source,
@@ -153,7 +168,8 @@ export const managed: ReadonlyArray<Settings> = [
     description: "SAP Horizon design tokens (Figma export, CC BY 4.0) and their renderers, released for the jan-ru apps",
     defaultBranch: "main",
     deleteBranchOnMerge: true,
-    requiredChecks: ["test (3.14)", "test (3.15)", "features", "secrets"]
+    requiredChecks: ["test (3.14)", "test (3.15)", "features", "secrets"],
+    readmeShortfalls: ["has no badge", "has no Contents section", "has no Documentation section"]
   }
 ]
 
