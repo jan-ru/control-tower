@@ -97,7 +97,7 @@ id = "github-config"
 name = "The repositories' settings and shared files as code"
 spec = "docs/specs/github-config.md"
 adrs = ["docs/adr/0012-github-config-as-code.md", "docs/adr/0020-one-ruleset-on-every-default-branch.md",
-        "docs/adr/0045-every-agents-md-carries-the-shared-rules.md"]
+        "docs/adr/0045-every-agents-md-carries-the-shared-rules.md", "docs/adr/0046-one-standard-for-every-readme.md"]
 code = ["github-config/**", ".github/workflows/github-config.yml", "AGENTS.md", "CLAUDE.md"]
 
 [[feature]]

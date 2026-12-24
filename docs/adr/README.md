@@ -53,3 +53,4 @@ its file.
 | ADR-0043 | The top of the capability map is a-bos's, as Capability elements of its ArchiMate model; repositories still declare their own capabilities and link up to it by id | Accepted | [0043-the-top-of-the-capability-map-is-a-bos.md](0043-the-top-of-the-capability-map-is-a-bos.md) |
 | ADR-0044 | `finance-courses` is a cache of Brightspace and is not backed up off the machine | Proposed | [0044-finance-courses-is-not-backed-up-off-the-machine.md](0044-finance-courses-is-not-backed-up-off-the-machine.md) |
 | ADR-0045 | Every repository's AGENTS.md carries the shared rules, generated from one policy here | Accepted | [0045-every-agents-md-carries-the-shared-rules.md](0045-every-agents-md-carries-the-shared-rules.md) |
+| ADR-0046 | Every repository's README follows one standard, reported centrally by check-live, with today's shortfalls as the baseline | Accepted | [0046-one-standard-for-every-readme.md](0046-one-standard-for-every-readme.md) |

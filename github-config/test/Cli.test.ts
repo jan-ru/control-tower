@@ -7,10 +7,11 @@ import { readFileSync, readlinkSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { afterEach, vi } from "vitest"
 import { block, OPEN, problems, splice } from "../src/Agents.ts"
-import { boardReport, CHECKS_FAILED, cli, findings, generatedFiles, notChecked, POLICY } from "../src/Cli.ts"
+import { acceptedReadme, boardReport, CHECKS_FAILED, cli, findings, generatedFiles, notChecked, POLICY } from "../src/Cli.ts"
 import type { BoardData } from "../src/Board.ts"
 import { GitHub, GitHubError, type LiveSettings, type Reader } from "../src/GitHub.ts"
 import { managed } from "../src/Repos.ts"
+import { shortfalls } from "../src/Readme.ts"
 import * as Rulesets from "../src/Rulesets.ts"
 import { accountDefault } from "../src/Security.ts"
 
@@ -33,12 +34,27 @@ const liveOf = (name: string): LiveSettings => {
 /** A stand-in for docs/policies/agents.md, so the fake GitHub's AGENTS.md need not track the real one. */
 const POLICY_TEXT = "# P\n\nrule\n"
 
+/** A README for `name` that falls short on exactly what `Repos.ts` accepts for it. */
+const readmeOf = (name: string): string => {
+  const accepted = managed.find((m) => m.name === name)!.readmeShortfalls ?? []
+  const badges = accepted.includes("has more than 3 badges") ? 4 : accepted.includes("has no badge") ? 0 : 1
+  return [
+    accepted.includes("title is not the repository's name") ? "# Another name" : `# ${name}`,
+    ...Array.from({ length: badges }, () => "![CI](ci.svg)"),
+    "What it is for.",
+    ...(accepted.includes("has no Contents section") ? [] : ["## Contents"]),
+    ...(accepted.includes("has no Documentation section") ? [] : ["## Documentation"])
+  ].join("\n\n")
+}
+
 /** A GitHub where every repository matches `Repos.ts` and private ones point to @jan-ru. */
 const conforming: Reader = {
   settings: (repo) => Effect.succeed(liveOf(repo)),
   entry: () => Effect.succeed({ kind: "link", target: "AGENTS.md" } as const),
   file: (repo, path) =>
-    path === "AGENTS.md"
+    path === "README.md"
+      ? Effect.succeed(readmeOf(repo))
+      : path === "AGENTS.md"
       ? Effect.succeed(`# AGENTS.md\n\n${block(POLICY_TEXT)}\n## Own\n`)
       : Effect.succeed(
         path === Rulesets.RULESET_FILE
@@ -73,7 +89,7 @@ describe("check-live", () => {
         ...conforming,
         settings: (repo) =>
           Effect.succeed(repo === "syncdb" ? { ...liveOf(repo), deleteBranchOnMerge: false } : liveOf(repo)),
-        file: (repo, path) => repo === ".github" && path !== "AGENTS.md" ? Effect.succeed("# edited by hand\n") : conforming.file(repo, path)
+        file: (repo, path) => repo === ".github" && path !== "AGENTS.md" && path !== "README.md" ? Effect.succeed("# edited by hand\n") : conforming.file(repo, path)
       })
       expect(found).toEqual([
         { repository: "syncdb", problem: "deploy would change delete branch on merge: false → true" },
@@ -178,6 +194,48 @@ describe("check-live", () => {
       expect(asked).not.toContain("syncdb/AGENTS.md")
       expect(asked).not.toContain("syncdb/CLAUDE.md")
     }))
+
+  it.effect("reports a new README shortfall, and an accepted one that no longer holds", () =>
+    Effect.gen(function*() {
+      const found = yield* run({
+        ...conforming,
+        file: (repo, path) =>
+          repo === "phd-research" && path === "README.md"
+            ? Effect.succeed("# PhD\n\nResearch.\n\n## Contents\n")
+            : conforming.file(repo, path)
+      })
+      expect(found).toEqual([
+        { repository: "phd-research", problem: "README.md title is not the repository's name" },
+        { repository: "phd-research", problem: "remove \"has no Contents section\" from readmeShortfalls: it no longer holds" }
+      ])
+    }))
+
+  it.effect("asks for a README badge only from a repository with required checks", () =>
+    Effect.gen(function*() {
+      const bare = (name: string) => `# ${name}\n\nWhat it is for.\n\n## Contents\n\n## Documentation\n`
+      const found = yield* run({
+        ...conforming,
+        file: (repo, path) =>
+          (repo === "control-tower" || repo === "phd-research") && path === "README.md"
+            ? Effect.succeed(bare(repo))
+            : conforming.file(repo, path)
+      })
+      expect(found.filter((f) => f.problem.includes("badge"))).toEqual([
+        { repository: "control-tower", problem: "README.md has no badge" }
+      ])
+    }))
+
+  it.effect("does not read the README of a repository that does not exist", () =>
+    Effect.gen(function*() {
+      const asked: Array<string> = []
+      yield* run({
+        ...conforming,
+        settings: (repo) => Effect.succeed(repo === "syncdb" ? undefined : liveOf(repo)),
+        file: (repo, path) => (asked.push(`${repo}/${path}`), conforming.file(repo, path))
+      })
+      expect(asked).toContain("cap-tools/README.md")
+      expect(asked).not.toContain("syncdb/README.md")
+    }))
 })
 
 describe("control-tower's own AGENTS.md", () => {
@@ -189,6 +247,14 @@ describe("control-tower's own AGENTS.md", () => {
   })
 })
 
+describe("control-tower's own README.md", () => {
+  it("follows the standard, with nothing accepted", () => {
+    const own = readFileSync(fileURLToPath(new URL("../../README.md", POLICY)), "utf8")
+    expect(shortfalls(own, { name: "control-tower", hasCi: true })).toEqual([])
+    expect(managed.find((m) => m.name === "control-tower")!.readmeShortfalls).toBeUndefined()
+  })
+})
+
 describe("agents opt-out", () => {
   it("lists no repository, since none opts out", () => {
     expect(notChecked).toEqual([])
@@ -196,6 +262,14 @@ describe("agents opt-out", () => {
 
   it("gives each opt-out a reason", () => {
     expect(managed.every((r) => r.agentsOptOut === undefined || r.agentsOptOut.trim() !== "")).toBe(true)
+  })
+})
+
+describe("accepted README shortfalls", () => {
+  it("lists each repository that has some, on one line, and no other", () => {
+    expect(acceptedReadme).toContain("jan-ru/cap-tools: README.md accepted for now: has no Contents section")
+    expect(acceptedReadme).toHaveLength(managed.filter((r) => (r.readmeShortfalls ?? []).length > 0).length)
+    expect(acceptedReadme.some((line) => line.startsWith("jan-ru/control-tower:"))).toBe(false)
   })
 })
 
@@ -338,6 +412,10 @@ describe("the check-live command", () => {
       expect(run.stdout).toContain("jan-ru/syncdb: does not exist; a deploy would create it")
       expect(run.stdout.at(-1)).toMatch(/^\d+ finding\(s\)$/)
       expect(run.stdout.some((l) => l.includes("AGENTS.md"))).toBe(false)
+      // The accepted README shortfalls are printed, and not counted.
+      expect(run.stdout).toContain("jan-ru/cap-tools: README.md accepted for now: has no Contents section")
+      const printed = run.stdout.length - 1 - acceptedReadme.length
+      expect(run.stdout.at(-1)).toBe(`${printed} finding(s)`)
     }))
 
   it.effect("reports a GitHub error in one line on stderr and exits 1", () =>

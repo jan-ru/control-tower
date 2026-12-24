@@ -5,17 +5,18 @@
   lists all ten repositories, each with its ruleset `main`. CI only type-checks and tests it, offline.
 - **Decision records:** [ADR-0012](../adr/0012-github-config-as-code.md) (settings with Alchemy, shared files
   generated, `check-live`), [ADR-0020](../adr/0020-one-ruleset-on-every-default-branch.md) (one ruleset on every
-  default branch), [ADR-0045](../adr/0045-every-agents-md-carries-the-shared-rules.md) (the shared `AGENTS.md` block)
+  default branch), [ADR-0045](../adr/0045-every-agents-md-carries-the-shared-rules.md) (the shared `AGENTS.md` block),
+  [ADR-0046](../adr/0046-one-standard-for-every-readme.md) (the README standard)
 - **Code:** [`github-config/`](../../github-config/README.md): `src/Repos.ts` (the config), `alchemy.run.ts` (the
-  stack), `src/Rulesets.ts`, `src/Settings.ts`, `src/Security.ts`, `src/Matrix.ts`, `src/Agents.ts`, `src/GitHub.ts`,
-  `src/Cli.ts`; tests in `github-config/test/` (Vitest); CI in
+  stack), `src/Rulesets.ts`, `src/Settings.ts`, `src/Security.ts`, `src/Matrix.ts`, `src/Agents.ts`, `src/Readme.ts`,
+  `src/GitHub.ts`, `src/Cli.ts`; tests in `github-config/test/` (Vitest); CI in
   [`github-config.yml`](../../.github/workflows/github-config.yml)
 - **Related:** [self-metrics](self-metrics.md) (its tests and `pnpm audit` are the `github-config` package of
   control-tower's own `metrics.json`)
 
 ## Goal
 
-Write down once, and check against GitHub, what ten repositories share: their settings, the ruleset on their
+Write down once, and check against GitHub, what the managed repositories share: their settings, the ruleset on their
 default branch, and how a vulnerability is reported.
 
 ## Decisions
@@ -39,6 +40,9 @@ default branch, and how a vulnerability is reported.
   markers is the repository's own and is never touched. `CLAUDE.md` is a symbolic link to `AGENTS.md`. `check-live`
   compares each managed repository with the policy; a repository opts out only with a written reason
   (`agentsOptOut`), and none does.
+- **One standard for every root README** (ADR-0046, [`docs/policies/readme.md`](../policies/readme.md)): `check-live`
+  reports what a README falls short on. What fell short on 2026-12-24 is accepted per repository (`readmeShortfalls`),
+  printed apart and not counted; one that no longer holds is a finding.
 - **Dependabot secrets are declared, not managed.** A repository names the Dependabot secrets its workflows
   expect (`dependabotSecrets`, by name only; cap-tools declares `DEPENDABOT_DOCS_TOKEN`) and `check-live` reports
   one that is not set. Alchemy has no Dependabot secret resource, and a fine-grained token cannot be created through
@@ -53,7 +57,7 @@ default branch, and how a vulnerability is reported.
 | `pnpm check` | no | type-check with Effect's diagnostics (`effect-tsgo tsc`), then the dependency check (`pnpm deps`), then Vitest; what CI runs |
 | `pnpm deps` | no | `knip --dependencies`: fails on a declared dependency nothing uses, or a used one not declared; its exceptions, each with a reason, are in `knip.jsonc` (#142) |
 | `pnpm generate [--out DIR]` | no | writes the generated files under `DIR/<repo>/` (default `out`) |
-| `pnpm check-live` | yes, read-only | each setting a deploy would change, ruleset differences, declared Dependabot secrets that are not set, policy findings, generated files that drifted and a repository whose `AGENTS.md` or `CLAUDE.md` differs from the shared block; exit 3 if any, 1 on an error |
+| `pnpm check-live` | yes, read-only | each setting a deploy would change, ruleset differences, declared Dependabot secrets that are not set, policy findings, generated files that drifted, a repository whose `AGENTS.md` or `CLAUDE.md` differs from the shared block and a README that falls short of the standard; exit 3 if any, 1 on an error |
 | `pnpm agents <checkout>` | no | splices the shared block of `docs/policies/agents.md` into the checkout's `AGENTS.md` (creating it) and links `CLAUDE.md` to it; says `is up to date` when nothing changes |
 | `pnpm matrix [--config]` | yes, unless `--config` | repositories × settings, a `*` on each value a deploy would change |
 | `pnpm board` | yes, read-only, with `BOARD_TOKEN` | per managed repository whether an auto-add workflow of the System board watches it and its item count, then the other workflows, unattributed ones and unmanaged repositories; exit 3 if a managed repository is not auto-added, 1 on an error |
@@ -277,6 +281,48 @@ GitHub replaced by a fake layer.
   on every CI run, so the copy cannot drift from `docs/policies/agents.md` unnoticed.
   `github-config/test/Cli.test.ts::control-tower's own AGENTS.md::carries the block the policy yields, and CLAUDE.md links to it`
 
+### The README standard
+
+- A README that follows the standard has no shortfall, with only `Contents` and `Documentation` or with `Quick start`
+  and `License and security` too; Windows line endings are read the same.
+  `github-config/test/Readme.test.ts::shortfalls::finds none in a README that follows the standard`
+  `github-config/test/Readme.test.ts::shortfalls::reads a README with Windows line endings`
+- A missing README is reported as missing, and nothing else is.
+  `github-config/test/Readme.test.ts::shortfalls::reports a missing README and nothing else`
+- The first line must be `# ` and the repository's name, without the owner and in the same case.
+  `github-config/test/Readme.test.ts::shortfalls::reports a first line that is not the repository's name`
+- A badge is an image, linked or not, on a line above the first section that holds nothing but images; several on one
+  line count separately. More than three are a shortfall, and so is none where there is CI.
+  `github-config/test/Readme.test.ts::shortfalls::asks for a badge only where there is CI`
+  `github-config/test/Readme.test.ts::shortfalls::allows three badges and reports a fourth, on one line or several, linked or not`
+  `github-config/test/Readme.test.ts::shortfalls::counts no image inside a sentence or below the first section as a badge`
+- The mission is any other text above the first section; a heading is not one.
+  `github-config/test/Readme.test.ts::shortfalls::reports a README without a mission before its first section`
+- `## Contents` and `## Documentation` are required, by those exact names. The four fixed sections (`Contents`,
+  `Quick start`, `Documentation`, `License and security`) keep that order; the repository's own sections stand anywhere.
+  `github-config/test/Readme.test.ts::shortfalls::reports a missing Contents and a missing Documentation, by their exact names`
+  `github-config/test/Readme.test.ts::shortfalls::reports the fixed sections out of order, and lets own sections stand anywhere`
+- Fenced code is skipped, so a heading or an image in it does not count.
+  `github-config/test/Readme.test.ts::shortfalls::skips fenced code`
+- Against the accepted baseline, a shortfall that is not accepted is a finding and an accepted one is not; an accepted
+  one that no longer holds is a finding that says to remove it. A README that is missing where that is not accepted is
+  reported only as missing.
+  `github-config/test/Readme.test.ts::compare::reports a shortfall that is not accepted, and not one that is`
+  `github-config/test/Readme.test.ts::compare::reports an accepted shortfall that no longer holds`
+  `github-config/test/Readme.test.ts::compare::reports a missing README only as missing, whatever is accepted`
+- `check-live` reads each repository's `README.md` and reports these findings. It asks for a badge only from a
+  repository with required checks, which is what it takes as having CI, and does not read the README of a repository
+  that does not exist.
+  `github-config/test/Cli.test.ts::check-live::reports a new README shortfall, and an accepted one that no longer holds`
+  `github-config/test/Cli.test.ts::check-live::asks for a README badge only from a repository with required checks`
+  `github-config/test/Cli.test.ts::check-live::does not read the README of a repository that does not exist`
+- The accepted shortfalls are printed apart from the findings, one line per repository that has some, and are not
+  counted.
+  `github-config/test/Cli.test.ts::accepted README shortfalls::lists each repository that has some, on one line, and no other`
+  `github-config/test/Cli.test.ts::the check-live command::exits 3 when it finds something`
+- control-tower's own `README.md` follows the standard with nothing accepted, checked offline on every CI run.
+  `github-config/test/Cli.test.ts::control-tower's own README.md::follows the standard, with nothing accepted`
+
 ### The board
 
 - The repository an auto-add workflow watches is read from a naming convention, not from GitHub: a workflow named
@@ -337,5 +383,12 @@ GitHub replaced by a fake layer.
 - Settings Alchemy has no resource for, such as private vulnerability reporting and Dependabot secrets: `check-live`
   reports them, nothing sets them. A Dependabot secret's value is never read or held here.
 - Each repository's own `SECURITY.md` beyond the reporting rule; only jan-ru/.github's is generated.
+- READMEs other than the root `README.md`. Of that one, not checked: whether a badge's value can go stale or its link
+  works, whether the badges are the ones the standard names, whether a repository needs a `Quick start` or a
+  `License and security`, or has one under another name, such as `License`, whether a repository without required checks
+  needs a badge, and whether the badges stand directly under the title, rather than elsewhere above the first section.
+  A badge is recognised only when it is written as a Markdown image with its address in place, `![…](…)`, linked or
+  not, on a line above the first section that holds nothing but such images; neither the image's nor the link's
+  address may hold parentheses.
 - Applying anything from CI, or keeping Alchemy's state anywhere but the deploying machine.
 - Moving the repositories to an organization for rulesets that span them (ADR-0020).

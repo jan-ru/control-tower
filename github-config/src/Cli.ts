@@ -7,10 +7,11 @@
  *   into those repositories by pull requests there. Offline.
  * - `check-live` reads every managed repository's settings, `SECURITY.md` and private
  *   reporting flag, each repository's ruleset `main`, whether each declared Dependabot secret
- *   exists, every generated file, and each repository's `AGENTS.md` and what its `CLAUDE.md` is
- *   (against `docs/policies/agents.md`), and lists
- *   where they differ from `Repos.ts` and the convention. Read-only; needs `GITHUB_TOKEN`. Exit 3 when it finds something.
- *   A settings difference is what the next `pnpm deploy` would change.
+ *   exists, every generated file, each repository's `AGENTS.md` and what its `CLAUDE.md` is
+ *   (against `docs/policies/agents.md`), and each repository's `README.md` (against ADR-0046's
+ *   standard), and lists where they differ from `Repos.ts` and the convention. Read-only; needs
+ *   `GITHUB_TOKEN`. Exit 3 when it finds something. A settings difference is what the next
+ *   `pnpm deploy` would change.
  * - `matrix [--config]` prints the managed repositories as rows and their settings as
  *   columns, live from GitHub, marking each value `Repos.ts` would change. Read-only; needs
  *   `GITHUB_TOKEN`. With `--config` it prints what `Repos.ts` declares and reads nothing.
@@ -31,6 +32,7 @@ import { Console, Effect, FileSystem, Path } from "effect"
 import { Argument, Command, Flag } from "effect/cli"
 import { block, FILE, LINK, problems, splice } from "./Agents.ts"
 import { GitHub, GitHubError } from "./GitHub.ts"
+import { compare, README, shortfalls } from "./Readme.ts"
 import { BOARD, DOT_GITHUB, managed, OWNER } from "./Repos.ts"
 import * as Board from "./Board.ts"
 import * as Matrix from "./Matrix.ts"
@@ -161,6 +163,28 @@ const agentsDrift = (policy: string) =>
 export const notChecked: ReadonlyArray<string> = managed.flatMap((repo) =>
   repo.agentsOptOut === undefined ? [] : [`${OWNER}/${repo.name}: AGENTS.md not checked: ${repo.agentsOptOut}`])
 
+/**
+ * Each managed repository whose README falls short on something `Repos.ts` does not accept, or no longer on something
+ * it does (ADR-0046). A repository that does not exist is skipped, as in `rulesetDrift`.
+ */
+const readmeDrift = Effect.gen(function*() {
+  const github = yield* GitHub
+  const found = yield* Effect.forEach(managed, (repo) =>
+    Effect.gen(function*() {
+      if ((yield* github.settings(repo.name)) === undefined) return []
+      const text = yield* github.file(repo.name, README)
+      const now = shortfalls(text, { name: repo.name, hasCi: repo.requiredChecks.length > 0 })
+      return compare(now, repo.readmeShortfalls ?? []).map((problem) => ({ repository: repo.name, problem }))
+    }), { concurrency: 4 })
+  return found.flat()
+})
+
+/** The README shortfalls `Repos.ts` accepts, one line per repository, which check-live prints apart from its findings. */
+export const acceptedReadme: ReadonlyArray<string> = managed.flatMap((repo) =>
+  (repo.readmeShortfalls ?? []).length === 0
+    ? []
+    : [`${OWNER}/${repo.name}: ${README} accepted for now: ${repo.readmeShortfalls!.join("; ")}`])
+
 /** The findings of check-live for the policy text `policy`, without printing them. */
 export const findings = (policy: string) => Effect.gen(function*() {
   const observed = yield* observe
@@ -170,7 +194,8 @@ export const findings = (policy: string) => Effect.gen(function*() {
     ...(yield* missingSecrets),
     ...observed.flatMap((repo) => Security.audit(OWNER, repo)),
     ...(yield* drift),
-    ...(yield* agentsDrift(policy))
+    ...(yield* agentsDrift(policy)),
+    ...(yield* readmeDrift)
   ]
 })
 
@@ -195,7 +220,7 @@ const checkLive = Command.make("check-live", {}, () =>
     if (policy === undefined) return yield* stop("cannot read docs/policies/agents.md")
     yield* withGitHub(Effect.gen(function*() {
       const found = yield* findings(policy)
-      for (const line of notChecked) yield* Console.log(line)
+      for (const line of [...notChecked, ...acceptedReadme]) yield* Console.log(line)
       for (const f of found) yield* Console.log(`${OWNER}/${f.repository}: ${f.problem}`)
       yield* Console.log(found.length === 0 ? "all repositories follow the convention" : `${found.length} finding(s)`)
       if (found.length > 0) process.exitCode = CHECKS_FAILED

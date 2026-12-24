@@ -19,6 +19,7 @@ package; the Python next to it does not use it.
 | [`src/Matrix.ts`](src/Matrix.ts) | The `matrix` table: repositories as rows, settings as columns. Pure. |
 | [`src/Board.ts`](src/Board.ts) | The `board` report: which managed repositories an auto-add workflow of the System board watches, and their item counts. Pure. |
 | [`src/Agents.ts`](src/Agents.ts) | The shared `AGENTS.md` block ([ADR-0045](../docs/adr/0045-every-agents-md-carries-the-shared-rules.md)): built from `docs/policies/agents.md`, read out of a file, spliced into one, and compared with a repository's `AGENTS.md` and `CLAUDE.md`. Pure. |
+| [`src/Readme.ts`](src/Readme.ts) | What a repository's README falls short on under the [README standard](../docs/policies/readme.md) ([ADR-0046](../docs/adr/0046-one-standard-for-every-readme.md)), and that against the accepted baseline. Pure. |
 | [`src/GitHub.ts`](src/GitHub.ts) | The read-only GitHub reader `check-live`, `matrix` and `board` use, as an Effect service. |
 | [`src/Cli.ts`](src/Cli.ts), [`src/bin.ts`](src/bin.ts) | The `generate`, `check-live`, `matrix`, `board` and `agents` commands. |
 | `test/` | Vitest, offline; GitHub is a fake layer. |
@@ -32,7 +33,7 @@ pnpm check               # type-check (with Effect's diagnostics), dependency ch
 pnpm deps                # knip: unused or undeclared dependencies (exceptions in knip.jsonc, each with a reason)
 
 pnpm generate            # writes out/<repo>/…: jan-ru/.github's SECURITY.md and each kept .github/rulesets/main.json
-pnpm check-live          # read-only: what differs between GitHub and the config, AGENTS.md and CLAUDE.md included (exit 3 if anything)
+pnpm check-live          # read-only: what differs between GitHub and the config, AGENTS.md, CLAUDE.md and README.md included (exit 3 if anything)
 pnpm agents <checkout>   # splices the shared block of docs/policies/agents.md into <checkout>/AGENTS.md and links CLAUDE.md to it
 pnpm matrix              # read-only: repositories × settings, live, marking what a deploy would change;
                          #   the last column, shown and not managed, names the rulesets on each default branch
@@ -98,7 +99,7 @@ A required check is declared with its repository in `Repos.ts` (`requiredChecks`
 
 ## The first deploy
 
-With no state yet, `pnpm plan` lists all ten repositories as **create**. That is how Alchemy plans a resource it
+With no state yet, `pnpm plan` lists every managed repository as **create**. That is how Alchemy plans a resource it
 has no state for. During the deploy, `GitHub.Repository` finds the existing repository and updates it in place
 instead; it never creates a second one. So check first:
 

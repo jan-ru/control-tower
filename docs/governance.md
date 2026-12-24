@@ -20,6 +20,7 @@ flowchart TB
         DEL["Delegation schedule<br/>D-1 release, D-2 incident,<br/>D-3 Dependabot merges"]
         INF["Infrastructure not yet in code"]
         TP["Approved third parties"]
+        READ["README standard"]
     end
 
     subgraph Procedures["Procedures: how"]
@@ -46,6 +47,7 @@ flowchart TB
 
     SCP -->|"§5, §6"| DEL
     SCP -->|"§3"| INF
+    SCP -->|"§4"| READ
     IPP -->|"§7"| TP
 
     SCP -->|"§2–§5, §9"| CH
@@ -89,6 +91,8 @@ reviewed.
   Two of them keep lists: the [delegation schedule](policies/delegations.md), the
   [infrastructure not yet in code](policies/infrastructure-not-in-code.md) and the
   [approved third parties](policies/third-parties.md).
+
+  The [README standard](policies/readme.md) says what every repository's README holds.
 - **Procedures.** How the policies are carried out:
   - [change](procedures/change.md);
   - a [repository joining or leaving](procedures/repository.md);

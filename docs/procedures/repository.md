@@ -1,6 +1,6 @@
 # Procedure: a repository joins or leaves the system
 
-- **Status:** Draft, version 0.1, 2026-12-12
+- **Status:** Draft, version 0.2, 2026-12-24
 - **Carries out:** [System Control Policy](../policies/system-control.md), §2 (Scope) and §9 (review when the scope
   changes); [Information Protection Policy](../policies/information-protection.md), §7 and §10
 - **Related:** [Change](change.md), [Weekly review](weekly-review.md), [Vision](../vision.md)
@@ -14,8 +14,8 @@ The work is one issue in control-tower, worked as the [change procedure](change.
 joining repository where its own changes are needed. The repository joins when the owner merges the change to
 `sources.toml`, which is the last step.
 
-1. **Mission.** The repository's README states its mission in a few sentences, and the mission fits within the
-   [Vision](../vision.md).
+1. **README and mission.** The repository's README follows the [README standard](../policies/readme.md). It states the
+   mission in a few sentences, and the mission fits within the [Vision](../vision.md).
 2. **Settings as code.** The repository is declared in control-tower's `github-config` (`Repos.ts`), and the deploy
    has applied its settings and ruleset.
 3. **Features and specs.** It has a `features.toml` that owns every tracked file, and as-built specs in
