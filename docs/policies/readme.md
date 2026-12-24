@@ -45,9 +45,17 @@ changed for another reason. No pull request is opened only to conform ([Change](
 per repository in `Repos.ts` (`readmeShortfalls`) and printed apart. Once a README no longer falls short on an accepted
 point, `check-live` reports that too, and a pull request in control-tower removes the entry. The list only shrinks.
 
+The check asks for a badge where `Repos.ts` lists required checks, whichever badge it is. A repository whose CI runs
+only on pull requests and that makes no releases has neither badge named above; it uses its one free choice.
+
 Not checked, and left to the reviewer:
 
 - whether a badge's value can go stale, and whether its link works;
 - whether the badges are the ones named above;
 - whether a repository needs a `Quick start` or a `License and security`, and whether one exists under another name, such
-  as `License`.
+  as `License`;
+- whether a repository without required checks needs a badge;
+- whether the badges stand directly under the title, rather than elsewhere above the first section.
+
+A badge is recognised when it is written as a Markdown image with its address in place, `![…](…)`, linked or not, and the
+address holds no parentheses.
