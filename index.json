@@ -1,21 +1,21 @@
 {
  "version": 3,
- "generated_at": "2026-12-23T06:43:52Z",
+ "generated_at": "2026-12-24T06:44:16Z",
  "metrics": {
   "features": 130,
   "features_with_spec": 77,
   "features_without_spec": 4,
   "features_first_cut": 49,
   "specs": 77,
-  "statements": 1597,
-  "statements_citing_tests": 1592,
+  "statements": 1602,
+  "statements_citing_tests": 1597,
   "statements_untested": 5,
-  "tests": 20717,
-  "tests_cited": 3033,
-  "tests_uncited": 17684,
+  "tests": 20733,
+  "tests_cited": 3043,
+  "tests_uncited": 17690,
   "adrs": 236,
   "adrs_unnamed": 207,
-  "loc": 290592,
+  "loc": 290685,
   "loc_files": 2066,
   "adrs_by_status": {
    "": 1,
@@ -26,7 +26,7 @@
  },
  "repos": {
   "jan-ru/cap-tools": {
-   "checked_at": "2026-12-23T06:43:52Z",
+   "checked_at": "2026-12-24T06:44:16Z",
    "branch": "main",
    "commit": "10757e1916170ebcc3b0eefbb244f626bc4ad38d",
    "private": true,
@@ -9182,9 +9182,9 @@
    "changes": {}
   },
   "jan-ru/finance-tools": {
-   "checked_at": "2026-12-23T06:43:52Z",
+   "checked_at": "2026-12-24T06:44:16Z",
    "branch": "main",
-   "commit": "c58420756262ed3b70f642975ed75b918e758a2f",
+   "commit": "888907a57b96c7e9e349753ca36590e97f5ab7ef",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -9484,7 +9484,7 @@
      "name": "fintran",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 28788
+     "lines": 28856
     },
     {
      "path": "fintran/src/fintran/lineage/viewer",
@@ -9582,7 +9582,7 @@
      "name": "result",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 140
+     "lines": 165
     },
     {
      "path": "shared/rgs",
@@ -16437,7 +16437,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 1199
+     "lines": 1246
     },
     {
      "path": "fintran/src/fintran/report/__init__.py",
@@ -16973,7 +16973,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 463
+     "lines": 483
     },
     {
      "path": "fintran/src/fintran/writers/commodity.py",
@@ -16989,7 +16989,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 71
+     "lines": 72
     },
     {
      "path": "fintran/src/fintran/writers/csv_safety.py",
@@ -19515,7 +19515,7 @@
      "features": [
       "shared-result"
      ],
-     "lines": 22
+     "lines": 23
     },
     {
      "path": "shared/result/src/result/core.py",
@@ -19523,7 +19523,7 @@
      "features": [
       "shared-result"
      ],
-     "lines": 118
+     "lines": 142
     },
     {
      "path": "shared/rgs/src/rgs/__init__.py",
@@ -23061,6 +23061,51 @@
       },
       {
        "line": 30,
+       "text": "A wrongly typed option is refused at bind with a `ConfigError` that names the component kind (`reader` or `writer`), its name and the option. `fintran/tests/cli/test_bind_reader.py::TestBindWriter::test_a_wrongly_typed_writer_option_is_refused`, `fintran/tests/cli/test_bind_reader.py::TestBindReader::test_a_wrongly_typed_option_is_refused`",
+       "tests": [
+        "fintran/tests/cli/test_bind_reader.py::TestBindWriter::test_a_wrongly_typed_writer_option_is_refused",
+        "fintran/tests/cli/test_bind_reader.py::TestBindReader::test_a_wrongly_typed_option_is_refused"
+       ],
+       "untested": false
+      },
+      {
+       "line": 33,
+       "text": "The beancount writer loads its payees and overrides files at bind time; a broken one is a `ConfigError` with the option and the file in its context, and a payee entry without a key says which key is missing. `fintran/tests/cli/test_beancount_registration.py::test_a_broken_option_file_is_a_config_error_naming_the_option_and_file`, `fintran/tests/cli/test_beancount_registration.py::test_a_payee_without_a_name_says_which_key_is_missing`, `fintran/tests/cli/test_beancount_registration.py::test_an_override_error_keeps_its_context_and_names_the_option`, `fintran/tests/cli/test_beancount_registration.py::test_check_config_reports_a_broken_payee_map`",
+       "tests": [
+        "fintran/tests/cli/test_beancount_registration.py::test_a_broken_option_file_is_a_config_error_naming_the_option_and_file",
+        "fintran/tests/cli/test_beancount_registration.py::test_a_payee_without_a_name_says_which_key_is_missing",
+        "fintran/tests/cli/test_beancount_registration.py::test_an_override_error_keeps_its_context_and_names_the_option",
+        "fintran/tests/cli/test_beancount_registration.py::test_check_config_reports_a_broken_payee_map"
+       ],
+       "untested": false
+      },
+      {
+       "line": 39,
+       "text": "A split reader's pre-load check takes exactly its pure step's keyword-only options, `source` aside, or registering it is refused naming the missing and extra ones; a check that takes `**kwargs` is not compared. `fintran/tests/cli/test_split_registry.py::test_a_check_whose_options_are_not_the_pure_steps_is_refused`, `fintran/tests/cli/test_split_registry.py::test_a_check_taking_any_keyword_is_accepted`",
+       "tests": [
+        "fintran/tests/cli/test_split_registry.py::test_a_check_whose_options_are_not_the_pure_steps_is_refused",
+        "fintran/tests/cli/test_split_registry.py::test_a_check_taking_any_keyword_is_accepted"
+       ],
+       "untested": false
+      },
+      {
+       "line": 43,
+       "text": "A split writer's `prepare` step that returns a key its pure step does not take is a `ConfigError` at bind, from `bind_writer` and `bind_render` alike, naming the writer and the key. `fintran/tests/cli/test_split_registry.py::test_a_prepare_returning_a_key_render_does_not_take_is_refused_at_bind`",
+       "tests": [
+        "fintran/tests/cli/test_split_registry.py::test_a_prepare_returning_a_key_render_does_not_take_is_refused_at_bind"
+       ],
+       "untested": false
+      },
+      {
+       "line": 46,
+       "text": "`list_readers` and `list_writers` describe each entry by the first line of its pure step's docstring. `fintran/tests/cli/test_renderers_registry.py::test_a_listing_description_is_the_docstring_first_line_only`",
+       "tests": [
+        "fintran/tests/cli/test_renderers_registry.py::test_a_listing_description_is_the_docstring_first_line_only"
+       ],
+       "untested": false
+      },
+      {
+       "line": 51,
        "text": "The reader is called with the input path, each transform in turn, and the writer with the final frame and the output path; the final frame is returned. `shared/pipeline/tests/test_executor.py::TestHappyPath::test_read_transform_write`",
        "tests": [
         "shared/pipeline/tests/test_executor.py::TestHappyPath::test_read_transform_write"
@@ -23068,7 +23113,7 @@
        "untested": false
       },
       {
-       "line": 33,
+       "line": 54,
        "text": "The schema validator runs on the reader's output and again after the transforms; with no transforms it runs once. `shared/pipeline/tests/test_executor.py::TestHappyPath::test_schema_validator_runs_at_both_boundaries`, `shared/pipeline/tests/test_executor.py::TestHappyPath::test_no_transforms_validates_once`",
        "tests": [
         "shared/pipeline/tests/test_executor.py::TestHappyPath::test_schema_validator_runs_at_both_boundaries",
@@ -23077,7 +23122,7 @@
        "untested": false
       },
       {
-       "line": 36,
+       "line": 57,
        "text": "A business validator runs after schema validation; when it passes, the frame is written. `shared/pipeline/tests/test_executor.py::TestFailures::test_business_validator_pass_writes`",
        "tests": [
         "shared/pipeline/tests/test_executor.py::TestFailures::test_business_validator_pass_writes"
@@ -23085,7 +23130,7 @@
        "untested": false
       },
       {
-       "line": 41,
+       "line": 62,
        "text": "A transform that returns the frame it was given, instead of a new one, is refused. `shared/pipeline/tests/test_executor.py::TestFailures::test_immutability_violation_raises`",
        "tests": [
         "shared/pipeline/tests/test_executor.py::TestFailures::test_immutability_violation_raises"
@@ -23093,7 +23138,7 @@
        "untested": false
       },
       {
-       "line": 43,
+       "line": 64,
        "text": "A business validator's rejection is a `PipelineError` whose `step` is `validate_business_rules`. `shared/pipeline/tests/test_executor.py::TestFailures::test_business_validator_rejection`",
        "tests": [
         "shared/pipeline/tests/test_executor.py::TestFailures::test_business_validator_rejection"
@@ -23101,7 +23146,7 @@
        "untested": false
       },
       {
-       "line": 45,
+       "line": 66,
        "text": "An `AppError` raised by a component passes through unchanged. `shared/pipeline/tests/test_executor.py::TestFailures::test_app_error_from_validator_passes_through`",
        "tests": [
         "shared/pipeline/tests/test_executor.py::TestFailures::test_app_error_from_validator_passes_through"
@@ -23109,7 +23154,7 @@
        "untested": false
       },
       {
-       "line": 47,
+       "line": 68,
        "text": "Any other exception is wrapped in a `PipelineError` naming the step it came from. `shared/pipeline/tests/test_executor.py::TestFailures::test_unexpected_exception_wrapped_with_step`",
        "tests": [
         "shared/pipeline/tests/test_executor.py::TestFailures::test_unexpected_exception_wrapped_with_step"
@@ -29207,11 +29252,13 @@
      "TestGeneralFeedback::test_a_general_draft_is_refused_for_a_group_published_since_it_was_planned",
      "TestGeneralFeedback::test_a_general_entry_without_text_is_refused_before_any_call",
      "TestGeneralFeedback::test_a_savefeedback_for_another_copy_is_refused_and_discarded",
+     "TestGeneralFeedback::test_a_savefeedback_without_a_value_field_is_refused_and_discarded",
      "TestGeneralFeedback::test_an_evaluation_that_offers_no_savefeedback_is_refused_and_discarded",
      "TestGeneralFeedback::test_general_alone_is_added_to_a_group_that_already_holds_a_draft",
      "TestGeneralFeedback::test_general_alone_on_a_group_with_nothing_submitted_is_refused",
      "TestGeneralFeedback::test_general_alone_on_a_published_group_is_one_patch_and_an_update",
      "TestGeneralFeedback::test_general_alone_on_a_submitted_group_is_saved_as_a_draft",
+     "TestGeneralFeedback::test_general_alone_on_an_assignment_without_a_rubric_is_written",
      "TestGeneralFeedback::test_general_alone_on_an_unpublished_group_needs_the_draft_command",
      "TestGeneralFeedback::test_general_follows_the_criteria_and_the_grade_in_a_first_grading",
      "TestGeneralFeedback::test_general_joins_a_regrade_of_a_published_group",
@@ -34554,17 +34601,14 @@
      "TestBatchTakesAScenario::test_without_it_each_file_fails_with_exit_6_and_nothing_is_written"
     ],
     "fintran/tests/cli/test_beancount_registration.py": [
-     "test_a_broken_option_file_is_a_config_error_with_the_same_message",
      "test_a_broken_profile_is_a_config_error_and_leaves_no_file",
      "test_a_broken_profile_is_a_config_error_at_bind_time",
      "test_a_mixed_frame_names_only_the_refused_type",
      "test_a_securities_event_is_refused_before_anything_is_written",
-     "test_an_override_error_keeps_its_context",
      "test_bank_events_are_accepted",
      "test_beancount_is_listed_and_consumes_events",
      "test_bind_accepts_a_profile_path",
      "test_bind_refuses_a_bad_option_set_naming_the_valid_ones",
-     "test_check_config_reports_a_broken_payee_map",
      "test_convert_defaults_emit_opens_on",
      "test_convert_refuses_a_balances_reader_before_reading",
      "test_convert_refuses_a_broken_overrides_file_before_the_output_directory",
@@ -34583,10 +34627,8 @@
     ],
     "fintran/tests/cli/test_bind_reader.py": [
      "TestBindReader::test_a_missing_required_option_is_refused",
-     "TestBindReader::test_a_wrongly_typed_option_is_refused",
      "TestBindReader::test_an_optional_option_accepts_none",
      "TestBindReader::test_bound_options_reach_the_reader",
-     "TestBindWriter::test_a_wrongly_typed_writer_option_is_refused",
      "TestBindWriter::test_an_unknown_writer_option_is_refused_before_anything_is_read",
      "TestBindWriter::test_check_config_reports_a_writer_option_error",
      "TestReaderOptionFlag::test_an_item_without_equals_is_refused",
@@ -34855,6 +34897,7 @@
      "test_property_quiet_mode_suppression"
     ],
     "fintran/tests/cli/test_reader_spec.py": [
+     "test_a_path_reader_defaults_to_the_events_grain_and_the_actual_scenario",
      "test_a_reader_can_declare_a_balances_grain",
      "test_a_reader_can_require_the_caller_to_declare_scenario",
      "test_a_spec_is_either_a_split_or_a_path_entry",
@@ -34865,8 +34908,7 @@
      "test_reader_spec_is_frozen",
      "test_reader_spec_reports_available_dialects_when_unknown",
      "test_the_self_evident_readers_declare_events_and_actual",
-     "test_twinfield_requires_the_caller_to_declare_scenario",
-     "test_two_argument_registration_still_works"
+     "test_twinfield_requires_the_caller_to_declare_scenario"
     ],
     "fintran/tests/cli/test_reconcile_jaaroverzicht_command.py": [
      "TestReconcileJaaroverzicht::test_a_bad_tolerance_exits_config_error",
@@ -35101,12 +35143,16 @@
      "TestBytesReader::test_a_pure_step_without_source_is_refused",
      "TestBytesReader::test_source_is_not_an_option",
      "TestBytesWriter::test_a_custom_store_is_the_effect_step",
+     "TestBytesWriter::test_a_path_writer_refuses_a_declaration_outside_its_vocabulary",
+     "TestBytesWriter::test_a_path_writer_refuses_a_renderer_name",
      "TestBytesWriter::test_a_split_writer_refuses_an_event_type_it_does_not_accept",
      "TestBytesWriter::test_bind_render_refuses_a_path_writer_naming_its_exception",
      "TestBytesWriter::test_source_is_not_a_writer_option",
+     "TestPathReader::test_a_path_reader_refuses_a_grain_or_scenario_outside_the_vocabulary",
      "TestPathReader::test_bind_parser_refuses_a_path_reader_naming_its_exception",
      "TestPathReader::test_bind_reader_returns_the_path_function",
      "test_a_check_runs_before_load_with_the_bound_options",
+     "test_a_failing_builtin_registration_leaves_the_tables_as_they_were",
      "test_every_other_entry_is_split",
      "test_prepare_supplies_the_render_options_at_bind_time",
      "test_the_path_entries_are_exactly_the_four_the_spec_names",
@@ -35145,7 +35191,7 @@
      "test_convert_writes_a_balances_reader_through_csv",
      "test_dry_run_refuses_securities_events_for_mt940_like_the_real_run",
      "test_dry_run_still_passes_bank_events_for_mt940_and_writes_nothing",
-     "test_list_writers_describes_each_writer_by_its_functions_docstring",
+     "test_list_writers_describes_each_writer_by_its_functions_docstring_first_line",
      "test_register_writer_refuses_an_empty_or_unknown_consumes",
      "test_register_writer_refuses_empty_event_types",
      "test_register_writer_refuses_unknown_event_types",
@@ -39902,6 +39948,7 @@
     ],
     "shared/result/tests/test_properties.py": [
      "test_catch_success_is_ok",
+     "test_collect_all_keeps_every_error",
      "test_err_is_always_err",
      "test_err_short_circuits_map_and_and_then",
      "test_err_unwrap_or_returns_default",
@@ -39917,6 +39964,10 @@
      "TestCatch::test_propagates_unlisted_exception",
      "TestCatch::test_requires_at_least_one_exc_type",
      "TestCatch::test_success_wraps_in_ok",
+     "TestCollectAll::test_accepts_a_generator",
+     "TestCollectAll::test_all_ok_gives_values_in_order",
+     "TestCollectAll::test_empty_gives_empty_ok",
+     "TestCollectAll::test_keeps_every_error_in_order",
      "TestErr::test_and_then_short_circuits",
      "TestErr::test_error_access",
      "TestErr::test_is_frozen",
@@ -42000,12 +42051,12 @@
     "features_without_spec": 0,
     "features_first_cut": 45,
     "specs": 10,
-    "statements": 265,
-    "statements_citing_tests": 263,
+    "statements": 270,
+    "statements_citing_tests": 268,
     "statements_untested": 2,
-    "tests": 15775,
-    "tests_cited": 498,
-    "tests_uncited": 15277,
+    "tests": 15791,
+    "tests_cited": 508,
+    "tests_uncited": 15283,
     "adrs": 158,
     "adrs_by_status": {
      "": 1,
@@ -42014,7 +42065,7 @@
      "Superseded": 35
     },
     "adrs_unnamed": 158,
-    "loc": 201997,
+    "loc": 202090,
     "loc_files": 1271,
     "baseline_files": 22,
     "baseline_entries": 446,
@@ -42028,7 +42079,7 @@
    }
   },
   "jan-ru/my-svelte-app": {
-   "checked_at": "2026-12-23T06:43:52Z",
+   "checked_at": "2026-12-24T06:44:16Z",
    "branch": "main",
    "commit": "2fb82bc9fc52002a290973b887716955fe945a59",
    "private": false,
@@ -48839,7 +48890,7 @@
    "changes": {}
   },
   "jan-ru/businessglossary": {
-   "checked_at": "2026-12-23T06:43:52Z",
+   "checked_at": "2026-12-24T06:44:16Z",
    "branch": "main",
    "commit": "d22662ebd46442c08d89595a8c348b335b88c95c",
    "private": false,
@@ -49820,7 +49871,7 @@
    "changes": {}
   },
   "jan-ru/design-tokens": {
-   "checked_at": "2026-12-23T06:43:52Z",
+   "checked_at": "2026-12-24T06:44:16Z",
    "branch": "main",
    "commit": "291a120bffeaacfcfd26da73084035e1745c3c57",
    "private": false,
@@ -50332,9 +50383,9 @@
    "changes": {}
   },
   "jan-ru/control-tower": {
-   "checked_at": "2026-12-23T06:43:52Z",
+   "checked_at": "2026-12-24T06:44:16Z",
    "branch": "main",
-   "commit": "44720d356aef1cf6d7bdfb42eeedcfa49e8fa18f",
+   "commit": "9b95625035726a90a1fc6a8ec617fc2c5407a0c1",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -55499,7 +55550,7 @@
    "changes": {}
   },
   "jan-ru/.github": {
-   "checked_at": "2026-12-23T06:43:52Z",
+   "checked_at": "2026-12-24T06:44:16Z",
    "branch": "main",
    "commit": "9a6d3cfb099909353a9d7826226e4dc1de506543",
    "private": false,
@@ -55982,7 +56033,7 @@
    "changes": {}
   },
   "jan-ru/a-bos-effect": {
-   "checked_at": "2026-12-23T06:43:52Z",
+   "checked_at": "2026-12-24T06:44:16Z",
    "branch": "main",
    "commit": "0973fabcecdf466729e69da9afe691522ebabd9a",
    "private": false,
@@ -56911,7 +56962,7 @@
    "changes": {}
   },
   "jan-ru/infra": {
-   "checked_at": "2026-12-23T06:43:52Z",
+   "checked_at": "2026-12-24T06:44:16Z",
    "branch": "main",
    "commit": "fac5440430c118a7eeead4739b4e9678034f6391",
    "private": true,
