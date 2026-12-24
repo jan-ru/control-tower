@@ -57,5 +57,6 @@ Not checked, and left to the reviewer:
 - whether a repository without required checks needs a badge;
 - whether the badges stand directly under the title, rather than elsewhere above the first section.
 
-A badge is recognised when it is written as a Markdown image with its address in place, `![…](…)`, linked or not, and the
-address holds no parentheses.
+A badge is recognised only when it is written as a Markdown image with its address in place, `![…](…)`, linked or not,
+on a line above the first section that holds nothing but such images; neither the image's nor the link's address may
+hold parentheses.
