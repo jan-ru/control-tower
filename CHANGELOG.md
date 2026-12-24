@@ -34,6 +34,8 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Changed
 
+- **a-bos-effect is described as publishing** (a-bos-effect#33): it uploads `metrics.json` as a workflow artifact on
+  every push to main, so the README and the comment in `sources.toml` no longer say it publishes nothing.
 - **The README matches `sources.toml` and the releases again**: design-tokens and infra are shown as publishing with each
   release, and design-tokens is among the public sources.
 - **ADR-0044 proposes that `finance-courses` is not backed up off the machine** (#199): it changes the Information

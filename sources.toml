@@ -89,9 +89,9 @@ branch = "main"
 
 [[source]]
 # Public. A TypeScript port of finance-tools' a-bos (Effect, Effect UI, Alchemy), deployed by hand as a Cloudflare
-# Worker with D1 behind Cloudflare Access, with made-up data only. In the system's scope since 2026-12-09. It neither
-# releases nor publishes metrics.json yet, so the report shows it as "nothing published" until a `metrics` artifact
-# from main exists.
+# Worker with D1 behind Cloudflare Access, with made-up data only. In the system's scope since 2026-12-09. It does not
+# release; its own metrics.yml measures every push to main and uploads metrics.json as the `metrics` artifact, since
+# 2026-12-24 (a-bos-effect#33).
 repo = "jan-ru/a-bos-effect"
 kind = "artifact"
 name = "metrics"

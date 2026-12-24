@@ -22,10 +22,11 @@ flowchart LR
         DT["design-tokens"]
         INF["infra"]
         CTW["control-tower itself"]
-        NEW[".github, a-bos-effect:<br/>nothing published yet"]
+        ABE["a-bos-effect"]
+        NEW[".github:<br/>nothing published yet"]
     end
     FT & CT & SV & BG & DT & INF -- "release assets:<br/>metrics.json, sbom.cdx.json" --> PUB[("Published files")]
-    CTW -- "workflow artifact:<br/>metrics.json" --> PUB
+    CTW & ABE -- "workflow artifact:<br/>metrics.json" --> PUB
     NEW -. "workflow artifact,<br/>once there is one" .-> PUB
     PUB -- "daily pull,<br/>read-only token" --> COL["Collector"]
     SCH["schema/metrics.v1.schema.json"] -. validates .-> COL
@@ -119,8 +120,9 @@ has a release is never moved; one release a day at most.
 The decisions, the format, the collector and the report are in place. cap-tools, finance-tools (both trains),
 my-svelte-app, businessglossary, design-tokens and infra publish a `metrics.json` and an SBOM (`sbom.cdx.json`) with
 each release; cap-tools attaches the SBOM from 2026.12.08, and infra releases from 2026.12.18. control-tower measures itself on every push to main (`metrics.yml`) and is a source like
-the others; it releases from 2026.12.18 ([Releasing](#releasing)). jan-ru/.github and a-bos-effect are
-sources too, and publish nothing yet; the report shows them as "nothing published".
+the others; it releases from 2026.12.18 ([Releasing](#releasing)). a-bos-effect measures itself on every push to main
+too, and does not release. jan-ru/.github is a source too, and publishes nothing yet; the report shows it as "nothing
+published".
 
 my-svelte-app, businessglossary, design-tokens, control-tower itself, jan-ru/.github and a-bos-effect are the public
 sources.
