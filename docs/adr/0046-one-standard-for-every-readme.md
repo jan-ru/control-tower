@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-24
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0046: Every repository's README follows one standard, reported centrally
 
 - **Proposed:** 2026-12-24, with #203
+- **Accepted:** 2026-12-24, by the owner's merge of #206.
 - **Component:** `docs/policies/readme.md`, github-config's `Readme.ts` and `check-live`
 - **Related:** [ADR-0001](0001-observe-centrally-gate-locally.md) (observe centrally, gate locally),
   [ADR-0012](0012-github-config-as-code.md) (`check-live`),
