@@ -31,6 +31,8 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Changed
 
+- **The README matches `sources.toml` and the releases again**: design-tokens and infra are shown as publishing with each
+  release, design-tokens is among the public sources, and the ADR badge counts 45.
 - **ADR-0044 proposes that `finance-courses` is not backed up off the machine** (#199): it changes the Information
   Protection Policy's §4 to agree with the Service Continuity Policy. Proposed, for the owner's decision.
 - **`finance-courses` is a cache of Brightspace** (#119): the Service Continuity Policy (version 0.3) says it is downloaded
