@@ -2,7 +2,7 @@
 
 [![Validate](https://github.com/jan-ru/control-tower/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/jan-ru/control-tower/actions/workflows/validate.yml)
 [![Metrics format](https://img.shields.io/badge/metrics%20format-v1-blue)](schema/metrics.v1.schema.json)
-[![ADRs](https://img.shields.io/badge/ADRs-36-lightgrey)](docs/adr/README.md)
+[![ADRs](https://img.shields.io/badge/ADRs-45-lightgrey)](docs/adr/README.md)
 
 Cross-repo quality, security and performance indicators for the maintainer's repositories. Each repository keeps its
 own gates; this one defines a common metrics format, collects what the repositories publish, and shows it in one place
@@ -20,10 +20,12 @@ flowchart LR
         CT["cap-tools"]
         SV["my-svelte-app"]
         BG["businessglossary"]
+        DT["design-tokens"]
+        INF["infra"]
         CTW["control-tower itself"]
-        NEW[".github, a-bos-effect, infra:<br/>nothing published yet"]
+        NEW[".github, a-bos-effect:<br/>nothing published yet"]
     end
-    FT & CT & SV & BG -- "release assets:<br/>metrics.json, sbom.cdx.json" --> PUB[("Published files")]
+    FT & CT & SV & BG & DT & INF -- "release assets:<br/>metrics.json, sbom.cdx.json" --> PUB[("Published files")]
     CTW -- "workflow artifact:<br/>metrics.json" --> PUB
     NEW -. "workflow artifact,<br/>once there is one" .-> PUB
     PUB -- "daily pull,<br/>read-only token" --> COL["Collector"]
@@ -111,11 +113,12 @@ has a release is never moved; one release a day at most.
 ## Status
 
 The decisions, the format, the collector and the report are in place. cap-tools, finance-tools (both trains),
-my-svelte-app and businessglossary publish a `metrics.json` and an SBOM (`sbom.cdx.json`) with each release; cap-tools
-attaches the SBOM from 2026.12.08. control-tower measures itself on every push to main (`metrics.yml`) and is a source like
-the others; it releases from 2026.12.18 ([Releasing](#releasing)). jan-ru/.github, a-bos-effect and infra are sources too, and publish nothing yet; the report shows them as
-"nothing published".
+my-svelte-app, businessglossary, design-tokens and infra publish a `metrics.json` and an SBOM (`sbom.cdx.json`) with
+each release; cap-tools attaches the SBOM from 2026.12.08, and infra releases from 2026.12.18. control-tower measures itself on every push to main (`metrics.yml`) and is a source like
+the others; it releases from 2026.12.18 ([Releasing](#releasing)). jan-ru/.github and a-bos-effect are
+sources too, and publish nothing yet; the report shows them as "nothing published".
 
-my-svelte-app, businessglossary, control-tower itself, jan-ru/.github and a-bos-effect are the public sources.
+my-svelte-app, businessglossary, design-tokens, control-tower itself, jan-ru/.github and a-bos-effect are the public
+sources.
 my-svelte-app's development moved back there from the private my-svelte-app-dev, archived on 2026-11-19, which
 ADR-0001 and ADR-0002 still name as of their date.
