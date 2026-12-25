@@ -23,11 +23,10 @@ flowchart LR
         INF["infra"]
         CTW["control-tower itself"]
         ABE["a-bos-effect"]
-        NEW[".github:<br/>nothing published yet"]
+        GHR[".github"]
     end
     FT & CT & SV & BG & DT & INF -- "release assets:<br/>metrics.json, sbom.cdx.json" --> PUB[("Published files")]
-    CTW & ABE -- "workflow artifact:<br/>metrics.json" --> PUB
-    NEW -. "workflow artifact,<br/>once there is one" .-> PUB
+    CTW & ABE & GHR -- "workflow artifact:<br/>metrics.json" --> PUB
     PUB -- "daily pull,<br/>read-only token" --> COL["Collector"]
     SCH["schema/metrics.v1.schema.json"] -. validates .-> COL
     OSV["OSV"] -. "advisories for<br/>each SBOM" .-> COL

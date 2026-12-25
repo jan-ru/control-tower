@@ -34,6 +34,8 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Changed
 
+- **jan-ru/.github publishes `metrics.json`** (.github#13): a `metrics` artifact from every push to its `main`, since
+  2026-12-25. `sources.toml` and the README's diagram say so.
 - **a-bos-effect is described as publishing** (a-bos-effect#33): it uploads `metrics.json` as a workflow artifact on
   every push to main, so the README and the comment in `sources.toml` no longer say it publishes nothing.
 - **The README matches `sources.toml` and the releases again**: design-tokens and infra are shown as publishing with each
