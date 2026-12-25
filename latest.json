@@ -1,5 +1,12 @@
 [
   {
+    "repo": "jan-ru/a-bos-effect",
+    "commit": "fd6db5ea6e6c6a26081ce51f662e97067931c4b3",
+    "ref": "refs/heads/main",
+    "measured_at": "2026-12-24T18:52:03Z",
+    "file": "jan-ru/a-bos-effect/_repository/fd6db5ea6e6c6a26081ce51f662e97067931c4b3.json"
+  },
+  {
     "repo": "jan-ru/businessglossary",
     "commit": "a3ac683fbf86bd07a7a5833bdc2327de1673043d",
     "ref": "refs/tags/v0.1.8",
@@ -15,10 +22,10 @@
   },
   {
     "repo": "jan-ru/control-tower",
-    "commit": "9b95625035726a90a1fc6a8ec617fc2c5407a0c1",
+    "commit": "aaf511a8500cf4bddd85a23320920217eb4fcdaf",
     "ref": "refs/heads/main",
-    "measured_at": "2026-12-23T07:12:30Z",
-    "file": "jan-ru/control-tower/_repository/9b95625035726a90a1fc6a8ec617fc2c5407a0c1.json"
+    "measured_at": "2026-12-24T19:12:23Z",
+    "file": "jan-ru/control-tower/_repository/aaf511a8500cf4bddd85a23320920217eb4fcdaf.json"
   },
   {
     "repo": "jan-ru/design-tokens",

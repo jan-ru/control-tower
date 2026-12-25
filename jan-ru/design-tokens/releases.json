@@ -1,14 +1,14 @@
 {
   "repo": "jan-ru/design-tokens",
   "branch": "main",
-  "checked_at": "2026-12-24T06:42:11Z",
-  "last_change": "2026-12-22T13:41:25Z",
+  "checked_at": "2026-12-25T06:42:27Z",
+  "last_change": "2026-12-24T15:57:34Z",
   "releases": [
     {
       "tag": "v0.1.1",
       "published_at": "2026-12-17T17:07:23Z",
       "url": "https://github.com/jan-ru/design-tokens/releases/tag/v0.1.1",
-      "commits_since": 3,
+      "commits_since": 4,
       "counted": "repository"
     }
   ]

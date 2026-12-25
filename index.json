@@ -1,34 +1,34 @@
 {
  "version": 3,
- "generated_at": "2026-12-24T06:44:16Z",
+ "generated_at": "2026-12-25T06:44:22Z",
  "metrics": {
-  "features": 130,
-  "features_with_spec": 77,
+  "features": 131,
+  "features_with_spec": 78,
   "features_without_spec": 4,
   "features_first_cut": 49,
-  "specs": 77,
-  "statements": 1602,
-  "statements_citing_tests": 1597,
-  "statements_untested": 5,
-  "tests": 20733,
-  "tests_cited": 3043,
-  "tests_uncited": 17690,
-  "adrs": 236,
+  "specs": 78,
+  "statements": 1632,
+  "statements_citing_tests": 1626,
+  "statements_untested": 6,
+  "tests": 20815,
+  "tests_cited": 3081,
+  "tests_uncited": 17734,
+  "adrs": 237,
   "adrs_unnamed": 207,
-  "loc": 290685,
-  "loc_files": 2066,
+  "loc": 291274,
+  "loc_files": 2069,
   "adrs_by_status": {
    "": 1,
-   "Accepted": 176,
+   "Accepted": 177,
    "Proposed": 19,
    "Superseded": 40
   }
  },
  "repos": {
   "jan-ru/cap-tools": {
-   "checked_at": "2026-12-24T06:44:16Z",
+   "checked_at": "2026-12-25T06:44:22Z",
    "branch": "main",
-   "commit": "10757e1916170ebcc3b0eefbb244f626bc4ad38d",
+   "commit": "fb17c209e42d17cf5535200c626df4e7c552b263",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -116,7 +116,7 @@
      "name": "cap9ui5-analytics-cap",
      "manifest": "package.json",
      "workspace": "pnpm",
-     "lines": 7153
+     "lines": 7169
     },
     {
      "path": "cap_aas",
@@ -130,7 +130,7 @@
      "name": "my-analytics-cap",
      "manifest": "package.json",
      "workspace": "pnpm",
-     "lines": 8036
+     "lines": 8049
     },
     {
      "path": "cap_cds_fiori/app/balance-sheet-custom",
@@ -1000,7 +1000,7 @@
      "features": [
       "cap9ui5-3apps"
      ],
-     "lines": 455
+     "lines": 471
     },
     {
      "path": "cap9ui5_3apps/my-analytics-cap/cap/srv/utils/balance-sheet-2-builder.js",
@@ -2683,7 +2683,7 @@
      "features": [
       "cap-cds-fiori"
      ],
-     "lines": 395
+     "lines": 408
     },
     {
      "path": "cap_cds_fiori/srv/config/constants.js",
@@ -4587,7 +4587,7 @@
       },
       {
        "line": 119,
-       "text": "`getFileContent` and `getDirectoryContents` refuse names with `..` or `//` with 400, and an absolute path outside the base folder with 403 (but see the sibling-folder gap below): `cap9ui5_3apps/my-analytics-cap/cap/test/analytics-service.test.js::getFileContent and getDirectoryContents refuse names with .. or //, and an absolute path outside the base folder`",
+       "text": "`getFileContent` and `getDirectoryContents` refuse names with `..` or `//` with 400, and an absolute path outside the base folder with 403: `cap9ui5_3apps/my-analytics-cap/cap/test/analytics-service.test.js::getFileContent and getDirectoryContents refuse names with .. or //, and an absolute path outside the base folder`",
        "tests": [
         "cap9ui5_3apps/my-analytics-cap/cap/test/analytics-service.test.js::getFileContent and getDirectoryContents refuse names with .. or //, and an absolute path outside the base folder"
        ],
@@ -4595,6 +4595,23 @@
       },
       {
        "line": 120,
+       "text": "They refuse with 403 an absolute path into a sibling folder whose name starts with the base folder's name (`\u2026/sources-old/x` for `\u2026/sources`), and still read the base folder itself: `cap9ui5_3apps/my-analytics-cap/cap/test/analytics-service.test.js::getFileContent and getDirectoryContents refuse a sibling folder sharing the base folder's name as a prefix`",
+       "tests": [
+        "cap9ui5_3apps/my-analytics-cap/cap/test/analytics-service.test.js::getFileContent and getDirectoryContents refuse a sibling folder sharing the base folder's name as a prefix"
+       ],
+       "untested": false
+      },
+      {
+       "line": 121,
+       "text": "They refuse with 403 a symbolic link that leads outside the base folder, and follow links that stay inside and a base folder that is itself a link: `cap9ui5_3apps/my-analytics-cap/cap/test/analytics-service.test.js::getFileContent and getDirectoryContents refuse a symbolic link that leads outside the base folder`, `cap9ui5_3apps/my-analytics-cap/cap/test/analytics-service.test.js::getFileContent and getDirectoryContents follow links that stay inside, and a base folder that is a link`",
+       "tests": [
+        "cap9ui5_3apps/my-analytics-cap/cap/test/analytics-service.test.js::getFileContent and getDirectoryContents refuse a symbolic link that leads outside the base folder",
+        "cap9ui5_3apps/my-analytics-cap/cap/test/analytics-service.test.js::getFileContent and getDirectoryContents follow links that stay inside, and a base folder that is a link"
+       ],
+       "untested": false
+      },
+      {
+       "line": 122,
        "text": "`saveSettings` inserts a user's settings once and updates them afterwards: `cap9ui5_3apps/my-analytics-cap/cap/test/analytics-service.test.js::saveSettings inserts a user's settings once and updates them afterwards`",
        "tests": [
         "cap9ui5_3apps/my-analytics-cap/cap/test/analytics-service.test.js::saveSettings inserts a user's settings once and updates them afterwards"
@@ -4602,7 +4619,7 @@
        "untested": false
       },
       {
-       "line": 121,
+       "line": 123,
        "text": "The server serves the three apps and the shared library at `/reports`, `/tables`, `/imports` and `/shared-lib`: `cap9ui5_3apps/my-analytics-cap/cap/test/analytics-service.test.js::the server serves the three apps and the shared library at /reports, /tables, /imports and /shared-lib`",
        "tests": [
         "cap9ui5_3apps/my-analytics-cap/cap/test/analytics-service.test.js::the server serves the three apps and the shared library at /reports, /tables, /imports and /shared-lib"
@@ -4610,7 +4627,7 @@
        "untested": false
       },
       {
-       "line": 122,
+       "line": 124,
        "text": "Every SQLite deploy script deploys to `cds.requires.db.credentials.url` (`db/db.sqlite`), the file the server reads; a bare `--to sqlite` wrote `./db.sqlite` and the server found no tables (#102): `cap9ui5_3apps/my-analytics-cap/cap/test/sqlite-deploy-target.test.js::every SQLite deploy script deploys to the file the server reads`",
        "tests": [
         "cap9ui5_3apps/my-analytics-cap/cap/test/sqlite-deploy-target.test.js::every SQLite deploy script deploys to the file the server reads"
@@ -4618,7 +4635,7 @@
        "untested": false
       },
       {
-       "line": 123,
+       "line": 125,
        "text": "The production profiles (`NODE_ENV=production`, alone or with `prod-sqlite` or `prod-supabase`) resolve the auth kind to `dummy`, and development to `mocked`: `cap9ui5_3apps/my-analytics-cap/cap/test/production-auth.test.js::production profiles leave login to the proxy (auth kind dummy), so the server starts`, `cap9ui5_3apps/my-analytics-cap/cap/test/production-auth.test.js::development keeps CAP's mocked users`",
        "tests": [
         "cap9ui5_3apps/my-analytics-cap/cap/test/production-auth.test.js::production profiles leave login to the proxy (auth kind dummy), so the server starts",
@@ -4627,7 +4644,7 @@
        "untested": false
       },
       {
-       "line": 124,
+       "line": 126,
        "text": "`getChartOfAccountsTree` is declared but has no handler: `cap9ui5_3apps/my-analytics-cap/cap/test/analytics-service.test.js::getChartOfAccountsTree is declared but has no handler`",
        "tests": [
         "cap9ui5_3apps/my-analytics-cap/cap/test/analytics-service.test.js::getChartOfAccountsTree is declared but has no handler"
@@ -5501,14 +5518,22 @@
       },
       {
        "line": 214,
-       "text": "`getFileContent` accepts a name that resolves to a sibling folder sharing the base folder's name as a prefix (such as `../xls-old/x` under `xls`): `cap_cds_fiori/test/srv/analytics-service.handlers.test.mjs::getFileContent accepts a name that resolves to a sibling folder sharing the base folder's name as a prefix`",
+       "text": "`getFileContent` refuses a name that resolves to a sibling folder sharing the base folder's name as a prefix (such as `../xls-old/x` under `xls`): `cap_cds_fiori/test/srv/analytics-service.handlers.test.mjs::getFileContent refuses a name that resolves to a sibling folder sharing the base folder's name as a prefix`",
        "tests": [
-        "cap_cds_fiori/test/srv/analytics-service.handlers.test.mjs::getFileContent accepts a name that resolves to a sibling folder sharing the base folder's name as a prefix"
+        "cap_cds_fiori/test/srv/analytics-service.handlers.test.mjs::getFileContent refuses a name that resolves to a sibling folder sharing the base folder's name as a prefix"
        ],
        "untested": false
       },
       {
        "line": 215,
+       "text": "`getFileContent` refuses a symbolic link that leads outside the base folder, and follows one that stays inside: `cap_cds_fiori/test/srv/analytics-service.handlers.test.mjs::getFileContent refuses a symbolic link that leads outside the base folder and follows one that stays inside`",
+       "tests": [
+        "cap_cds_fiori/test/srv/analytics-service.handlers.test.mjs::getFileContent refuses a symbolic link that leads outside the base folder and follows one that stays inside"
+       ],
+       "untested": false
+      },
+      {
+       "line": 216,
        "text": "Performance tracking is not registered under `NODE_ENV=test`: `cap_cds_fiori/test/srv/analytics-service.test.js::Analytics Service::Service Initialization::should skip performance tracking middleware in test mode`",
        "tests": [
         "cap_cds_fiori/test/srv/analytics-service.test.js::Analytics Service::Service Initialization::should skip performance tracking middleware in test mode"
@@ -5516,7 +5541,7 @@
        "untested": false
       },
       {
-       "line": 216,
+       "line": 217,
        "text": "`getMetrics` and `resetMetrics` have handlers but are not declared in the service, so OData cannot reach them: `cap_cds_fiori/test/srv/analytics-service.handlers.test.mjs::getMetrics and resetMetrics have handlers but are not declared in the service`",
        "tests": [
         "cap_cds_fiori/test/srv/analytics-service.handlers.test.mjs::getMetrics and resetMetrics have handlers but are not declared in the service"
@@ -5524,7 +5549,7 @@
        "untested": false
       },
       {
-       "line": 217,
+       "line": 218,
        "text": "`TileCounts` returns the count, unit and state for a whitelisted table and an empty result, without a query, for any other name: `cap_cds_fiori/test/srv/public-service.test.js::Public Service::TileCounts READ handler::Count accuracy and data formatting::should return correct count and unit for Product Groups`, `cap_cds_fiori/test/srv/public-service.test.js::Public Service::TileCounts READ handler::Count accuracy and data formatting::should return Neutral state for zero count`, `cap_cds_fiori/test/srv/public-service.test.js::Public Service::TileCounts READ handler::Entity whitelist validation::should return empty array for non-whitelisted entity`, `cap_cds_fiori/test/srv/public-service.test.js::Public Service::TileCounts READ handler::Entity whitelist validation::should reject SQL injection attempt in entityName`",
        "tests": [
         "cap_cds_fiori/test/srv/public-service.test.js::Public Service::TileCounts READ handler::Count accuracy and data formatting::should return correct count and unit for Product Groups",
@@ -5535,7 +5560,7 @@
        "untested": false
       },
       {
-       "line": 218,
+       "line": 219,
        "text": "A database error gives a tile count of 0: `cap_cds_fiori/test/srv/public-service.test.js::Public Service::TileCounts READ handler::Error handling::should handle database connection error gracefully`",
        "tests": [
         "cap_cds_fiori/test/srv/public-service.test.js::Public Service::TileCounts READ handler::Error handling::should handle database connection error gracefully"
@@ -5543,7 +5568,7 @@
        "untested": false
       },
       {
-       "line": 219,
+       "line": 220,
        "text": "The monitoring middleware takes the correlation id from `x-correlation-id` and records requests slower than the threshold: `cap_cds_fiori/test/srv/middleware/monitoring.test.js::Performance Monitoring::trackPerformance::should use correlation ID from headers`, `cap_cds_fiori/test/srv/middleware/monitoring.test.js::Performance Monitoring::slow request tracking::should track slow requests`",
        "tests": [
         "cap_cds_fiori/test/srv/middleware/monitoring.test.js::Performance Monitoring::trackPerformance::should use correlation ID from headers",
@@ -5552,7 +5577,7 @@
        "untested": false
       },
       {
-       "line": 220,
+       "line": 221,
        "text": "The invoice import converts `dd-mm-yyyy` to `yyyy-mm-dd` and changes nothing else, and importing twice gives the same file: `cap_cds_fiori/scripts/import-newbase-invoices.test.mjs::dd-mm-yyyy becomes yyyy-mm-dd and nothing else changes`, `cap_cds_fiori/scripts/import-newbase-invoices.test.mjs::importing twice gives the same file: yyyy-mm-dd and empty dates are kept`",
        "tests": [
         "cap_cds_fiori/scripts/import-newbase-invoices.test.mjs::dd-mm-yyyy becomes yyyy-mm-dd and nothing else changes",
@@ -5561,7 +5586,7 @@
        "untested": false
       },
       {
-       "line": 221,
+       "line": 222,
        "text": "The import reports a date that is not a calendar date and a shifted row, with the line, instead of loading NULL; `--skip-invalid` leaves such rows out: `cap_cds_fiori/scripts/import-newbase-invoices.test.mjs::a date that is not a calendar date is a problem, with its line`, `cap_cds_fiori/scripts/import-newbase-invoices.test.mjs::a shifted row (an amount where the date belongs) is a problem, not NULL`, `cap_cds_fiori/scripts/import-newbase-invoices.test.mjs::--skip-invalid leaves problem rows out and keeps the rest`",
        "tests": [
         "cap_cds_fiori/scripts/import-newbase-invoices.test.mjs::a date that is not a calendar date is a problem, with its line",
@@ -5571,7 +5596,7 @@
        "untested": false
       },
       {
-       "line": 222,
+       "line": 223,
        "text": "`--check` accepts `yyyy-mm-dd` and empty dates and rejects the raw export format: `cap_cds_fiori/scripts/import-newbase-invoices.test.mjs::--check accepts yyyy-mm-dd and empty, rejects the raw export format`",
        "tests": [
         "cap_cds_fiori/scripts/import-newbase-invoices.test.mjs::--check accepts yyyy-mm-dd and empty, rejects the raw export format"
@@ -5579,7 +5604,7 @@
        "untested": false
       },
       {
-       "line": 223,
+       "line": 224,
        "text": "The four Fiori elements apps (Financial Statements, Revenue Analysis, Working Capital, General Ledger) load in a browser against a CAP server on a freshly deployed database and show its data over OData (the wdi5 suites, which the `wdi5 UI tests (cap_cds_fiori)` job runs): `cap_cds_fiori/app/financial-statements/webapp/test/e2e/financialStatements.test.js::Financial Statements - Analytical List Page::should load the Financial Statements page`, `cap_cds_fiori/app/financial-statements/webapp/test/e2e/financialStatements.test.js::Financial Statements - Analytical List Page::should display the table with financial data`, `cap_cds_fiori/app/revenue-analysis/webapp/test/e2e/revenueAnalysis.test.js::Revenue Analysis - Analytical List Page::should load the Revenue Analysis page`, `cap_cds_fiori/app/revenue-analysis/webapp/test/e2e/revenueAnalysis.test.js::Revenue Analysis - Analytical List Page::should display the table with revenue data`, `cap_cds_fiori/app/working-capital/webapp/test/e2e/workingCapital.test.js::Working Capital - Sales Invoice List Report::should load the Working Capital page`, `cap_cds_fiori/app/working-capital/webapp/test/e2e/workingCapital.test.js::Working Capital - Sales Invoice List Report::should display the table with sales invoice data`, `cap_cds_fiori/app/general-ledger/webapp/test/e2e/generalLedger.test.js::General Ledger - List Report Page::should load the General Ledger List Report`, `cap_cds_fiori/app/general-ledger/webapp/test/e2e/generalLedger.test.js::General Ledger - List Report Page::should display the table with general ledger entries`",
        "tests": [
         "cap_cds_fiori/app/financial-statements/webapp/test/e2e/financialStatements.test.js::Financial Statements - Analytical List Page::should load the Financial Statements page",
@@ -5594,7 +5619,7 @@
        "untested": false
       },
       {
-       "line": 224,
+       "line": 225,
        "text": "The freestyle apps load and show the demo data (no end-to-end test covers them; the OData integration and OPA tests exist but do not run, see Known gaps): `untested`",
        "tests": [],
        "untested": true
@@ -9164,11 +9189,11 @@
     "features_without_spec": 0,
     "features_first_cut": 0,
     "specs": 19,
-    "statements": 298,
-    "statements_citing_tests": 296,
+    "statements": 301,
+    "statements_citing_tests": 299,
     "statements_untested": 2,
-    "tests": 2197,
-    "tests_cited": 541,
+    "tests": 2201,
+    "tests_cited": 545,
     "tests_uncited": 1656,
     "adrs": 10,
     "adrs_by_status": {
@@ -9176,15 +9201,15 @@
      "Proposed": 1
     },
     "adrs_unnamed": 10,
-    "loc": 55817,
+    "loc": 55846,
     "loc_files": 461
    },
    "changes": {}
   },
   "jan-ru/finance-tools": {
-   "checked_at": "2026-12-24T06:44:16Z",
+   "checked_at": "2026-12-25T06:44:22Z",
    "branch": "main",
-   "commit": "888907a57b96c7e9e349753ca36590e97f5ab7ef",
+   "commit": "2490c02f98f76377ef747456271bf9312681d173",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -9260,7 +9285,7 @@
      "name": "finance-tools-js",
      "manifest": "package.json",
      "workspace": "pnpm",
-     "lines": 44704
+     "lines": 44705
     },
     {
      "path": "B2T/engine",
@@ -9295,7 +9320,7 @@
      "name": "abos",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 3161
+     "lines": 3421
     },
     {
      "path": "a-bos/approvals",
@@ -9547,7 +9572,7 @@
      "name": "errors",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 450
+     "lines": 452
     },
     {
      "path": "shared/execution_core",
@@ -9561,7 +9586,7 @@
      "name": "financial-types",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 1076
+     "lines": 1078
     },
     {
      "path": "shared/gleif",
@@ -9617,7 +9642,7 @@
      "name": "xaf",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 590
+     "lines": 595
     },
     {
      "path": "shared/yahoo_finance",
@@ -11565,6 +11590,14 @@
      "lines": 5
     },
     {
+     "path": "a-bos/src/abos/approval_corrections.py",
+     "package": "a-bos",
+     "features": [
+      "a-bos"
+     ],
+     "lines": 126
+    },
+    {
      "path": "a-bos/src/abos/approval_notes.py",
      "package": "a-bos",
      "features": [
@@ -11578,7 +11611,7 @@
      "features": [
       "a-bos"
      ],
-     "lines": 347
+     "lines": 365
     },
     {
      "path": "a-bos/src/abos/approvals.py",
@@ -11586,7 +11619,7 @@
      "features": [
       "a-bos"
      ],
-     "lines": 394
+     "lines": 470
     },
     {
      "path": "a-bos/src/abos/assessments.py",
@@ -11602,7 +11635,7 @@
      "features": [
       "a-bos"
      ],
-     "lines": 331
+     "lines": 332
     },
     {
      "path": "a-bos/src/abos/cli_approvals.py",
@@ -11610,7 +11643,7 @@
      "features": [
       "a-bos"
      ],
-     "lines": 252
+     "lines": 287
     },
     {
      "path": "a-bos/src/abos/failures.py",
@@ -11666,7 +11699,7 @@
      "features": [
       "a-bos"
      ],
-     "lines": 221
+     "lines": 225
     },
     {
      "path": "a-bos/src/abos/view.py",
@@ -18406,7 +18439,7 @@
      "features": [
       "repo-checks"
      ],
-     "lines": 695
+     "lines": 696
     },
     {
      "path": "scripts/checks/client_data_location.py",
@@ -19322,7 +19355,7 @@
      "features": [
       "shared-errors"
      ],
-     "lines": 164
+     "lines": 166
     },
     {
      "path": "shared/errors/src/errors/exit_codes.py",
@@ -19394,7 +19427,7 @@
      "features": [
       "shared-financial-types"
      ],
-     "lines": 598
+     "lines": 599
     },
     {
      "path": "shared/financial_types/src/financial_types/newtypes.py",
@@ -19434,7 +19467,7 @@
      "features": [
       "shared-financial-types"
      ],
-     "lines": 244
+     "lines": 245
     },
     {
      "path": "shared/gleif/src/gleif/__init__.py",
@@ -19811,7 +19844,7 @@
      "features": [
       "shared-xaf"
      ],
-     "lines": 403
+     "lines": 408
     },
     {
      "path": "shared/yahoo_finance/src/yahoo_finance_connector/__init__.py",
@@ -19997,7 +20030,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 92,
+     "files": 94,
      "home": {
       "kind": "repo",
       "path": "."
@@ -25853,6 +25886,28 @@
      "the board the page shows::lists every request in conflict and every decided one, in request order",
      "the board the page shows::lists open requests, and each decided one with its first decision"
     ],
+    "a-bos/tests/unit/test_approval_corrections.py": [
+     "TestCorrect::test_a_corrected_decision_stands_on_its_request",
+     "TestCorrect::test_a_correction_can_be_corrected",
+     "TestCorrect::test_a_new_note_that_fails_the_screen_is_refused_and_nothing_is_recorded",
+     "TestCorrect::test_a_refusal_by_the_store_names_the_corrected_event_not_the_new_id",
+     "TestCorrect::test_the_correction_is_a_copy_with_a_new_id_note_and_recording_time",
+     "TestCorrect::test_without_a_note_the_note_is_dropped",
+     "TestCorrectARequest::test_a_conflicting_answer_stays_on_the_old_request",
+     "TestCorrectARequest::test_a_refused_answer_keeps_its_context_and_names_the_old_request",
+     "TestCorrectARequest::test_a_reminder_is_not_copied",
+     "TestCorrectARequest::test_an_answer_that_may_not_be_corrected_is_named_with_the_request",
+     "TestCorrectARequest::test_an_answer_whose_note_fails_is_named_and_nothing_is_recorded",
+     "TestCorrectARequest::test_another_requests_answers_are_left_alone",
+     "TestCorrectARequest::test_its_answers_are_copied_onto_it_in_their_newest_version",
+     "TestRefusals::test_a_decision_in_conflict",
+     "TestRefusals::test_a_reminder",
+     "TestRefusals::test_a_remote_event",
+     "TestRefusals::test_an_event_already_corrected_names_the_correction",
+     "TestRefusals::test_an_event_already_sent",
+     "TestRefusals::test_an_unknown_event",
+     "test_a_busy_store_is_refused_as_busy"
+    ],
     "a-bos/tests/unit/test_approval_notes.py": [
      "TestEmailDomain::test_a_domain_that_is_only_a_suffix_gives_no_label",
      "TestEmailDomain::test_a_label_under_three_characters_is_left_out",
@@ -25914,6 +25969,10 @@
      "TestBusyStore::test_recording_an_echo_while_another_process_writes_is_refused_as_busy",
      "TestConflictsAndPush::test_a_local_decision_in_conflict_is_not_pushed",
      "TestConflictsAndPush::test_a_standing_local_decision_is_pushed_though_a_remote_one_conflicts",
+     "TestCorrected::test_a_corrected_decision_is_pushed",
+     "TestCorrected::test_a_corrected_request_goes_before_its_copied_answers",
+     "TestCorrected::test_rows_that_pass_the_screens_are_not_posted_once_corrected",
+     "TestCorrected::test_the_correction_is_pushed_and_the_next_sync_holds_nothing_back",
      "TestHttpTransport::test_a_redirect_is_not_followed_so_the_token_stays_with_the_service",
      "TestHttpTransport::test_an_http_error_is_an_answer_not_an_exception",
      "TestHttpTransport::test_an_unreachable_service_is_an_input_error",
@@ -25933,6 +25992,7 @@
      "TestPush::test_a_local_reminder_is_never_pushed",
      "TestPush::test_a_pushed_event_is_not_pushed_again_before_the_service_echoes_it",
      "TestPush::test_a_refused_push_is_not_marked_and_is_retried_next_time",
+     "TestPush::test_a_remote_answer_to_a_request_corrected_after_a_lost_reply_does_not_stop_the_sync",
      "TestPush::test_an_event_the_service_already_echoed_is_not_pushed_again",
      "TestPush::test_only_unpushed_local_events_of_the_run_are_pushed_in_order",
      "TestPush::test_the_pushed_body_carries_only_what_the_service_may_hold",
@@ -25949,6 +26009,7 @@
      "TestScreenAtPush::test_a_stored_role_holding_an_iban_is_held_back",
      "TestScreenAtPush::test_a_stored_role_outside_ascii_is_held_back",
      "TestScreenAtPush::test_a_term_added_after_recording_holds_the_event_back",
+     "TestScreenAtPush::test_an_activity_a_later_term_matches_is_held_and_not_correctable",
      "TestWorkerContract::test_a_reminder_from_the_alarm_is_imported_without_a_digest",
      "TestWorkerContract::test_a_time_at_the_edge_of_what_the_worker_accepts_is_imported",
      "TestWorkerContract::test_the_sync_pushes_the_bodies_the_worker_contract_posts",
@@ -25957,10 +26018,22 @@
     "a-bos/tests/unit/test_approvals.py": [
      "TestAppendOnly::test_a_row_cannot_be_changed_or_removed",
      "TestBusyStore::test_a_store_another_process_is_writing_is_refused_as_busy",
+     "TestBusyStore::test_a_store_to_be_migrated_while_another_process_writes_is_refused_as_busy",
+     "TestBusyStore::test_an_operational_error_on_open_other_than_busy_passes_through",
      "TestBusyStore::test_another_operational_error_is_not_reported_as_busy",
      "TestConflicts::test_a_local_decision_stands_over_a_remote_one_imported_later",
      "TestConflicts::test_a_remote_decision_imported_first_stands_over_a_later_local_one",
      "TestConflicts::test_a_third_decision_conflicts_with_the_one_that_stands",
+     "TestCorrections::test_a_corrected_decision_stands_and_is_not_in_conflict_with_what_it_replaces",
+     "TestCorrections::test_a_correction_of_a_correction_stands_and_a_later_decision_names_it",
+     "TestCorrections::test_a_decision_copied_to_a_corrected_request_stands_on_both",
+     "TestCorrections::test_a_remote_answer_to_a_corrected_request_is_recorded",
+     "TestCorrections::test_a_remote_decision_on_a_corrected_request_conflicts_with_the_copied_one",
+     "TestCorrections::test_a_store_with_the_old_index_gets_the_trigger_on_open_and_keeps_its_rows",
+     "TestCorrections::test_an_answer_to_a_corrected_request_is_refused_naming_the_correction",
+     "TestCorrections::test_any_event_is_found_as_it_was_recorded",
+     "TestCorrections::test_the_schema_refuses_a_second_standing_decision_beside_a_copied_one",
+     "TestCorrections::test_the_standing_decision_is_corrected_while_a_conflict_is_open",
      "TestIdempotence::test_a_repeated_decision_is_not_a_conflict",
      "TestIdempotence::test_a_repeated_event_id_returns_the_first_row",
      "TestOneStandingDecision::test_a_second_standing_decision_cannot_be_inserted",
@@ -26037,6 +26110,8 @@
      "TestRequest::test_a_request_prints_one_line_naming_its_row_and_event",
      "TestRequest::test_an_artifact_outside_the_client_is_refused",
      "TestRequest::test_an_entity_without_an_entity_toml_is_refused_naming_the_path",
+     "TestSync::test_a_held_note_is_corrected_and_the_next_sync_succeeds",
+     "TestSync::test_a_held_role_gets_no_hint",
      "TestSync::test_a_lowercase_entity_syncs_the_same_run",
      "TestSync::test_a_pulled_event_of_an_unknown_kind_is_refused_exit_4",
      "TestSync::test_a_pulled_event_the_schema_refuses_exits_4",
@@ -26045,6 +26120,8 @@
      "TestSync::test_an_event_held_back_is_named_and_fails_the_sync_as_an_input_error",
      "TestSync::test_an_unfinished_push_exits_with_the_output_error",
      "TestSync::test_an_unset_token_secret_is_a_config_error_naming_the_variable",
+     "TestSync::test_approving_a_corrected_request_is_refused_naming_the_correction",
+     "TestSync::test_correcting_an_unknown_event_is_an_input_error",
      "TestSync::test_held_and_unpushed_together_exit_with_the_output_error_naming_both",
      "TestSync::test_sync_reads_the_service_from_the_environment_and_pushes",
      "TestSync::test_the_conflict_count_is_the_synced_runs_own",
@@ -26058,7 +26135,9 @@
      "TestWhatLeavesTheMachine::test_an_artifact_reached_through_a_symlink_out_is_refused",
      "TestWhatLeavesTheMachine::test_an_artifact_reached_through_dotdot_is_refused",
      "TestWhatLeavesTheMachine::test_the_preparing_role_in_another_spelling_cannot_approve",
-     "test_a_busy_store_exits_with_the_output_error_and_says_retry"
+     "test_a_busy_store_exits_with_the_output_error_and_says_retry",
+     "test_correct_on_a_busy_store_exits_with_the_output_error_and_says_retry",
+     "test_correct_with_a_note_naming_the_entity_is_refused_and_nothing_written"
     ],
     "a-bos/tests/unit/test_cli_resolve.py": [
      "TestCorrect::test_a_correction_of_nothing_is_refused",
@@ -42054,9 +42133,9 @@
     "statements": 270,
     "statements_citing_tests": 268,
     "statements_untested": 2,
-    "tests": 15791,
+    "tests": 15835,
     "tests_cited": 508,
-    "tests_uncited": 15283,
+    "tests_uncited": 15327,
     "adrs": 158,
     "adrs_by_status": {
      "": 1,
@@ -42065,8 +42144,8 @@
      "Superseded": 35
     },
     "adrs_unnamed": 158,
-    "loc": 202090,
-    "loc_files": 1271,
+    "loc": 202360,
+    "loc_files": 1272,
     "baseline_files": 22,
     "baseline_entries": 446,
     "known_test_failures": 0
@@ -42079,7 +42158,7 @@
    }
   },
   "jan-ru/my-svelte-app": {
-   "checked_at": "2026-12-24T06:44:16Z",
+   "checked_at": "2026-12-25T06:44:22Z",
    "branch": "main",
    "commit": "2fb82bc9fc52002a290973b887716955fe945a59",
    "private": false,
@@ -48890,9 +48969,9 @@
    "changes": {}
   },
   "jan-ru/businessglossary": {
-   "checked_at": "2026-12-24T06:44:16Z",
+   "checked_at": "2026-12-25T06:44:22Z",
    "branch": "main",
-   "commit": "d22662ebd46442c08d89595a8c348b335b88c95c",
+   "commit": "d7d65c8de940d9d1962cdd6bbac31a0038c900b1",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -49871,9 +49950,9 @@
    "changes": {}
   },
   "jan-ru/design-tokens": {
-   "checked_at": "2026-12-24T06:44:16Z",
+   "checked_at": "2026-12-25T06:44:22Z",
    "branch": "main",
-   "commit": "291a120bffeaacfcfd26da73084035e1745c3c57",
+   "commit": "68ce312665280478c1ccfaf64b87cf3d2892e5d2",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -50383,9 +50462,9 @@
    "changes": {}
   },
   "jan-ru/control-tower": {
-   "checked_at": "2026-12-24T06:44:16Z",
+   "checked_at": "2026-12-25T06:44:22Z",
    "branch": "main",
-   "commit": "9b95625035726a90a1fc6a8ec617fc2c5407a0c1",
+   "commit": "aaf511a8500cf4bddd85a23320920217eb4fcdaf",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -50454,7 +50533,7 @@
      "features": [
       "github-config"
      ],
-     "lines": 252
+     "lines": 275
     },
     {
      "path": "github-config/src/GitHub.ts",
@@ -50473,12 +50552,20 @@
      "lines": 98
     },
     {
+     "path": "github-config/src/Readme.ts",
+     "package": null,
+     "features": [
+      "github-config"
+     ],
+     "lines": 70
+    },
+    {
      "path": "github-config/src/Repos.ts",
      "package": null,
      "features": [
       "github-config"
      ],
-     "lines": 159
+     "lines": 175
     },
     {
      "path": "github-config/src/Rulesets.ts",
@@ -50973,9 +51060,10 @@
      "adrs": [
       "docs/adr/0012-github-config-as-code.md",
       "docs/adr/0020-one-ruleset-on-every-default-branch.md",
-      "docs/adr/0045-every-agents-md-carries-the-shared-rules.md"
+      "docs/adr/0045-every-agents-md-carries-the-shared-rules.md",
+      "docs/adr/0046-one-standard-for-every-readme.md"
      ],
-     "files": 31,
+     "files": 33,
      "home": {
       "kind": "repo",
       "path": "."
@@ -52900,7 +52988,7 @@
      ],
      "statements": [
       {
-       "line": 74,
+       "line": 78,
        "text": "Each repository is named once, and no archived repository is managed. `github-config/test/Settings.test.ts::the repository list::names each repository once` `github-config/test/Settings.test.ts::the repository list::never manages an archived repository`",
        "tests": [
         "github-config/test/Settings.test.ts::the repository list::names each repository once",
@@ -52909,7 +52997,7 @@
        "untested": false
       },
       {
-       "line": 77,
+       "line": 81,
        "text": "Every repository declares its required checks, and only finance-tools and cap-tools keep a `main.json`. `github-config/test/Rulesets.test.ts::the managed repositories::each declare their checks, and only finance-tools and cap-tools keep a main.json`",
        "tests": [
         "github-config/test/Rulesets.test.ts::the managed repositories::each declare their checks, and only finance-tools and cap-tools keep a main.json"
@@ -52917,7 +53005,7 @@
        "untested": false
       },
       {
-       "line": 79,
+       "line": 83,
        "text": "cap-tools declares, by name, the one Dependabot secret its docs workflow pushes with; no other repository declares one. `github-config/test/Settings.test.ts::the repository list::declares, by name, the Dependabot secret cap-tools' docs workflow pushes with, and no other`",
        "tests": [
         "github-config/test/Settings.test.ts::the repository list::declares, by name, the Dependabot secret cap-tools' docs workflow pushes with, and no other"
@@ -52925,7 +53013,7 @@
        "untested": false
       },
       {
-       "line": 85,
+       "line": 89,
        "text": "The declared ruleset is `main` on the default branch, active, without bypass, forbidding deletion and force pushes, requiring a squash-merged pull request without approval and the repository's checks, strict and pinned to GitHub Actions. `github-config/test/Rulesets.test.ts::declared::is the ruleset ADR-0020 decides, with the repository's checks pinned to GitHub Actions`",
        "tests": [
         "github-config/test/Rulesets.test.ts::declared::is the ruleset ADR-0020 decides, with the repository's checks pinned to GitHub Actions"
@@ -52933,7 +53021,7 @@
        "untested": false
       },
       {
-       "line": 89,
+       "line": 93,
        "text": "A repository without checks gets no required-checks rule, in GitHub's shape and in Alchemy's. `github-config/test/Rulesets.test.ts::declared::has no required-checks rule for a repository without checks` `github-config/test/Rulesets.test.ts::alchemyProps::leaves out the required checks for a repository without them`",
        "tests": [
         "github-config/test/Rulesets.test.ts::declared::has no required-checks rule for a repository without checks",
@@ -52942,7 +53030,7 @@
        "untested": false
       },
       {
-       "line": 92,
+       "line": 96,
        "text": "Alchemy's props say what the GitHub shape says, the extra-approval flag set to false explicitly. `github-config/test/Rulesets.test.ts::alchemyProps::says what declared says, in Alchemy's names`",
        "tests": [
         "github-config/test/Rulesets.test.ts::alchemyProps::says what declared says, in Alchemy's names"
@@ -52950,7 +53038,7 @@
        "untested": false
       },
       {
-       "line": 94,
+       "line": 98,
        "text": "The live ruleset as GitHub returns it matches the declared one: fields and parameters ADR-0020 does not decide, and the order of the checks, are ignored. `github-config/test/Rulesets.test.ts::differences::is empty for the declared ruleset as GitHub returns it` `github-config/test/Rulesets.test.ts::differences::ignores the order of the required checks`",
        "tests": [
         "github-config/test/Rulesets.test.ts::differences::is empty for the declared ruleset as GitHub returns it",
@@ -52959,7 +53047,7 @@
        "untested": false
       },
       {
-       "line": 98,
+       "line": 102,
        "text": "A missing ruleset, each differing setting as `live \u2192 wanted`, a bypass list the token cannot see, a missing or undeclared rule, a differing parameter and an undeclared required check are each reported. `github-config/test/Rulesets.test.ts::differences::reports a missing ruleset` `github-config/test/Rulesets.test.ts::differences::names each setting that differs, with the live and the wanted value` `github-config/test/Rulesets.test.ts::differences::reports a bypass list the token cannot see, rather than reading it as empty` `github-config/test/Rulesets.test.ts::differences::names a rule parameter that differs, a missing rule and an undeclared one` `github-config/test/Rulesets.test.ts::differences::reports a required check that is not declared`",
        "tests": [
         "github-config/test/Rulesets.test.ts::differences::reports a missing ruleset",
@@ -52971,7 +53059,7 @@
        "untested": false
       },
       {
-       "line": 105,
+       "line": 109,
        "text": "`main.json` is the ruleset as GitHub imports it, two-space indented with a final newline. `github-config/test/Rulesets.test.ts::render::is the JSON GitHub imports, indented, with a final newline`",
        "tests": [
         "github-config/test/Rulesets.test.ts::render::is the JSON GitHub imports, indented, with a final newline"
@@ -52979,7 +53067,7 @@
        "untested": false
       },
       {
-       "line": 107,
+       "line": 111,
        "text": "The rulesets on a default branch are named once each, in the order of their first rule; one the listing does not name shows as `#<id>`, and a rule without a ruleset id is skipped. `github-config/test/GitHub.test.ts::rulesetNames::names each ruleset once, in the order of its first rule` `github-config/test/GitHub.test.ts::rulesetNames::is empty when no rule applies` `github-config/test/GitHub.test.ts::rulesetNames::shows a ruleset the list does not name by its id` `github-config/test/GitHub.test.ts::rulesetNames::skips a rule without a ruleset id`",
        "tests": [
         "github-config/test/GitHub.test.ts::rulesetNames::names each ruleset once, in the order of its first rule",
@@ -52990,7 +53078,7 @@
        "untested": false
       },
       {
-       "line": 116,
+       "line": 120,
        "text": "Declared settings against live ones name each one a deploy would change, as `name: live \u2192 declared`: an undeclared homepage or description is not managed, an archived repository is flagged, as are a merge button the config turns off and any ruleset on the default branch other than `main`. `github-config/test/Settings.test.ts::differences::is empty when the declared settings are live, and ignores an undeclared homepage` `github-config/test/Settings.test.ts::differences::names each setting a deploy would change, with the live and the declared value` `github-config/test/Settings.test.ts::differences::flags a managed repository that is archived on GitHub` `github-config/test/Settings.test.ts::differences::reports a merge button the config turns off` `github-config/test/Settings.test.ts::differences::reports a default branch protected by anything but the one ruleset` `github-config/test/Matrix.test.ts::fromLive::shows live values and marks only what the config would change`",
        "tests": [
         "github-config/test/Settings.test.ts::differences::is empty when the declared settings are live, and ignores an undeclared homepage",
@@ -53003,7 +53091,7 @@
        "untested": false
       },
       {
-       "line": 125,
+       "line": 129,
        "text": "The matrix from the config marks nothing; from GitHub it shows live values and marks what the config would change, a missing repository counting as one change. `github-config/test/Matrix.test.ts::fromConfig::has a row per repository and a cell per setting, none marked` `github-config/test/Matrix.test.ts::fromLive::shows live values and marks only what the config would change` `github-config/test/Matrix.test.ts::fromLive::marks a default branch protected by anything but the one ruleset` `github-config/test/Matrix.test.ts::fromLive::counts a missing repository as one change` `github-config/test/Matrix.test.ts::liveMatrix::reads every managed repository from GitHub`",
        "tests": [
         "github-config/test/Matrix.test.ts::fromConfig::has a row per repository and a cell per setting, none marked",
@@ -53015,7 +53103,7 @@
        "untested": false
       },
       {
-       "line": 132,
+       "line": 136,
        "text": "The matrix renders as aligned columns with a note per marked cell, booleans as yes/no and long values shortened. `github-config/test/Matrix.test.ts::render::aligns the columns and lists each marked cell under the table` `github-config/test/Matrix.test.ts::render::shortens long values`",
        "tests": [
         "github-config/test/Matrix.test.ts::render::aligns the columns and lists each marked cell under the table",
@@ -53024,7 +53112,7 @@
        "untested": false
       },
       {
-       "line": 138,
+       "line": 142,
        "text": "jan-ru/.github's `SECURITY.md` sends reporters to the button, names @jan-ru and gives no email address. `github-config/test/Security.test.ts::accountDefault::sends reporters to the button and gives no email address`",
        "tests": [
         "github-config/test/Security.test.ts::accountDefault::sends reporters to the button and gives no email address"
@@ -53032,7 +53120,7 @@
        "untested": false
       },
       {
-       "line": 140,
+       "line": 144,
        "text": "A public repository follows the convention with the button offered (in bold, across a line break too) and private reporting on; it is flagged when reporting is off, when its policy does not name the button, and for an email address. `github-config/test/Security.test.ts::a public repository::follows the convention with the account default and reporting on` `github-config/test/Security.test.ts::a public repository::accepts the button behind the Security tab, across a line break` `github-config/test/Security.test.ts::a public repository::is flagged when private reporting is off` `github-config/test/Security.test.ts::a public repository::is flagged when its own policy does not name the button` `github-config/test/Security.test.ts::a public repository::is flagged for an email address`",
        "tests": [
         "github-config/test/Security.test.ts::a public repository::follows the convention with the account default and reporting on",
@@ -53044,7 +53132,7 @@
        "untested": false
       },
       {
-       "line": 148,
+       "line": 152,
        "text": "A private repository follows it by naming @jan-ru or an issue, and may say the button is not available; it is flagged when it offers the button, names no way to report, or has no policy of its own. `github-config/test/Security.test.ts::a private repository::follows the convention when it points to the maintainer` `github-config/test/Security.test.ts::a private repository::may say the button is not available, and report a vulnerability by issue` `github-config/test/Security.test.ts::a private repository::is flagged when it offers the button` `github-config/test/Security.test.ts::a private repository::is flagged when it names no way to report` `github-config/test/Security.test.ts::a private repository::is flagged when it has no policy of its own`",
        "tests": [
         "github-config/test/Security.test.ts::a private repository::follows the convention when it points to the maintainer",
@@ -53056,7 +53144,7 @@
        "untested": false
       },
       {
-       "line": 158,
+       "line": 162,
        "text": "`check-live` finds nothing when GitHub matches the config; it reports a setting a deploy would change, a ruleset that differs or is missing, and a generated file that drifted; a repository that does not exist is reported once, without reading its ruleset. `github-config/test/Cli.test.ts::check-live::finds nothing when GitHub matches the config` `github-config/test/Cli.test.ts::check-live::reports a setting a deploy would change, and a drifted .github file` `github-config/test/Cli.test.ts::check-live::reports a repository whose ruleset differs, and one without it` `github-config/test/Cli.test.ts::check-live::reports a main.json that differs from what generate writes` `github-config/test/Cli.test.ts::check-live::reports a repository that does not exist once, without reading its ruleset`",
        "tests": [
         "github-config/test/Cli.test.ts::check-live::finds nothing when GitHub matches the config",
@@ -53068,7 +53156,7 @@
        "untested": false
       },
       {
-       "line": 166,
+       "line": 170,
        "text": "`check-live` reports each declared Dependabot secret that is not set, asking only for the declared names, and does not ask for the secrets of a repository that does not exist. `github-config/test/Cli.test.ts::check-live::reports a declared Dependabot secret that is not set, asking only for the declared ones` `github-config/test/Cli.test.ts::check-live::does not ask for the Dependabot secrets of a repository that does not exist`",
        "tests": [
         "github-config/test/Cli.test.ts::check-live::reports a declared Dependabot secret that is not set, asking only for the declared ones",
@@ -53077,7 +53165,7 @@
        "untested": false
       },
       {
-       "line": 170,
+       "line": 174,
        "text": "`generate` writes jan-ru/.github's `SECURITY.md` and finance-tools' and cap-tools' `main.json`, from the same functions `check-live` compares with. `github-config/test/Cli.test.ts::generate::writes jan-ru/.github's SECURITY.md and each kept ruleset file, from the one template`",
        "tests": [
         "github-config/test/Cli.test.ts::generate::writes jan-ru/.github's SECURITY.md and each kept ruleset file, from the one template"
@@ -53085,7 +53173,7 @@
        "untested": false
       },
       {
-       "line": 173,
+       "line": 177,
        "text": "`check-live` exits 3 when it finds something; a GitHub error or a missing `GITHUB_TOKEN` is one line on stderr and exit 1. `github-config/test/Cli.test.ts::the check-live command::exits 3 when it finds something` `github-config/test/Cli.test.ts::the check-live command::reports a GitHub error in one line on stderr and exits 1` `github-config/test/Cli.test.ts::the check-live command::reports a missing GITHUB_TOKEN in one line on stderr and exits 1, without asking GitHub`",
        "tests": [
         "github-config/test/Cli.test.ts::the check-live command::exits 3 when it finds something",
@@ -53095,7 +53183,7 @@
        "untested": false
       },
       {
-       "line": 178,
+       "line": 182,
        "text": "The live reader reads a 404 as absent and a 404 or 422 on private reporting as \"cannot say\". `github-config/test/GitHub.test.ts::the live reader::reads a 404 as no such repository, file or ruleset` `github-config/test/GitHub.test.ts::the live reader::fails on any other refusal rather than reading it as absent` `github-config/test/GitHub.test.ts::the live reader::reads a 404 or 422 on private reporting as cannot say`",
        "tests": [
         "github-config/test/GitHub.test.ts::the live reader::reads a 404 as no such repository, file or ruleset",
@@ -53105,7 +53193,7 @@
        "untested": false
       },
       {
-       "line": 182,
+       "line": 186,
        "text": "The live reader reads a Dependabot secret as set on a 200 and not set on a 404, and fails on any other answer. `github-config/test/GitHub.test.ts::the live reader::reads a Dependabot secret as set (200) or not set (404), and fails on any other answer`",
        "tests": [
         "github-config/test/GitHub.test.ts::the live reader::reads a Dependabot secret as set (200) or not set (404), and fails on any other answer"
@@ -53113,7 +53201,7 @@
        "untested": false
       },
       {
-       "line": 184,
+       "line": 188,
        "text": "The live reader of the board reads the workflows, follows the pages of items while GitHub says there is a next one, and gives each item's repository name (`<owner>/<name>` for another owner's, none for a draft, an issue or a pull request alike); it asks GitHub for the workflows' names and state and each item's type and repository. `github-config/test/GitHub.test.ts::the live reader of the board::reads the workflows and follows the pages of items until there is no next one` `github-config/test/GitHub.test.ts::the live reader of the board::asks for the workflows' names and state and each item's type and, for an issue or a pull request, its repository`",
        "tests": [
         "github-config/test/GitHub.test.ts::the live reader of the board::reads the workflows and follows the pages of items until there is no next one",
@@ -53122,7 +53210,7 @@
        "untested": false
       },
       {
-       "line": 189,
+       "line": 193,
        "text": "Items the token cannot see (type `REDACTED`, no content) are counted apart over all the pages, not as drafts; for a private repository that takes the classic token's `repo` permission as well as `read:project`. `github-config/test/GitHub.test.ts::the live reader of the board::counts the items the token cannot see apart, over all the pages, and not as drafts`",
        "tests": [
         "github-config/test/GitHub.test.ts::the live reader of the board::counts the items the token cannot see apart, over all the pages, and not as drafts"
@@ -53130,7 +53218,7 @@
        "untested": false
       },
       {
-       "line": 192,
+       "line": 196,
        "text": "A project that does not exist (GitHub's `NOT_FOUND` error with a null project, or a null project alone) is the one line \"<owner> has no project <n> that BOARD_TOKEN can read\", which says a fine-grained token cannot read a user's project and a classic one with `read:project` can, and exit 1. `github-config/test/GitHub.test.ts::the live reader of the board::fails with a one-line error when there is no such project: GitHub's NOT_FOUND, or a null project` `github-config/test/Cli.test.ts::the board command::says the number of the project when GitHub has none, in one line, and exits 1`",
        "tests": [
         "github-config/test/GitHub.test.ts::the live reader of the board::fails with a one-line error when there is no such project: GitHub's NOT_FOUND, or a null project",
@@ -53139,7 +53227,7 @@
        "untested": false
       },
       {
-       "line": 197,
+       "line": 201,
        "text": "A refusal of the board says why: 401 is a token that is invalid or expired, a 403 with no rate limit left is the rate limit, and any other 403 or a GraphQL scope error (by its type or by its message) names the `read:project` permission; any other GraphQL error or HTTP refusal fails with its message or status. `github-config/test/GitHub.test.ts::the live reader of the board::reads a 401 as a token that is invalid or expired` `github-config/test/GitHub.test.ts::the live reader of the board::reads a 403 with no calls left as the rate limit, and any other 403 as a missing permission` `github-config/test/GitHub.test.ts::the live reader of the board::names the permission for a GraphQL scope error, by its type alone or by its message alone` `github-config/test/GitHub.test.ts::the live reader of the board::fails with GraphQL's message on any other error, and on any other HTTP refusal`",
        "tests": [
         "github-config/test/GitHub.test.ts::the live reader of the board::reads a 401 as a token that is invalid or expired",
@@ -53150,7 +53238,7 @@
        "untested": false
       },
       {
-       "line": 204,
+       "line": 208,
        "text": "The stack declares one repository and one ruleset per managed entry, with squash-only merge buttons, and never an archived repository. `github-config/test/Stack.test.ts::the stack::declares one repository and one ruleset per managed repository` `github-config/test/Stack.test.ts::the stack::offers only the squash merge button on every repository` `github-config/test/Stack.test.ts::the stack::never declares an archived repository`",
        "tests": [
         "github-config/test/Stack.test.ts::the stack::declares one repository and one ruleset per managed repository",
@@ -53160,7 +53248,7 @@
        "untested": false
       },
       {
-       "line": 212,
+       "line": 216,
        "text": "The block is the policy below its title, between an opening and a closing marker. `github-config/test/Agents.test.ts::block::is the policy below its title, between the markers`",
        "tests": [
         "github-config/test/Agents.test.ts::block::is the policy below its title, between the markers"
@@ -53168,7 +53256,7 @@
        "untested": false
       },
       {
-       "line": 214,
+       "line": 218,
        "text": "Reading a file finds no block, the block from its opening line through its closing line, or a broken file: an opening marker without its closing one, a closing one without its opening one (alone or before it), or two blocks. An opening marker may be indented. `github-config/test/Agents.test.ts::read::finds no block in a file without markers` `github-config/test/Agents.test.ts::read::returns the block from its opening line through its closing line` `github-config/test/Agents.test.ts::read::calls an opening marker without its closing one broken` `github-config/test/Agents.test.ts::read::calls a closing marker without its opening one broken` `github-config/test/Agents.test.ts::read::calls a lone closing marker broken` `github-config/test/Agents.test.ts::read::recognises an indented opening marker` `github-config/test/Agents.test.ts::read::calls two blocks broken`",
        "tests": [
         "github-config/test/Agents.test.ts::read::finds no block in a file without markers",
@@ -53182,7 +53270,7 @@
        "untested": false
       },
       {
-       "line": 224,
+       "line": 228,
        "text": "Splicing creates an `AGENTS.md` with the block and an empty section, and puts the block right after the title of a file without one, keeping everything up to the title byte for byte. A title is the first non-blank line, and only when it starts with `# `; a file without one gets the block at the top and its whole text below, unchanged, so front matter or a `# ` line in a code fence is never taken for the title. Splicing replaces only the old block, leaving the rest byte for byte (also when the file ends at the closing marker without a final newline, and when the opening marker is indented), refuses a broken file naming the problem, and changes nothing the second time. `github-config/test/Agents.test.ts::splice::creates an AGENTS.md with the block and an empty section when there is none` `github-config/test/Agents.test.ts::splice::puts the block right after the title of a file without one` `github-config/test/Agents.test.ts::splice::puts the block at the top of a file without a title` `github-config/test/Agents.test.ts::splice::takes no title when the first non-blank line is not one, keeping the whole file below the block` `github-config/test/Agents.test.ts::splice::never takes a heading inside a code fence for the title` `github-config/test/Agents.test.ts::splice::keeps the blank lines before a title` `github-config/test/Agents.test.ts::splice::replaces only the old block, leaving the rest byte for byte` `github-config/test/Agents.test.ts::splice::replaces a block that ends the file without a final newline` `github-config/test/Agents.test.ts::splice::replaces an indented opening marker's block` `github-config/test/Agents.test.ts::splice::refuses a file whose block is broken, naming the problem` `github-config/test/Agents.test.ts::splice::changes nothing the second time`",
        "tests": [
         "github-config/test/Agents.test.ts::splice::creates an AGENTS.md with the block and an empty section when there is none",
@@ -53200,7 +53288,7 @@
        "untested": false
       },
       {
-       "line": 241,
+       "line": 245,
        "text": "A repository conforms when its `AGENTS.md` carries the block unchanged and its `CLAUDE.md` links to `AGENTS.md`; each of these is otherwise a problem, a differing block with the first line that differs: a missing file, a file without the block or with a broken one, and a `CLAUDE.md` that is a file, links elsewhere or is neither. `github-config/test/Agents.test.ts::problems::finds none when the block matches and CLAUDE.md links to AGENTS.md` `github-config/test/Agents.test.ts::problems::reports a missing AGENTS.md and a missing CLAUDE.md` `github-config/test/Agents.test.ts::problems::reports a file without the block, and a broken one` `github-config/test/Agents.test.ts::problems::reports a block that differs, with the first line that does` `github-config/test/Agents.test.ts::problems::reports a CLAUDE.md that is a file, links elsewhere, or is neither`",
        "tests": [
         "github-config/test/Agents.test.ts::problems::finds none when the block matches and CLAUDE.md links to AGENTS.md",
@@ -53212,7 +53300,7 @@
        "untested": false
       },
       {
-       "line": 249,
+       "line": 253,
        "text": "A tree entry is a link when its mode is 120000, a file when its mode is 100644 or 100755, other for any other mode (a directory among them) and missing when the path is not in the tree. `github-config/test/GitHub.test.ts::entryOf::tells a link from a file by its mode, as the contents API cannot` `github-config/test/GitHub.test.ts::entryOf::calls a directory other, and a path that is not there missing`",
        "tests": [
         "github-config/test/GitHub.test.ts::entryOf::tells a link from a file by its mode, as the contents API cannot",
@@ -53221,7 +53309,7 @@
        "untested": false
       },
       {
-       "line": 253,
+       "line": 257,
        "text": "The live reader reads the git tree of HEAD, because the contents API follows a link and shows its target as a file; a link's target is the body of its blob, a 404 or 409 tree is a missing path, and any other refusal fails. `github-config/test/GitHub.test.ts::the live reader::reads a link's target from its blob, asking for the tree of HEAD` `github-config/test/GitHub.test.ts::the live reader::reads a 404 or 409 tree as missing, and fails on any other refusal`",
        "tests": [
         "github-config/test/GitHub.test.ts::the live reader::reads a link's target from its blob, asking for the tree of HEAD",
@@ -53230,7 +53318,7 @@
        "untested": false
       },
       {
-       "line": 257,
+       "line": 261,
        "text": "`check-live` reports a repository whose `AGENTS.md` has no block and whose `CLAUDE.md` is a file, and does not read either `AGENTS.md` or `CLAUDE.md` of a repository that does not exist. `github-config/test/Cli.test.ts::check-live::reports a repository whose AGENTS.md has no block and whose CLAUDE.md is a file` `github-config/test/Cli.test.ts::check-live::does not read the AGENTS.md of a repository that does not exist`",
        "tests": [
         "github-config/test/Cli.test.ts::check-live::reports a repository whose AGENTS.md has no block and whose CLAUDE.md is a file",
@@ -53239,7 +53327,7 @@
        "untested": false
       },
       {
-       "line": 261,
+       "line": 265,
        "text": "No repository opts out of the block, and an opt-out always has a reason. `github-config/test/Cli.test.ts::agents opt-out::lists no repository, since none opts out` `github-config/test/Cli.test.ts::agents opt-out::gives each opt-out a reason`",
        "tests": [
         "github-config/test/Cli.test.ts::agents opt-out::lists no repository, since none opts out",
@@ -53248,7 +53336,7 @@
        "untested": false
       },
       {
-       "line": 264,
+       "line": 268,
        "text": "`agents <checkout>` links `CLAUDE.md` and then writes the block into an empty checkout, says `is up to date` the second time, and keeps the repository's own rules below the block. The link comes after every check and before the write: alone it is harmless, and a re-run writes `AGENTS.md`. `github-config/test/Cli.test.ts::the agents command::writes the block into an empty checkout and links CLAUDE.md` `github-config/test/Cli.test.ts::the agents command::is idempotent: the second run says it is up to date` `github-config/test/Cli.test.ts::the agents command::keeps a repository's own rules below the block`",
        "tests": [
         "github-config/test/Cli.test.ts::the agents command::writes the block into an empty checkout and links CLAUDE.md",
@@ -53258,7 +53346,7 @@
        "untested": false
       },
       {
-       "line": 270,
+       "line": 274,
        "text": "It stops in one line on stderr, exit 1 and nothing written, when `CLAUDE.md` is a separate file or links elsewhere, when `AGENTS.md` is broken (left unchanged), and when the directory is not a git checkout. `github-config/test/Cli.test.ts::the agents command::stops when CLAUDE.md is a separate file, and writes nothing` `github-config/test/Cli.test.ts::the agents command::stops when CLAUDE.md links elsewhere` `github-config/test/Cli.test.ts::the agents command::stops on a broken AGENTS.md and leaves it unchanged` `github-config/test/Cli.test.ts::the agents command::stops when the directory is not a git checkout`",
        "tests": [
         "github-config/test/Cli.test.ts::the agents command::stops when CLAUDE.md is a separate file, and writes nothing",
@@ -53269,7 +53357,7 @@
        "untested": false
       },
       {
-       "line": 276,
+       "line": 280,
        "text": "control-tower's own `AGENTS.md` carries the block its policy yields and its `CLAUDE.md` links to it, checked offline on every CI run, so the copy cannot drift from `docs/policies/agents.md` unnoticed. `github-config/test/Cli.test.ts::control-tower's own AGENTS.md::carries the block the policy yields, and CLAUDE.md links to it`",
        "tests": [
         "github-config/test/Cli.test.ts::control-tower's own AGENTS.md::carries the block the policy yields, and CLAUDE.md links to it"
@@ -53277,7 +53365,104 @@
        "untested": false
       },
       {
-       "line": 282,
+       "line": 286,
+       "text": "A README that follows the standard has no shortfall, with only `Contents` and `Documentation` or with `Quick start` and `License and security` too; Windows line endings are read the same. `github-config/test/Readme.test.ts::shortfalls::finds none in a README that follows the standard` `github-config/test/Readme.test.ts::shortfalls::reads a README with Windows line endings`",
+       "tests": [
+        "github-config/test/Readme.test.ts::shortfalls::finds none in a README that follows the standard",
+        "github-config/test/Readme.test.ts::shortfalls::reads a README with Windows line endings"
+       ],
+       "untested": false
+      },
+      {
+       "line": 290,
+       "text": "A missing README is reported as missing, and nothing else is. `github-config/test/Readme.test.ts::shortfalls::reports a missing README and nothing else`",
+       "tests": [
+        "github-config/test/Readme.test.ts::shortfalls::reports a missing README and nothing else"
+       ],
+       "untested": false
+      },
+      {
+       "line": 292,
+       "text": "The first line must be `# ` and the repository's name, without the owner and in the same case. `github-config/test/Readme.test.ts::shortfalls::reports a first line that is not the repository's name`",
+       "tests": [
+        "github-config/test/Readme.test.ts::shortfalls::reports a first line that is not the repository's name"
+       ],
+       "untested": false
+      },
+      {
+       "line": 294,
+       "text": "A badge is an image, linked or not, on a line above the first section that holds nothing but images; several on one line count separately. More than three are a shortfall, and so is none where there is CI. `github-config/test/Readme.test.ts::shortfalls::asks for a badge only where there is CI` `github-config/test/Readme.test.ts::shortfalls::allows three badges and reports a fourth, on one line or several, linked or not` `github-config/test/Readme.test.ts::shortfalls::counts no image inside a sentence or below the first section as a badge`",
+       "tests": [
+        "github-config/test/Readme.test.ts::shortfalls::asks for a badge only where there is CI",
+        "github-config/test/Readme.test.ts::shortfalls::allows three badges and reports a fourth, on one line or several, linked or not",
+        "github-config/test/Readme.test.ts::shortfalls::counts no image inside a sentence or below the first section as a badge"
+       ],
+       "untested": false
+      },
+      {
+       "line": 299,
+       "text": "The mission is any other text above the first section; a heading is not one. `github-config/test/Readme.test.ts::shortfalls::reports a README without a mission before its first section`",
+       "tests": [
+        "github-config/test/Readme.test.ts::shortfalls::reports a README without a mission before its first section"
+       ],
+       "untested": false
+      },
+      {
+       "line": 301,
+       "text": "`## Contents` and `## Documentation` are required, by those exact names. The four fixed sections (`Contents`, `Quick start`, `Documentation`, `License and security`) keep that order; the repository's own sections stand anywhere. `github-config/test/Readme.test.ts::shortfalls::reports a missing Contents and a missing Documentation, by their exact names` `github-config/test/Readme.test.ts::shortfalls::reports the fixed sections out of order, and lets own sections stand anywhere`",
+       "tests": [
+        "github-config/test/Readme.test.ts::shortfalls::reports a missing Contents and a missing Documentation, by their exact names",
+        "github-config/test/Readme.test.ts::shortfalls::reports the fixed sections out of order, and lets own sections stand anywhere"
+       ],
+       "untested": false
+      },
+      {
+       "line": 305,
+       "text": "Fenced code is skipped, so a heading or an image in it does not count. `github-config/test/Readme.test.ts::shortfalls::skips fenced code`",
+       "tests": [
+        "github-config/test/Readme.test.ts::shortfalls::skips fenced code"
+       ],
+       "untested": false
+      },
+      {
+       "line": 307,
+       "text": "Against the accepted baseline, a shortfall that is not accepted is a finding and an accepted one is not; an accepted one that no longer holds is a finding that says to remove it. A README that is missing where that is not accepted is reported only as missing. `github-config/test/Readme.test.ts::compare::reports a shortfall that is not accepted, and not one that is` `github-config/test/Readme.test.ts::compare::reports an accepted shortfall that no longer holds` `github-config/test/Readme.test.ts::compare::reports a missing README only as missing, whatever is accepted`",
+       "tests": [
+        "github-config/test/Readme.test.ts::compare::reports a shortfall that is not accepted, and not one that is",
+        "github-config/test/Readme.test.ts::compare::reports an accepted shortfall that no longer holds",
+        "github-config/test/Readme.test.ts::compare::reports a missing README only as missing, whatever is accepted"
+       ],
+       "untested": false
+      },
+      {
+       "line": 313,
+       "text": "`check-live` reads each repository's `README.md` and reports these findings. It asks for a badge only from a repository with required checks, which is what it takes as having CI, and does not read the README of a repository that does not exist. `github-config/test/Cli.test.ts::check-live::reports a new README shortfall, and an accepted one that no longer holds` `github-config/test/Cli.test.ts::check-live::asks for a README badge only from a repository with required checks` `github-config/test/Cli.test.ts::check-live::does not read the README of a repository that does not exist`",
+       "tests": [
+        "github-config/test/Cli.test.ts::check-live::reports a new README shortfall, and an accepted one that no longer holds",
+        "github-config/test/Cli.test.ts::check-live::asks for a README badge only from a repository with required checks",
+        "github-config/test/Cli.test.ts::check-live::does not read the README of a repository that does not exist"
+       ],
+       "untested": false
+      },
+      {
+       "line": 319,
+       "text": "The accepted shortfalls are printed apart from the findings, one line per repository that has some, and are not counted. `github-config/test/Cli.test.ts::accepted README shortfalls::lists each repository that has some, on one line, and no other` `github-config/test/Cli.test.ts::the check-live command::exits 3 when it finds something`",
+       "tests": [
+        "github-config/test/Cli.test.ts::accepted README shortfalls::lists each repository that has some, on one line, and no other",
+        "github-config/test/Cli.test.ts::the check-live command::exits 3 when it finds something"
+       ],
+       "untested": false
+      },
+      {
+       "line": 323,
+       "text": "control-tower's own `README.md` follows the standard with nothing accepted, checked offline on every CI run. `github-config/test/Cli.test.ts::control-tower's own README.md::follows the standard, with nothing accepted`",
+       "tests": [
+        "github-config/test/Cli.test.ts::control-tower's own README.md::follows the standard, with nothing accepted"
+       ],
+       "untested": false
+      },
+      {
+       "line": 328,
        "text": "The repository an auto-add workflow watches is read from a naming convention, not from GitHub: a workflow named `Auto-add to project - <repository>` (exactly, case-sensitively, ignoring space around the name) covers that managed repository, `on` when enabled and `off` when disabled; a managed repository without one is `none`, and the repositories keep the order of `Repos.ts`. `github-config/test/Board.test.ts::coverage::covers a repository with the workflow named for it: on when enabled, off when disabled` `github-config/test/Board.test.ts::coverage::reads a repository without such a workflow as none` `github-config/test/Board.test.ts::coverage::matches the repository exactly: a longer name, another case or another dash covers nothing and is unattributed` `github-config/test/Board.test.ts::coverage::ignores space around the name` `github-config/test/Board.test.ts::coverage::keeps the managed repositories in the order of Repos.ts`",
        "tests": [
         "github-config/test/Board.test.ts::coverage::covers a repository with the workflow named for it: on when enabled, off when disabled",
@@ -53289,7 +53474,7 @@
        "untested": false
       },
       {
-       "line": 291,
+       "line": 337,
        "text": "With two workflows for one repository it is `on` when either is enabled. `github-config/test/Board.test.ts::coverage::is on when any of two workflows for one repository is enabled, whichever comes first`",
        "tests": [
         "github-config/test/Board.test.ts::coverage::is on when any of two workflows for one repository is enabled, whichever comes first"
@@ -53297,7 +53482,7 @@
        "untested": false
       },
       {
-       "line": 293,
+       "line": 339,
        "text": "An auto-add workflow with any other name is listed as unattributed and covers nothing; \"Auto-add sub-issues to project\" and a name with another case of the prefix are not auto-add workflows and are listed with the others. `github-config/test/Board.test.ts::coverage::lists an auto-add workflow with another name as unattributed, and lets it cover nothing` `github-config/test/Board.test.ts::coverage::does not take the sub-issues workflow for an auto-add workflow: it is one of the others` `github-config/test/Board.test.ts::coverage::does not recognise a differently cased prefix as an auto-add workflow: it is one of the others`",
        "tests": [
         "github-config/test/Board.test.ts::coverage::lists an auto-add workflow with another name as unattributed, and lets it cover nothing",
@@ -53307,7 +53492,7 @@
        "untested": false
       },
       {
-       "line": 298,
+       "line": 344,
        "text": "Items are counted per managed repository; repositories with items that are not managed are listed with counts, drafts are counted apart, and so are the items the token cannot see. `github-config/test/Board.test.ts::coverage::counts items per managed repository, lists the others with counts, and counts drafts apart` `github-config/test/Board.test.ts::coverage::keeps the items the token cannot see apart from the drafts`",
        "tests": [
         "github-config/test/Board.test.ts::coverage::counts items per managed repository, lists the others with counts, and counts drafts apart",
@@ -53316,7 +53501,7 @@
        "untested": false
       },
       {
-       "line": 302,
+       "line": 348,
        "text": "The report is rows in `Repos.ts` order with each column starting under its header, then only the sections that have something in them (the names of the workflows aligned), and a last line naming every repository that is not `on`, or saying that every one is auto-added. `github-config/test/Board.test.ts::render::prints rows in Repos.ts order, each column starting where its header does` `github-config/test/Board.test.ts::render::aligns the names of the other workflows and the unattributed ones` `github-config/test/Board.test.ts::render::lists the unmanaged repositories' items, the drafts and the hidden items after the rows` `github-config/test/Board.test.ts::render::ends with the exact line naming every repository that is not on, off ones too` `github-config/test/Board.test.ts::render::says repository, not repositories, when one is not auto-added` `github-config/test/Board.test.ts::render::prints no empty section, and says so when every repository is auto-added`",
        "tests": [
         "github-config/test/Board.test.ts::render::prints rows in Repos.ts order, each column starting where its header does",
@@ -53329,7 +53514,7 @@
        "untested": false
       },
       {
-       "line": 311,
+       "line": 357,
        "text": "`board` reads board 4 from the GitHub service and prints the coverage; it exits 3 iff some managed repository is not `on`. `github-config/test/Board.test.ts::allAutoAdded::is true only when every managed repository is on` `github-config/test/Cli.test.ts::the board command::reads board 4 from the GitHub service and prints the coverage, exiting 0 when every repository is auto-added` `github-config/test/Cli.test.ts::the board command::exits 3 when a managed repository is not auto-added, and prints the coverage all the same` `github-config/test/Cli.test.ts::the board command::prints the coverage from GitHub's own answer, and exits 3 where a repository is not auto-added`",
        "tests": [
         "github-config/test/Board.test.ts::allAutoAdded::is true only when every managed repository is on",
@@ -53340,7 +53525,7 @@
        "untested": false
       },
       {
-       "line": 317,
+       "line": 363,
        "text": "`board` reads `BOARD_TOKEN` and not `GITHUB_TOKEN`; without it, or on a refusal, it is one line on stderr naming the permission and exit 1. `github-config/test/Cli.test.ts::the board command::asks for BOARD_TOKEN, naming the permission, and does not take GITHUB_TOKEN for it` `github-config/test/Cli.test.ts::the board command::reports a refusal in one line that names the permission, and exits 1`",
        "tests": [
         "github-config/test/Cli.test.ts::the board command::asks for BOARD_TOKEN, naming the permission, and does not take GITHUB_TOKEN for it",
@@ -55521,6 +55706,14 @@
      "date": "2026-12-22",
      "supersedes": [],
      "superseded_by": []
+    },
+    {
+     "path": "docs/adr/0046-one-standard-for-every-readme.md",
+     "title": "ADR-0046: Every repository's README follows one standard, reported centrally",
+     "status": "Accepted",
+     "date": "2026-12-24",
+     "supersedes": [],
+     "superseded_by": []
     }
    ],
    "metrics": {
@@ -55529,30 +55722,30 @@
     "features_without_spec": 0,
     "features_first_cut": 0,
     "specs": 16,
-    "statements": 452,
-    "statements_citing_tests": 452,
+    "statements": 463,
+    "statements_citing_tests": 463,
     "statements_untested": 0,
-    "tests": 759,
-    "tests_cited": 751,
+    "tests": 778,
+    "tests_cited": 770,
     "tests_uncited": 8,
-    "adrs": 45,
+    "adrs": 46,
     "adrs_by_status": {
-     "Accepted": 39,
+     "Accepted": 40,
      "Proposed": 3,
      "Superseded": 3
     },
     "adrs_unnamed": 16,
-    "loc": 8506,
-    "loc_files": 50,
+    "loc": 8615,
+    "loc_files": 51,
     "infrastructure_not_in_code": 19,
     "open_issues": 6
    },
    "changes": {}
   },
   "jan-ru/.github": {
-   "checked_at": "2026-12-24T06:44:16Z",
+   "checked_at": "2026-12-25T06:44:22Z",
    "branch": "main",
-   "commit": "9a6d3cfb099909353a9d7826226e4dc1de506543",
+   "commit": "7524002d9cd970ebd537c4849533c388acd917c9",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -56033,9 +56226,9 @@
    "changes": {}
   },
   "jan-ru/a-bos-effect": {
-   "checked_at": "2026-12-24T06:44:16Z",
+   "checked_at": "2026-12-25T06:44:22Z",
    "branch": "main",
-   "commit": "0973fabcecdf466729e69da9afe691522ebabd9a",
+   "commit": "fd6db5ea6e6c6a26081ce51f662e97067931c4b3",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -56052,7 +56245,7 @@
      "name": "a-bos-effect",
      "manifest": "package.json",
      "workspace": "pnpm",
-     "lines": 4047
+     "lines": 4228
     }
    ],
    "modules": [
@@ -56063,6 +56256,14 @@
       "deploy"
      ],
      "lines": 26
+    },
+    {
+     "path": "scripts/metrics.ts",
+     "package": ".",
+     "features": [
+      "metrics"
+     ],
+     "lines": 172
     },
     {
      "path": "scripts/worker-register.mjs",
@@ -56217,7 +56418,7 @@
      "features": [
       "tooling"
      ],
-     "lines": 10
+     "lines": 19
     },
     {
      "path": "web/App.ts",
@@ -56415,7 +56616,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 40,
+     "files": 41,
      "home": {
       "kind": "repo",
       "path": "."
@@ -56440,6 +56641,18 @@
      "first_cut": true,
      "adrs": [],
      "files": 2,
+     "home": {
+      "kind": "repo",
+      "path": "."
+     }
+    },
+    {
+     "id": "metrics",
+     "name": "metrics.json, measured on main for control-tower",
+     "spec": "spec/metrics.md",
+     "first_cut": false,
+     "adrs": [],
+     "files": 3,
      "home": {
       "kind": "repo",
       "path": "."
@@ -56652,6 +56865,140 @@
         "test/Worker.test.ts::the Worker's Access policy::is the policy the Worker deploys with"
        ],
        "untested": false
+      }
+     ]
+    },
+    {
+     "path": "spec/metrics.md",
+     "features": [
+      "metrics"
+     ],
+     "statements": [
+      {
+       "line": 9,
+       "text": "With every report there, it holds the tests (pending and todo as skipped), line coverage to one decimal, type and lint errors, pnpm's advisories (`moderate` as `medium`), the secrets found and the gates. `test/Metrics.test.ts::metrics::writes every figure when every report is there`",
+       "tests": [
+        "test/Metrics.test.ts::metrics::writes every figure when every report is there"
+       ],
+       "untested": false
+      },
+      {
+       "line": 12,
+       "text": "What was not measured is left out, never 0: with no reports the file only says what was measured and when. `test/Metrics.test.ts::metrics::leaves out every figure when nothing was measured`",
+       "tests": [
+        "test/Metrics.test.ts::metrics::leaves out every figure when nothing was measured"
+       ],
+       "untested": false
+      },
+      {
+       "line": 14,
+       "text": "A malformed report, or a coverage report with no lines, is not measured. `test/Metrics.test.ts::metrics::leaves out the figure of a malformed report`",
+       "tests": [
+        "test/Metrics.test.ts::metrics::leaves out the figure of a malformed report"
+       ],
+       "untested": false
+      },
+      {
+       "line": 16,
+       "text": "Coverage is written only when the test report says the run succeeded; it is left out when a test failed or the tests did not report. `test/Metrics.test.ts::metrics::leaves out the coverage of a run with a failed test, or without a test report`",
+       "tests": [
+        "test/Metrics.test.ts::metrics::leaves out the coverage of a run with a failed test, or without a test report"
+       ],
+       "untested": false
+      },
+      {
+       "line": 18,
+       "text": "A run that did not succeed and counts no failed test (a suite that did not run) gives neither tests nor coverage. `test/Metrics.test.ts::metrics::leaves out the tests and coverage of a suite that did not run`",
+       "tests": [
+        "test/Metrics.test.ts::metrics::leaves out the tests and coverage of a suite that did not run"
+       ],
+       "untested": false
+      },
+      {
+       "line": 20,
+       "text": "Type and lint errors are 0 when their step passed. Otherwise the count is not known and is left out; the gate says it did not pass. `test/Metrics.test.ts::metrics::leaves out the type and lint errors of a step that did not pass, and records the gate`",
+       "tests": [
+        "test/Metrics.test.ts::metrics::leaves out the type and lint errors of a step that did not pass, and records the gate"
+       ],
+       "untested": false
+      },
+      {
+       "line": 23,
+       "text": "On a pull request the ref is its head branch, and the commit stays the one measured. `test/Metrics.test.ts::metrics::names a pull request's head branch as the ref, and keeps the measured commit`",
+       "tests": [
+        "test/Metrics.test.ts::metrics::names a pull request's head branch as the ref, and keeps the measured commit"
+       ],
+       "untested": false
+      },
+      {
+       "line": 25,
+       "text": "Without the repository, commit or ref (on a pull request, its head branch) there is no file. `test/Metrics.test.ts::metrics::refuses to write a file that does not say what it measured`",
+       "tests": [
+        "test/Metrics.test.ts::metrics::refuses to write a file that does not say what it measured"
+       ],
+       "untested": false
+      },
+      {
+       "line": 30,
+       "text": "`node scripts/metrics.ts REPORTS` reads `vitest.json`, `coverage/coverage-summary.json` and `pnpm-audit.json` in that directory and prints the file. `test/Metrics.test.ts::the command::reads the reports directory and prints the file`",
+       "tests": [
+        "test/Metrics.test.ts::the command::reads the reports directory and prints the file"
+       ],
+       "untested": false
+      },
+      {
+       "line": 32,
+       "text": "A report that is empty or not JSON is not measured, and the file is still written. `test/Metrics.test.ts::the command::leaves out a report that is empty or not JSON, and still writes the file`",
+       "tests": [
+        "test/Metrics.test.ts::the command::leaves out a report that is empty or not JSON, and still writes the file"
+       ],
+       "untested": false
+      },
+      {
+       "line": 34,
+       "text": "`--gate NAME=OUTCOME` passes only on `success`. `test/Metrics.test.ts::the arguments::takes a gate as NAME=OUTCOME, passed only on success`",
+       "tests": [
+        "test/Metrics.test.ts::the arguments::takes a gate as NAME=OUTCOME, passed only on success"
+       ],
+       "untested": false
+      },
+      {
+       "line": 36,
+       "text": "`--secrets-found` is a count; empty is not measured. `test/Metrics.test.ts::the arguments::takes the secrets found as a count, empty as not measured`",
+       "tests": [
+        "test/Metrics.test.ts::the arguments::takes the secrets found as a count, empty as not measured"
+       ],
+       "untested": false
+      },
+      {
+       "line": 41,
+       "text": "Typecheck, lint, deps, tests and build may each fail: the file is still written, with each outcome as a gate. `test/Metrics.test.ts::the workflow::writes the file whatever the checks' outcomes, and passes each on as a gate`",
+       "tests": [
+        "test/Metrics.test.ts::the workflow::writes the file whatever the checks' outcomes, and passes each on as a gate"
+       ],
+       "untested": false
+      },
+      {
+       "line": 43,
+       "text": "The shared gitleaks action counts the secrets in the tracked files, straight after the checkout. `test/Metrics.test.ts::the workflow::counts the secrets straight after the checkout, before a step writes into the tree`",
+       "tests": [
+        "test/Metrics.test.ts::the workflow::counts the secrets straight after the checkout, before a step writes into the tree"
+       ],
+       "untested": false
+      },
+      {
+       "line": 45,
+       "text": "The file is checked against control-tower's schema at a fixed commit, and uploaded as the artifact `metrics` only from a push to `main`. `test/Metrics.test.ts::the workflow::checks the file against control-tower's schema, then uploads it as metrics, only from a push to main`",
+       "tests": [
+        "test/Metrics.test.ts::the workflow::checks the file against control-tower's schema, then uploads it as metrics, only from a push to main"
+       ],
+       "untested": false
+      },
+      {
+       "line": 48,
+       "text": "Line coverage is over every `.ts` file in `src/`, `web/` and `worker/`, without the tests, the declaration files (`*.d.ts`) and the generated `worker/register.ts` (`vitest.config.ts`). `untested`",
+       "tests": [],
+       "untested": true
       }
      ]
     }
@@ -56941,28 +57288,33 @@
    },
    "adrs": [],
    "metrics": {
-    "features": 5,
-    "features_with_spec": 1,
+    "features": 6,
+    "features_with_spec": 2,
     "features_without_spec": 0,
     "features_first_cut": 4,
-    "specs": 1,
-    "statements": 21,
-    "statements_citing_tests": 21,
-    "statements_untested": 0,
-    "tests": 277,
-    "tests_cited": 40,
+    "specs": 2,
+    "statements": 37,
+    "statements_citing_tests": 36,
+    "statements_untested": 1,
+    "tests": 292,
+    "tests_cited": 55,
     "tests_uncited": 237,
     "adrs": 0,
     "adrs_by_status": {},
     "adrs_unnamed": 0,
-    "loc": 4047,
-    "loc_files": 42,
-    "open_issues": 1
+    "loc": 4228,
+    "loc_files": 43,
+    "open_issues": 0
    },
-   "changes": {}
+   "changes": {
+    "statements_untested": {
+     "from": 0,
+     "on": "2026-12-25"
+    }
+   }
   },
   "jan-ru/infra": {
-   "checked_at": "2026-12-24T06:44:16Z",
+   "checked_at": "2026-12-25T06:44:22Z",
    "branch": "main",
    "commit": "fac5440430c118a7eeead4739b4e9678034f6391",
    "private": true,

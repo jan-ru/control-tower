@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-24T06:43:24Z",
+  "generated_at": "2026-12-25T06:43:38Z",
   "repos": {
     "jan-ru/cap-tools": {
-      "checked_at": "2026-12-24T06:43:24Z",
+      "checked_at": "2026-12-25T06:43:38Z",
       "edges": [
         {
           "source": "jan-ru/cap-tools",
@@ -35,7 +35,7 @@
       ]
     },
     "jan-ru/finance-tools": {
-      "checked_at": "2026-12-24T06:43:24Z",
+      "checked_at": "2026-12-25T06:43:38Z",
       "edges": [
         {
           "source": "jan-ru/finance-tools",
@@ -107,7 +107,7 @@
       ]
     },
     "jan-ru/my-svelte-app": {
-      "checked_at": "2026-12-24T06:43:24Z",
+      "checked_at": "2026-12-25T06:43:38Z",
       "edges": [
         {
           "source": "jan-ru/my-svelte-app",
@@ -163,7 +163,7 @@
       ]
     },
     "jan-ru/businessglossary": {
-      "checked_at": "2026-12-24T06:43:24Z",
+      "checked_at": "2026-12-25T06:43:38Z",
       "edges": [
         {
           "source": "jan-ru/businessglossary",
@@ -193,7 +193,7 @@
       ]
     },
     "jan-ru/design-tokens": {
-      "checked_at": "2026-12-24T06:43:24Z",
+      "checked_at": "2026-12-25T06:43:38Z",
       "edges": [
         {
           "source": "jan-ru/design-tokens",
@@ -223,7 +223,7 @@
       ]
     },
     "jan-ru/control-tower": {
-      "checked_at": "2026-12-24T06:43:24Z",
+      "checked_at": "2026-12-25T06:43:38Z",
       "edges": [
         {
           "source": "jan-ru/control-tower",
@@ -255,7 +255,7 @@
       ]
     },
     "jan-ru/.github": {
-      "checked_at": "2026-12-24T06:43:24Z",
+      "checked_at": "2026-12-25T06:43:38Z",
       "edges": [],
       "workflows": [
         ".github/workflows/release.yml",
@@ -263,8 +263,15 @@
       ]
     },
     "jan-ru/a-bos-effect": {
-      "checked_at": "2026-12-24T06:43:24Z",
+      "checked_at": "2026-12-25T06:43:38Z",
       "edges": [
+        {
+          "source": "jan-ru/a-bos-effect",
+          "target": "jan-ru/.github",
+          "kind": "action",
+          "detail": ".github/workflows/metrics.yml",
+          "url": "https://github.com/jan-ru/a-bos-effect/blob/main/.github/workflows/metrics.yml"
+        },
         {
           "source": "jan-ru/a-bos-effect",
           "target": "jan-ru/control-tower",
@@ -275,11 +282,12 @@
       ],
       "workflows": [
         ".github/workflows/ci.yml",
-        ".github/workflows/deploy.yml"
+        ".github/workflows/deploy.yml",
+        ".github/workflows/metrics.yml"
       ]
     },
     "jan-ru/infra": {
-      "checked_at": "2026-12-24T06:43:24Z",
+      "checked_at": "2026-12-25T06:43:38Z",
       "edges": [
         {
           "source": "jan-ru/infra",
