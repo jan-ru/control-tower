@@ -93,7 +93,7 @@ export const managed: ReadonlyArray<Settings> = [
     visibility: "public",
     description:
       "Research plan on setting up a business glossary at the start of an enterprise software implementation project.",
-    homepage: "https://jan-ru.github.io/businessglossary/",
+    homepage: "https://glossary.jrmuller.nl",
     defaultBranch: "main",
     deleteBranchOnMerge: true,
     requiredChecks: ["test (3.14)", "test (3.15)", "secrets"],

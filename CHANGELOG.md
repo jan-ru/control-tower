@@ -34,6 +34,9 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Changed
 
+- **The business glossary's site is recorded**: at `https://glossary.jrmuller.nl`, on Cloudflare Workers, deployed by
+  infra. It is in the map of where the system runs, the approved third parties (v0.8), `dependencies.toml` and the
+  repository's homepage in `github-config`.
 - **jan-ru/.github publishes `metrics.json`** (.github#13): a `metrics` artifact from every push to its `main`, since
   2026-12-25. `sources.toml` and the README's diagram say so.
 - **a-bos-effect is described as publishing** (a-bos-effect#33): it uploads `metrics.json` as a workflow artifact on

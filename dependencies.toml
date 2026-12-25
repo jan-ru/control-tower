@@ -30,7 +30,8 @@ url = "https://github.com/jan-ru/control-tower/blob/main/github-config/README.md
 # Where each repository deploys (docs/adr/0039-deploy-targets.md): a platform or host, not a repository, so it is drawn
 # as a deploy target rather than an edge. `what` says what is deployed; `workflow`, the workflow that deploys it, is
 # checked against the repository's workflows on every run, and the report says when it is gone. A repository with no
-# [[deploy]] deploys nothing (businessglossary, control-tower, design-tokens, jan-ru/.github).
+# [[deploy]] deploys nothing itself (businessglossary, whose site infra deploys, control-tower, design-tokens,
+# jan-ru/.github).
 
 [[deploy]]
 repo = "jan-ru/finance-tools"
@@ -73,3 +74,9 @@ repo = "jan-ru/infra"
 target = "Hetzner host"
 what = "the shared host and Rivet"
 workflow = ".github/workflows/deploy.yml"
+
+[[deploy]]
+repo = "jan-ru/infra"
+target = "Cloudflare Workers"
+what = "businessglossary's site"
+workflow = ".github/workflows/deploy-sites.yml"

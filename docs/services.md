@@ -1,9 +1,9 @@
 # Where the system runs
 
 GitHub holds the code, runs CI and keeps the records. Each other service has its own job: Vercel serves the app,
-Cloudflare serves the documentation sites and a-bos-effect, Coolify deploys the containers to the Hetzner server,
-Hetzner also keeps the off-site backup, Sentry receives what the apps report, and Google and the market data providers
-are called by the apps.
+Cloudflare serves the documentation sites, the business glossary and a-bos-effect, Coolify deploys the containers to
+the Hetzner server, Hetzner also keeps the off-site backup, Sentry receives what the apps report, and Google and the
+market data providers are called by the apps.
 
 jan-ru/infra is the one repository that changes this infrastructure, and Bitwarden will hold the values of its keys
 ([infra ADR-0001](https://github.com/jan-ru/infra/blob/main/docs/adr/0001-infra-owns-infrastructure-and-keys.md)).
@@ -39,6 +39,7 @@ flowchart LR
         P2["Pages: finance-tools-docs<br/>behind Access"]
         P3["Pages: cap-tools docs<br/>behind Access, not deployed yet"]
         W["a-bos-effect:<br/>Worker, D1, Access"]
+        G["businessglossary site:<br/>Worker, public"]
         AS["Alchemy state store"]
     end
 
@@ -60,6 +61,8 @@ flowchart LR
     CT -.->|"from a release, once set up"| P3
     GH -->|"source and images"| COOL
     COOL -->|"deploys containers"| SRV
+    INFRA -->|"deploys the site"| G
+    INFRA -->|"state, encrypted"| AS
     INFRA -.->|"deploys, replacing Coolify"| HOST
     INFRA -.->|"fetches key values"| BW
     OM -->|"deploys the stack"| W
@@ -76,7 +79,7 @@ flowchart LR
 ```
 
 Solid arrows run today. Dashed arrows are planned and not running yet: cap-tools' docs wait on their Cloudflare
-setup, Alchemy's state is still on the owner's machine (#78), and infra's host and its use of Bitwarden come with
+setup, the Alchemy state of a-bos-effect and control-tower is still on the owner's machine (#78), and infra's host and its use of Bitwarden come with
 infra#1 and the steps after it.
 
 Every app reports to Sentry through OpenTelemetry, wherever it runs (infra ADR-0001, §8). The map draws that from
@@ -88,7 +91,7 @@ the two hosts that run apps outside Cloudflare.
 |---|---|---|
 | GitHub | Code, CI, issues, releases, container images | Every repository; the repository secrets, among them my-svelte-app's FMP and Eulerpool keys for its weekly source check |
 | Vercel | The app | my-svelte-app |
-| Cloudflare | Documentation sites, and a-bos-effect | Pages for my-svelte-app's API reference, `finance-tools-docs` and cap-tools' docs; a-bos-effect's Worker, D1 database and Access; Alchemy's state store; the Zero Trust organisation that Access needs |
+| Cloudflare | Documentation sites, the business glossary, and a-bos-effect | Pages for my-svelte-app's API reference, `finance-tools-docs` and cap-tools' docs; the Worker that serves businessglossary's site at `glossary.jrmuller.nl`; a-bos-effect's Worker, D1 database and Access; Alchemy's state store; the Zero Trust organisation that Access needs |
 | Coolify | Deploying the containers to the Hetzner server, until infra's host replaces it | A hosted service, holding the apps' environment variables |
 | Hetzner | Container hosting, and the off-site backup, in two projects | A server for Docker containers in project app-hosting, and next infra's host with Docker swarm and Rivet; a Storage Box in project data-backup ([Service Continuity Policy](policies/service-continuity.md), §5). Kept apart, so a token for the servers cannot reach the backup |
 | Sentry | Observability | Each app's project, receiving errors, traces and logs through OpenTelemetry |

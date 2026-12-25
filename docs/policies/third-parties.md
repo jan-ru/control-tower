@@ -1,6 +1,6 @@
 # Approved third parties
 
-- **Status:** Draft, version 0.7, 2026-12-21
+- **Status:** Draft, version 0.8, 2026-12-25
 - **Governed by:** [Information Protection Policy](information-protection.md), §7
 
 Only a party listed here receives the system's information, and only the classes its row names. Only the owner adds,
@@ -12,7 +12,7 @@ changes or removes a row, by a pull request in control-tower.
 |---|---|---|
 | GitHub | Repositories, CI, issues, releases, container images (GHCR) | Public; Secret (repository secrets) |
 | Vercel | Hosting my-svelte-app | Public; Secret (environment variables); Confidential in transit, only while a request is served |
-| Cloudflare | Hosting the documentation sites (my-svelte-app, finance-tools, cap-tools); a-bos-effect's Worker, D1 database and Access; Alchemy's state store, for a-bos-effect and for control-tower's github-config | Public; Secret (its own token, and the Alchemy state) |
+| Cloudflare | Hosting the documentation sites (my-svelte-app, finance-tools, cap-tools) and businessglossary's public site; a-bos-effect's Worker, D1 database and Access; Alchemy's state store, for infra, for a-bos-effect and for control-tower's github-config | Public; Secret (its own token, and the Alchemy state) |
 | Google | Sign-in (OAuth) | The signing-in person's identity, in transit |
 | FMP, Yahoo, Eulerpool | Market data, and my-svelte-app's weekly check that their responses have not changed (the FMP and Eulerpool keys are GitHub Actions secrets there) | Public (tickers); Secret (their own key) |
 | Anthropic (Claude) | AI agents | Public; Internal; Confidential, as far as the task needs |
