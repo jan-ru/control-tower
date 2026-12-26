@@ -1,5 +1,12 @@
 [
   {
+    "repo": "jan-ru/.github",
+    "commit": "e72caa4c11abe79f0cbddf73b568e7c5eb37ff3f",
+    "ref": "refs/heads/main",
+    "measured_at": "2026-12-25T19:53:27Z",
+    "file": "jan-ru/.github/_repository/e72caa4c11abe79f0cbddf73b568e7c5eb37ff3f.json"
+  },
+  {
     "repo": "jan-ru/a-bos-effect",
     "commit": "fd6db5ea6e6c6a26081ce51f662e97067931c4b3",
     "ref": "refs/heads/main",
@@ -8,10 +15,10 @@
   },
   {
     "repo": "jan-ru/businessglossary",
-    "commit": "a3ac683fbf86bd07a7a5833bdc2327de1673043d",
-    "ref": "refs/tags/v0.1.8",
-    "measured_at": "2026-12-18T05:26:35+00:00",
-    "file": "jan-ru/businessglossary/_repository/a3ac683fbf86bd07a7a5833bdc2327de1673043d.json"
+    "commit": "7cd0d0d7e96a55d66eaada036d0eeca784cf1e2a",
+    "ref": "refs/tags/v0.1.10",
+    "measured_at": "2026-12-25T19:30:53+00:00",
+    "file": "jan-ru/businessglossary/_repository/7cd0d0d7e96a55d66eaada036d0eeca784cf1e2a.json"
   },
   {
     "repo": "jan-ru/cap-tools",
@@ -22,10 +29,10 @@
   },
   {
     "repo": "jan-ru/control-tower",
-    "commit": "aaf511a8500cf4bddd85a23320920217eb4fcdaf",
+    "commit": "df6e4c7dcff1d11f927f220bf3aec24e9f66521d",
     "ref": "refs/heads/main",
-    "measured_at": "2026-12-24T19:12:23Z",
-    "file": "jan-ru/control-tower/_repository/aaf511a8500cf4bddd85a23320920217eb4fcdaf.json"
+    "measured_at": "2026-12-25T20:02:43Z",
+    "file": "jan-ru/control-tower/_repository/df6e4c7dcff1d11f927f220bf3aec24e9f66521d.json"
   },
   {
     "repo": "jan-ru/design-tokens",
@@ -45,17 +52,17 @@
   {
     "repo": "jan-ru/finance-tools",
     "artifact": "finance",
-    "commit": "0f06a61e159b5c0d1602c741e61e2a55c273db7b",
-    "ref": "refs/tags/2026.12.14",
-    "measured_at": "2026-12-14T19:46:03+00:00",
-    "file": "jan-ru/finance-tools/finance/0f06a61e159b5c0d1602c741e61e2a55c273db7b.json"
+    "commit": "6d7fcacb842653e02ac0e929044a090f3d0757ed",
+    "ref": "refs/tags/2026.12.25",
+    "measured_at": "2026-12-25T13:50:54+00:00",
+    "file": "jan-ru/finance-tools/finance/6d7fcacb842653e02ac0e929044a090f3d0757ed.json"
   },
   {
     "repo": "jan-ru/infra",
-    "commit": "0e4dea683802386c2832609330948777f33cb424",
-    "ref": "refs/tags/2026.12.18",
-    "measured_at": "2026-12-18T08:00:25Z",
-    "file": "jan-ru/infra/_repository/0e4dea683802386c2832609330948777f33cb424.json"
+    "commit": "98ad516bc387688acb44f4fb68458538b8ff01ee",
+    "ref": "refs/tags/2026.12.25",
+    "measured_at": "2026-12-25T19:31:57Z",
+    "file": "jan-ru/infra/_repository/98ad516bc387688acb44f4fb68458538b8ff01ee.json"
   },
   {
     "repo": "jan-ru/my-svelte-app",

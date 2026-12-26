@@ -1,32 +1,32 @@
 {
  "version": 3,
- "generated_at": "2026-12-25T06:44:22Z",
+ "generated_at": "2026-12-26T06:43:05Z",
  "metrics": {
-  "features": 131,
-  "features_with_spec": 78,
+  "features": 133,
+  "features_with_spec": 80,
   "features_without_spec": 4,
   "features_first_cut": 49,
-  "specs": 78,
-  "statements": 1632,
-  "statements_citing_tests": 1626,
+  "specs": 80,
+  "statements": 1666,
+  "statements_citing_tests": 1660,
   "statements_untested": 6,
-  "tests": 20815,
-  "tests_cited": 3081,
-  "tests_uncited": 17734,
-  "adrs": 237,
-  "adrs_unnamed": 207,
-  "loc": 291274,
-  "loc_files": 2069,
+  "tests": 20884,
+  "tests_cited": 3115,
+  "tests_uncited": 17769,
+  "adrs": 238,
+  "adrs_unnamed": 208,
+  "loc": 292159,
+  "loc_files": 2087,
   "adrs_by_status": {
    "": 1,
-   "Accepted": 177,
+   "Accepted": 178,
    "Proposed": 19,
    "Superseded": 40
   }
  },
  "repos": {
   "jan-ru/cap-tools": {
-   "checked_at": "2026-12-25T06:44:22Z",
+   "checked_at": "2026-12-26T06:43:05Z",
    "branch": "main",
    "commit": "fb17c209e42d17cf5535200c626df4e7c552b263",
    "private": true,
@@ -9207,9 +9207,9 @@
    "changes": {}
   },
   "jan-ru/finance-tools": {
-   "checked_at": "2026-12-25T06:44:22Z",
+   "checked_at": "2026-12-26T06:43:05Z",
    "branch": "main",
-   "commit": "2490c02f98f76377ef747456271bf9312681d173",
+   "commit": "ea1da1e2948fca866faec4e0171f70e1cbcd270d",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -9230,9 +9230,6 @@
       "apps/voortgang",
       "caseware",
       "clients/_support",
-      "clients/prive",
-      "clients/telco",
-      "clients/tenggara",
       "cockpit",
       "connectors/alphavantage",
       "connectors/ecb",
@@ -9285,7 +9282,7 @@
      "name": "finance-tools-js",
      "manifest": "package.json",
      "workspace": "pnpm",
-     "lines": 44705
+     "lines": 45093
     },
     {
      "path": "B2T/engine",
@@ -9320,7 +9317,7 @@
      "name": "abos",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 3421
+     "lines": 3420
     },
     {
      "path": "a-bos/approvals",
@@ -9334,7 +9331,7 @@
      "name": "brightspace-feedback-extractor",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 31331
+     "lines": 31996
     },
     {
      "path": "apps/connectors/edumundo",
@@ -9397,35 +9394,14 @@
      "name": "client-support",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 368
-    },
-    {
-     "path": "clients/prive",
-     "name": "client-prive",
-     "manifest": "pyproject.toml",
-     "workspace": "uv",
-     "lines": 96
-    },
-    {
-     "path": "clients/telco",
-     "name": "client-telco",
-     "manifest": "pyproject.toml",
-     "workspace": "uv",
-     "lines": 584
-    },
-    {
-     "path": "clients/tenggara",
-     "name": "client-tenggara",
-     "manifest": "pyproject.toml",
-     "workspace": "uv",
-     "lines": 0
+     "lines": 358
     },
     {
      "path": "cockpit",
      "name": "cockpit",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 2700
+     "lines": 2649
     },
     {
      "path": "connectors/alphavantage",
@@ -9509,7 +9485,7 @@
      "name": "fintran",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 28856
+     "lines": 28848
     },
     {
      "path": "fintran/src/fintran/lineage/viewer",
@@ -9530,7 +9506,7 @@
      "name": "overview",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 6067
+     "lines": 6108
     },
     {
      "path": "shared-js/errors",
@@ -9544,7 +9520,7 @@
      "name": "app-config",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 1157
+     "lines": 1177
     },
     {
      "path": "shared/connectors_core",
@@ -11643,7 +11619,7 @@
      "features": [
       "a-bos"
      ],
-     "lines": 287
+     "lines": 286
     },
     {
      "path": "a-bos/src/abos/failures.py",
@@ -11883,7 +11859,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 287
+     "lines": 289
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/aggregation.py",
@@ -11979,7 +11955,31 @@
      "features": [
       "brightspace"
      ],
-     "lines": 546
+     "lines": 623
+    },
+    {
+     "path": "apps/connectors/brightspace/src/brightspace_extractor/cache/cli_whole.py",
+     "package": "apps/connectors/brightspace",
+     "features": [
+      "brightspace"
+     ],
+     "lines": 121
+    },
+    {
+     "path": "apps/connectors/brightspace/src/brightspace_extractor/cache/course_dirs.py",
+     "package": "apps/connectors/brightspace",
+     "features": [
+      "brightspace"
+     ],
+     "lines": 158
+    },
+    {
+     "path": "apps/connectors/brightspace/src/brightspace_extractor/cache/drafts.py",
+     "package": "apps/connectors/brightspace",
+     "features": [
+      "brightspace"
+     ],
+     "lines": 182
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/cache/plan.py",
@@ -11987,7 +11987,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 222
+     "lines": 232
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/cache/purge.py",
@@ -11995,7 +11995,15 @@
      "features": [
       "brightspace"
      ],
-     "lines": 234
+     "lines": 245
+    },
+    {
+     "path": "apps/connectors/brightspace/src/brightspace_extractor/cache/session.py",
+     "package": "apps/connectors/brightspace",
+     "features": [
+      "brightspace"
+     ],
+     "lines": 55
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/cache/term.py",
@@ -12235,7 +12243,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 126
+     "lines": 162
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/feedback_sources.py",
@@ -12534,7 +12542,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 99
+     "lines": 107
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/publish/plan.py",
@@ -12550,7 +12558,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 399
+     "lines": 421
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/publish/revert.py",
@@ -12566,7 +12574,7 @@
      "features": [
       "brightspace"
      ],
-     "lines": 386
+     "lines": 369
     },
     {
      "path": "apps/connectors/brightspace/src/brightspace_extractor/publish/working_copy.py",
@@ -14403,7 +14411,7 @@
      "features": [
       "clients"
      ],
-     "lines": 216
+     "lines": 214
     },
     {
      "path": "clients/_support/src/client_support/scaffold.py",
@@ -14411,7 +14419,7 @@
      "features": [
       "clients"
      ],
-     "lines": 126
+     "lines": 118
     },
     {
      "path": "clients/_support/src/client_support/scripts.py",
@@ -14420,54 +14428,6 @@
       "clients"
      ],
      "lines": 24
-    },
-    {
-     "path": "clients/prive/src/client_prive/__init__.py",
-     "package": "clients/prive",
-     "features": [
-      "clients"
-     ],
-     "lines": 4
-    },
-    {
-     "path": "clients/prive/src/client_prive/regenerate_beancount.py",
-     "package": "clients/prive",
-     "features": [
-      "clients"
-     ],
-     "lines": 92
-    },
-    {
-     "path": "clients/telco/src/client_telco/__init__.py",
-     "package": "clients/telco",
-     "features": [
-      "clients"
-     ],
-     "lines": 4
-    },
-    {
-     "path": "clients/telco/src/client_telco/add_result_plugs.py",
-     "package": "clients/telco",
-     "features": [
-      "clients"
-     ],
-     "lines": 195
-    },
-    {
-     "path": "clients/telco/src/client_telco/apply_mappings.py",
-     "package": "clients/telco",
-     "features": [
-      "clients"
-     ],
-     "lines": 211
-    },
-    {
-     "path": "clients/telco/src/client_telco/micro_projection.py",
-     "package": "clients/telco",
-     "features": [
-      "clients"
-     ],
-     "lines": 174
     },
     {
      "path": "cockpit/src/cockpit/__init__.py",
@@ -14483,7 +14443,7 @@
      "features": [
       "cockpit"
      ],
-     "lines": 26
+     "lines": 25
     },
     {
      "path": "cockpit/src/cockpit/agent/__init__.py",
@@ -14507,7 +14467,7 @@
      "features": [
       "cockpit"
      ],
-     "lines": 394
+     "lines": 380
     },
     {
      "path": "cockpit/src/cockpit/cli.py",
@@ -14515,7 +14475,7 @@
      "features": [
       "cockpit"
      ],
-     "lines": 290
+     "lines": 267
     },
     {
      "path": "cockpit/src/cockpit/core/__init__.py",
@@ -14539,7 +14499,7 @@
      "features": [
       "cockpit"
      ],
-     "lines": 44
+     "lines": 43
     },
     {
      "path": "cockpit/src/cockpit/core/commands.py",
@@ -14547,7 +14507,7 @@
      "features": [
       "cockpit"
      ],
-     "lines": 173
+     "lines": 183
     },
     {
      "path": "cockpit/src/cockpit/core/discovery.py",
@@ -14555,7 +14515,7 @@
      "features": [
       "cockpit"
      ],
-     "lines": 371
+     "lines": 353
     },
     {
      "path": "cockpit/src/cockpit/core/models.py",
@@ -14627,7 +14587,7 @@
      "features": [
       "cockpit"
      ],
-     "lines": 108
+     "lines": 107
     },
     {
      "path": "cockpit/src/cockpit/tui/screens/__init__.py",
@@ -14643,7 +14603,7 @@
      "features": [
       "cockpit"
      ],
-     "lines": 80
+     "lines": 77
     },
     {
      "path": "cockpit/src/cockpit/tui/screens/data.py",
@@ -16606,7 +16566,7 @@
      "features": [
       "fintran"
      ],
-     "lines": 217
+     "lines": 209
     },
     {
      "path": "fintran/src/fintran/statements/contract.py",
@@ -17607,7 +17567,7 @@
      "features": [
       "ft-overview"
      ],
-     "lines": 460
+     "lines": 481
     },
     {
      "path": "overview/src/overview/collect/__init__.py",
@@ -17647,7 +17607,7 @@
      "features": [
       "ft-overview"
      ],
-     "lines": 50
+     "lines": 87
     },
     {
      "path": "overview/src/overview/collect/examples.py",
@@ -17703,7 +17663,7 @@
      "features": [
       "ft-overview"
      ],
-     "lines": 136
+     "lines": 121
     },
     {
      "path": "overview/src/overview/curated.py",
@@ -17711,7 +17671,7 @@
      "features": [
       "ft-overview"
      ],
-     "lines": 645
+     "lines": 647
     },
     {
      "path": "overview/src/overview/errors.py",
@@ -17727,7 +17687,7 @@
      "features": [
       "ft-overview"
      ],
-     "lines": 183
+     "lines": 179
     },
     {
      "path": "overview/src/overview/models.py",
@@ -17863,7 +17823,7 @@
      "features": [
       "repo-checks"
      ],
-     "lines": 853
+     "lines": 860
     },
     {
      "path": "scripts/api_types.sh",
@@ -18026,7 +17986,7 @@
      "features": [
       "repo-checks"
      ],
-     "lines": 1031
+     "lines": 1184
     },
     {
      "path": "scripts/check_clients_public_wiring.py",
@@ -18034,7 +17994,7 @@
      "features": [
       "repo-checks"
      ],
-     "lines": 191
+     "lines": 222
     },
     {
      "path": "scripts/check_dead_code.py",
@@ -18450,6 +18410,14 @@
      "lines": 394
     },
     {
+     "path": "scripts/checks/client_facts.py",
+     "package": ".",
+     "features": [
+      "repo-checks"
+     ],
+     "lines": 217
+    },
+    {
      "path": "scripts/checks/client_isolation.py",
      "package": ".",
      "features": [
@@ -18802,7 +18770,7 @@
      "features": [
       "repo-checks"
      ],
-     "lines": 561
+     "lines": 541
     },
     {
      "path": "scripts/list_test_packages.py",
@@ -19026,7 +18994,7 @@
      "features": [
       "shared-app-config"
      ],
-     "lines": 53
+     "lines": 54
     },
     {
      "path": "shared/app_config/src/app_config/asgi.py",
@@ -19059,7 +19027,7 @@
      "features": [
       "shared-app-config"
      ],
-     "lines": 87
+     "lines": 106
     },
     {
      "path": "shared/app_config/src/app_config/loader.py",
@@ -19970,7 +19938,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 327,
+     "files": 326,
      "home": {
       "kind": "package",
       "path": "caseware"
@@ -20078,7 +20046,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 35,
+     "files": 15,
      "home": {
       "kind": "repo",
       "path": "."
@@ -20138,7 +20106,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 425,
+     "files": 430,
      "home": {
       "kind": "package",
       "path": "apps/connectors/brightspace"
@@ -20246,7 +20214,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 34,
+     "files": 35,
      "home": {
       "kind": "package",
       "path": "shared/app_config"
@@ -20438,7 +20406,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 258,
+     "files": 259,
      "home": {
       "kind": "repo",
       "path": "."
@@ -26788,6 +26756,61 @@
      "TestWording::test_a_skip_beside_a_removal_says_the_rest_was_removed",
      "TestWording::test_an_apply_of_one_class_is_singular"
     ],
+    "apps/connectors/brightspace/tests/test_cli_cache_whole.py": [
+     "TestCheckDraft::test_a_criterion_written_twice_is_named",
+     "TestCheckDraft::test_a_draft_naming_no_assignment_is_not_compared",
+     "TestCheckDraft::test_a_file_that_is_not_text_or_names_two_assignments_is_named",
+     "TestCheckDraft::test_a_general_only_draft_is_compared",
+     "TestCheckDraft::test_a_heading_that_says_more_than_the_name_is_named",
+     "TestCheckDraft::test_a_posted_draft_is_none",
+     "TestCheckDraft::test_a_posted_draft_with_every_score_and_a_numbered_criterion_is_not_named",
+     "TestCheckDraft::test_a_remark_beside_the_group_of_general_feedback_is_named",
+     "TestCheckDraft::test_a_score_that_differs_is_a_difference",
+     "TestCheckDraft::test_a_second_score_line_is_named",
+     "TestCheckDraft::test_a_shortened_heading_is_not_named",
+     "TestCheckDraft::test_an_empty_general_section_is_not_named",
+     "TestCheckDraft::test_an_empty_overall_entry_is_not_named",
+     "TestCheckDraft::test_an_overall_entry_is_named",
+     "TestCheckDraft::test_an_unexpected_read_error_is_not_compared",
+     "TestCheckDraft::test_an_unknown_heading_is_named",
+     "TestCheckDraft::test_feedback_for_an_ungraded_criterion_is_named",
+     "TestCheckDraft::test_general_feedback_already_posted_is_not_named",
+     "TestCheckDraft::test_general_feedback_for_an_unknown_group_is_named",
+     "TestCheckDraft::test_general_feedback_publish_leaves_out_is_named",
+     "TestCheckDraft::test_general_feedback_that_differs_is_named",
+     "TestCheckDraft::test_general_feedback_with_a_score_is_named",
+     "TestCheckDraft::test_text_outside_a_criterion_is_named",
+     "TestCheckDraft::test_title_and_rule_are_not_text",
+     "TestDraftCheck::test_a_draft_that_differs_is_named_but_still_planned",
+     "TestDraftCheck::test_a_failed_read_is_that_drafts_only",
+     "TestDraftCheck::test_a_posted_draft_is_not_named",
+     "TestDraftCheck::test_no_session_is_opened_without_drafts",
+     "TestDraftCheck::test_no_session_names_every_draft_as_not_compared",
+     "TestDraftFiles::test_any_case_and_a_linked_file_count_and_other_files_do_not",
+     "TestDraftFiles::test_drafts_behind_a_linked_directory_count",
+     "TestDryRun::test_it_lists_whole_directories_and_changes_nothing",
+     "TestDryRun::test_without_whole_a_class_with_nothing_cached_is_no_candidate",
+     "TestNeedsAFilter::test_a_name_alone_is_enough",
+     "TestNeedsAFilter::test_whole_without_a_filter_is_refused_and_plans_nothing",
+     "TestPlanAndApply::test_a_file_added_after_planning_skips_its_directory",
+     "TestPlanAndApply::test_a_file_changed_after_planning_skips_its_directory",
+     "TestPlanAndApply::test_a_replayed_plan_removes_nothing_and_says_so",
+     "TestPlanAndApply::test_a_symlink_inside_is_removed_not_followed",
+     "TestPlanAndApply::test_a_symlinked_class_directory_is_never_planned",
+     "TestPlanAndApply::test_the_planned_directories_go_whole_and_nothing_else",
+     "TestTheTermIsReadFirst::test_a_dry_run_reads_no_term",
+     "TestTheTermIsReadFirst::test_the_plan_applies_and_a_draft_saved_meanwhile_is_named",
+     "TestWhatTheApplyChecks::test_a_directory_swapped_for_a_link_is_left",
+     "TestWhatTheApplyChecks::test_a_removal_that_stops_halfway_says_what_went",
+     "TestWhatTheApplyChecks::test_a_same_size_edit_or_a_rename_is_a_change",
+     "TestWhatTheApplyChecks::test_a_tree_that_cannot_be_read_is_never_planned",
+     "TestWhatTheApplyChecks::test_an_empty_directory_that_went_counts_as_removed",
+     "TestWhatTheApplyChecks::test_an_entry_it_did_not_write_removes_nothing",
+     "TestWhatTheApplyChecks::test_more_than_fifty_classes_need_allow_large",
+     "TestWhatTheApplyChecks::test_the_draft_session_gets_the_urls_given",
+     "TestWhatTheApplyChecks::test_whole_does_not_go_with_apply_plan",
+     "test_the_live_reads_pass_the_class_then_the_assignment"
+    ],
     "apps/connectors/brightspace/tests/test_cli_cdp_env.py": [
      "TestEveryContentCommand::test_the_flag_declares_the_variable_and_the_literal_default",
      "TestEveryContentCommand::test_the_walk_finds_the_commands",
@@ -31925,7 +31948,7 @@
      "TestDirectorshipsComeFromResolutions::test_an_entity_without_resolutions_still_loads",
      "TestDirectorshipsComeFromResolutions::test_directorships_load_with_their_intervals",
      "TestDirectorshipsComeFromResolutions::test_load_entity_composes_the_sibling_file",
-     "TestDirectorshipsComeFromResolutions::test_tenggara_the_real_entry_carries_its_three_directorships",
+     "TestDirectorshipsComeFromResolutions::test_the_example_carries_its_three_directorships",
      "TestDirectorshipsComeFromResolutions::test_unparseable_resolutions_are_an_error_not_an_exception",
      "test_a_curacao_entity_loads",
      "test_a_missing_code_is_refused",
@@ -31934,8 +31957,8 @@
      "test_a_natural_person_needs_no_registration_number",
      "test_a_register_entry_without_an_asserted_table_is_refused",
      "test_a_valid_register_entry_loads",
-     "test_every_real_register_entry_loads",
      "test_the_beneficial_owner_is_kept_apart_from_the_statutory_director",
+     "test_the_example_register_entry_loads",
      "test_the_loader_reads_every_key_client_support_permits",
      "test_unparseable_toml_is_an_error_not_an_exception"
     ],
@@ -32953,16 +32976,18 @@
     "ci/js-smoke/tests/fpa-statements.spec.ts": [
      "the minified FPA_Arquero generates every report of all three statements, at every selection"
     ],
+    "clients/_support/tests/test_example.py": [
+     "test_the_example_entity_passes",
+     "test_the_example_sources_are_relative_to_the_data_root"
+    ],
     "clients/_support/tests/test_package_name.py": [
      "test_a_directory_name_a_package_name_cannot_hold_is_refused",
      "test_a_matching_name_passes",
      "test_a_missing_client_prefix_is_refused",
-     "test_a_name_that_does_not_match_its_directory_is_refused",
-     "test_every_established_client_already_satisfies_it"
+     "test_a_name_that_does_not_match_its_directory_is_refused"
     ],
     "clients/_support/tests/test_scaffold.py": [
      "TestTheScaffoldedPackage::test_the_pyproject_is_valid_toml_naming_the_client",
-     "TestTheScaffoldedPackage::test_the_pyproject_matches_an_established_client",
      "TestTheScaffoldedPackage::test_the_scaffolded_test_file_is_importable_python",
      "TestTheScaffoldedPackage::test_the_scaffolded_tests_actually_run_and_pass_on_the_scaffolded_toml",
      "test_the_module_prints_the_skeleton_verbatim",
@@ -32970,67 +32995,16 @@
      "test_the_skeleton_is_parseable_toml",
      "test_the_skeleton_satisfies_every_entity_assertion"
     ],
+    "clients/_support/tests/test_scripts.py": [
+     "test_a_missing_script_directory_lists_nothing",
+     "test_a_script_that_cannot_be_imported_fails",
+     "test_the_modules_of_a_script_package_are_listed_sorted"
+    ],
     "clients/_support/tests/test_source_labels.py": [
      "test_a_data_prefix_is_refused",
      "test_an_absolute_label_is_refused",
      "test_labels_are_found_at_every_depth",
      "test_relative_labels_pass"
-    ],
-    "clients/prive/tests/test_data_root.py": [
-     "test_every_path_is_under_the_data_root",
-     "test_no_path_names_a_user_directory"
-    ],
-    "clients/prive/tests/test_entity_toml.py": [
-     "test_asserted_facts_only",
-     "test_beneficial_owner_is_labelled_separately",
-     "test_provenance_labels_are_relative_to_the_data_root",
-     "test_statutory_facts_only",
-     "test_the_extract_is_stamped",
-     "test_the_package_name_matches_the_directory"
-    ],
-    "clients/prive/tests/test_scripts_import.py": [
-     "test_script_imports",
-     "test_the_client_has_scripts"
-    ],
-    "clients/telco/tests/test_brugstaat_codes.py": [
-     "test_reads_account_to_code_for_records_that_carry_one",
-     "test_refuses_a_document_that_declares_an_entity"
-    ],
-    "clients/telco/tests/test_data_root.py": [
-     "test_every_path_is_under_the_engagement_directory"
-    ],
-    "clients/telco/tests/test_entity_toml.py": [
-     "test_asserted_facts_only",
-     "test_beneficial_owner_is_labelled_separately",
-     "test_provenance_labels_are_relative_to_the_data_root",
-     "test_statutory_facts_only",
-     "test_the_extract_is_stamped",
-     "test_the_package_name_matches_the_directory"
-    ],
-    "clients/telco/tests/test_script_clis.py": [
-     "test_a_malformed_amount_is_a_usage_error_not_a_traceback",
-     "test_a_negative_prior_result_is_a_value_not_a_flag",
-     "test_apply_mappings_default_store_is_the_one_caseware_uses",
-     "test_apply_mappings_dry_run_and_db",
-     "test_apply_mappings_has_no_negative_dry_run_flag",
-     "test_apply_mappings_honours_caseware_db_path",
-     "test_apply_mappings_without_a_data_root_is_a_usage_error_naming_the_setting"
-    ],
-    "clients/telco/tests/test_scripts_import.py": [
-     "test_script_imports",
-     "test_the_client_has_scripts"
-    ],
-    "clients/tenggara/tests/test_entity_toml.py": [
-     "test_asserted_facts_only",
-     "test_beneficial_owner_is_labelled_separately",
-     "test_provenance_labels_are_relative_to_the_data_root",
-     "test_statutory_facts_only",
-     "test_the_address_and_directorship_intervals_move_together",
-     "test_the_address_is_not_dated_by_inference",
-     "test_the_directorships_are_contiguous_and_currently_open",
-     "test_the_extract_is_stamped",
-     "test_the_package_name_matches_the_directory",
-     "test_the_registered_addresses_are_contiguous_and_currently_open"
     ],
     "cockpit/tests/tui/test_clients_screen.py": [
      "test_a_registered_client_with_no_data_shows_as_not_started",
@@ -33115,7 +33089,7 @@
      "test_pdf_is_a_document",
      "test_resolves_a_declared_pattern_under_the_engagement_directory",
      "test_tabular_kinds",
-     "test_tenggara_declares_its_full_report_requests_on_the_report_stage",
+     "test_the_example_declares_its_full_report_requests_on_the_report_stage",
      "test_undeclared_neighbours_surface_as_other",
      "test_unknown_extension_is_other"
     ],
@@ -33154,7 +33128,6 @@
      "TestUnexpectedErrorInJson::test_json_prints_an_envelope_naming_only_the_type",
      "TestUnexpectedErrorInJson::test_text_mode_is_unchanged_and_raises",
      "test_a_log_line_during_a_json_run_stays_off_stdout",
-     "test_a_missing_clients_root_is_an_error_not_an_empty_tree",
      "test_empty_but_existing_data_root_is_not_an_error",
      "test_json_additions_do_not_disturb_existing_keys",
      "test_json_carries_root_and_ledger",
@@ -33172,6 +33145,7 @@
     ],
     "cockpit/tests/unit/test_commands.py": [
      "test_a_re_run_clobbers_none_of_the_three_files",
+     "test_a_template_is_written_byte_for_byte_whatever_it_holds",
      "test_archive_command_for_a_dot_root_is_pasteable_and_lands_inside_it",
      "test_archive_creates_the_destination_first",
      "test_archive_guards_the_move_with_a_test_for_the_destination",
@@ -33182,6 +33156,7 @@
      "test_archiving_twice_refuses_instead_of_nesting",
      "test_commands_are_relative_so_they_can_be_pasted_into_a_shell",
      "test_commands_name_a_non_default_data_root_not_data",
+     "test_create_ends_with_a_reminder_to_redact_the_new_clients_names",
      "test_create_lines_run_twice_do_not_clobber_an_existing_toml",
      "test_create_lines_run_verbatim_as_displayed_actually_create_the_tree",
      "test_create_lines_with_a_space_in_the_data_root_actually_create_the_tree",
@@ -33193,7 +33168,6 @@
      "test_delete_quotes_a_data_root_containing_a_space",
      "test_deleting_a_client_with_a_space_removes_only_that_client",
      "test_the_archive_is_ignored_when_the_data_root_is_inside_the_checkout",
-     "test_the_created_client_is_on_the_ci_test_list",
      "test_the_created_clients_own_tests_pass_immediately",
      "test_the_created_tree_is_discoverable_on_its_own",
      "test_the_register_skeleton_is_the_one_client_support_owns"
@@ -33220,21 +33194,23 @@
      "TestLogLinesCarryNoClientDirectory::test_an_unusable_pattern_names_its_register_file_by_token",
      "test_a_client_book_does_not_resolve_for_a_year_it_does_not_cover",
      "test_a_client_with_no_data_yet_is_still_known",
-     "test_a_client_without_a_register_entry_keeps_its_directory_name",
+     "test_a_clients_package_beside_its_years_is_not_an_engagement",
      "test_a_ledger_left_in_process_or_output_is_not_resolved",
      "test_a_lone_engagement_ledger_needs_no_year_in_its_name",
      "test_a_main_plus_accounts_engagement_ledger_resolves",
      "test_a_malformed_artifacts_block_degrades_rather_than_crashing",
      "test_a_malformed_register_entry_is_skipped_not_fatal",
-     "test_a_missing_register_is_empty_not_an_error",
+     "test_a_missing_data_root_is_empty_not_an_error",
      "test_a_multi_year_book_stays_at_client_level_and_still_resolves",
      "test_a_non_year_directory_is_not_an_engagement",
      "test_a_prior_year_comparative_inside_an_engagement_stays_inside_it",
+     "test_a_register_entry_that_is_not_utf8_does_not_cost_the_other_clients",
      "test_a_stray_data_directory_is_not_a_client",
      "test_a_wrapper_wins_over_a_client_prefixed_year_file",
      "test_a_year_in_a_filename_no_longer_invents_an_engagement",
      "test_a_year_less_client_level_ledger_is_not_claimed_by_every_year",
      "test_a_year_placeholder_survives_parsing",
+     "test_an_artifacts_file_that_is_not_utf8_degrades_like_a_malformed_one",
      "test_an_engagement_ledger_wins_over_the_client_level_one",
      "test_an_unknown_stage_name_is_skipped_not_fatal",
      "test_an_unreadable_candidate_does_not_break_resolution",
@@ -36301,7 +36277,8 @@
      "TestReportFile::test_the_language_the_form_supports_is_accepted",
      "TestTheClientsScanAcceptsAReportFile::test_a_report_file_is_scanned_and_clean",
      "TestTheClientsScanAcceptsAReportFile::test_the_scan_still_rejects_data_in_one",
-     "test_the_default_clients_dir_is_the_checkouts_register"
+     "test_no_data_root_is_a_config_error",
+     "test_the_default_clients_dir_is_the_data_root"
     ],
     "fintran/tests/statements/test_contract.py": [
      "test_a_schedule_carries_an_optional_totals_row",
@@ -36367,21 +36344,21 @@
      "TestTrialBalanceFinancialData::test_the_offending_prior_account_is_named",
      "TestTrialBalanceFinancialData::test_the_prior_failure_names_the_fix"
     ],
-    "fintran/tests/statements/test_financial_data_telco.py": [
+    "fintran/tests/statements/test_financial_data_real_accounts.py": [
      "TestBothPathsNormaliseSidesTheSameWay::test_a_messy_mapping_signs_identically_on_both_paths",
      "TestBothPathsNormaliseSidesTheSameWay::test_the_raw_unnormalised_column_works_on_the_note_path_too",
      "TestFaceAndNotePathsAgree::test_every_account_in_a_real_chart_signs_identically",
      "TestFaceAndNotePathsAgree::test_the_chart_actually_contains_both_sides",
      "TestMixedSideCalcOverFintranData::test_the_credit_side_leg_reads_positive",
      "TestMixedSideCalcOverFintranData::test_the_mixed_side_schedule_subtracts_where_it_should",
+     "TestParticipationsBreakdown::test_account_breakdown_runs_over_fintran_data",
+     "TestParticipationsBreakdown::test_each_participation_carries_its_own_figure",
+     "TestParticipationsBreakdown::test_the_fixture_satisfies_the_protocol",
+     "TestParticipationsBreakdown::test_the_prior_column_is_a_real_prior_year",
+     "TestParticipationsBreakdown::test_the_totals_are_the_note_the_face_no_longer_shows",
      "TestSigningAgainstRealData::test_a_credit_account_reads_positive",
      "TestSigningAgainstRealData::test_a_debit_account_is_unchanged",
-     "TestSigningAgainstRealData::test_an_account_absent_from_the_chart_is_zero",
-     "TestTelcoParticipationsBreakdown::test_account_breakdown_runs_over_fintran_data",
-     "TestTelcoParticipationsBreakdown::test_each_participation_carries_its_own_figure",
-     "TestTelcoParticipationsBreakdown::test_the_fixture_satisfies_the_protocol",
-     "TestTelcoParticipationsBreakdown::test_the_prior_column_is_a_real_prior_year",
-     "TestTelcoParticipationsBreakdown::test_the_totals_are_the_note_the_face_no_longer_shows"
+     "TestSigningAgainstRealData::test_an_account_absent_from_the_chart_is_zero"
     ],
     "fintran/tests/statements/test_formatting.py": [
      "test_format_amount",
@@ -36425,6 +36402,19 @@
      "test_note_kinds_and_explains_match_fs2024",
      "test_note_set_loads_with_eight_notes",
      "test_prose_notes_are_bilingual"
+    ],
+    "fintran/tests/statements/test_known_good_micro.py": [
+     "test_balance_sheet_section_totals_match_published_2024",
+     "test_balance_sheet_ties_out_both_years",
+     "test_cash_flow_reconciles_to_change_in_cash_on_real_data",
+     "test_cash_flow_section_totals_on_real_data",
+     "test_equity_line_and_result_match_published_2024",
+     "test_equity_schedule_ties_to_balance_sheet_equity",
+     "test_income_result_reconciles_to_balance_sheet_result",
+     "test_income_section_subtotals_match_published_2024",
+     "test_income_statement_result_matches_published_both_years",
+     "test_project_statements_end_to_end_with_entity_classifier",
+     "test_vaste_activa_matches_published_2023"
     ],
     "fintran/tests/statements/test_layout.py": [
      "TestWaardeveranderingenAdmitBothSigns::test_a_credit_balance_reaches_the_face",
@@ -36775,19 +36765,6 @@
      "test_statutory_groups_present",
      "test_toelichting_effecten_schedule",
      "test_unknown_account_is_unclassified"
-    ],
-    "fintran/tests/statements/test_telco_known_good.py": [
-     "test_balance_sheet_section_totals_match_published_2024",
-     "test_balance_sheet_ties_out_both_years",
-     "test_cash_flow_reconciles_to_change_in_cash_on_real_data",
-     "test_cash_flow_section_totals_on_real_data",
-     "test_equity_line_and_result_match_published_2024",
-     "test_equity_schedule_ties_to_balance_sheet_equity",
-     "test_income_result_reconciles_to_balance_sheet_result",
-     "test_income_section_subtotals_match_published_2024",
-     "test_income_statement_result_matches_published_both_years",
-     "test_project_statements_end_to_end_with_entity_classifier",
-     "test_vaste_activa_matches_published_2023"
     ],
     "fintran/tests/statements/test_toelichting.py": [
      "test_cross_reference_ignores_unmatched_schedule",
@@ -38291,16 +38268,27 @@
      "TestPreviousRelease::test_the_first_education_tag_starts_at_the_last_combined_release",
      "TestPreviousReleaseSelector::test_the_education_train_matches_only_edu_tags",
      "TestPreviousReleaseSelector::test_the_finance_train_excludes_edu_tags",
+     "TestRedactNames::test_no_data_root_still_gives_the_extra_names",
+     "TestRedactNames::test_no_name_at_all_is_said_out_loud",
+     "TestRedactNames::test_the_variable_is_the_flags_default_for_build_and_draft",
      "TestTrains::test_an_edu_tag_is_the_education_train",
      "TestTrains::test_an_unknown_audience_refuses",
      "TestTrains::test_each_audience_builds_from_its_own_trains_tag",
      "TestTrains::test_the_other_trains_tag_refuses"
     ],
     "overview/tests/unit/test_clients.py": [
-     "TestClientNames::test_directories_and_containers_minus_support_readme_and_dotfiles",
+     "TestClientNames::test_a_malformed_entity_toml_still_gives_the_directory_name",
+     "TestClientNames::test_an_asserted_name_counts_when_there_is_no_statutory_one",
+     "TestClientNames::test_example_and_support_are_never_client_names",
+     "TestClientNames::test_extra_names_are_added_trimmed_and_lower_cased",
+     "TestClientNames::test_no_data_root_and_no_extra_is_empty",
+     "TestClientNames::test_the_data_roots_clients_and_their_entity_names",
      "TestMatching::test_a_longer_name_is_redacted_whole",
      "TestMatching::test_part_of_a_word_is_not_a_name",
-     "TestMatching::test_whole_words_case_insensitive"
+     "TestMatching::test_whole_words_case_insensitive",
+     "TestUnreadableRegisterEntry::test_a_readable_entry_says_nothing",
+     "TestUnreadableRegisterEntry::test_it_keeps_the_directory_name_and_warns_without_it",
+     "TestUnreadableRegisterEntry::test_several_give_one_warning_with_their_count"
     ],
     "overview/tests/unit/test_collect_process.py": [
      "TestCollectProcess::test_a_gate_named_twice_counts_once",
@@ -38316,14 +38304,12 @@
      "TestCollectProcess::test_the_gates_are_the_rulesets_required_checks_in_order"
     ],
     "overview/tests/unit/test_coverage.py": [
-     "TestParse::test_a_data_only_row_is_neither_measured_nor_a_failure",
      "TestParse::test_a_package_named_as_a_problem_loses_its_percentage",
      "TestParse::test_a_package_with_no_row_still_appears",
      "TestParse::test_a_package_with_no_total_is_not_measured_never_zero",
      "TestParse::test_a_red_problem_line_is_not_a_package_row",
      "TestParse::test_output_without_rows_refuses",
      "TestParse::test_rows_targets_and_percentages",
-     "TestRender::test_data_only_is_its_own_line_and_out_of_the_denominator",
      "TestRender::test_exactly_ninety_counts_as_healthy",
      "TestRender::test_opens_with_the_stamp_quality_docs_ages",
      "TestRender::test_summary_counts_lowest_and_unmeasured",
@@ -38641,6 +38627,7 @@
      "TestPaths::test_the_inputs_default_to_no_root",
      "TestPaths::test_the_whole_container_directory_is_refused",
      "TestPaths::test_with_a_root_the_paths_are_checked",
+     "TestScans::test_a_component_named_after_a_client_is_not_echoed_back",
      "TestScans::test_the_containers_model_text_is_scanned_for_client_names",
      "TestScans::test_the_curated_parts_are_scanned_too"
     ],
@@ -38743,13 +38730,12 @@
      "TestIdentity::test_an_artifact_the_schema_cannot_carry_refuses",
      "TestIdentity::test_an_education_release_is_its_own_artifact",
      "TestIdentity::test_the_release_names_the_ref_and_the_time_keeps_its_offset",
-     "TestPackages::test_a_data_only_package_is_counted_not_listed",
      "TestPackages::test_a_measured_zero_stays_a_zero",
      "TestPackages::test_a_package_name_the_schema_cannot_carry_refuses",
      "TestPackages::test_a_package_that_could_not_be_measured_is_listed_by_name_never_as_zero",
      "TestPackages::test_a_package_twice_refuses",
      "TestPackages::test_each_measured_package_carries_its_coverage_sorted_by_name",
-     "TestPackages::test_only_data_only_packages_leave_the_list_out",
+     "TestPackages::test_no_packages_leave_the_list_out",
      "TestRepoFromRemote::test_a_remote_elsewhere_refuses",
      "TestRepoFromRemote::test_https_and_ssh_remotes",
      "TestReportedCoverage::test_a_json_for_a_package_that_was_not_measured_adds_no_figure",
@@ -38759,7 +38745,6 @@
      "TestReportedCoverage::test_a_package_not_measured_leaves_the_artifact_figure_out",
      "TestReportedCoverage::test_a_package_takes_its_line_totals_to_one_decimal",
      "TestReportedCoverage::test_a_package_with_no_json_keeps_the_rows_integer",
-     "TestReportedCoverage::test_data_only_packages_do_not_block_the_artifact_figure",
      "TestReportedCoverage::test_the_artifact_figure_is_not_the_mean_of_the_rounded_package_figures",
      "TestReportedCoverage::test_the_artifact_figure_is_weighted_by_statements",
      "TestReportedDocumentsFitTheSchema::test_every_shape_validates",
@@ -38845,10 +38830,8 @@
      "TestTheMeasurementRecord::test_it_records_the_tree_the_time_in_utc_and_the_run_url",
      "TestTheMeasurementRecord::test_it_runs_only_on_a_finance_release_pr_that_passed",
      "TestTheMeasurementRecord::test_its_values_come_in_through_env",
-     "TestTheTestStep::test_a_failing_data_only_package_fails_a_finance_release_pr",
      "TestTheTestStep::test_a_failing_measurement_fails_the_step_and_still_keeps_the_raw_output",
      "TestTheTestStep::test_a_finance_release_pr_measures_every_selected_package_with_gates_coverage",
-     "TestTheTestStep::test_a_finance_release_pr_still_runs_the_tests_of_a_data_only_package",
      "TestTheTestStep::test_everything_else_runs_the_per_package_pytest_loop_unchanged",
      "TestTheTestStep::test_its_event_and_branch_come_in_through_env",
      "TestTheUpload::test_it_comes_after_the_record_and_the_test_step",
@@ -38978,11 +38961,13 @@
      "TestWhatItBuilds::test_a_finance_tag_measures_everything_and_writes_both_assets",
      "TestWhatItBuilds::test_a_refused_metrics_file_is_a_warning_and_the_page_stands",
      "TestWhatItBuilds::test_a_rerun_can_replace_the_artifacts_of_the_run_before_it",
+     "TestWhatItBuilds::test_a_set_list_of_client_names_gives_no_warning_and_is_never_printed",
      "TestWhatItBuilds::test_a_tag_whose_gates_has_report_dir_hands_the_reports_to_metrics_only",
      "TestWhatItBuilds::test_a_tag_whose_gates_lacks_report_dir_gives_metrics_no_reports",
      "TestWhatItBuilds::test_an_education_build_needs_no_typst",
      "TestWhatItBuilds::test_an_education_tag_measures_its_packages_and_writes_no_page",
      "TestWhatItBuilds::test_an_empty_education_list_stops_before_measuring_everything",
+     "TestWhatItBuilds::test_an_empty_list_of_client_names_is_a_warning_and_the_pdfs_are_built",
      "TestWhatItBuilds::test_both_trains_measure_coverage",
      "TestWhatItBuilds::test_each_train_builds_every_overview_it_owns",
      "TestWhatItBuilds::test_no_job_installs_poppler",
@@ -39129,6 +39114,14 @@
      "TestReportUnexpected::test_logged_once_with_exc_info_and_the_command",
      "TestReportUnexpected::test_redacts_a_token_in_the_logged_message_through_the_real_chain",
      "TestReportUnexpected::test_text_is_one_stderr_line_with_the_type_name_only"
+    ],
+    "shared/app_config/tests/test_client_dirs.py": [
+     "TestClientDirs::test_a_directory_without_an_entity_toml_is_not_a_client",
+     "TestClientDirs::test_a_file_named_like_a_client_is_not_one",
+     "TestClientDirs::test_a_missing_root_is_empty_not_an_error",
+     "TestClientDirs::test_a_root_that_is_a_file_is_empty_not_an_error",
+     "TestClientDirs::test_every_directory_with_an_entity_toml_is_a_client_sorted_by_name",
+     "TestClientDirs::test_underscore_and_dot_names_are_skipped_even_with_an_entity_toml"
     ],
     "shared/app_config/tests/test_clock.py": [
      "TestSystemNow::test_is_the_current_moment",
@@ -42122,6 +42115,14 @@
       "docs/adr/pipeline/0056-pipeline-core-v2.md"
      ],
      "superseded_by": []
+    },
+    {
+     "path": "docs/adr/workspace/0149-the-client-packages-live-in-the-data-root-not-the-repository.md",
+     "title": "ADR-149: The client packages live in the data root, not the repository",
+     "status": "Accepted",
+     "date": "2026-12-24",
+     "supersedes": [],
+     "superseded_by": []
     }
    ],
    "metrics": {
@@ -42133,32 +42134,32 @@
     "statements": 270,
     "statements_citing_tests": 268,
     "statements_untested": 2,
-    "tests": 15835,
+    "tests": 15870,
     "tests_cited": 508,
-    "tests_uncited": 15327,
-    "adrs": 158,
+    "tests_uncited": 15362,
+    "adrs": 159,
     "adrs_by_status": {
      "": 1,
-     "Accepted": 107,
+     "Accepted": 108,
      "Proposed": 15,
      "Superseded": 35
     },
-    "adrs_unnamed": 158,
-    "loc": 202360,
-    "loc_files": 1272,
+    "adrs_unnamed": 159,
+    "loc": 202724,
+    "loc_files": 1271,
     "baseline_files": 22,
-    "baseline_entries": 446,
+    "baseline_entries": 445,
     "known_test_failures": 0
    },
    "changes": {
     "baseline_entries": {
-     "from": 455,
-     "on": "2026-12-23"
+     "from": 446,
+     "on": "2026-12-26"
     }
    }
   },
   "jan-ru/my-svelte-app": {
-   "checked_at": "2026-12-25T06:44:22Z",
+   "checked_at": "2026-12-26T06:43:05Z",
    "branch": "main",
    "commit": "2fb82bc9fc52002a290973b887716955fe945a59",
    "private": false,
@@ -48969,9 +48970,9 @@
    "changes": {}
   },
   "jan-ru/businessglossary": {
-   "checked_at": "2026-12-25T06:44:22Z",
+   "checked_at": "2026-12-26T06:43:05Z",
    "branch": "main",
-   "commit": "d7d65c8de940d9d1962cdd6bbac31a0038c900b1",
+   "commit": "7cd0d0d7e96a55d66eaada036d0eeca784cf1e2a",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -48982,7 +48983,7 @@
      "name": "businessglossary",
      "manifest": "pyproject.toml",
      "workspace": null,
-     "lines": 1477
+     "lines": 1871
     }
    ],
    "modules": [
@@ -49105,6 +49106,134 @@
       "release-metrics"
      ],
      "lines": 181
+    },
+    {
+     "path": "ui/scripts/tokens.ts",
+     "package": ".",
+     "features": [
+      "ui"
+     ],
+     "lines": 47
+    },
+    {
+     "path": "ui/src/app.d.ts",
+     "package": ".",
+     "features": [
+      "ui"
+     ],
+     "lines": 12
+    },
+    {
+     "path": "ui/src/lib/Status.svelte",
+     "package": ".",
+     "features": [
+      "ui"
+     ],
+     "lines": 5
+    },
+    {
+     "path": "ui/src/lib/TermList.svelte",
+     "package": ".",
+     "features": [
+      "ui"
+     ],
+     "lines": 20
+    },
+    {
+     "path": "ui/src/lib/glossary.ts",
+     "package": ".",
+     "features": [
+      "ui"
+     ],
+     "lines": 50
+    },
+    {
+     "path": "ui/src/lib/links.ts",
+     "package": ".",
+     "features": [
+      "ui"
+     ],
+     "lines": 10
+    },
+    {
+     "path": "ui/src/lib/markdown.ts",
+     "package": ".",
+     "features": [
+      "ui"
+     ],
+     "lines": 13
+    },
+    {
+     "path": "ui/src/lib/search.ts",
+     "package": ".",
+     "features": [
+      "ui"
+     ],
+     "lines": 20
+    },
+    {
+     "path": "ui/src/routes/+layout.svelte",
+     "package": ".",
+     "features": [
+      "ui"
+     ],
+     "lines": 24
+    },
+    {
+     "path": "ui/src/routes/+layout.ts",
+     "package": ".",
+     "features": [
+      "ui"
+     ],
+     "lines": 1
+    },
+    {
+     "path": "ui/src/routes/+page.svelte",
+     "package": ".",
+     "features": [
+      "ui"
+     ],
+     "lines": 46
+    },
+    {
+     "path": "ui/src/routes/scheme/[id]/+page.svelte",
+     "package": ".",
+     "features": [
+      "ui"
+     ],
+     "lines": 16
+    },
+    {
+     "path": "ui/src/routes/scheme/[id]/+page.ts",
+     "package": ".",
+     "features": [
+      "ui"
+     ],
+     "lines": 12
+    },
+    {
+     "path": "ui/src/routes/term/[id]/+page.server.ts",
+     "package": ".",
+     "features": [
+      "ui"
+     ],
+     "lines": 16
+    },
+    {
+     "path": "ui/src/routes/term/[id]/+page.svelte",
+     "package": ".",
+     "features": [
+      "ui"
+     ],
+     "lines": 85
+    },
+    {
+     "path": "ui/vite.config.ts",
+     "package": ".",
+     "features": [
+      "ui"
+     ],
+     "lines": 17
     }
    ],
    "features": [
@@ -49127,6 +49256,18 @@
      "first_cut": false,
      "adrs": [],
      "files": 5,
+     "home": {
+      "kind": "repo",
+      "path": "."
+     }
+    },
+    {
+     "id": "ui",
+     "name": "The site: search and browse the glossary",
+     "spec": "docs/specs/ui.md",
+     "first_cut": false,
+     "adrs": [],
+     "files": 33,
      "home": {
       "kind": "repo",
       "path": "."
@@ -49870,13 +50011,149 @@
      ]
     },
     {
+     "path": "docs/specs/ui.md",
+     "features": [
+      "ui"
+     ],
+     "statements": [
+      {
+       "line": 44,
+       "text": "The build has a page for every term and every scheme: `ui/src/lib/site.test.ts::the built site::has a page for every term and every scheme`",
+       "tests": [
+        "ui/src/lib/site.test.ts::the built site::has a page for every term and every scheme"
+       ],
+       "untested": false
+      },
+      {
+       "line": 45,
+       "text": "A term's page links to each of its broader, narrower and related terms: `ui/src/lib/site.test.ts::the built site::links a term to its broader, narrower and related terms`",
+       "tests": [
+        "ui/src/lib/site.test.ts::the built site::links a term to its broader, narrower and related terms"
+       ],
+       "untested": false
+      },
+      {
+       "line": 46,
+       "text": "A term's page shows a property's name with spaces for its underscores: `ui/src/lib/site.test.ts::the built site::names a property in words`",
+       "tests": [
+        "ui/src/lib/site.test.ts::the built site::names a property in words"
+       ],
+       "untested": false
+      },
+      {
+       "line": 47,
+       "text": "A link to the private repository is recognised by its whole name: `ui/src/lib/links.test.ts::private links::are those to the private repository, and not to one whose name only starts the same`",
+       "tests": [
+        "ui/src/lib/links.test.ts::private links::are those to the private repository, and not to one whose name only starts the same"
+       ],
+       "untested": false
+      },
+      {
+       "line": 48,
+       "text": "A private source is named by its repository and path: `ui/src/lib/links.test.ts::private links::are named by repository and path`",
+       "tests": [
+        "ui/src/lib/links.test.ts::private links::are named by repository and path"
+       ],
+       "untested": false
+      },
+      {
+       "line": 49,
+       "text": "A private link in a definition is shown as its text, and other links stay: `ui/src/lib/links.test.ts::private links::become their text in a definition, and other links stay`",
+       "tests": [
+        "ui/src/lib/links.test.ts::private links::become their text in a definition, and other links stay"
+       ],
+       "untested": false
+      },
+      {
+       "line": 50,
+       "text": "No page links to the private repository: `ui/src/lib/links.test.ts::private links::are on no page of the built site`",
+       "tests": [
+        "ui/src/lib/links.test.ts::private links::are on no page of the built site"
+       ],
+       "untested": false
+      },
+      {
+       "line": 51,
+       "text": "The build has a `404.html`: `ui/src/lib/site.test.ts::the built site::has a page for an address that does not exist`",
+       "tests": [
+        "ui/src/lib/site.test.ts::the built site::has a page for an address that does not exist"
+       ],
+       "untested": false
+      },
+      {
+       "line": 52,
+       "text": "An empty search gives every term, in glossary order: `ui/src/lib/search.test.ts::search::gives every term, in glossary order, for an empty query`",
+       "tests": [
+        "ui/src/lib/search.test.ts::search::gives every term, in glossary order, for an empty query"
+       ],
+       "untested": false
+      },
+      {
+       "line": 53,
+       "text": "A search matches labels in every language, other labels and definitions, whatever the case: `ui/src/lib/search.test.ts::search::matches labels in every language, other labels and definitions, whatever the case`",
+       "tests": [
+        "ui/src/lib/search.test.ts::search::matches labels in every language, other labels and definitions, whatever the case"
+       ],
+       "untested": false
+      },
+      {
+       "line": 54,
+       "text": "A search looks at a term's id: `ui/src/lib/search.test.ts::search::finds a term by its id`",
+       "tests": [
+        "ui/src/lib/search.test.ts::search::finds a term by its id"
+       ],
+       "untested": false
+      },
+      {
+       "line": 55,
+       "text": "Terms whose labels match come before terms whose definition does: `ui/src/lib/search.test.ts::search::puts terms whose label matches before terms whose definition does`",
+       "tests": [
+        "ui/src/lib/search.test.ts::search::puts terms whose label matches before terms whose definition does"
+       ],
+       "untested": false
+      },
+      {
+       "line": 56,
+       "text": "A search needs every word of the query: `ui/src/lib/search.test.ts::search::needs every word of the query`",
+       "tests": [
+        "ui/src/lib/search.test.ts::search::needs every word of the query"
+       ],
+       "untested": false
+      },
+      {
+       "line": 57,
+       "text": "A search keeps to one scheme when one is chosen: `ui/src/lib/search.test.ts::search::keeps to one scheme when one is chosen`",
+       "tests": [
+        "ui/src/lib/search.test.ts::search::keeps to one scheme when one is chosen"
+       ],
+       "untested": false
+      },
+      {
+       "line": 58,
+       "text": "The committed `tokens.css` is what `scripts/tokens.ts` builds from the pinned design tokens, Morning Horizon in light mode and Evening Horizon in dark: `ui/src/lib/tokens.test.ts::the colours::are the pinned design tokens, Morning Horizon in light and Evening Horizon in dark`",
+       "tests": [
+        "ui/src/lib/tokens.test.ts::the colours::are the pinned design tokens, Morning Horizon in light and Evening Horizon in dark"
+       ],
+       "untested": false
+      },
+      {
+       "line": 60,
+       "text": "`app.css` holds no hex colour: `ui/src/lib/tokens.test.ts::the colours::are not written by hand in the stylesheet`",
+       "tests": [
+        "ui/src/lib/tokens.test.ts::the colours::are not written by hand in the stylesheet"
+       ],
+       "untested": false
+      }
+     ]
+    },
+    {
      "path": "docs/specs/workspace.md",
      "features": [
       "workspace"
      ],
      "statements": [
       {
-       "line": 76,
+       "line": 80,
        "text": "The package needs Python 3.14 or later: `tests/test_workflows.py::test_the_package_needs_python_3_14_or_later`",
        "tests": [
         "tests/test_workflows.py::test_the_package_needs_python_3_14_or_later"
@@ -49884,7 +50161,7 @@
        "untested": false
       },
       {
-       "line": 77,
+       "line": 81,
        "text": "`import businessglossary` works without the `pdf` extra's reportlab: `tests/test_pdf_markup.py::test_core_import_does_not_load_reportlab`",
        "tests": [
         "tests/test_pdf_markup.py::test_core_import_does_not_load_reportlab"
@@ -49892,7 +50169,7 @@
        "untested": false
       },
       {
-       "line": 78,
+       "line": 82,
        "text": "CI runs ruff, ruff format, ty, deptry and pytest on Python 3.14 and 3.15 with the locked dependencies: `tests/test_workflows.py::test_ci_runs_ruff_ruff_format_ty_deptry_and_pytest_on_python_3_14_and_3_15_with_the_locked_dependencies`",
        "tests": [
         "tests/test_workflows.py::test_ci_runs_ruff_ruff_format_ty_deptry_and_pytest_on_python_3_14_and_3_15_with_the_locked_dependencies"
@@ -49900,7 +50177,15 @@
        "untested": false
       },
       {
-       "line": 79,
+       "line": 83,
+       "text": "CI checks, builds and tests the site on Node 24 with the locked dependencies: `tests/test_workflows.py::test_ci_checks_the_site_on_node_24_with_the_locked_dependencies`",
+       "tests": [
+        "tests/test_workflows.py::test_ci_checks_the_site_on_node_24_with_the_locked_dependencies"
+       ],
+       "untested": false
+      },
+      {
+       "line": 84,
        "text": "CI fails when a tracked file belongs to no feature or a spec cites a test that does not exist: `tests/test_workflows.py::test_ci_checks_that_every_file_belongs_to_a_feature_and_every_citation_exists`",
        "tests": [
         "tests/test_workflows.py::test_ci_checks_that_every_file_belongs_to_a_feature_and_every_citation_exists"
@@ -49908,7 +50193,7 @@
        "untested": false
       },
       {
-       "line": 80,
+       "line": 85,
        "text": "Every pull request's commits are scanned for secrets: `tests/test_workflows.py::test_every_pull_request_s_commits_are_scanned_for_secrets`",
        "tests": [
         "tests/test_workflows.py::test_every_pull_request_s_commits_are_scanned_for_secrets"
@@ -49916,7 +50201,7 @@
        "untested": false
       },
       {
-       "line": 81,
+       "line": 86,
        "text": "A published release gets its PDF, `metrics.json` and `sbom.cdx.json` attached: `tests/test_workflows.py::test_a_published_release_gets_its_pdf_metrics_and_sbom_attached`",
        "tests": [
         "tests/test_workflows.py::test_a_published_release_gets_its_pdf_metrics_and_sbom_attached"
@@ -49929,30 +50214,30 @@
    "uncited_tests": {},
    "adrs": [],
    "metrics": {
-    "features": 6,
-    "features_with_spec": 6,
+    "features": 7,
+    "features_with_spec": 7,
     "features_without_spec": 0,
     "features_first_cut": 0,
-    "specs": 6,
-    "statements": 82,
-    "statements_citing_tests": 82,
+    "specs": 7,
+    "statements": 99,
+    "statements_citing_tests": 99,
     "statements_untested": 0,
-    "tests": 118,
-    "tests_cited": 118,
+    "tests": 135,
+    "tests_cited": 135,
     "tests_uncited": 0,
     "adrs": 0,
     "adrs_by_status": {},
     "adrs_unnamed": 0,
-    "loc": 1477,
-    "loc_files": 15,
-    "open_issues": 0
+    "loc": 1871,
+    "loc_files": 31,
+    "open_issues": 1
    },
    "changes": {}
   },
   "jan-ru/design-tokens": {
-   "checked_at": "2026-12-25T06:44:22Z",
+   "checked_at": "2026-12-26T06:43:05Z",
    "branch": "main",
-   "commit": "68ce312665280478c1ccfaf64b87cf3d2892e5d2",
+   "commit": "f4a770fcd717e23e63f1072143f70a143e17151b",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -50462,9 +50747,9 @@
    "changes": {}
   },
   "jan-ru/control-tower": {
-   "checked_at": "2026-12-25T06:44:22Z",
+   "checked_at": "2026-12-26T06:43:05Z",
    "branch": "main",
-   "commit": "aaf511a8500cf4bddd85a23320920217eb4fcdaf",
+   "commit": "df6e4c7dcff1d11f927f220bf3aec24e9f66521d",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -55738,20 +56023,29 @@
     "loc": 8615,
     "loc_files": 51,
     "infrastructure_not_in_code": 19,
-    "open_issues": 6
+    "open_issues": 8
    },
    "changes": {}
   },
   "jan-ru/.github": {
-   "checked_at": "2026-12-25T06:44:22Z",
+   "checked_at": "2026-12-26T06:43:05Z",
    "branch": "main",
-   "commit": "7524002d9cd970ebd537c4849533c388acd917c9",
+   "commit": "e72caa4c11abe79f0cbddf73b568e7c5eb37ff3f",
    "private": false,
    "registry": true,
    "check_errors": [],
    "workspaces": [],
    "packages": [],
-   "modules": [],
+   "modules": [
+    {
+     "path": "scripts/metrics.py",
+     "package": null,
+     "features": [
+      "ci"
+     ],
+     "lines": 74
+    }
+   ],
    "features": [
     {
      "id": "release-workflow",
@@ -55791,11 +56085,11 @@
     },
     {
      "id": "ci",
-     "name": "This repository's own checks and dependency updates",
+     "name": "This repository's own checks, metrics and dependency updates",
      "spec": "docs/specs/ci.md",
      "first_cut": false,
      "adrs": [],
-     "files": 5,
+     "files": 8,
      "home": {
       "kind": "repo",
       "path": "."
@@ -55810,7 +56104,7 @@
      ],
      "statements": [
       {
-       "line": 47,
+       "line": 67,
        "text": "Every PR and every push to `main` runs the tests on Python 3.14 and, in a job that is not required, on 3.15; actionlint with shellcheck over the workflows, and the feature registry check. `tests/test_ci.py::test_every_pr_and_push_to_main_runs_the_tests_actionlint_and_the_feature_check`",
        "tests": [
         "tests/test_ci.py::test_every_pr_and_push_to_main_runs_the_tests_actionlint_and_the_feature_check"
@@ -55818,7 +56112,7 @@
        "untested": false
       },
       {
-       "line": 50,
+       "line": 70,
        "text": "The feature check fails when a tracked file belongs to no feature or a spec cites a test that does not exist. `tests/test_ci.py::test_the_feature_check_fails_on_an_unowned_file_or_a_citation_that_does_not_exist`",
        "tests": [
         "tests/test_ci.py::test_the_feature_check_fails_on_an_unowned_file_or_a_citation_that_does_not_exist"
@@ -55826,7 +56120,87 @@
        "untested": false
       },
       {
-       "line": 52,
+       "line": 72,
+       "text": "Every push to `main` uploads `metrics.json` as the artifact `metrics`, after it passes control-tower's schema; a pull request builds and checks the file without uploading it. `tests/test_metrics.py::test_every_push_to_main_uploads_the_file_and_a_pull_request_only_builds_it`",
+       "tests": [
+        "tests/test_metrics.py::test_every_push_to_main_uploads_the_file_and_a_pull_request_only_builds_it"
+       ],
+       "untested": false
+      },
+      {
+       "line": 75,
+       "text": "The file names the repository, the commit, the ref and the run that measured it. `tests/test_metrics.py::test_the_file_names_the_repository_the_commit_the_ref_and_the_run`",
+       "tests": [
+        "tests/test_metrics.py::test_the_file_names_the_repository_the_commit_the_ref_and_the_run"
+       ],
+       "untested": false
+      },
+      {
+       "line": 77,
+       "text": "On a pull request the ref is the head branch. `tests/test_metrics.py::test_a_pull_request_is_measured_under_its_head_branch`",
+       "tests": [
+        "tests/test_metrics.py::test_a_pull_request_is_measured_under_its_head_branch"
+       ],
+       "untested": false
+      },
+      {
+       "line": 79,
+       "text": "A measuring step that fails does not stop the file. `tests/test_metrics.py::test_a_measuring_step_that_fails_still_leaves_a_file`",
+       "tests": [
+        "tests/test_metrics.py::test_a_measuring_step_that_fails_still_leaves_a_file"
+       ],
+       "untested": false
+      },
+      {
+       "line": 81,
+       "text": "A gate passes only when its step succeeded. `tests/test_metrics.py::test_a_gate_passed_only_when_its_step_succeeded`",
+       "tests": [
+        "tests/test_metrics.py::test_a_gate_passed_only_when_its_step_succeeded"
+       ],
+       "untested": false
+      },
+      {
+       "line": 83,
+       "text": "The gates run the same commands, actionlint image and control-tower commit as `tests.yml`. `tests/test_metrics.py::test_the_gates_are_measured_with_what_tests_yml_runs`",
+       "tests": [
+        "tests/test_metrics.py::test_the_gates_are_measured_with_what_tests_yml_runs"
+       ],
+       "untested": false
+      },
+      {
+       "line": 85,
+       "text": "The tests are counted from the JUnit report, an error as a failure. `tests/test_metrics.py::test_the_tests_are_counted_from_the_junit_report_and_an_error_is_a_failure`",
+       "tests": [
+        "tests/test_metrics.py::test_the_tests_are_counted_from_the_junit_report_and_an_error_is_a_failure"
+       ],
+       "untested": false
+      },
+      {
+       "line": 87,
+       "text": "Without a JUnit report the test counts are left out. `tests/test_metrics.py::test_a_missing_junit_report_leaves_the_tests_out`",
+       "tests": [
+        "tests/test_metrics.py::test_a_missing_junit_report_leaves_the_tests_out"
+       ],
+       "untested": false
+      },
+      {
+       "line": 89,
+       "text": "No secrets found is 0; a failed scan leaves the count out. `tests/test_metrics.py::test_no_secrets_is_0_and_a_failed_scan_is_left_out`",
+       "tests": [
+        "tests/test_metrics.py::test_no_secrets_is_0_and_a_failed_scan_is_left_out"
+       ],
+       "untested": false
+      },
+      {
+       "line": 91,
+       "text": "The secret scan covers this repository's files only, not control-tower's. `tests/test_metrics.py::test_the_secrets_are_counted_in_this_repository_only`",
+       "tests": [
+        "tests/test_metrics.py::test_the_secrets_are_counted_in_this_repository_only"
+       ],
+       "untested": false
+      },
+      {
+       "line": 93,
        "text": "Dependabot proposes weekly updates of the pinned actions and of the test requirements. `tests/test_ci.py::test_dependabot_updates_the_actions_and_the_test_requirements_weekly`",
        "tests": [
         "tests/test_ci.py::test_dependabot_updates_the_actions_and_the_test_requirements_weekly"
@@ -56208,25 +56582,25 @@
     "features_without_spec": 0,
     "features_first_cut": 0,
     "specs": 4,
-    "statements": 40,
-    "statements_citing_tests": 40,
+    "statements": 50,
+    "statements_citing_tests": 50,
     "statements_untested": 0,
-    "tests": 64,
-    "tests_cited": 64,
+    "tests": 74,
+    "tests_cited": 74,
     "tests_uncited": 0,
     "adrs": 2,
     "adrs_by_status": {
      "Accepted": 2
     },
     "adrs_unnamed": 2,
-    "loc": 0,
-    "loc_files": 0,
-    "open_issues": 2
+    "loc": 74,
+    "loc_files": 1,
+    "open_issues": 1
    },
    "changes": {}
   },
   "jan-ru/a-bos-effect": {
-   "checked_at": "2026-12-25T06:44:22Z",
+   "checked_at": "2026-12-26T06:43:05Z",
    "branch": "main",
    "commit": "fd6db5ea6e6c6a26081ce51f662e97067931c4b3",
    "private": false,
@@ -57314,9 +57688,9 @@
    }
   },
   "jan-ru/infra": {
-   "checked_at": "2026-12-25T06:44:22Z",
+   "checked_at": "2026-12-26T06:43:05Z",
    "branch": "main",
-   "commit": "fac5440430c118a7eeead4739b4e9678034f6391",
+   "commit": "7449471c9e3ceeed1c7bc1655cd310d4b67a5780",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -57333,10 +57707,18 @@
      "name": "infra",
      "manifest": "package.json",
      "workspace": "pnpm",
-     "lines": 324
+     "lines": 377
     }
    ],
    "modules": [
+    {
+     "path": "cloudflare.run.ts",
+     "package": ".",
+     "features": [
+      "sites"
+     ],
+     "lines": 20
+    },
     {
      "path": "host.run.ts",
      "package": ".",
@@ -57378,12 +57760,21 @@
      "lines": 25
     },
     {
+     "path": "src/sites.ts",
+     "package": ".",
+     "features": [
+      "sites"
+     ],
+     "lines": 27
+    },
+    {
      "path": "src/state.ts",
      "package": ".",
      "features": [
-      "shared-host"
+      "shared-host",
+      "sites"
      ],
-     "lines": 10
+     "lines": 16
     }
    ],
    "features": [
@@ -57424,6 +57815,18 @@
      }
     },
     {
+     "id": "sites",
+     "name": "The static sites on Cloudflare Workers",
+     "spec": "docs/specs/sites.md",
+     "first_cut": false,
+     "adrs": [],
+     "files": 6,
+     "home": {
+      "kind": "repo",
+      "path": "."
+     }
+    },
+    {
      "id": "release-assets",
      "name": "A release from a pushed tag (jan-ru/.github ADR-0001), carrying metrics.json and sbom.cdx.json for control-tower",
      "spec": null,
@@ -57436,7 +57839,72 @@
      }
     }
    ],
-   "specs": [],
+   "specs": [
+    {
+     "path": "docs/specs/sites.md",
+     "features": [
+      "sites"
+     ],
+     "statements": [
+      {
+       "line": 25,
+       "text": "Deploy sites starts by hand only: `src/sites.test.ts::the Deploy sites workflow::starts by hand only`",
+       "tests": [
+        "src/sites.test.ts::the Deploy sites workflow::starts by hand only"
+       ],
+       "untested": false
+      },
+      {
+       "line": 26,
+       "text": "The site's code and its packages run in a job without secrets or the `production` environment: `src/sites.test.ts::the Deploy sites workflow::gives the job that runs the site's code no secret and no environment`",
+       "tests": [
+        "src/sites.test.ts::the Deploy sites workflow::gives the job that runs the site's code no secret and no environment"
+       ],
+       "untested": false
+      },
+      {
+       "line": 27,
+       "text": "The deploy publishes the files the first job built: `src/sites.test.ts::the Deploy sites workflow::puts the build where the stack reads it`",
+       "tests": [
+        "src/sites.test.ts::the Deploy sites workflow::puts the build where the stack reads it"
+       ],
+       "untested": false
+      },
+      {
+       "line": 28,
+       "text": "Take down sites starts by hand only: `src/sites.test.ts::the Take down sites workflow::starts by hand only`",
+       "tests": [
+        "src/sites.test.ts::the Take down sites workflow::starts by hand only"
+       ],
+       "untested": false
+      },
+      {
+       "line": 29,
+       "text": "It asks for confirmation before anything else: `src/sites.test.ts::the Take down sites workflow::asks for confirmation before anything else`",
+       "tests": [
+        "src/sites.test.ts::the Take down sites workflow::asks for confirmation before anything else"
+       ],
+       "untested": false
+      },
+      {
+       "line": 30,
+       "text": "It destroys what Deploy sites deploys: `src/sites.test.ts::the Take down sites workflow::destroys the stack and the stage that Deploy sites deploys`",
+       "tests": [
+        "src/sites.test.ts::the Take down sites workflow::destroys the stack and the stage that Deploy sites deploys"
+       ],
+       "untested": false
+      },
+      {
+       "line": 31,
+       "text": "Every workflow that deploys or destroys gives Alchemy the passphrase that encrypts its state: `src/sites.test.ts::the state::has its passphrase in every workflow that keeps state in the account`",
+       "tests": [
+        "src/sites.test.ts::the state::has its passphrase in every workflow that keeps state in the account"
+       ],
+       "untested": false
+      }
+     ]
+    }
+   ],
    "uncited_tests": {
     "scripts/release-metrics.test.ts": [
      "arguments::reads a gate as NAME=EXIT_CODE",
@@ -57464,24 +57932,24 @@
     }
    ],
    "metrics": {
-    "features": 4,
-    "features_with_spec": 0,
+    "features": 5,
+    "features_with_spec": 1,
     "features_without_spec": 4,
     "features_first_cut": 0,
-    "specs": 0,
-    "statements": 0,
-    "statements_citing_tests": 0,
+    "specs": 1,
+    "statements": 7,
+    "statements_citing_tests": 7,
     "statements_untested": 0,
-    "tests": 12,
-    "tests_cited": 0,
+    "tests": 19,
+    "tests_cited": 7,
     "tests_uncited": 12,
     "adrs": 1,
     "adrs_by_status": {
      "Accepted": 1
     },
     "adrs_unnamed": 1,
-    "loc": 324,
-    "loc_files": 6
+    "loc": 377,
+    "loc_files": 8
    },
    "changes": {}
   }

@@ -1,6 +1,6 @@
 {
   "repo": "jan-ru/finance-tools",
-  "checked_at": "2026-12-25T06:42:27Z",
+  "checked_at": "2026-12-26T06:40:32Z",
   "releases": [
     {
       "artifact": "education",
@@ -288,11 +288,365 @@
     },
     {
       "artifact": "finance",
-      "tag": "2026.12.14",
-      "graph": false,
+      "tag": "2026.12.25",
+      "graph": true,
       "totals": {
-        "all": 336
+        "direct": 50,
+        "transitive": 277,
+        "all": 327
       },
+      "direct": [
+        {
+          "name": "exceljs",
+          "version": "4.4.0",
+          "ecosystem": "npm",
+          "scope": "runtime",
+          "footprint": 85
+        },
+        {
+          "name": "jspdf",
+          "version": "4.2.1",
+          "ecosystem": "npm",
+          "scope": "runtime",
+          "footprint": 22
+        },
+        {
+          "name": "nicegui",
+          "version": "4.2.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 14
+        },
+        {
+          "name": "@ui5/webcomponents",
+          "version": "2.29.0",
+          "ecosystem": "npm",
+          "scope": "runtime",
+          "footprint": 13
+        },
+        {
+          "name": "great-tables",
+          "version": "0.21.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 5
+        },
+        {
+          "name": "nautilus-trader",
+          "version": "1.231.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 5
+        },
+        {
+          "name": "lit",
+          "version": "3.3.3",
+          "ecosystem": "npm",
+          "scope": "runtime",
+          "footprint": 4
+        },
+        {
+          "name": "openbb-ecb",
+          "version": "2.0.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 4
+        },
+        {
+          "name": "pdfplumber",
+          "version": "0.11.11",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 4
+        },
+        {
+          "name": "yfinance",
+          "version": "1.9.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 4
+        },
+        {
+          "name": "cyclopts",
+          "version": "5.8.1",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 3
+        },
+        {
+          "name": "pytest",
+          "version": "9.2.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 3
+        },
+        {
+          "name": "beancount",
+          "version": "3.2.3",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 2
+        },
+        {
+          "name": "fpdf2",
+          "version": "2.9.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 2
+        },
+        {
+          "name": "lightweight-charts",
+          "version": "5.4.0",
+          "ecosystem": "npm",
+          "scope": "runtime",
+          "footprint": 2
+        },
+        {
+          "name": "openpyxl",
+          "version": "3.1.5",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 2
+        },
+        {
+          "name": "plotly",
+          "version": "7.2.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 2
+        },
+        {
+          "name": "polars",
+          "version": "2.2.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 2
+        },
+        {
+          "name": "prometheus-fastapi-instrumentator",
+          "version": "8.1.1",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 2
+        },
+        {
+          "name": "textual",
+          "version": "8.2.8",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 2
+        },
+        {
+          "name": "@duckdb/duckdb-wasm",
+          "version": "1.32.0",
+          "ecosystem": "npm",
+          "scope": "runtime",
+          "footprint": 1
+        },
+        {
+          "name": "@ironcalc/wasm",
+          "version": "0.9.1",
+          "ecosystem": "npm",
+          "scope": "runtime",
+          "footprint": 1
+        },
+        {
+          "name": "connectorx",
+          "version": "0.4.6",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 1
+        },
+        {
+          "name": "dbt-duckdb",
+          "version": "1.12.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 1
+        },
+        {
+          "name": "fastexcel",
+          "version": "0.22.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 1
+        },
+        {
+          "name": "golden-layout",
+          "version": "2.6.0",
+          "ecosystem": "npm",
+          "scope": "runtime",
+          "footprint": 1
+        },
+        {
+          "name": "hypothesis",
+          "version": "6.177.3",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 1
+        },
+        {
+          "name": "openbb-economy",
+          "version": "2.0.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 1
+        },
+        {
+          "name": "pydantic-settings",
+          "version": "2.16.4",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 1
+        },
+        {
+          "name": "reportlab",
+          "version": "5.1.3",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 1
+        },
+        {
+          "name": "ruamel-yaml",
+          "version": "0.19.1",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 1
+        },
+        {
+          "name": "rxjs",
+          "version": "7.8.2",
+          "ecosystem": "npm",
+          "scope": "runtime",
+          "footprint": 1
+        },
+        {
+          "name": "structlog",
+          "version": "26.1.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 1
+        },
+        {
+          "name": "xlsxwriter",
+          "version": "3.3.7",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 1
+        },
+        {
+          "name": "zod",
+          "version": "4.6.7",
+          "ecosystem": "npm",
+          "scope": "runtime",
+          "footprint": 1
+        },
+        {
+          "name": "apache-arrow",
+          "version": "17.0.0",
+          "ecosystem": "npm",
+          "scope": "runtime",
+          "footprint": 0
+        },
+        {
+          "name": "dbt-core",
+          "version": "1.12.8",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 0
+        },
+        {
+          "name": "defusedxml",
+          "version": "0.7.1",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 0
+        },
+        {
+          "name": "duckdb",
+          "version": "2.0.1",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 0
+        },
+        {
+          "name": "fastapi",
+          "version": "0.168.4",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 0
+        },
+        {
+          "name": "httpx2",
+          "version": "2.18.1",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 0
+        },
+        {
+          "name": "openbb-core",
+          "version": "2.0.1",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 0
+        },
+        {
+          "name": "pandas",
+          "version": "3.1.2",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 0
+        },
+        {
+          "name": "pyarrow",
+          "version": "26.0.1",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 0
+        },
+        {
+          "name": "pydantic",
+          "version": "2.14.4",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 0
+        },
+        {
+          "name": "pydantic-core",
+          "version": "2.50.5",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 0
+        },
+        {
+          "name": "rich",
+          "version": "15.0.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 0
+        },
+        {
+          "name": "tzdata",
+          "version": "2026.6",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 0
+        },
+        {
+          "name": "uvicorn",
+          "version": "0.58.0",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 0
+        },
+        {
+          "name": "websockets",
+          "version": "17.4",
+          "ecosystem": "pypi",
+          "scope": "runtime",
+          "footprint": 0
+        }
+      ],
       "components": [
         "pkg:npm/%40babel/runtime@7.29.7",
         "pkg:npm/%40duckdb/duckdb-wasm@1.32.0",
@@ -308,7 +662,6 @@
         "pkg:npm/%40types/jquery@3.5.34",
         "pkg:npm/%40types/node@14.18.63",
         "pkg:npm/%40types/node@20.19.43",
-        "pkg:npm/%40types/node@25.9.12",
         "pkg:npm/%40types/openui5@1.154.0",
         "pkg:npm/%40types/pako@2.0.4",
         "pkg:npm/%40types/qunit@2.19.14",
@@ -316,18 +669,14 @@
         "pkg:npm/%40types/sizzle@2.3.10",
         "pkg:npm/%40types/trusted-types@2.0.7",
         "pkg:npm/%40ui5/webcomponents-base@2.29.0",
-        "pkg:npm/%40ui5/webcomponents-fiori@2.29.0",
         "pkg:npm/%40ui5/webcomponents-icons-business-suite@2.29.0",
         "pkg:npm/%40ui5/webcomponents-icons-tnt@2.29.0",
         "pkg:npm/%40ui5/webcomponents-icons@2.29.0",
         "pkg:npm/%40ui5/webcomponents-localization@2.29.0",
         "pkg:npm/%40ui5/webcomponents-theming@2.29.0",
         "pkg:npm/%40ui5/webcomponents@2.29.0",
-        "pkg:npm/%40zxing/library@0.21.3",
-        "pkg:npm/%40zxing/text-encoding@0.9.0",
         "pkg:npm/ansi-styles@4.3.0",
         "pkg:npm/apache-arrow@17.0.0",
-        "pkg:npm/apache-arrow@21.2.0",
         "pkg:npm/archiver-utils@2.1.0",
         "pkg:npm/archiver-utils@3.0.4",
         "pkg:npm/archiver@5.3.2",
@@ -373,7 +722,6 @@
         "pkg:npm/fflate@0.8.3",
         "pkg:npm/find-replace@3.0.0",
         "pkg:npm/flatbuffers@24.12.23",
-        "pkg:npm/flatbuffers@25.9.23",
         "pkg:npm/fs-constants@1.0.0",
         "pkg:npm/fs.realpath@1.0.0",
         "pkg:npm/fstream@1.0.12",
@@ -389,12 +737,11 @@
         "pkg:npm/iobuffer@5.4.0",
         "pkg:npm/isarray@1.0.0",
         "pkg:npm/json-bignum@0.0.3",
-        "pkg:npm/json-with-bigint@3.5.13",
         "pkg:npm/jspdf@4.2.1",
         "pkg:npm/jszip@3.10.2",
         "pkg:npm/lazystream@1.0.1",
         "pkg:npm/lie@3.3.0",
-        "pkg:npm/lightweight-charts@5.3.0",
+        "pkg:npm/lightweight-charts@5.4.0",
         "pkg:npm/listenercount@1.0.1",
         "pkg:npm/lit-element@4.2.2",
         "pkg:npm/lit-html@2.8.0",
@@ -447,12 +794,10 @@
         "pkg:npm/text-segmentation@1.0.3",
         "pkg:npm/tmp@0.2.7",
         "pkg:npm/traverse@0.3.9",
-        "pkg:npm/ts-custom-error@3.3.1",
         "pkg:npm/tslib@2.8.1",
         "pkg:npm/typical@4.0.0",
         "pkg:npm/typical@7.3.0",
         "pkg:npm/undici-types@6.21.0",
-        "pkg:npm/undici-types@7.24.6",
         "pkg:npm/unzipper@0.10.14",
         "pkg:npm/util-deprecate@1.0.2",
         "pkg:npm/utrie@1.0.2",
@@ -484,24 +829,24 @@
         "pkg:pypi/connectorx@0.4.6",
         "pkg:pypi/cryptography@50.0.0",
         "pkg:pypi/curl-cffi@0.17.0",
-        "pkg:pypi/cyclopts@5.7.1",
+        "pkg:pypi/cyclopts@5.8.1",
         "pkg:pypi/daff@1.4.2",
         "pkg:pypi/dbt-adapters@1.24.5",
         "pkg:pypi/dbt-common@1.38.0",
         "pkg:pypi/dbt-core-experimental-parser@2.0.11",
         "pkg:pypi/dbt-core@1.12.8",
-        "pkg:pypi/dbt-duckdb@1.11.1",
+        "pkg:pypi/dbt-duckdb@1.12.0",
         "pkg:pypi/dbt-extractor@0.6.0",
         "pkg:pypi/dbt-protos@1.0.514",
         "pkg:pypi/deepdiff@8.6.2",
         "pkg:pypi/defusedxml@0.7.1",
         "pkg:pypi/diskcache@5.6.3",
         "pkg:pypi/docstring-parser@0.18.0",
-        "pkg:pypi/docutils@0.23",
+        "pkg:pypi/docutils@0.23.2",
         "pkg:pypi/duckdb@2.0.1",
         "pkg:pypi/et-xmlfile@2.0.0",
         "pkg:pypi/faicons@0.2.2",
-        "pkg:pypi/fastapi@0.165.1",
+        "pkg:pypi/fastapi@0.168.4",
         "pkg:pypi/fastexcel@0.22.0",
         "pkg:pypi/fonttools@4.63.0",
         "pkg:pypi/fpdf2@2.9.0",
@@ -510,11 +855,11 @@
         "pkg:pypi/great-tables@0.21.0",
         "pkg:pypi/h11@0.16.0",
         "pkg:pypi/htmltools@0.7.0",
-        "pkg:pypi/httpcore2@2.17.1",
+        "pkg:pypi/httpcore2@2.18.1",
         "pkg:pypi/httptools@0.9.0",
         "pkg:pypi/httpx2-jsfetch@1.0",
-        "pkg:pypi/httpx2@2.17.1",
-        "pkg:pypi/hypothesis@6.170.27",
+        "pkg:pypi/httpx2@2.18.1",
+        "pkg:pypi/hypothesis@6.177.3",
         "pkg:pypi/idna@3.18",
         "pkg:pypi/ifaddr@0.2.0",
         "pkg:pypi/importlib-metadata@8.9.0",
@@ -535,6 +880,7 @@
         "pkg:pypi/mashumaro@3.17",
         "pkg:pypi/mdit-py-plugins@0.6.1",
         "pkg:pypi/mdurl@0.1.2",
+        "pkg:pypi/meteorjson@3.13.0",
         "pkg:pypi/metricflow@0.213.0",
         "pkg:pypi/more-itertools@10.8.0",
         "pkg:pypi/msgpack@1.2.4",
@@ -543,15 +889,14 @@
         "pkg:pypi/narwhals@2.22.1",
         "pkg:pypi/nautilus-trader@1.231.0",
         "pkg:pypi/networkx@3.6.1",
-        "pkg:pypi/nicegui@4.1.0",
+        "pkg:pypi/nicegui@4.2.0",
         "pkg:pypi/numpy@2.5.5",
         "pkg:pypi/openbb-core@2.0.1",
         "pkg:pypi/openbb-ecb@2.0.0",
         "pkg:pypi/openbb-economy@2.0.0",
         "pkg:pypi/openpyxl@3.1.5",
-        "pkg:pypi/opentelemetry-api@1.45.3",
+        "pkg:pypi/opentelemetry-api@1.46.2",
         "pkg:pypi/orderly-set@5.5.0",
-        "pkg:pypi/orjson@3.11.9",
         "pkg:pypi/packaging@26.2",
         "pkg:pypi/pandas@3.1.2",
         "pkg:pypi/parsedatetime@2.6",
@@ -567,7 +912,7 @@
         "pkg:pypi/polars@2.2.0",
         "pkg:pypi/portion@2.6.2",
         "pkg:pypi/prometheus-client@0.25.0",
-        "pkg:pypi/prometheus-fastapi-instrumentator@8.1.0",
+        "pkg:pypi/prometheus-fastapi-instrumentator@8.1.1",
         "pkg:pypi/propcache@0.5.2",
         "pkg:pypi/protobuf@6.33.6",
         "pkg:pypi/pyarrow@26.0.1",
@@ -587,7 +932,7 @@
         "pkg:pypi/python-socketio@5.16.3",
         "pkg:pypi/pytimeparse@1.1.8",
         "pkg:pypi/pytz@2026.2",
-        "pkg:pypi/pyyaml@6.0.4",
+        "pkg:pypi/pyyaml@6.0.5",
         "pkg:pypi/rapidfuzz@3.14.6",
         "pkg:pypi/referencing@0.37.0",
         "pkg:pypi/regex@2026.12.10",
@@ -597,43 +942,51 @@
         "pkg:pypi/rich@15.0.0",
         "pkg:pypi/rpds-py@2026.5.1",
         "pkg:pypi/ruamel-yaml@0.19.1",
-        "pkg:pypi/ruff@0.17.6",
+        "pkg:pypi/ruff@0.17.8",
         "pkg:pypi/simple-websocket@1.1.0",
         "pkg:pypi/six@1.17.0",
         "pkg:pypi/snowplow-tracker@1.1.0",
         "pkg:pypi/sortedcontainers@2.4.0",
         "pkg:pypi/soupsieve@4.1",
         "pkg:pypi/sqlglot@30.21.0",
-        "pkg:pypi/sqlparse@0.6.0",
-        "pkg:pypi/starlette@1.10.0",
+        "pkg:pypi/sqlparse@0.6.1",
+        "pkg:pypi/starlette@1.11.2",
         "pkg:pypi/structlog@26.1.0",
         "pkg:pypi/tabulate@0.10.0",
         "pkg:pypi/text-unidecode@1.3",
         "pkg:pypi/textual@8.2.8",
         "pkg:pypi/tinycss2@1.5.1",
         "pkg:pypi/tqdm@4.70.0",
-        "pkg:pypi/truststore@0.10.4",
+        "pkg:pypi/truststore@0.10.5",
         "pkg:pypi/typing-extensions@4.16.0",
         "pkg:pypi/typing-inspection@0.4.4",
         "pkg:pypi/tzdata@2026.6",
         "pkg:pypi/uc-micro-py@2.0.0",
         "pkg:pypi/urllib3@2.8.0",
         "pkg:pypi/uuid7@0.1.0",
-        "pkg:pypi/uvicorn@0.55.0",
+        "pkg:pypi/uvicorn@0.58.0",
         "pkg:pypi/uvloop@0.22.1",
         "pkg:pypi/watchfiles@1.3.0",
         "pkg:pypi/webencodings@0.5.1",
         "pkg:pypi/websockets@17.4",
         "pkg:pypi/wsproto@1.3.2",
-        "pkg:pypi/xlsxwriter@3.3.5",
+        "pkg:pypi/xlsxwriter@3.3.7",
         "pkg:pypi/xmltodict@0.13.0",
         "pkg:pypi/yarl@1.25.1",
-        "pkg:pypi/yfinance@1.8.0",
+        "pkg:pypi/yfinance@1.9.0",
         "pkg:pypi/zipp@4.1.0"
       ]
     }
   ],
   "totals": [
+    {
+      "artifact": "finance",
+      "tag": "2026.12.25",
+      "published_at": "2026-12-25T14:59:35Z",
+      "direct": 50,
+      "transitive": 277,
+      "all": 327
+    },
     {
       "artifact": "education",
       "tag": "edu-2026.12.16",

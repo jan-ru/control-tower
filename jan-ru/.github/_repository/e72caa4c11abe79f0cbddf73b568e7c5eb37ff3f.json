@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "repo": "jan-ru/.github",
+  "commit": "e72caa4c11abe79f0cbddf73b568e7c5eb37ff3f",
+  "ref": "refs/heads/main",
+  "measured_at": "2026-12-25T19:53:27Z",
+  "source": {
+    "run_url": "https://github.com/jan-ru/.github/actions/runs/51839407135"
+  },
+  "quality": {
+    "tests": {
+      "passed": 86,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "security": {
+    "secrets_found": 0
+  },
+  "gates": [
+    {
+      "name": "tests",
+      "passed": true
+    },
+    {
+      "name": "actionlint",
+      "passed": true
+    },
+    {
+      "name": "features",
+      "passed": true
+    }
+  ]
+}

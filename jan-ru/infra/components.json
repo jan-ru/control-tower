@@ -1,9 +1,9 @@
 {
   "repo": "jan-ru/infra",
-  "checked_at": "2026-12-25T06:42:27Z",
+  "checked_at": "2026-12-26T06:40:32Z",
   "releases": [
     {
-      "tag": "2026.12.18",
+      "tag": "2026.12.25",
       "graph": true,
       "totals": {
         "direct": 9,
@@ -315,6 +315,13 @@
     }
   ],
   "totals": [
+    {
+      "tag": "2026.12.25",
+      "published_at": "2026-12-25T19:32:22Z",
+      "direct": 9,
+      "transitive": 226,
+      "all": 235
+    },
     {
       "tag": "2026.12.18",
       "published_at": "2026-12-18T07:59:24Z",

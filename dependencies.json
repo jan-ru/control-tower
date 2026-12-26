@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-25T06:43:38Z",
+  "generated_at": "2026-12-26T06:42:01Z",
   "repos": {
     "jan-ru/cap-tools": {
-      "checked_at": "2026-12-25T06:43:38Z",
+      "checked_at": "2026-12-26T06:42:01Z",
       "edges": [
         {
           "source": "jan-ru/cap-tools",
@@ -35,7 +35,7 @@
       ]
     },
     "jan-ru/finance-tools": {
-      "checked_at": "2026-12-25T06:43:38Z",
+      "checked_at": "2026-12-26T06:42:01Z",
       "edges": [
         {
           "source": "jan-ru/finance-tools",
@@ -107,7 +107,7 @@
       ]
     },
     "jan-ru/my-svelte-app": {
-      "checked_at": "2026-12-25T06:43:38Z",
+      "checked_at": "2026-12-26T06:42:01Z",
       "edges": [
         {
           "source": "jan-ru/my-svelte-app",
@@ -163,7 +163,7 @@
       ]
     },
     "jan-ru/businessglossary": {
-      "checked_at": "2026-12-25T06:43:38Z",
+      "checked_at": "2026-12-26T06:42:01Z",
       "edges": [
         {
           "source": "jan-ru/businessglossary",
@@ -185,6 +185,13 @@
           "kind": "action",
           "detail": ".github/workflows/main.yml",
           "url": "https://github.com/jan-ru/businessglossary/blob/main/.github/workflows/main.yml"
+        },
+        {
+          "source": "jan-ru/businessglossary",
+          "target": "jan-ru/design-tokens",
+          "kind": "npm",
+          "detail": "ui/package.json",
+          "url": "https://github.com/jan-ru/businessglossary/blob/main/ui/package.json"
         }
       ],
       "workflows": [
@@ -193,7 +200,7 @@
       ]
     },
     "jan-ru/design-tokens": {
-      "checked_at": "2026-12-25T06:43:38Z",
+      "checked_at": "2026-12-26T06:42:01Z",
       "edges": [
         {
           "source": "jan-ru/design-tokens",
@@ -223,7 +230,7 @@
       ]
     },
     "jan-ru/control-tower": {
-      "checked_at": "2026-12-25T06:43:38Z",
+      "checked_at": "2026-12-26T06:42:01Z",
       "edges": [
         {
           "source": "jan-ru/control-tower",
@@ -255,15 +262,16 @@
       ]
     },
     "jan-ru/.github": {
-      "checked_at": "2026-12-25T06:43:38Z",
+      "checked_at": "2026-12-26T06:42:01Z",
       "edges": [],
       "workflows": [
+        ".github/workflows/metrics.yml",
         ".github/workflows/release.yml",
         ".github/workflows/tests.yml"
       ]
     },
     "jan-ru/a-bos-effect": {
-      "checked_at": "2026-12-25T06:43:38Z",
+      "checked_at": "2026-12-26T06:42:01Z",
       "edges": [
         {
           "source": "jan-ru/a-bos-effect",
@@ -287,7 +295,7 @@
       ]
     },
     "jan-ru/infra": {
-      "checked_at": "2026-12-25T06:43:38Z",
+      "checked_at": "2026-12-26T06:42:01Z",
       "edges": [
         {
           "source": "jan-ru/infra",
@@ -327,8 +335,10 @@
       ],
       "workflows": [
         ".github/workflows/ci.yml",
+        ".github/workflows/deploy-sites.yml",
         ".github/workflows/deploy.yml",
-        ".github/workflows/release.yml"
+        ".github/workflows/release.yml",
+        ".github/workflows/take-down-sites.yml"
       ]
     }
   },

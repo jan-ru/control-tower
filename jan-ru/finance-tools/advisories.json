@@ -1,6 +1,6 @@
 {
   "repo": "jan-ru/finance-tools",
-  "checked_at": "2026-12-25T06:42:27Z",
+  "checked_at": "2026-12-26T06:40:32Z",
   "source": "osv",
   "releases": [
     {
@@ -33,35 +33,19 @@
     },
     {
       "artifact": "finance",
-      "tag": "2026.12.14",
-      "components": 336,
+      "tag": "2026.12.25",
+      "components": 327,
       "not_checked": 0,
       "counts": {
         "critical": 0,
-        "high": 1,
-        "medium": 3,
+        "high": 0,
+        "medium": 1,
         "low": 0,
-        "unscored": 3,
-        "not_affected": 6
+        "unscored": 1,
+        "not_affected": 5
       },
       "ignored_analyses": 0,
       "advisories": [
-        {
-          "id": "GHSA-x24x-6cph-g679",
-          "aliases": [
-            "CVE-2026-120506",
-            "PYSEC-2026-4406"
-          ],
-          "purl": "pkg:pypi/orjson@3.11.9",
-          "severity": "critical",
-          "score": 9.8,
-          "published": "2026-12-08T17:17:03.635Z",
-          "analysis": {
-            "state": "not_affected",
-            "justification": "protected_by_mitigating_control",
-            "detail": "orjson dumps() of nested arrays overruns its buffer, no fixed release (3.13.0 still affected); nicegui serializes only server-built data (engine market data in B2T/ui, local XAF files in fpa_xaf), so a visitor cannot shape the arrays. B2T/ui is due to go (#316). (jan-ru/finance-tools#2117)"
-          }
-        },
         {
           "id": "GHSA-27vj-qcqg-25rc",
           "aliases": [
@@ -79,22 +63,6 @@
           }
         },
         {
-          "id": "GHSA-8w9h-qcf8-jg86",
-          "aliases": [
-            "CVE-2026-111182",
-            "PYSEC-2026-4403"
-          ],
-          "purl": "pkg:pypi/orjson@3.11.9",
-          "severity": "high",
-          "score": 8.2,
-          "published": "2026-12-10T12:00:01.002Z",
-          "analysis": {
-            "state": "not_affected",
-            "justification": "protected_by_mitigating_control",
-            "detail": "orjson loads() key-hash collision, no fixed release (3.13.0 still affected); it arrives only through nicegui's JSON codec. No access decision here depends on JSON keys: B2T/ui has no login and fpa_xaf has none and listens on loopback by default (#1415). (jan-ru/finance-tools#2117)"
-          }
-        },
-        {
           "id": "GHSA-2756-j7rr-9464",
           "aliases": [
             "CVE-2026-59972"
@@ -102,7 +70,12 @@
           "purl": "pkg:npm/unzipper@0.10.14",
           "severity": "high",
           "score": 8.1,
-          "published": "2026-12-07T22:12:24Z"
+          "published": "2026-12-07T22:12:24Z",
+          "analysis": {
+            "state": "not_affected",
+            "justification": "code_not_reachable",
+            "detail": "unzipper 0.10.14 arrives through exceljs 4.4.0 (latest), whose streaming reader calls only Parse(), never the vulnerable Extract(); no code here imports unzipper or uses that reader, and the browser apps run exceljs's own build, which holds no unzipper. (jan-ru/finance-tools#2178)"
+          }
         },
         {
           "id": "GHSA-w5hq-g745-h8pq",
@@ -121,22 +94,6 @@
           }
         },
         {
-          "id": "GHSA-xx49-6mph-j9xm",
-          "aliases": [
-            "CVE-2026-111189",
-            "PYSEC-2026-4405"
-          ],
-          "purl": "pkg:pypi/orjson@3.11.9",
-          "severity": "medium",
-          "score": 6.8,
-          "published": "2026-12-10T12:00:02.881Z",
-          "analysis": {
-            "state": "not_affected",
-            "justification": "code_not_reachable",
-            "detail": "orjson loads() of a released memoryview, no fixed release (3.13.0 still affected); nicegui, the only user, passes str or bytes to loads(), never a memoryview, and no code here imports orjson. (jan-ru/finance-tools#2117)"
-          }
-        },
-        {
           "id": "GHSA-qm7q-q8h9-jg8q",
           "aliases": [
             "CVE-2026-140391"
@@ -145,26 +102,6 @@
           "severity": "medium",
           "score": 6.1,
           "published": "2026-12-03T18:07:54Z"
-        },
-        {
-          "id": "GHSA-v94f-35v7-v735",
-          "aliases": [
-            "CVE-2026-144966"
-          ],
-          "purl": "pkg:pypi/docutils@0.23",
-          "severity": "medium",
-          "score": 6.1,
-          "published": "2026-12-04T15:31:44Z"
-        },
-        {
-          "id": "GHSA-c3cf-rq9c-2hg9",
-          "aliases": [
-            "CVE-2026-144963"
-          ],
-          "purl": "pkg:pypi/docutils@0.23",
-          "severity": "medium",
-          "score": 5.9,
-          "published": "2026-12-04T15:31:44Z"
         },
         {
           "id": "GHSA-hrxw-jjj6-2g2j",
@@ -186,7 +123,12 @@
           "severity": "unscored",
           "score": null,
           "published": "2026-12-22T00:26:04Z",
-          "unscored": "cvss_v4_only"
+          "unscored": "cvss_v4_only",
+          "analysis": {
+            "state": "not_affected",
+            "justification": "code_not_reachable",
+            "detail": "pillow 13.0.0 ImageMath integer divide/modulo of INT32_MIN by -1 crashes (GHSA-rr9w-vmjp-9cg9); fixed upstream in Pillow PR #10641, not yet released. No code here, ours or any installed dependency (fpdf2, python-pptx, pdfplumber, great-docs, reportlab), uses ImageMath. (jan-ru/finance-tools#2285)"
+          }
         },
         {
           "id": "GHSA-w8v5-vhqr-4h9v",
@@ -204,17 +146,6 @@
             "justification": "requires_configuration",
             "detail": "diskcache 5.6.3 pickle cache (CVE-2025-69872), no fixed release; openbb-ecb requires it. The pickle cache is opened only when openbb-ecb's cache is enabled, and connectors/ecb forces OPENBB_ECB_NO_CACHE=1, so it is never opened (pinned by TestDiskCacheIsOff); accepted in #1397. (jan-ru/finance-tools#2102)"
           }
-        },
-        {
-          "id": "GHSA-xmww-55xg-h3vc",
-          "aliases": [
-            "CVE-2026-112307"
-          ],
-          "purl": "pkg:pypi/sqlparse@0.6.0",
-          "severity": "unscored",
-          "score": null,
-          "published": "2026-12-22T18:37:19Z",
-          "unscored": "cvss_v4_only"
         }
       ]
     }
