@@ -56,7 +56,7 @@ after writing the file, and 2 on bad usage.
 
 ## The run (`metrics.yml`)
 
-On every pull request and push to `main`, 10-minute timeout, Python 3.14 and Node 24:
+On every pull request and push to `main`, 10-minute timeout, Python 3.14 and Node 26:
 
 1. `secrets`: jan-ru/.github's gitleaks action with `scan: tree`, straight after the checkout, before any step writes
    into the tree (continue on error).
