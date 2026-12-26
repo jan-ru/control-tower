@@ -39,6 +39,10 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Changed
 
+- **The docs sites of cap-tools and finance-tools are recorded where they run now**: on Cloudflare Workers, at
+  `https://cap-docs.jrmuller.nl` and `https://finance-docs.jrmuller.nl`, each behind an Access login, deployed by infra.
+  The map and `dependencies.toml` say so, and two entries of cap-tools leave the list of infrastructure not yet in code
+  (v0.7): it has no Pages project and no secrets.
 - **The business glossary's site is recorded**: at `https://glossary.jrmuller.nl`, on Cloudflare Workers, deployed by
   infra. It is in the map of where the system runs, the approved third parties (v0.8), `dependencies.toml` and the
   repository's homepage in `github-config`.
