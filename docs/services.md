@@ -36,8 +36,8 @@ flowchart LR
     subgraph CF["Cloudflare"]
         direction TB
         P1["Pages: my-svelte-app<br/>API reference"]
-        P2["Pages: finance-tools-docs<br/>behind Access"]
-        P3["Pages: cap-tools docs<br/>behind Access, not deployed yet"]
+        P2["finance-tools docs:<br/>Worker, behind Access"]
+        P3["cap-tools docs:<br/>Worker, behind Access"]
         W["a-bos-effect:<br/>Worker, D1, Access"]
         G["businessglossary site:<br/>Worker, public"]
         AS["Alchemy state store"]
@@ -57,11 +57,11 @@ flowchart LR
 
     MSA -->|"deploys"| VAPP
     MSA -->|"deploys docs"| P1
-    FT -->|"deploys docs"| P2
-    CT -.->|"from a release, once set up"| P3
     GH -->|"source and images"| COOL
     COOL -->|"deploys containers"| SRV
     INFRA -->|"deploys the site"| G
+    INFRA -->|"deploys the docs of a release"| P2
+    INFRA -->|"deploys the docs of a release"| P3
     INFRA -->|"state, encrypted"| AS
     INFRA -.->|"deploys, replacing Coolify"| HOST
     INFRA -.->|"fetches key values"| BW
@@ -78,9 +78,9 @@ flowchart LR
     AI -->|"work in"| GH
 ```
 
-Solid arrows run today. Dashed arrows are planned and not running yet: cap-tools' docs wait on their Cloudflare
-setup, the Alchemy state of a-bos-effect and control-tower is still on the owner's machine (#78), and infra's host and its use of Bitwarden come with
-infra#1 and the steps after it.
+Solid arrows run today. Dashed arrows are planned and not running yet: the Alchemy state of a-bos-effect and control-tower
+is still on the owner's machine (#78), and infra's host and its use of Bitwarden come with infra#1 and the steps after
+it.
 
 Every app reports to Sentry through OpenTelemetry, wherever it runs (infra ADR-0001, §8). The map draws that from
 the two hosts that run apps outside Cloudflare.
@@ -91,7 +91,7 @@ the two hosts that run apps outside Cloudflare.
 |---|---|---|
 | GitHub | Code, CI, issues, releases, container images | Every repository; the repository secrets, among them my-svelte-app's FMP and Eulerpool keys for its weekly source check |
 | Vercel | The app | my-svelte-app |
-| Cloudflare | Documentation sites, the business glossary, and a-bos-effect | Pages for my-svelte-app's API reference, `finance-tools-docs` and cap-tools' docs; the Worker that serves businessglossary's site at `glossary.jrmuller.nl`; a-bos-effect's Worker, D1 database and Access; Alchemy's state store; the Zero Trust organisation that Access needs |
+| Cloudflare | Documentation sites, the business glossary, and a-bos-effect | Pages for my-svelte-app's API reference, and finance-tools' old docs site `finance-tools-docs` until it is removed; the Workers that serve businessglossary's site at `glossary.jrmuller.nl`, open to everyone, and the docs of cap-tools and finance-tools at `cap-docs.jrmuller.nl` and `finance-docs.jrmuller.nl`, each behind an Access login; a-bos-effect's Worker, D1 database and Access; Alchemy's state store; the Zero Trust organisation that Access needs |
 | Coolify | Deploying the containers to the Hetzner server, until infra's host replaces it | A hosted service, holding the apps' environment variables |
 | Hetzner | Container hosting, and the off-site backup, in two projects | A server for Docker containers in project app-hosting, and next infra's host with Docker swarm and Rivet; a Storage Box in project data-backup ([Service Continuity Policy](policies/service-continuity.md), §5). Kept apart, so a token for the servers cannot reach the backup |
 | Sentry | Observability | Each app's project, receiving errors, traces and logs through OpenTelemetry |
