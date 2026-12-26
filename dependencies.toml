@@ -40,12 +40,6 @@ what = "app images from GHCR"
 workflow = ".github/workflows/publish-images.yml"
 
 [[deploy]]
-repo = "jan-ru/finance-tools"
-target = "Cloudflare Pages"
-what = "docs"
-workflow = ".github/workflows/publish-docs.yml"
-
-[[deploy]]
 repo = "jan-ru/my-svelte-app"
 target = "Vercel"
 what = "the app"
@@ -56,12 +50,6 @@ repo = "jan-ru/my-svelte-app"
 target = "Cloudflare Pages"
 what = "API docs"
 workflow = ".github/workflows/docs.yml"
-
-[[deploy]]
-repo = "jan-ru/cap-tools"
-target = "Cloudflare Pages"
-what = "docs"
-workflow = ".github/workflows/publish-docs.yml"
 
 [[deploy]]
 repo = "jan-ru/a-bos-effect"
@@ -78,5 +66,5 @@ workflow = ".github/workflows/deploy.yml"
 [[deploy]]
 repo = "jan-ru/infra"
 target = "Cloudflare Workers"
-what = "businessglossary's site"
+what = "businessglossary's site, and the docs of cap-tools and finance-tools"
 workflow = ".github/workflows/deploy-sites.yml"
