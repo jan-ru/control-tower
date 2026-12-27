@@ -1,6 +1,6 @@
 # Infrastructure not yet in code
 
-- **Status:** Draft, version 0.7, 2026-12-26
+- **Status:** Draft, version 0.8, 2026-12-27
 - **Governed by:** [System Control Policy](system-control.md), §3 (Complete)
 
 Infrastructure that is still set by hand rather than declared in Alchemy code. This list only shrinks: a resource
@@ -15,7 +15,6 @@ are a-bos-effect's Worker, D1 database and Access application and policy (its `a
 | Alchemy's state (still local, in `github-config/.alchemy/`; moves to Cloudflare's state store, #78) | control-tower | the owner's machine |
 | Vercel project, its settings and environment variables (Production and Preview) | my-svelte-app | Vercel dashboard |
 | Cloudflare Pages project for the API reference | my-svelte-app | Cloudflare dashboard |
-| Cloudflare Pages project `finance-tools-docs` (replaced by infra's Worker `finance-docs`; still to be removed) | finance-tools | Cloudflare dashboard |
 | Container image packages on GHCR (`ghcr.io/jan-ru/finance-tools/*`) and their visibility | finance-tools | GitHub package settings |
 | Actions secrets and variables: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `VERCEL_TOKEN` | my-svelte-app | GitHub settings |
 | Actions secrets: `CLAUDE_CODE_OAUTH_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | finance-tools | GitHub settings |
