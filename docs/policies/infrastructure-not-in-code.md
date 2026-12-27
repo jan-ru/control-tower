@@ -17,7 +17,7 @@ are a-bos-effect's Worker, D1 database and Access application and policy (its `a
 | Cloudflare Pages project for the API reference | my-svelte-app | Cloudflare dashboard |
 | Container image packages on GHCR (`ghcr.io/jan-ru/finance-tools/*`) and their visibility | finance-tools | GitHub package settings |
 | Actions secrets and variables: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `VERCEL_TOKEN` | my-svelte-app | GitHub settings |
-| Actions secrets: `CLAUDE_CODE_OAUTH_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | finance-tools | GitHub settings |
+| Actions secret `CLAUDE_CODE_OAUTH_TOKEN` | finance-tools | GitHub settings |
 | Actions secret `METRICS_READ_TOKEN` | control-tower | GitHub settings |
 | Deployment environments: `production` (finance-tools); `Production`, `Preview`, `github-pages` (my-svelte-app); `github-pages` (businessglossary); `copilot` (cap-tools, my-svelte-app, control-tower) | several | GitHub settings |
 | Google OAuth client for Sign in with Google | my-svelte-app | Google Cloud console |
