@@ -218,17 +218,20 @@ class Workflow(unittest.TestCase):
         self.assertIn("SECRETS_FOUND: ${{ steps.secrets.outputs.count }}", write)
         self.assertIn('--secrets-found "$SECRETS_FOUND"', write)
 
-    def test_metrics_yml_releases_a_tag_with_its_metrics_sbom_and_overview_through_the_shared_workflow(self):
+    def test_metrics_yml_releases_a_tag_with_its_metrics_sbom_overview_and_docs_through_the_shared_workflow(self):
         text = (ROOT / ".github" / "workflows" / "metrics.yml").read_text(encoding="utf-8")
         self.assertIn('tags: ["20[0-9][0-9].[0-9][0-9].[0-9][0-9]"]', text)
         steps = self.steps()
         names = list(steps)
-        at_tag = ["sbom.cdx.json", "The release overview", "release-assets"]
+        at_tag = ["sbom.cdx.json", "The release overview", "The docs site", "release-assets"]
         self.assertLess(names.index("metrics.json"), names.index(at_tag[0]))
         self.assertEqual(names[names.index(at_tag[0]):names.index(at_tag[-1]) + 1], at_tag)
         for name in at_tag:
             self.assertIn("if: startsWith(github.ref, 'refs/tags/')", steps[name], name)
         self.assertIn("uses: ./overview", steps["The release overview"])
+        self.assertIn("uses: ./docs-site", steps["The docs site"])
+        self.assertIn("out: ${{ runner.temp }}/release-assets", steps["The docs site"])
+        self.assertIn("ref: ${{ github.ref_name }}", steps["The docs site"])
         self.assertIn("--lockfile-only", steps["sbom.cdx.json"])
         self.assertIn("name: release-assets", steps[names[-1]])
         metrics = next(s for s in steps.values() if "name: metrics\n" in s)

@@ -8,9 +8,9 @@ name: Metrics
 # A pull request builds and checks the file without uploading it, so a change here shows before it reaches main.
 #
 # A release (jan-ru/.github ADR-0001; README, Releasing): a person pushes a CalVer tag (YYYY.0M.0D) on a release PR's
-# merge commit. The same job measures the tag, then writes the SBOM of github-config's pnpm-lock.yaml and prints
-# control-tower's own release overview (./overview, ADR-0040), and hands the three over as the artifact
-# `release-assets`. `release` calls the shared workflow, which refuses the tag unless main's ruleset and the PR's checks
+# merge commit. The same job measures the tag, then writes the SBOM of github-config's pnpm-lock.yaml, prints
+# control-tower's own release overview (./overview, ADR-0040) and builds the documentation site (./docs-site, ADR-0047),
+# which jan-ru/infra publishes from the release, and hands the four over as the artifact `release-assets`. `release` calls the shared workflow, which refuses the tag unless main's ruleset and the PR's checks
 # make it green, takes the notes from the tag's section of CHANGELOG.md, and creates a full release with the assets.
 # A failed step after metrics.json fails the job, so the tag gets no release. Nothing deploys: control-tower runs from
 # its scheduled workflows on main, and other repositories pin its actions by a released tag's commit.
@@ -116,6 +116,13 @@ jobs:
           out: ${{ runner.temp }}/release-overview
           metrics: metrics.json
           sbom: sbom.cdx.json
+      # infra's Deploy sites takes the newest release and stops without this file, so a failure here leaves no release.
+      - name: The docs site
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: ./docs-site
+        with:
+          out: ${{ runner.temp }}/release-assets
+          ref: ${{ github.ref_name }}
       - name: release-assets
         if: startsWith(github.ref, 'refs/tags/')
         run: |

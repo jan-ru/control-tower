@@ -60,6 +60,27 @@ jobs:
           path: release-overview/
           if-no-files-found: error
 
+  # The documentation site (docs/adr/0047-the-documents-as-a-site.md), built as a release builds it, so a document that
+  # breaks it, or a link on it that leads nowhere, shows here. The site is kept as an artifact to look at.
+  docs-site:
+    name: Docs site
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./docs-site
+        with:
+          out: docs-site-build # not docs-site/, which is the action itself
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-site
+          path: docs-site-build/docs-site.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
   # No secrets in a pull request's own commits (docs/adr/0011-secret-scanning.md, step 2), with jan-ru/.github's shared
   # gitleaks action, as in every other repository. Any finding fails it. Only on a pull request: a push to main carries
   # the commits its pull request was already checked on.

@@ -1,0 +1,57 @@
+# Great Docs builds the documentation site from this file and the documents that `scripts/docs_site.py stage` writes next
+# to its copy of it. The `dir`s are folders there, so `great-docs build` does not work in the repository's root.
+# docs/specs/docs-site.md
+
+display_name: control-tower
+site_url: https://control-docs.jrmuller.nl
+# No `repo`: with it the site names the newest release on GitHub as its version, which is the one before this.
+dynamic: false
+changelog:
+  enabled: false # the releases are on GitHub
+skill:
+  enabled: false
+
+site:
+  # Headings get the ids GitHub gives them, which the documents' links to a section use.
+  from: markdown+gfm_auto_identifiers
+
+include_in_header:
+  - text: |
+      <style>
+        /* Great Docs shrinks a diagram to a stamp: this gives it a readable size, in a box that scrolls. */
+        .cell-output-display:has(svg.mermaid-js) { display: block !important; overflow-x: auto; }
+        .cell-output-display figure:has(svg.mermaid-js),
+        .cell-output-display :has(> svg.mermaid-js) { display: block !important; width: max-content !important; }
+        svg.mermaid-js { width: 1400px !important; }
+        /* And it keeps each table cell on one line. */
+        .gd-table-scroll > table { width: 100% !important; min-width: 0 !important; }
+      </style>
+
+sections:
+  - title: Overview
+    dir: overview
+    index: true
+
+  - title: Policies
+    dir: policies
+    index: true
+    navbar_after: Overview
+
+  - title: Procedures
+    dir: procedures
+    index: true
+    navbar_after: Policies
+
+  # No `index: true`: the folder's own README is its index page.
+  - title: Decisions
+    dir: adr
+    navbar_after: Procedures
+
+  - title: Specs
+    dir: specs
+    index: true
+    navbar_after: Decisions
+
+  - title: Research
+    dir: research
+    navbar_after: Specs

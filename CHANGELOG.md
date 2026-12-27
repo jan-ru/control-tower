@@ -7,6 +7,10 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Added
 
+- **The documents as a site** (ADR-0047): Great Docs builds the policies, procedures, decisions, specs and maps into one
+  site, on every pull request and for each release, which carries it as `docs-site.tar.gz`. A link between documents
+  that leads nowhere fails the pull request. jan-ru/infra will publish it at `https://control-docs.jrmuller.nl`, behind a
+  login.
 - **One standard for every repository's README** (#203, ADR-0046): `docs/policies/readme.md` fixes the title, at most
   three badges, the mission and four section names. `check-live` reports a README that falls short; what fell short on
   2026-12-24 is accepted per repository in `Repos.ts`. control-tower's own README follows it.

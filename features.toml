@@ -140,3 +140,11 @@ spec = "docs/specs/release-overview.md"
 adrs = ["docs/adr/0040-one-release-overview.md", "docs/adr/0022-decisions-in-the-index.md",
         "docs/adr/0015-dependency-graph.md", "docs/adr/0039-deploy-targets.md"]
 code = ["overview/action.yml", "scripts/overview.py", "scripts/test_overview.py", ".github/workflows/validate.yml"]
+
+[[feature]]
+id = "docs-site"
+name = "The documents as a site, built for each release"
+spec = "docs/specs/docs-site.md"
+adrs = ["docs/adr/0047-the-documents-as-a-site.md"]
+code = ["great-docs.yml", "docs-site/action.yml", "scripts/docs_site.py", "scripts/test_docs_site.py",
+        ".github/workflows/validate.yml", ".github/workflows/metrics.yml"]
