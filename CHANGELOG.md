@@ -3,11 +3,6 @@
 Every pull request adds its entry under `## [Unreleased]`, in the [Keep a Changelog](https://keepachangelog.com)
 format. A release renames that heading to the tag; how is in the README's [Releasing](README.md#releasing) section.
 
-### Changed
-
-- **github-config runs on Node 26**, the current LTS line, instead of 24. The workflows install Corepack themselves,
-  because Node no longer brings it.
-
 ## [Unreleased]
 
 ### Added
@@ -39,6 +34,10 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Changed
 
+- **infra's `main` requires the `tui` check** (jan-ru/infra#30): it tests the terminal UI, whose confirmation is the last
+  stop before a deploy to production.
+- **github-config runs on Node 26**, the current LTS line, instead of 24. The workflows install Corepack themselves,
+  because Node no longer brings it.
 - **finance-tools' old docs site is gone from the records**: its Cloudflare Pages project `finance-tools-docs` was
   deleted on 2026-12-27, so it leaves the Cloudflare row of `docs/services.md` and the list of infrastructure
   not yet in code (v0.8). So do finance-tools' two Cloudflare secrets, which no workflow read any more.

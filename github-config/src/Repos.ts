@@ -157,7 +157,7 @@ export const managed: ReadonlyArray<Settings> = [
       "Shared infrastructure for the jan-ru repositories: the Hetzner host, its Docker swarm and the Rivet control plane, with Alchemy and Effect",
     defaultBranch: "main",
     deleteBranchOnMerge: true,
-    requiredChecks: ["features", "Secrets (gitleaks)", "check"],
+    requiredChecks: ["features", "Secrets (gitleaks)", "check", "tui"],
     readmeShortfalls: ["has no badge", "has no Contents section", "has no Documentation section"]
   },
   {
