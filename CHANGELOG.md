@@ -5,6 +5,8 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ## [Unreleased]
 
+## [2026.12.27] — 2026-12-27
+
 ### Added
 
 - **The documents as a site** (ADR-0047): Great Docs builds the policies, procedures, decisions, specs and maps into one
