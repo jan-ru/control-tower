@@ -62,6 +62,7 @@ The collector and the history follow [ADR-0002](docs/adr/0002-pull-metrics-do-no
 | [`scripts/worse.py`](scripts/worse.py), [`scripts/worse_issue.sh`](scripts/worse_issue.sh) | What got worse between the index before a collection and the one it writes: one issue labelled `what-got-worse`, opened, updated or closed by [`collect.yml`](.github/workflows/collect.yml) after each collection ([ADR-0028](docs/adr/0028-the-quality-loop.md)); [spec](docs/specs/what-got-worse.md) |
 | [`scripts/ct.py`](scripts/ct.py) | `ct`, the index from the command line, as text or `--json` for agents: `ct show finance-tools/fintran --specs`, `ct gaps`, `ct find camt053` ([ADR-0018](docs/adr/0018-ct-cli.md)); [spec](docs/specs/ct.md) |
 | [`browser/`](browser/index.html) | The index in a static page: the views of `ct`, ported to JavaScript and tested against it, with links and red on what is missing; open `browser/index.html` from a checkout ([ADR-0021](docs/adr/0021-static-browser.md)); [spec](docs/specs/browser.md) |
+| [`front-door/`](front-door/index.html) | One public page that links to every app and site, with each one's latest release and last daily check; each release carries it, and jan-ru/infra does not publish it yet ([ADR-0048](docs/adr/0048-one-front-door.md)); [spec](docs/specs/front-door.md) |
 | [`great-docs.yml`](great-docs.yml), [`scripts/docs_site.py`](scripts/docs_site.py), [`docs-site/action.yml`](docs-site/action.yml) | The documentation below as a site, built with Great Docs on every pull request and for each release, which jan-ru/infra publishes ([ADR-0047](docs/adr/0047-the-documents-as-a-site.md)); [spec](docs/specs/docs-site.md) |
 | [`github-config/`](github-config/README.md), [`github-config.yml`](.github/workflows/github-config.yml) | The repositories' settings and shared files as code: TypeScript, Effect and Alchemy, its own pnpm package ([ADR-0012](docs/adr/0012-github-config-as-code.md)), type-checked and tested offline on every pull request; [spec](docs/specs/github-config.md) |
 
@@ -93,6 +94,7 @@ python3 scripts/index.py history                 # ./history/index.json, the cro
 python3 scripts/report.py                        # ./history/REPORT.md from that collection
 python3 scripts/ct.py gaps                       # read index.json (from history, or --index ./history/index.json)
 python3 -m http.server -d browser                # the browser at localhost:8000 (?index=<url> for another index)
+python3 -m http.server -d front-door             # the front door at localhost:8000
 ```
 
 ## Releasing
@@ -110,10 +112,11 @@ control-tower releases as jan-ru/.github ADR-0001 says, so other repositories pi
    ```
 
 The tag runs [`metrics.yml`](.github/workflows/metrics.yml): it measures the tag, writes `metrics.json`, the SBOM of
-github-config's lockfile, control-tower's own release overview and the documentation site (`docs-site.tar.gz`, which
-infra's Deploy sites needs), and the shared release workflow creates the release with all four, its notes from the tag's section of the changelog. A failed step after `metrics.json` leaves the tag
-without a release: delete it (`git push origin :refs/tags/YYYY.0M.0D`), fix the cause in a PR and tag again. A tag that
-has a release is never moved; one release a day at most.
+github-config's lockfile, control-tower's own release overview, the documentation site (`docs-site.tar.gz`, which
+infra's Deploy sites needs) and the front door's page (`front-door.tar.gz`), and the shared release workflow creates the
+release with all five, its notes from the tag's section of the changelog. A failed step after `metrics.json` leaves the
+tag without a release: delete it (`git push origin :refs/tags/YYYY.0M.0D`), fix the cause in a PR and tag again. A tag
+that has a release is never moved; one release a day at most.
 
 ## Status
 

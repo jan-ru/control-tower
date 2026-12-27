@@ -73,10 +73,11 @@ On every pull request and push to `main`, 10-minute timeout, Python 3.14 and Nod
 
 At a pushed release tag (`YYYY.0M.0D`) the same job, with the history checked out (`fetch-depth: 0`), then writes
 `sbom.cdx.json` from github-config's `pnpm-lock.yaml` (pnpm 12.26.0 through `pnpm dlx`), prints control-tower's own
-release overview with `./overview`, builds the [documentation site](docs-site.md) with `./docs-site`, and uploads the four as the artifact `release-assets`. The job `release` calls
-jan-ru/.github's shared release workflow, pinned by commit, which attaches them to a full release (the README's
-*Releasing*). None of these steps may fail without failing the job, so a tag whose assets are not all written gets
-no release.
+release overview with `./overview`, builds the [documentation site](docs-site.md) with `./docs-site`, packs the
+[front door](front-door.md)'s page as `front-door.tar.gz`, and uploads the five as the artifact `release-assets`. The
+job `release` calls jan-ru/.github's shared release workflow, pinned by commit, which attaches them to a full release
+(the README's *Releasing*). None of these steps may fail without failing the job, so a tag whose assets are not all
+written gets no release.
 
 ## Behaviour
 
@@ -122,9 +123,10 @@ Each statement cites the tests that prove it (ADR-0016): `python3 -m unittest di
   the field out.
   `scripts/test_self_metrics.py::Compose::test_a_secrets_found_argument_is_a_count_and_empty_is_not_measured`
   `scripts/test_self_metrics.py::Main::test_an_empty_secrets_found_from_a_failed_scan_leaves_the_field_out`
-- At a release tag, `metrics.yml` writes the SBOM, the release overview, the documentation site and the artifact `release-assets` after
-  `metrics.json`, none of them allowed to fail, and only then does `release` call the shared release workflow, pinned
-  by commit, with the changelog and that artifact; `metrics` is uploaded only from `main`.
+- At a release tag, `metrics.yml` writes the SBOM, the release overview, the documentation site and the artifact
+  `release-assets`, which holds `front-door.tar.gz` too, after `metrics.json`, none of them allowed to fail, and only
+  then does `release` call the shared release workflow, pinned by commit, with the changelog and that artifact;
+  `metrics` is uploaded only from `main`.
   `scripts/test_self_metrics.py::Workflow::test_metrics_yml_releases_a_tag_with_its_metrics_sbom_overview_and_docs_through_the_shared_workflow`
 - `metrics.yml` counts the secrets in the tree with the shared gitleaks action straight after the checkout, as a
   step that may fail, and passes the count to `self_metrics.py`.

@@ -148,3 +148,10 @@ spec = "docs/specs/docs-site.md"
 adrs = ["docs/adr/0047-the-documents-as-a-site.md"]
 code = ["great-docs.yml", "docs-site/action.yml", "scripts/docs_site.py", "scripts/test_docs_site.py",
         ".github/workflows/validate.yml", ".github/workflows/metrics.yml"]
+
+[[feature]]
+id = "front-door"
+name = "One public page that links to every app and site"   # #218
+spec = "docs/specs/front-door.md"
+adrs = ["docs/adr/0048-one-front-door.md", "docs/adr/0021-static-browser.md"]
+code = ["front-door/**", "scripts/test_front_door.py", ".github/workflows/metrics.yml"]

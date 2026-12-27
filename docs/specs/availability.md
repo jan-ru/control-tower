@@ -38,6 +38,8 @@ that failed this calendar month against the two the policy allows, and how much 
 python3 scripts/availability.py [HISTORY]   # reads sources.toml; writes HISTORY/<owner>/<name>/probe.json
 ```
 
+The [front door](front-door.md) reads `probe.json` too, so a change to its shape must keep that page working.
+
 ## Behaviour
 
 - A probe artifact becomes a run with its artifact name, start time, outcome and each page's outcome and time; a file
