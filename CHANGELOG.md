@@ -5,6 +5,12 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ## [Unreleased]
 
+### Changed
+
+- **The site of these documents is recorded where it runs**: at `https://control-docs.jrmuller.nl`, on Cloudflare Workers,
+  behind an Access login, deployed by infra since 2026-12-27. It is in the map of where the system runs, the approved
+  third parties (v0.9) and `dependencies.toml`.
+
 ## [2026.12.27] — 2026-12-27
 
 ### Added

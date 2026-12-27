@@ -38,6 +38,7 @@ flowchart LR
         P1["Pages: my-svelte-app<br/>API reference"]
         P2["finance-tools docs:<br/>Worker, behind Access"]
         P3["cap-tools docs:<br/>Worker, behind Access"]
+        P4["control-tower docs:<br/>Worker, behind Access"]
         W["a-bos-effect:<br/>Worker, D1, Access"]
         G["businessglossary site:<br/>Worker, public"]
         AS["Alchemy state store"]
@@ -62,6 +63,7 @@ flowchart LR
     INFRA -->|"deploys the site"| G
     INFRA -->|"deploys the docs of a release"| P2
     INFRA -->|"deploys the docs of a release"| P3
+    INFRA -->|"deploys the docs of a release"| P4
     INFRA -->|"state, encrypted"| AS
     INFRA -.->|"deploys, replacing Coolify"| HOST
     INFRA -.->|"fetches key values"| BW
@@ -91,7 +93,7 @@ the two hosts that run apps outside Cloudflare.
 |---|---|---|
 | GitHub | Code, CI, issues, releases, container images | Every repository; the repository secrets, among them my-svelte-app's FMP and Eulerpool keys for its weekly source check |
 | Vercel | The app | my-svelte-app |
-| Cloudflare | Documentation sites, the business glossary, and a-bos-effect | Pages for my-svelte-app's API reference; the Workers that serve businessglossary's site at `glossary.jrmuller.nl`, open to everyone, and the docs of cap-tools and finance-tools at `cap-docs.jrmuller.nl` and `finance-docs.jrmuller.nl`, each behind an Access login; a-bos-effect's Worker, D1 database and Access; Alchemy's state store; the Zero Trust organisation that Access needs |
+| Cloudflare | Documentation sites, the business glossary, and a-bos-effect | Pages for my-svelte-app's API reference; the Workers that serve businessglossary's site at `glossary.jrmuller.nl`, open to everyone, and the docs of cap-tools, finance-tools and control-tower at `cap-docs.jrmuller.nl`, `finance-docs.jrmuller.nl` and `control-docs.jrmuller.nl`, each behind an Access login; a-bos-effect's Worker, D1 database and Access; Alchemy's state store; the Zero Trust organisation that Access needs |
 | Coolify | Deploying the containers to the Hetzner server, until infra's host replaces it | A hosted service, holding the apps' environment variables |
 | Hetzner | Container hosting, and the off-site backup, in two projects | A server for Docker containers in project app-hosting, and next infra's host with Docker swarm and Rivet; a Storage Box in project data-backup ([Service Continuity Policy](policies/service-continuity.md), §5). Kept apart, so a token for the servers cannot reach the backup |
 | Sentry | Observability | Each app's project, receiving errors, traces and logs through OpenTelemetry |

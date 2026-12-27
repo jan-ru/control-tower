@@ -1,7 +1,8 @@
 # Docs site: the documents as a site
 
 - **Date:** 2026-12-27
-- **Status:** built on every pull request and for each release; jan-ru/infra does not publish it yet
+- **Status:** built on every pull request and for each release. jan-ru/infra publishes it from the release at
+  `https://control-docs.jrmuller.nl`, behind a login, since 2026-12-27
 - **Decision records:** [ADR-0047](../adr/0047-the-documents-as-a-site.md)
 - **Code:** [`great-docs.yml`](../../great-docs.yml), [`scripts/docs_site.py`](../../scripts/docs_site.py),
   [`docs-site/action.yml`](../../docs-site/action.yml); tests in
