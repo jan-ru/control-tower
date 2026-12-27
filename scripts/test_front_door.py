@@ -11,8 +11,14 @@ import tarfile
 import tempfile
 import tomllib
 import unittest
+from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
+
+import availability
+import releases as collector
+import test_availability
+from test_collect import FakeGh, measurement, release as github_release
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGE = ROOT / "front-door"
@@ -26,6 +32,8 @@ const fs = require("fs");
 const path = require("path");
 const { places, files, now } = JSON.parse(fs.readFileSync(0, "utf8"));
 const asked = [];
+const options = [];
+AbortSignal.timeout = (milliseconds) => ({ milliseconds });  // records the time limit, and starts no timer
 const warnings = [];
 console.warn = (message) => warnings.push(String(message));
 Date.now = () => Date.parse(now);
@@ -35,15 +43,16 @@ globalThis.document = {
   querySelectorAll: (selector) => (selector === "[data-repo]" ? elements : []),
   getElementById: (id) => (id === "collected" ? collected : null),
 };
-globalThis.fetch = async (url) => {
+globalThis.fetch = async (url, given) => {
   asked.push(url);
+  options.push(given);
   if (!(url in files)) return { ok: false, status: 404 };
   if (files[url] === "unreachable") throw new TypeError("fetch failed");
   return { ok: true, status: 200, json: async () => JSON.parse(files[url]) };
 };
 for (const name of ["figures.js", "app.js"]) require(path.join(process.argv[1], name));
 globalThis.frontDoorReady.then(() => process.stdout.write(JSON.stringify(
-  { texts: elements.map((e) => e.textContent), collected: collected.textContent, asked, warnings })));
+  { texts: elements.map((e) => e.textContent), collected: collected.textContent, asked, options, warnings })));
 """
 
 
@@ -91,6 +100,11 @@ class Figures(unittest.TestCase):
                            release("2026.12.20", "2026-12-20T09:00:00Z", artifact="other"))
         self.assertIn("Latest release 2026.12.25, 25 December 2026", self.line(several))
 
+    def test_a_newer_release_without_a_metrics_json_is_the_latest(self):
+        missing = [release("2026.12.26", "2026-12-26T10:00:00Z"), release("2026.12.19", "2026-12-19T10:00:00Z")]
+        file = json.dumps(json.loads(releases(ONE)) | {"missing_metrics": missing})
+        self.assertIn("Latest release 2026.12.26, 26 December 2026", self.line(file))
+
     def test_a_repository_without_a_release_says_so(self):
         self.assertEqual(self.line(releases()), "No release yet · Daily check: not measured")
 
@@ -101,7 +115,7 @@ class Figures(unittest.TestCase):
         self.assertTrue(self.line(releases(ONE), down).endswith(" · Problem found on 26 December 2026"))
 
     def test_a_check_more_than_three_days_old_is_out_of_date_and_neither_up_nor_down(self):
-        for outcome in ("ok", "incident"):
+        for outcome in ("ok", "incident", "maybe"):
             checked = probe(("2026-12-24T12:00:00Z", outcome))
             self.assertNotIn("out of date", self.line(releases(ONE), checked, "2026-12-27T12:00:00Z"))
             self.assertTrue(self.line(releases(ONE), checked, "2026-12-27T12:00:01Z").endswith(
@@ -115,7 +129,11 @@ class Figures(unittest.TestCase):
         # previous day early on a UTC day. CI runs in UTC, so the test sets the zone.
         for zone, at in (("Pacific/Kiritimati", "2026-12-18T23:59:59Z"), ("Pacific/Honolulu", "2026-12-18T00:00:01Z")):
             with self.subTest(zone=zone):
-                self.assertIn("18 December 2026", self.line(releases(release("1", at)), zone=zone))
+                files = {"o/app/releases.json": releases(release("1", at), checked_at=at),
+                         "o/app/probe.json": probe((at, "ok"), checked_at=at)}
+                shown = fill([{"repo": "o/app", "probe": ""}], files, at, zone)
+                self.assertEqual(shown["texts"], ["Latest release 1, 18 December 2026 · Up on 18 December 2026"])
+                self.assertEqual(shown["collected"], "Figures collected on 18 December 2026.")
 
 
 class Page(unittest.TestCase):
@@ -127,7 +145,8 @@ class Page(unittest.TestCase):
                     {"o/bad/releases.json": "null"}, {"o/bad/releases.json": json.dumps({"releases": []})},
                     {"o/bad/releases.json": releases(release("1", "yesterday"))},
                     {"o/bad/releases.json": releases({"published_at": "2026-12-18T14:39:28Z"})},
-                    {"o/bad/releases.json": json.dumps({"checked_at": NOW, "releases": ""})}):
+                    {"o/bad/releases.json": json.dumps({"checked_at": NOW, "releases": ""})},
+                    {"o/bad/releases.json": json.dumps({"checked_at": NOW, "releases": [], "missing_metrics": ""})}):
             shown = fill([{"repo": "o/bad"}, {"repo": "o/good"}], good | bad)
             self.assertEqual(shown["texts"][0], "Figures not available", bad)
             self.assertIn("Latest release 2026.12.18", shown["texts"][1], bad)
@@ -161,6 +180,13 @@ class Page(unittest.TestCase):
                       "o/b/releases.json": releases(ONE, checked_at="2026-12-25T06:40:11Z")})
         self.assertEqual(shown["collected"], "Figures collected on 24 December 2026.")
 
+    def test_the_figures_date_leaves_out_the_files_of_an_entry_without_figures(self):
+        shown = fill([{"repo": "o/bad", "probe": ""}, {"repo": "o/good"}],
+                     {"o/bad/releases.json": releases(ONE, checked_at="2026-12-20T06:40:11Z"),
+                      "o/good/releases.json": releases(ONE, checked_at="2026-12-25T06:40:11Z")})
+        self.assertEqual(shown["texts"][0], "Figures not available")  # its probe.json does not load
+        self.assertEqual(shown["collected"], "Figures collected on 25 December 2026.")
+
     def test_no_date_is_shown_when_no_file_was_read(self):
         self.assertEqual(fill([{"repo": "o/gone"}], {})["collected"], "")
 
@@ -173,6 +199,53 @@ class Page(unittest.TestCase):
                                 r"innerHTML|outerHTML|insertAdjacentHTML|document\.write")
 
 
+class Requests(unittest.TestCase):
+    """How app.js asks for the files."""
+
+    def options(self) -> list[dict]:
+        shown = fill([{"repo": "o/app", "probe": ""}],
+                     {"o/app/releases.json": releases(ONE), "o/app/probe.json": probe()})
+        self.assertEqual(len(shown["options"]), 2)
+        return shown["options"]
+
+    def test_a_request_is_given_up_after_10_seconds(self):
+        for options in self.options():
+            self.assertEqual(options.get("signal"), {"milliseconds": 10_000})
+
+    def test_a_request_sends_no_credentials_and_no_referrer(self):
+        for options in self.options():
+            self.assertEqual((options.get("credentials"), options.get("referrerPolicy")), ("omit", "no-referrer"))
+
+
+class Collector(unittest.TestCase):
+    """The files as the collector's own functions write them, from made-up data."""
+
+    def test_the_page_reads_what_the_collector_writes(self):
+        now = datetime.fromisoformat(NOW)
+        with tempfile.TemporaryDirectory() as temp:
+            history = Path(temp)
+            # o/app has a metrics.json at its older release only; o/plain has one at none.
+            stored = history / "o/app" / "_repository" / "stored.json"
+            stored.parent.mkdir(parents=True)
+            stored.write_text(json.dumps(measurement(ref="refs/tags/v1")), encoding="utf-8")
+            apps = {"o/app": [github_release("v2", "2026-12-25T10:00:00Z"),
+                              github_release("v1", "2026-12-20T10:00:00Z")],
+                    "o/plain": [github_release("v3", "2026-12-24T10:00:00Z")]}
+            files = {}
+            for repo, published in apps.items():
+                status = collector.release_status({"repo": repo}, history, FakeGh(releases=published), now)
+                files[f"{repo}/releases.json"] = json.dumps(status)
+            run = test_availability.result("2026-12-26T07:00:00Z")
+            api = test_availability.Api({"probe-1-1": test_availability.archive(json.dumps(run).encode())})
+            probes, errors = availability.collect(["o/app"], history, api, now)
+            self.assertEqual(errors, [])
+            files["o/app/probe.json"] = json.dumps(probes["o/app"])
+        shown = fill([{"repo": "o/app", "probe": ""}, {"repo": "o/plain"}], files)
+        self.assertEqual(shown["texts"], ["Latest release v2, 25 December 2026 · Up on 26 December 2026",
+                                          "Latest release v3, 24 December 2026 · Daily check: not measured"])
+        self.assertEqual(shown["collected"], "Figures collected on 27 December 2026.")
+
+
 class Entries(HTMLParser):
     """The entries of index.html, read without running anything."""
 
@@ -182,10 +255,13 @@ class Entries(HTMLParser):
         self.sources: list[str] = []  # what the page loads
         self.policy = ""
         self.inline = False
+        self.ids: list[str] = []
         self._field: str | None = None
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         given = dict(attrs)
+        if "id" in given:
+            self.ids.append(given["id"] or "")
         self.inline = self.inline or "style" in given or tag == "style" or any(name.startswith("on") for name in given)
         if tag == "meta" and given.get("http-equiv") == "Content-Security-Policy":
             self.policy = given["content"] or ""
@@ -223,14 +299,19 @@ class Html(unittest.TestCase):
         self.page.feed((PAGE / "index.html").read_text(encoding="utf-8"))
 
     def test_the_entries_are_the_six_apps_and_sites_with_the_glossary_first(self):
-        self.assertEqual([(e["name"], e["url"], e["access"], e["repo"]) for e in self.page.entries], [
-            ("Business glossary", "https://glossary.jrmuller.nl/", "open", "jan-ru/businessglossary"),
-            ("Valuation multiples", "https://my-svelte-app-alpha.vercel.app/", "open", "jan-ru/my-svelte-app"),
+        self.assertEqual([(e["name"], e["url"], e["access"], e["repo"], e["probe"]) for e in self.page.entries], [
+            ("Business glossary", "https://glossary.jrmuller.nl/", "open", "jan-ru/businessglossary", False),
+            ("Valuation multiples", "https://my-svelte-app-alpha.vercel.app/", "open", "jan-ru/my-svelte-app", True),
             ("Valuation multiples: API reference", "https://my-svelte-app-docs.pages.dev/", "open",
-             "jan-ru/my-svelte-app"),
-            ("finance-tools", "https://finance-docs.jrmuller.nl/", "login", "jan-ru/finance-tools"),
-            ("cap-tools", "https://cap-docs.jrmuller.nl/", "login", "jan-ru/cap-tools"),
-            ("control-tower", "https://control-docs.jrmuller.nl/", "login", "jan-ru/control-tower")])
+             "jan-ru/my-svelte-app", False),
+            ("finance-tools", "https://finance-docs.jrmuller.nl/", "login", "jan-ru/finance-tools", False),
+            ("cap-tools", "https://cap-docs.jrmuller.nl/", "login", "jan-ru/cap-tools", False),
+            ("control-tower", "https://control-docs.jrmuller.nl/", "login", "jan-ru/control-tower", False)])
+
+    def test_figures_js_runs_before_app_js_and_the_collection_date_has_one_place(self):
+        scripts = [source for source in self.page.sources if source.endswith(".js")]
+        self.assertEqual(scripts, ["figures.js", "app.js"])  # app.js uses what figures.js defines
+        self.assertEqual(self.page.ids.count("collected"), 1)
 
     def test_every_entry_says_what_it_is_for(self):
         for entry in self.page.entries:

@@ -29,7 +29,8 @@ publish it at `jrmuller.nl` (ADR-0048); it does not yet.
 Serve the directory (`python3 -m http.server -d front-door`) and open `localhost:8000`.
 
 To add or move an app, change its entry in `front-door/index.html` and the list in `scripts/test_front_door.py`, and
-the table above. Then release control-tower and deploy with infra.
+the table above. Its repository must be a source in `sources.toml`. Then release control-tower and
+deploy with infra.
 
 ## Behaviour
 
@@ -41,6 +42,8 @@ branch.
   `scripts/test_front_door.py::Figures::test_an_entry_shows_its_latest_release_and_that_it_has_no_daily_check`
 - Of several releases, the one published last is shown.
   `scripts/test_front_door.py::Figures::test_of_several_releases_the_one_published_last_is_shown`
+- That holds for a release without a `metrics.json` too, which the collector lists apart.
+  `scripts/test_front_door.py::Figures::test_a_newer_release_without_a_metrics_json_is_the_latest`
 - A repository without a release reads "No release yet".
   `scripts/test_front_door.py::Figures::test_a_repository_without_a_release_says_so`
 - The newest check reads "Up on" or "Problem found on", with its date.
@@ -53,14 +56,26 @@ branch.
   `scripts/test_front_door.py::Figures::test_days_are_utc`
 - A releases file that does not load or is not as expected makes only its own entries read "Figures not available".
   `scripts/test_front_door.py::Page::test_a_file_that_does_not_load_or_is_not_as_expected_affects_only_its_own_entries`
-- A daily check's file that does not load, or has an unknown outcome, makes the entry read "Figures not available".
+- A daily check's file that does not load makes the entry read "Figures not available", and so does an unknown outcome
+  of at most 3 days old.
   `scripts/test_front_door.py::Page::test_a_check_that_does_not_load_or_has_an_unknown_outcome_makes_the_entry_unavailable`
 - A file that two entries need is asked for once.
   `scripts/test_front_door.py::Page::test_a_file_two_entries_need_is_asked_for_once`
-- The page says "Figures collected on <date>." with the oldest collection among the files read.
+- The page says "Figures collected on <date>." with the oldest collection among the files of the entries that show
+  figures.
   `scripts/test_front_door.py::Page::test_the_figures_date_is_the_oldest_collection_among_the_files_read`
 - That date counts the daily check's file too.
   `scripts/test_front_door.py::Page::test_the_figures_date_counts_the_daily_checks_file`
+- It leaves out the files of an entry whose figures are not available.
+  `scripts/test_front_door.py::Page::test_the_figures_date_leaves_out_the_files_of_an_entry_without_figures`
+- The page reads the files as the collector writes them.
+  `scripts/test_front_door.py::Collector::test_the_page_reads_what_the_collector_writes`
+- A request is given up after 10 seconds.
+  `scripts/test_front_door.py::Requests::test_a_request_is_given_up_after_10_seconds`
+- A request sends no credentials and no referrer.
+  `scripts/test_front_door.py::Requests::test_a_request_sends_no_credentials_and_no_referrer`
+- `figures.js` runs before `app.js`, and the collection date has one place in the page.
+  `scripts/test_front_door.py::Html::test_figures_js_runs_before_app_js_and_the_collection_date_has_one_place`
 - Without a file read, the page shows no such date.
   `scripts/test_front_door.py::Page::test_no_date_is_shown_when_no_file_was_read`
 - Text from the data goes into the page as text, never as HTML.
@@ -69,8 +84,8 @@ branch.
   `scripts/test_front_door.py::Html::test_the_entries_are_the_six_apps_and_sites_with_the_glossary_first`
 - Every entry says what it is for.
   `scripts/test_front_door.py::Html::test_every_entry_says_what_it_is_for`
-- Every entry's repository is a source in `sources.toml`, and the entries with a daily check are those of the sources
-  that probe.
+- Every entry's repository is a source in `sources.toml`, and the repositories with an entry that shows a daily check
+  are the sources that probe.
   `scripts/test_front_door.py::Html::test_every_repository_is_a_source_and_the_ones_with_a_daily_check_are_those_that_probe`
 - The page's Content Security Policy allows its own scripts and style, and connections to
   `raw.githubusercontent.com` only; nothing is inline.

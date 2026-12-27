@@ -21,8 +21,9 @@
     return value;
   };
 
+  // The collector lists a newer release that has no metrics.json apart, in `missing_metrics`.
   const releaseText = (file) => {
-    const releases = list(file.releases);
+    const releases = [...list(file.releases), ...list(file.missing_metrics ?? [])];
     if (releases.length === 0) return "No release yet";
     const { tag, published_at: published } = newest(releases, "published_at");
     if (typeof tag !== "string" || tag === "") throw new Error("a release without a tag");

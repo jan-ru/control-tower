@@ -148,6 +148,8 @@ Last run recorded (2026-12-08 08:03 UTC): 19.4 s in all; finance-tools' status s
 | The previous `components.json` cannot be read, or has a mistyped totals row | an error; its totals start again; exit 1 |
 | One SBOM is unreadable | an `error` entry for that release only; exit 1 |
 
+The [front door](front-door.md) reads `releases.json` too, so a change to its shape must keep that page working.
+
 ## Behaviour
 
 Each statement cites the tests that prove it (ADR-0016). They run with no network:
