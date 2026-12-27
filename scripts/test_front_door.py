@@ -4,6 +4,7 @@ The page's JavaScript runs in Node, as in test_browser.py; no DOM, no network.
 """
 
 import json
+import os
 import re
 import subprocess
 import tomllib
@@ -56,11 +57,14 @@ def probe(*runs: tuple[str, str], checked_at: str = "2026-12-27T06:41:16Z") -> s
     return json.dumps({"checked_at": checked_at, "runs": [{"at": at, "outcome": outcome} for at, outcome in runs]})
 
 
-def fill(places: list[dict], files: dict[str, str], now: str = NOW) -> dict:
-    """What the page shows for *places* (each a data-repo, and data-probe or not) when the history holds *files*."""
+def fill(places: list[dict], files: dict[str, str], now: str = NOW, zone: str = "UTC") -> dict:
+    """What the page shows for *places* (each a data-repo, and data-probe or not) when the history holds *files*.
+
+    *zone* is the visitor's time zone.
+    """
     given = {"places": places, "files": {HISTORY + name: text for name, text in files.items()}, "now": now}
     done = subprocess.run(["node", "-e", HARNESS, str(PAGE)], input=json.dumps(given), capture_output=True, text=True,
-                          check=True)
+                          check=True, env=os.environ | {"TZ": zone})
     return json.loads(done.stdout)
 
 
@@ -70,10 +74,10 @@ ONE = release("2026.12.18", "2026-12-18T14:39:28Z")
 class Figures(unittest.TestCase):
     """The text of an entry, from made-up data."""
 
-    def line(self, released: str, probed: str | None = None, now: str = NOW) -> str:
+    def line(self, released: str, probed: str | None = None, now: str = NOW, zone: str = "UTC") -> str:
         place = {"repo": "o/app"} | ({} if probed is None else {"probe": ""})
         files = {"o/app/releases.json": released} | ({} if probed is None else {"o/app/probe.json": probed})
-        return fill([place], files, now)["texts"][0]
+        return fill([place], files, now, zone)["texts"][0]
 
     def test_an_entry_shows_its_latest_release_and_that_it_has_no_daily_check(self):
         self.assertEqual(self.line(releases(ONE)),
@@ -105,8 +109,11 @@ class Figures(unittest.TestCase):
         self.assertTrue(self.line(releases(ONE), probe()).endswith(" · Daily check: not measured"))
 
     def test_days_are_utc(self):
-        late = releases(release("1", "2026-12-18T23:59:59Z"))
-        self.assertIn("18 December 2026", self.line(late))
+        # A visitor far ahead of UTC is already on the next day late on a UTC day, one far behind it still on the
+        # previous day early on a UTC day. CI runs in UTC, so the test sets the zone.
+        for zone, at in (("Pacific/Kiritimati", "2026-12-18T23:59:59Z"), ("Pacific/Honolulu", "2026-12-18T00:00:01Z")):
+            with self.subTest(zone=zone):
+                self.assertIn("18 December 2026", self.line(releases(release("1", at)), zone=zone))
 
 
 class Page(unittest.TestCase):
@@ -117,7 +124,8 @@ class Page(unittest.TestCase):
         for bad in ({}, {"o/bad/releases.json": "unreachable"}, {"o/bad/releases.json": "<html>"},
                     {"o/bad/releases.json": "null"}, {"o/bad/releases.json": json.dumps({"releases": []})},
                     {"o/bad/releases.json": releases(release("1", "yesterday"))},
-                    {"o/bad/releases.json": releases({"published_at": "2026-12-18T14:39:28Z"})}):
+                    {"o/bad/releases.json": releases({"published_at": "2026-12-18T14:39:28Z"})},
+                    {"o/bad/releases.json": json.dumps({"checked_at": NOW, "releases": ""})}):
             shown = fill([{"repo": "o/bad"}, {"repo": "o/good"}], good | bad)
             self.assertEqual(shown["texts"][0], "Figures not available", bad)
             self.assertIn("Latest release 2026.12.18", shown["texts"][1], bad)
@@ -125,7 +133,8 @@ class Page(unittest.TestCase):
 
     def test_a_check_that_does_not_load_or_has_an_unknown_outcome_makes_the_entry_unavailable(self):
         for bad in ({}, {"o/app/probe.json": probe(("2026-12-26T07:08:06Z", "maybe"))},
-                    {"o/app/probe.json": probe(("soon", "ok"))}):
+                    {"o/app/probe.json": probe(("soon", "ok"))},
+                    {"o/app/probe.json": json.dumps({"checked_at": NOW, "runs": ""})}):
             shown = fill([{"repo": "o/app", "probe": ""}], {"o/app/releases.json": releases(ONE)} | bad)
             self.assertEqual(shown["texts"], ["Figures not available"], bad)
 
@@ -137,10 +146,18 @@ class Page(unittest.TestCase):
         self.assertIn("not measured", shown["texts"][1])
 
     def test_the_figures_date_is_the_oldest_collection_among_the_files_read(self):
-        shown = fill([{"repo": "o/a"}, {"repo": "o/b"}, {"repo": "o/gone"}],
+        shown = fill([{"repo": "o/a"}, {"repo": "o/b"}, {"repo": "o/c"}, {"repo": "o/gone"}],
                      {"o/a/releases.json": releases(ONE),
-                      "o/b/releases.json": releases(ONE, checked_at="2026-12-25T06:40:11Z")})
+                      "o/b/releases.json": releases(ONE, checked_at="2026-12-25T06:40:11Z"),
+                      "o/c/releases.json": releases(ONE, checked_at="2026-12-26T06:40:11Z")})
         self.assertEqual(shown["collected"], "Figures collected on 25 December 2026.")
+
+    def test_the_figures_date_counts_the_daily_checks_file(self):
+        shown = fill([{"repo": "o/a", "probe": ""}, {"repo": "o/b"}],
+                     {"o/a/releases.json": releases(ONE),
+                      "o/a/probe.json": probe(checked_at="2026-12-24T06:41:16Z"),
+                      "o/b/releases.json": releases(ONE, checked_at="2026-12-25T06:40:11Z")})
+        self.assertEqual(shown["collected"], "Figures collected on 24 December 2026.")
 
     def test_no_date_is_shown_when_no_file_was_read(self):
         self.assertEqual(fill([{"repo": "o/gone"}], {})["collected"], "")
@@ -224,7 +241,7 @@ class Html(unittest.TestCase):
                          {repo for repo, source in sources.items() if source.get("probe")})
 
     def test_the_policy_allows_the_pages_own_files_and_the_history_branchs_host_only(self):
-        rules = dict(rule.split(maxsplit=1) for rule in self.page.policy.split("; "))
+        rules = dict(rule.strip().split(maxsplit=1) for rule in self.page.policy.split(";"))
         self.assertEqual(rules, {"default-src": "'none'", "script-src": "'self'", "style-src": "'self'",
                                  "img-src": "data:", "connect-src": "https://raw.githubusercontent.com",
                                  "base-uri": "'none'", "form-action": "'none'"})

@@ -15,7 +15,14 @@
   const day = (text) => DAY.format(time(text));
   const newest = (entries, key) => entries.reduce((a, b) => (time(b[key]) > time(a[key]) ? b : a));
 
-  const releaseText = ({ releases }) => {
+  // An empty string has a length of 0 too, and must not read as "none".
+  const list = (value) => {
+    if (!Array.isArray(value)) throw new Error(`not a list: ${JSON.stringify(value)}`);
+    return value;
+  };
+
+  const releaseText = (file) => {
+    const releases = list(file.releases);
     if (releases.length === 0) return "No release yet";
     const { tag, published_at: published } = newest(releases, "published_at");
     if (typeof tag !== "string" || tag === "") throw new Error("a release without a tag");
@@ -24,8 +31,9 @@
 
   // The collector runs once a day, so a result is a day's, never "now".
   const checkText = (probe, now) => {
-    if (probe === undefined || probe.runs.length === 0) return "Daily check: not measured";
-    const { at, outcome } = newest(probe.runs, "at");
+    const runs = probe === undefined ? [] : list(probe.runs);
+    if (runs.length === 0) return "Daily check: not measured";
+    const { at, outcome } = newest(runs, "at");
     if (now - time(at) > OUT_OF_DATE_MS) return `Last checked on ${day(at)}, out of date`;
     if (outcome === "ok") return `Up on ${day(at)}`;
     if (outcome === "incident") return `Problem found on ${day(at)}`;
