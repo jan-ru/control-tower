@@ -54,4 +54,4 @@ its file.
 | ADR-0044 | `finance-courses` is a cache of Brightspace and is not backed up off the machine | Proposed | [0044-finance-courses-is-not-backed-up-off-the-machine.md](0044-finance-courses-is-not-backed-up-off-the-machine.md) |
 | ADR-0045 | Every repository's AGENTS.md carries the shared rules, generated from one policy here | Accepted | [0045-every-agents-md-carries-the-shared-rules.md](0045-every-agents-md-carries-the-shared-rules.md) |
 | ADR-0046 | Every repository's README follows one standard, reported centrally by check-live, with today's shortfalls as the baseline | Accepted | [0046-one-standard-for-every-readme.md](0046-one-standard-for-every-readme.md) |
-| ADR-0047 | The documents are published as a site, built with Great Docs for each release and deployed by infra | Proposed | [0047-the-documents-as-a-site.md](0047-the-documents-as-a-site.md) |
+| ADR-0047 | The documents are published as a site, built with Great Docs for each release and deployed by infra | Accepted | [0047-the-documents-as-a-site.md](0047-the-documents-as-a-site.md) |

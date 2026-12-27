@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-27
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0047: The documents are published as a site, built with Great Docs for each release and deployed by infra
 
 - **Proposed:** 2026-12-27
+- **Accepted:** 2026-12-27, by the owner's merge of #215.
 - **Component:** `great-docs.yml`, `scripts/docs_site.py`, `docs-site/action.yml`, `validate.yml` and `metrics.yml`
 - **Related:** [ADR-0030](0030-several-views-of-one-model.md) (several views),
   [ADR-0039](0039-deploy-targets.md) (deploy targets), jan-ru/infra's ADR-0001 (infra owns the infrastructure)
