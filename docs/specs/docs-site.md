@@ -33,7 +33,8 @@ A new document in one of the folders is on the site by itself. One directly in `
 
 ## Behaviour
 
-- Every document in the five folders is on the site, and so are the README, the vision and the two maps.
+- Every document in the five folders is on the site, and so are the README, the vision and the two maps. A
+  working document in `docs/designs/`, which is only ever on a branch, is not.
   `scripts/test_docs_site.py::Repository::test_every_document_has_a_place_on_the_site`
 - No two documents have the same place, and none has that of an index page that Great Docs makes.
   `scripts/test_docs_site.py::Repository::test_no_document_takes_anothers_place_or_a_generated_index_pages`

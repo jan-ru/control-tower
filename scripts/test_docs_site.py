@@ -29,7 +29,10 @@ class Repository(unittest.TestCase):
 
     def test_every_document_has_a_place_on_the_site(self):
         documents = {path.relative_to(ROOT).as_posix() for path in (ROOT / "docs").rglob("*.md")} | {"README.md"}
-        self.assertEqual(documents - set(self.places), set())
+        # A design or plan is only ever on a branch: it is removed before the merge (docs/procedures/change.md, §3).
+        working = {document for document in documents if document.startswith("docs/designs/")}
+        self.assertEqual(documents - working - set(self.places), set())
+        self.assertEqual(working & set(self.places), set())
 
     def test_no_document_takes_anothers_place_or_a_generated_index_pages(self):
         places = list(self.places.values())
