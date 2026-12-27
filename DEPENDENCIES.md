@@ -1,12 +1,12 @@
 # Third-party dependencies
 
-Generated 2026-12-26 06:43 UTC
+Generated 2026-12-27 06:42 UTC
 
 <sub>Read from each latest release's `sbom.cdx.json` and its dependency graph (docs/adr/0037-direct-dependencies-from-the-sboms-graph.md). Footprint: the components a direct dependency alone brings in, itself included, which leave the artifact with it. A footprint of 0 means another direct dependency also brings it in. This page is shown, never flagged: drift and size are input for decisions, not failures.</sub>
 
 ## Direct dependencies
 
-### cap-tools @ 2026.12.18
+### cap-tools @ 2026.12.26
 
 30 direct, 277 transitive, 307 in all.
 
@@ -174,7 +174,7 @@ Generated 2026-12-26 06:43 UTC
 | vite | 8.4.3 | npm | dev | 0 |
 | vitest | 5.0.5 | npm | dev | 0 |
 
-### businessglossary @ v0.1.10
+### businessglossary @ v0.1.11
 
 3 direct, 6 transitive, 9 in all.
 
@@ -191,7 +191,7 @@ Generated 2026-12-26 06:43 UTC
 | Package | Version | Ecosystem | Scope | Footprint |
 |---|---|---|---|---|
 
-### infra @ 2026.12.25
+### infra @ 2026.12.28
 
 9 direct, 226 transitive, 235 in all.
 
@@ -249,6 +249,7 @@ Generated 2026-12-26 06:43 UTC
 
 | Tag | Published | Direct | Transitive | All |
 |---|---|---|---|---|
+| 2026.12.26 | 2026-12-26 | 30 | 277 | 307 |
 | 2026.12.18 | 2026-12-18 | 30 | 277 | 307 |
 | 2026.12.08 | 2026-12-09 | 33 | 458 | 491 |
 
@@ -277,6 +278,7 @@ Generated 2026-12-26 06:43 UTC
 
 | Tag | Published | Direct | Transitive | All |
 |---|---|---|---|---|
+| v0.1.11 | 2026-12-26 | 3 | 6 | 9 |
 | v0.1.10 | 2026-12-25 | 3 | 6 | 9 |
 | v0.1.8 | 2026-12-18 | 3 | 6 | 9 |
 | v0.1.4 | 2026-12-15 | 3 | 6 | 9 |
@@ -291,5 +293,6 @@ Generated 2026-12-26 06:43 UTC
 
 | Tag | Published | Direct | Transitive | All |
 |---|---|---|---|---|
+| 2026.12.28 | 2026-12-26 | 9 | 226 | 235 |
 | 2026.12.25 | 2026-12-25 | 9 | 226 | 235 |
 | 2026.12.18 | 2026-12-18 | 9 | 226 | 235 |

@@ -1,9 +1,9 @@
 {
   "repo": "jan-ru/cap-tools",
-  "checked_at": "2026-12-26T06:40:32Z",
+  "checked_at": "2026-12-27T06:40:11Z",
   "releases": [
     {
-      "tag": "2026.12.18",
+      "tag": "2026.12.26",
       "graph": true,
       "totals": {
         "direct": 30,
@@ -534,6 +534,13 @@
     }
   ],
   "totals": [
+    {
+      "tag": "2026.12.26",
+      "published_at": "2026-12-26T17:30:21Z",
+      "direct": 30,
+      "transitive": 277,
+      "all": 307
+    },
     {
       "tag": "2026.12.18",
       "published_at": "2026-12-18T10:30:56Z",

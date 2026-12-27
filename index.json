@@ -1,34 +1,34 @@
 {
  "version": 3,
- "generated_at": "2026-12-26T06:43:05Z",
+ "generated_at": "2026-12-27T06:41:55Z",
  "metrics": {
   "features": 133,
   "features_with_spec": 80,
   "features_without_spec": 4,
   "features_first_cut": 49,
   "specs": 80,
-  "statements": 1666,
-  "statements_citing_tests": 1660,
+  "statements": 1683,
+  "statements_citing_tests": 1677,
   "statements_untested": 6,
-  "tests": 20884,
-  "tests_cited": 3115,
-  "tests_uncited": 17769,
-  "adrs": 238,
-  "adrs_unnamed": 208,
-  "loc": 292159,
+  "tests": 20898,
+  "tests_cited": 3128,
+  "tests_uncited": 17770,
+  "adrs": 240,
+  "adrs_unnamed": 210,
+  "loc": 292222,
   "loc_files": 2087,
   "adrs_by_status": {
    "": 1,
-   "Accepted": 178,
-   "Proposed": 19,
-   "Superseded": 40
+   "Accepted": 179,
+   "Proposed": 18,
+   "Superseded": 42
   }
  },
  "repos": {
   "jan-ru/cap-tools": {
-   "checked_at": "2026-12-26T06:43:05Z",
+   "checked_at": "2026-12-27T06:41:55Z",
    "branch": "main",
-   "commit": "fb17c209e42d17cf5535200c626df4e7c552b263",
+   "commit": "294a8fd31f01ba9d7facdf35768fca7fe6e1486d",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -7140,6 +7140,14 @@
       },
       {
        "line": 208,
+       "text": "The docs site is built and packed here without a secret, and nothing here deploys it: `scripts/ci.test.mjs::the docs site is built and packed here, and published by jan-ru/infra: no secret, no deploy`",
+       "tests": [
+        "scripts/ci.test.mjs::the docs site is built and packed here, and published by jan-ru/infra: no secret, no deploy"
+       ],
+       "untested": false
+      },
+      {
+       "line": 209,
        "text": "The pre-push hook runs `gates.sh ci` and is skipped by `SKIP_GATES=1`: `scripts/ci.test.mjs::the pre-push hook runs gates.sh ci, and SKIP_GATES=1 skips it`",
        "tests": [
         "scripts/ci.test.mjs::the pre-push hook runs gates.sh ci, and SKIP_GATES=1 skips it"
@@ -7147,7 +7155,7 @@
        "untested": false
       },
       {
-       "line": 209,
+       "line": 210,
        "text": "The pre-push hook's test runs in its scratch repository even when `GIT_DIR` is set, as inside a git hook in a linked worktree: never the repository being pushed, nor its gates (#318): `scripts/ci.test.mjs::the pre-push hook test stays in its scratch repository when GIT_DIR points elsewhere, as inside a git hook`",
        "tests": [
         "scripts/ci.test.mjs::the pre-push hook test stays in its scratch repository when GIT_DIR points elsewhere, as inside a git hook"
@@ -7155,7 +7163,7 @@
        "untested": false
       },
       {
-       "line": 210,
+       "line": 211,
        "text": "A release tag runs every job but the pull-request-only Secrets scan, builds `metrics.json` and the SBOM, prints the release overview with control-tower's generator (its ADR-0040), releases through the shared workflow with all three as assets, and deploys the docs: `scripts/ci.test.mjs::a release tag runs every job but the Secrets scan, builds metrics.json, the SBOM and the overview, releases and deploys the docs`",
        "tests": [
         "scripts/ci.test.mjs::a release tag runs every job but the Secrets scan, builds metrics.json, the SBOM and the overview, releases and deploys the docs"
@@ -9145,7 +9153,7 @@
     {
      "path": "docs/adr/workspace/0005-documentation-site-structure.md",
      "title": "ADR-0005: Documentation layout and published site, modelled on finance-tools",
-     "status": "Proposed",
+     "status": "Accepted",
      "date": "2026-10-24",
      "supersedes": [],
      "superseded_by": []
@@ -9189,16 +9197,15 @@
     "features_without_spec": 0,
     "features_first_cut": 0,
     "specs": 19,
-    "statements": 301,
-    "statements_citing_tests": 299,
+    "statements": 302,
+    "statements_citing_tests": 300,
     "statements_untested": 2,
-    "tests": 2201,
-    "tests_cited": 545,
+    "tests": 2202,
+    "tests_cited": 546,
     "tests_uncited": 1656,
     "adrs": 10,
     "adrs_by_status": {
-     "Accepted": 9,
-     "Proposed": 1
+     "Accepted": 10
     },
     "adrs_unnamed": 10,
     "loc": 55846,
@@ -9207,9 +9214,9 @@
    "changes": {}
   },
   "jan-ru/finance-tools": {
-   "checked_at": "2026-12-26T06:43:05Z",
+   "checked_at": "2026-12-27T06:41:55Z",
    "branch": "main",
-   "commit": "ea1da1e2948fca866faec4e0171f70e1cbcd270d",
+   "commit": "1624f6f3286f4b34da4b1d2555fe05433ab2de28",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -38801,19 +38808,16 @@
      "TestCalledByTheRelease::test_it_is_called_with_the_tag",
      "TestCalledByTheRelease::test_no_shell_interpolates_an_expression",
      "TestCalledByTheRelease::test_no_tag_push_starts_it",
-     "TestPublishDocs::test_a_cache_is_saved_only_from_mains_own_content",
-     "TestPublishDocs::test_a_called_run_builds_the_tag",
-     "TestPublishDocs::test_a_called_run_holds_the_cloudflare_secrets_it_was_given",
-     "TestPublishDocs::test_a_manual_run_may_name_a_tag",
-     "TestPublishDocs::test_a_named_tag_is_checked_for_a_release_before_anything_is_built",
-     "TestPublishDocs::test_a_released_tag_passes_and_is_the_tag_looked_up",
-     "TestPublishDocs::test_a_rerun_can_replace_the_site_artifact",
-     "TestPublishDocs::test_a_tag_without_a_release_is_refused",
-     "TestPublishDocs::test_no_tag_builds_the_chosen_ref_and_asks_nothing",
-     "TestPublishDocs::test_the_deploy_names_the_commit_it_built",
-     "TestPublishDocs::test_the_deploy_still_skips_only_the_weekly_build",
-     "TestPublishDocs::test_the_pages_are_stamped_with_the_tag",
-     "TestPublishDocs::test_the_weekly_build_stays",
+     "TestDocsSite::test_a_cache_is_saved_only_from_mains_own_content",
+     "TestDocsSite::test_a_called_run_builds_the_tag",
+     "TestDocsSite::test_a_manual_run_builds_the_chosen_ref_and_names_no_tag",
+     "TestDocsSite::test_a_site_without_an_index_is_not_packed",
+     "TestDocsSite::test_builds_of_two_tags_never_cancel_each_other",
+     "TestDocsSite::test_it_deploys_nothing_and_reads_no_secret",
+     "TestDocsSite::test_the_packed_site_is_the_artifact_the_release_takes",
+     "TestDocsSite::test_the_pages_are_stamped_with_the_tag",
+     "TestDocsSite::test_the_site_is_packed_with_its_index_at_the_root",
+     "TestDocsSite::test_the_weekly_build_stays",
      "TestPublishImages::test_a_manual_run_is_the_rollback_and_names_only_the_tag",
      "TestPublishImages::test_a_tag_of_no_finance_release_is_refused",
      "TestPublishImages::test_a_tag_without_a_release_is_refused",
@@ -38919,12 +38923,12 @@
      "TestTheCoverageIsReused::test_the_newest_run_that_measured_the_tags_tree_is_reused",
      "TestTheCoverageIsReused::test_the_reuse_step_follows_the_check_of_head_and_only_for_finance",
      "TestTheCoverageIsReused::test_without_a_measurement_of_the_tree_it_outputs_nothing_and_never_fails",
-     "TestTheOrder::test_a_deploy_holds_exactly_what_its_called_jobs_need",
-     "TestTheOrder::test_docs_run_for_both_trains_after_the_release",
+     "TestTheOrder::test_a_caller_holds_exactly_what_its_called_jobs_need",
      "TestTheOrder::test_images_run_for_the_finance_train_only_after_the_release_and_rebuild",
      "TestTheOrder::test_the_assets_fail_without_metrics_json",
      "TestTheOrder::test_the_assets_take_the_pdfs_and_the_sbom_only_when_they_were_built",
      "TestTheOrder::test_the_builds_wait_only_for_the_plan",
+     "TestTheOrder::test_the_docs_are_built_for_both_trains_before_the_release_without_a_secret",
      "TestTheOrder::test_the_merged_artifact_holds_metrics_json_at_its_root",
      "TestTheOrder::test_the_release_waits_for_the_assets_and_the_assets_for_the_coverage",
      "TestTheSbom::test_a_tag_older_than_the_script_gets_a_note_and_no_sbom",
@@ -41795,10 +41799,12 @@
     {
      "path": "docs/adr/workspace/0112-releases-through-the-shared-release-workflow.md",
      "title": "ADR-112: finance-tools releases through jan-ru/.github's shared release workflow: full releases, and deploys only after the release",
-     "status": "Accepted",
+     "status": "Superseded by ADR-151",
      "date": "2026-11-23",
      "supersedes": [],
-     "superseded_by": []
+     "superseded_by": [
+      "docs/adr/workspace/0151-releases-carry-the-docs-site-which-infra-publishes.md"
+     ]
     },
     {
      "path": "docs/adr/workspace/0113-release-sbom-per-train.md",
@@ -41933,12 +41939,14 @@
     {
      "path": "docs/adr/workspace/0128-the-term-tables-live-in-businessglossary.md",
      "title": "ADR-128: The term tables live in jan-ru/businessglossary, one SKOS scheme per context; this repository pins a release and renders its glossaries from it",
-     "status": "Accepted",
+     "status": "Superseded by ADR-150",
      "date": "2026-12-06",
      "supersedes": [
       "docs/adr/workspace/0102-the-term-table-is-one-toml-file-per-context-with-skos-named-list-columns.md"
      ],
-     "superseded_by": []
+     "superseded_by": [
+      "docs/adr/workspace/0150-the-term-tables-live-in-businessglossary-at-glossary-jrmuller-nl.md"
+     ]
     },
     {
      "path": "docs/adr/workspace/0129-the-vocabulary-check.md",
@@ -42123,6 +42131,26 @@
      "date": "2026-12-24",
      "supersedes": [],
      "superseded_by": []
+    },
+    {
+     "path": "docs/adr/workspace/0150-the-term-tables-live-in-businessglossary-at-glossary-jrmuller-nl.md",
+     "title": "ADR-150: The term tables live in jan-ru/businessglossary, and a term's IRI is the address of its page at glossary.jrmuller.nl; this repository pins a release and renders its glossaries from it",
+     "status": "Accepted",
+     "date": "2026-12-26",
+     "supersedes": [
+      "docs/adr/workspace/0128-the-term-tables-live-in-businessglossary.md"
+     ],
+     "superseded_by": []
+    },
+    {
+     "path": "docs/adr/workspace/0151-releases-carry-the-docs-site-which-infra-publishes.md",
+     "title": "ADR-151: finance-tools releases through jan-ru/.github's shared release workflow; a release deploys the images and carries the docs site, which jan-ru/infra publishes",
+     "status": "Accepted",
+     "date": "2026-12-26",
+     "supersedes": [
+      "docs/adr/workspace/0112-releases-through-the-shared-release-workflow.md"
+     ],
+     "superseded_by": []
     }
    ],
    "metrics": {
@@ -42134,17 +42162,17 @@
     "statements": 270,
     "statements_citing_tests": 268,
     "statements_untested": 2,
-    "tests": 15870,
+    "tests": 15867,
     "tests_cited": 508,
-    "tests_uncited": 15362,
-    "adrs": 159,
+    "tests_uncited": 15359,
+    "adrs": 161,
     "adrs_by_status": {
      "": 1,
      "Accepted": 108,
      "Proposed": 15,
-     "Superseded": 35
+     "Superseded": 37
     },
-    "adrs_unnamed": 159,
+    "adrs_unnamed": 161,
     "loc": 202724,
     "loc_files": 1271,
     "baseline_files": 22,
@@ -42159,7 +42187,7 @@
    }
   },
   "jan-ru/my-svelte-app": {
-   "checked_at": "2026-12-26T06:43:05Z",
+   "checked_at": "2026-12-27T06:41:55Z",
    "branch": "main",
    "commit": "2fb82bc9fc52002a290973b887716955fe945a59",
    "private": false,
@@ -48965,14 +48993,14 @@
     "adrs_unnamed": 20,
     "loc": 18111,
     "loc_files": 216,
-    "open_issues": 5
+    "open_issues": 6
    },
    "changes": {}
   },
   "jan-ru/businessglossary": {
-   "checked_at": "2026-12-26T06:43:05Z",
+   "checked_at": "2026-12-27T06:41:55Z",
    "branch": "main",
-   "commit": "7cd0d0d7e96a55d66eaada036d0eeca784cf1e2a",
+   "commit": "a0f4dc6e62b836e6e889d7906d73693dd527638c",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -48983,7 +49011,7 @@
      "name": "businessglossary",
      "manifest": "pyproject.toml",
      "workspace": null,
-     "lines": 1871
+     "lines": 1872
     }
    ],
    "modules": [
@@ -49009,7 +49037,7 @@
      "features": [
       "exports"
      ],
-     "lines": 100
+     "lines": 101
     },
     {
      "path": "businessglossary/lookup.py",
@@ -49330,7 +49358,7 @@
      ],
      "statements": [
       {
-       "line": 90,
+       "line": 92,
        "text": "The JSON export adds `narrower` and makes `related` symmetric: `tests/test_glossary.py::test_json_export_adds_inverse_links`",
        "tests": [
         "tests/test_glossary.py::test_json_export_adds_inverse_links"
@@ -49338,7 +49366,7 @@
        "untested": false
       },
       {
-       "line": 91,
+       "line": 93,
        "text": "The JSON-LD export has a `skos:ConceptScheme` node and `skos:Concept` nodes with language-tagged preferred labels: `tests/test_glossary.py::test_jsonld_is_skos`",
        "tests": [
         "tests/test_glossary.py::test_jsonld_is_skos"
@@ -49346,7 +49374,7 @@
        "untested": false
       },
       {
-       "line": 92,
+       "line": 94,
        "text": "Matches become `skos:<type>Match` links; a verbatim match adds its URL to `dcterms:source` and its license as `bg:definitionLicense`; the JSON export keeps the match as written: `tests/test_glossary.py::test_matches_in_jsonld_and_markdown`",
        "tests": [
         "tests/test_glossary.py::test_matches_in_jsonld_and_markdown"
@@ -49354,7 +49382,7 @@
        "untested": false
       },
       {
-       "line": 94,
+       "line": 96,
        "text": "Markdown renders one scheme: the generator comment, the title, group headings with \"Other\" for ungrouped terms, anchors, labels in the scheme's language, anchor links within the scheme, plain-text links naming another scheme, the inverse `narrower`, properties, and no terms of other schemes; two renders are equal: `tests/test_glossary.py::test_markdown_renders_one_scheme`",
        "tests": [
         "tests/test_glossary.py::test_markdown_renders_one_scheme"
@@ -49362,7 +49390,7 @@
        "untested": false
       },
       {
-       "line": 97,
+       "line": 99,
        "text": "Markdown of a verbatim term credits its source and license, and lists every match: `tests/test_glossary.py::test_matches_in_jsonld_and_markdown`",
        "tests": [
         "tests/test_glossary.py::test_matches_in_jsonld_and_markdown"
@@ -49370,7 +49398,7 @@
        "untested": false
       },
       {
-       "line": 98,
+       "line": 100,
        "text": "Markdown without a title leaves out the heading and description but keeps the generator comment; a scheme with no groups has its terms as `##` headings: `tests/test_glossary.py::test_markdown_without_title_and_ungrouped_terms`",
        "tests": [
         "tests/test_glossary.py::test_markdown_without_title_and_ungrouped_terms"
@@ -49378,7 +49406,7 @@
        "untested": false
       },
       {
-       "line": 100,
+       "line": 102,
        "text": "The generator comment names no version, so a page renders the same under every release for the same terms: `tests/test_glossary.py::test_markdown_names_no_version_so_a_release_changes_only_pages_whose_terms_changed`",
        "tests": [
         "tests/test_glossary.py::test_markdown_names_no_version_so_a_release_changes_only_pages_whose_terms_changed"
@@ -49386,7 +49414,7 @@
        "untested": false
       },
       {
-       "line": 101,
+       "line": 103,
        "text": "Markdown of an unknown scheme raises `KeyError`: `tests/test_glossary.py::test_markdown_unknown_scheme`",
        "tests": [
         "tests/test_glossary.py::test_markdown_unknown_scheme"
@@ -49394,7 +49422,7 @@
        "untested": false
       },
       {
-       "line": 102,
+       "line": 104,
        "text": "Every packaged scheme renders, with its title in its default language: `tests/test_glossary.py::test_markdown_renders_every_real_scheme`",
        "tests": [
         "tests/test_glossary.py::test_markdown_renders_every_real_scheme"
@@ -49402,7 +49430,7 @@
        "untested": false
       },
       {
-       "line": 103,
+       "line": 105,
        "text": "\"Other\" is placed where the first ungrouped term is, not last: `tests/test_glossary.py::test_other_is_placed_where_the_first_ungrouped_term_is`",
        "tests": [
         "tests/test_glossary.py::test_other_is_placed_where_the_first_ungrouped_term_is"
@@ -49410,7 +49438,7 @@
        "untested": false
       },
       {
-       "line": 104,
+       "line": 106,
        "text": "`validate` and `export` refuse an invalid glossary with exit code 1 and the problems on stderr: `tests/test_cli.py::test_validate_and_export_refuse_an_invalid_glossary_with_exit_1_and_the_problems_on_stderr`",
        "tests": [
         "tests/test_cli.py::test_validate_and_export_refuse_an_invalid_glossary_with_exit_1_and_the_problems_on_stderr"
@@ -49418,7 +49446,7 @@
        "untested": false
       },
       {
-       "line": 105,
+       "line": 107,
        "text": "`export` refuses `--scheme` without `--format markdown`, `markdown` without `--scheme`, and `--no-title` without `markdown`: `tests/test_cli.py::test_export_refuses_a_scheme_without_markdown_markdown_without_a_scheme_and_no_title_without_markdown`",
        "tests": [
         "tests/test_cli.py::test_export_refuses_a_scheme_without_markdown_markdown_without_a_scheme_and_no_title_without_markdown"
@@ -49426,7 +49454,7 @@
        "untested": false
       },
       {
-       "line": 107,
+       "line": 109,
        "text": "`export --out` writes the file, creating its folder: `tests/test_cli.py::test_export_out_writes_the_file_creating_its_folder`",
        "tests": [
         "tests/test_cli.py::test_export_out_writes_the_file_creating_its_folder"
@@ -49434,7 +49462,7 @@
        "untested": false
       },
       {
-       "line": 108,
+       "line": 110,
        "text": "`validate` and `export` refuse a `--dir` that does not exist or holds no `*.yaml` file, with exit code 1 and the reason on stderr: `tests/test_cli.py::test_validate_and_export_refuse_a_dir_that_is_missing_or_has_no_schemes`",
        "tests": [
         "tests/test_cli.py::test_validate_and_export_refuse_a_dir_that_is_missing_or_has_no_schemes"
@@ -49442,7 +49470,7 @@
        "untested": false
       },
       {
-       "line": 110,
+       "line": 112,
        "text": "`validate` and `export` report every schema error in every file, one line each, with exit code 1 and no traceback, and do not run the consistency checks on a glossary that did not load: `tests/test_cli.py::test_validate_and_export_report_every_schema_error_in_every_file_as_a_problem`",
        "tests": [
         "tests/test_cli.py::test_validate_and_export_report_every_schema_error_in_every_file_as_a_problem"
@@ -50017,7 +50045,7 @@
      ],
      "statements": [
       {
-       "line": 44,
+       "line": 45,
        "text": "The build has a page for every term and every scheme: `ui/src/lib/site.test.ts::the built site::has a page for every term and every scheme`",
        "tests": [
         "ui/src/lib/site.test.ts::the built site::has a page for every term and every scheme"
@@ -50025,7 +50053,7 @@
        "untested": false
       },
       {
-       "line": 45,
+       "line": 46,
        "text": "A term's page links to each of its broader, narrower and related terms: `ui/src/lib/site.test.ts::the built site::links a term to its broader, narrower and related terms`",
        "tests": [
         "ui/src/lib/site.test.ts::the built site::links a term to its broader, narrower and related terms"
@@ -50033,7 +50061,15 @@
        "untested": false
       },
       {
-       "line": 46,
+       "line": 47,
+       "text": "A term's IRI is the address of its page: `ui/src/lib/site.test.ts::the built site::has a term's page at the path of its IRI`",
+       "tests": [
+        "ui/src/lib/site.test.ts::the built site::has a term's page at the path of its IRI"
+       ],
+       "untested": false
+      },
+      {
+       "line": 48,
        "text": "A term's page shows a property's name with spaces for its underscores: `ui/src/lib/site.test.ts::the built site::names a property in words`",
        "tests": [
         "ui/src/lib/site.test.ts::the built site::names a property in words"
@@ -50041,7 +50077,7 @@
        "untested": false
       },
       {
-       "line": 47,
+       "line": 49,
        "text": "A link to the private repository is recognised by its whole name: `ui/src/lib/links.test.ts::private links::are those to the private repository, and not to one whose name only starts the same`",
        "tests": [
         "ui/src/lib/links.test.ts::private links::are those to the private repository, and not to one whose name only starts the same"
@@ -50049,7 +50085,7 @@
        "untested": false
       },
       {
-       "line": 48,
+       "line": 50,
        "text": "A private source is named by its repository and path: `ui/src/lib/links.test.ts::private links::are named by repository and path`",
        "tests": [
         "ui/src/lib/links.test.ts::private links::are named by repository and path"
@@ -50057,7 +50093,7 @@
        "untested": false
       },
       {
-       "line": 49,
+       "line": 51,
        "text": "A private link in a definition is shown as its text, and other links stay: `ui/src/lib/links.test.ts::private links::become their text in a definition, and other links stay`",
        "tests": [
         "ui/src/lib/links.test.ts::private links::become their text in a definition, and other links stay"
@@ -50065,7 +50101,7 @@
        "untested": false
       },
       {
-       "line": 50,
+       "line": 52,
        "text": "No page links to the private repository: `ui/src/lib/links.test.ts::private links::are on no page of the built site`",
        "tests": [
         "ui/src/lib/links.test.ts::private links::are on no page of the built site"
@@ -50073,7 +50109,7 @@
        "untested": false
       },
       {
-       "line": 51,
+       "line": 53,
        "text": "The build has a `404.html`: `ui/src/lib/site.test.ts::the built site::has a page for an address that does not exist`",
        "tests": [
         "ui/src/lib/site.test.ts::the built site::has a page for an address that does not exist"
@@ -50081,7 +50117,7 @@
        "untested": false
       },
       {
-       "line": 52,
+       "line": 54,
        "text": "An empty search gives every term, in glossary order: `ui/src/lib/search.test.ts::search::gives every term, in glossary order, for an empty query`",
        "tests": [
         "ui/src/lib/search.test.ts::search::gives every term, in glossary order, for an empty query"
@@ -50089,7 +50125,7 @@
        "untested": false
       },
       {
-       "line": 53,
+       "line": 55,
        "text": "A search matches labels in every language, other labels and definitions, whatever the case: `ui/src/lib/search.test.ts::search::matches labels in every language, other labels and definitions, whatever the case`",
        "tests": [
         "ui/src/lib/search.test.ts::search::matches labels in every language, other labels and definitions, whatever the case"
@@ -50097,7 +50133,7 @@
        "untested": false
       },
       {
-       "line": 54,
+       "line": 56,
        "text": "A search looks at a term's id: `ui/src/lib/search.test.ts::search::finds a term by its id`",
        "tests": [
         "ui/src/lib/search.test.ts::search::finds a term by its id"
@@ -50105,7 +50141,7 @@
        "untested": false
       },
       {
-       "line": 55,
+       "line": 57,
        "text": "Terms whose labels match come before terms whose definition does: `ui/src/lib/search.test.ts::search::puts terms whose label matches before terms whose definition does`",
        "tests": [
         "ui/src/lib/search.test.ts::search::puts terms whose label matches before terms whose definition does"
@@ -50113,7 +50149,7 @@
        "untested": false
       },
       {
-       "line": 56,
+       "line": 58,
        "text": "A search needs every word of the query: `ui/src/lib/search.test.ts::search::needs every word of the query`",
        "tests": [
         "ui/src/lib/search.test.ts::search::needs every word of the query"
@@ -50121,7 +50157,7 @@
        "untested": false
       },
       {
-       "line": 57,
+       "line": 59,
        "text": "A search keeps to one scheme when one is chosen: `ui/src/lib/search.test.ts::search::keeps to one scheme when one is chosen`",
        "tests": [
         "ui/src/lib/search.test.ts::search::keeps to one scheme when one is chosen"
@@ -50129,7 +50165,7 @@
        "untested": false
       },
       {
-       "line": 58,
+       "line": 60,
        "text": "The committed `tokens.css` is what `scripts/tokens.ts` builds from the pinned design tokens, Morning Horizon in light mode and Evening Horizon in dark: `ui/src/lib/tokens.test.ts::the colours::are the pinned design tokens, Morning Horizon in light and Evening Horizon in dark`",
        "tests": [
         "ui/src/lib/tokens.test.ts::the colours::are the pinned design tokens, Morning Horizon in light and Evening Horizon in dark"
@@ -50137,7 +50173,7 @@
        "untested": false
       },
       {
-       "line": 60,
+       "line": 62,
        "text": "`app.css` holds no hex colour: `ui/src/lib/tokens.test.ts::the colours::are not written by hand in the stylesheet`",
        "tests": [
         "ui/src/lib/tokens.test.ts::the colours::are not written by hand in the stylesheet"
@@ -50219,23 +50255,23 @@
     "features_without_spec": 0,
     "features_first_cut": 0,
     "specs": 7,
-    "statements": 99,
-    "statements_citing_tests": 99,
+    "statements": 100,
+    "statements_citing_tests": 100,
     "statements_untested": 0,
-    "tests": 135,
-    "tests_cited": 135,
+    "tests": 136,
+    "tests_cited": 136,
     "tests_uncited": 0,
     "adrs": 0,
     "adrs_by_status": {},
     "adrs_unnamed": 0,
-    "loc": 1871,
+    "loc": 1872,
     "loc_files": 31,
     "open_issues": 1
    },
    "changes": {}
   },
   "jan-ru/design-tokens": {
-   "checked_at": "2026-12-26T06:43:05Z",
+   "checked_at": "2026-12-27T06:41:55Z",
    "branch": "main",
    "commit": "f4a770fcd717e23e63f1072143f70a143e17151b",
    "private": false,
@@ -50747,9 +50783,9 @@
    "changes": {}
   },
   "jan-ru/control-tower": {
-   "checked_at": "2026-12-26T06:43:05Z",
+   "checked_at": "2026-12-27T06:41:55Z",
    "branch": "main",
-   "commit": "df6e4c7dcff1d11f927f220bf3aec24e9f66521d",
+   "commit": "280fed691c302ffd92ab83112d29d9d7237a5779",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -56022,13 +56058,18 @@
     "adrs_unnamed": 16,
     "loc": 8615,
     "loc_files": 51,
-    "infrastructure_not_in_code": 19,
-    "open_issues": 8
+    "infrastructure_not_in_code": 17,
+    "open_issues": 6
    },
-   "changes": {}
+   "changes": {
+    "infrastructure_not_in_code": {
+     "from": 19,
+     "on": "2026-12-27"
+    }
+   }
   },
   "jan-ru/.github": {
-   "checked_at": "2026-12-26T06:43:05Z",
+   "checked_at": "2026-12-27T06:41:55Z",
    "branch": "main",
    "commit": "e72caa4c11abe79f0cbddf73b568e7c5eb37ff3f",
    "private": false,
@@ -56600,7 +56641,7 @@
    "changes": {}
   },
   "jan-ru/a-bos-effect": {
-   "checked_at": "2026-12-26T06:43:05Z",
+   "checked_at": "2026-12-27T06:41:55Z",
    "branch": "main",
    "commit": "fd6db5ea6e6c6a26081ce51f662e97067931c4b3",
    "private": false,
@@ -57688,9 +57729,9 @@
    }
   },
   "jan-ru/infra": {
-   "checked_at": "2026-12-26T06:43:05Z",
+   "checked_at": "2026-12-27T06:41:55Z",
    "branch": "main",
-   "commit": "7449471c9e3ceeed1c7bc1655cd310d4b67a5780",
+   "commit": "0eeebf7f1d095ef441f932398350afcfaa74b779",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -57707,7 +57748,7 @@
      "name": "infra",
      "manifest": "package.json",
      "workspace": "pnpm",
-     "lines": 377
+     "lines": 439
     }
    ],
    "modules": [
@@ -57717,7 +57758,7 @@
      "features": [
       "sites"
      ],
-     "lines": 20
+     "lines": 22
     },
     {
      "path": "host.run.ts",
@@ -57765,7 +57806,7 @@
      "features": [
       "sites"
      ],
-     "lines": 27
+     "lines": 87
     },
     {
      "path": "src/state.ts",
@@ -57820,7 +57861,7 @@
      "spec": "docs/specs/sites.md",
      "first_cut": false,
      "adrs": [],
-     "files": 6,
+     "files": 8,
      "home": {
       "kind": "repo",
       "path": "."
@@ -57847,7 +57888,7 @@
      ],
      "statements": [
       {
-       "line": 25,
+       "line": 39,
        "text": "Deploy sites starts by hand only: `src/sites.test.ts::the Deploy sites workflow::starts by hand only`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::starts by hand only"
@@ -57855,7 +57896,7 @@
        "untested": false
       },
       {
-       "line": 26,
+       "line": 40,
        "text": "The site's code and its packages run in a job without secrets or the `production` environment: `src/sites.test.ts::the Deploy sites workflow::gives the job that runs the site's code no secret and no environment`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::gives the job that runs the site's code no secret and no environment"
@@ -57863,7 +57904,7 @@
        "untested": false
       },
       {
-       "line": 27,
+       "line": 41,
        "text": "The deploy publishes the files the first job built: `src/sites.test.ts::the Deploy sites workflow::puts the build where the stack reads it`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::puts the build where the stack reads it"
@@ -57871,7 +57912,119 @@
        "untested": false
       },
       {
-       "line": 28,
+       "line": 42,
+       "text": "It takes the newest release by the date in its tag, finance or education: `src/sites.test.ts::the Deploy sites workflow::publishes the newest release by the date in its tag, an education release too`",
+       "tests": [
+        "src/sites.test.ts::the Deploy sites workflow::publishes the newest release by the date in its tag, an education release too"
+       ],
+       "untested": false
+      },
+      {
+       "line": 43,
+       "text": "A release named in an input is published instead: `src/sites.test.ts::the Deploy sites workflow::publishes the release that is named`",
+       "tests": [
+        "src/sites.test.ts::the Deploy sites workflow::publishes the release that is named"
+       ],
+       "untested": false
+      },
+      {
+       "line": 44,
+       "text": "A token that cannot read a repository, a draft or a release without docs stops it, with the reason: `src/sites.test.ts::the Deploy sites workflow::stops at a token that cannot read a repository, a draft, or a release without docs, and says which`",
+       "tests": [
+        "src/sites.test.ts::the Deploy sites workflow::stops at a token that cannot read a repository, a draft, or a release without docs, and says which"
+       ],
+       "untested": false
+      },
+      {
+       "line": 45,
+       "text": "A login exists before its site's address does, covers that Worker only and admits the listed readers only: `src/private-docs.test.ts::a private site's docs::get a login before their address, for the same listed readers only`",
+       "tests": [
+        "src/private-docs.test.ts::a private site's docs::get a login before their address, for the same listed readers only"
+       ],
+       "untested": false
+      },
+      {
+       "line": 46,
+       "text": "The docs have no `workers.dev` or preview address: `src/private-docs.test.ts::a private site's docs::have no other address: neither workers.dev nor previews`",
+       "tests": [
+        "src/private-docs.test.ts::a private site's docs::have no other address: neither workers.dev nor previews"
+       ],
+       "untested": false
+      },
+      {
+       "line": 47,
+       "text": "A refused login leaves its docs without an address: `src/private-docs.test.ts::a private site's docs::get no address when their login is refused`",
+       "tests": [
+        "src/private-docs.test.ts::a private site's docs::get no address when their login is refused"
+       ],
+       "untested": false
+      },
+      {
+       "line": 48,
+       "text": "Without a reader nothing is deployed: `src/private-docs.test.ts::a private site's docs::are not deployed without a reader, nor is anything else`",
+       "tests": [
+        "src/private-docs.test.ts::a private site's docs::are not deployed without a reader, nor is anything else"
+       ],
+       "untested": false
+      },
+      {
+       "line": 49,
+       "text": "Nor with an entry that is no address, which the output does not show: `src/private-docs.test.ts::a private site's docs::are not deployed with a reader that is no address, which the output does not show`",
+       "tests": [
+        "src/private-docs.test.ts::a private site's docs::are not deployed with a reader that is no address, which the output does not show"
+       ],
+       "untested": false
+      },
+      {
+       "line": 50,
+       "text": "A deploy does not show the readers' addresses: `src/private-docs.test.ts::a private site's docs::never show their readers in the output of a deploy`",
+       "tests": [
+        "src/private-docs.test.ts::a private site's docs::never show their readers in the output of a deploy"
+       ],
+       "untested": false
+      },
+      {
+       "line": 51,
+       "text": "The workflow hides each address by itself as well: `src/sites.test.ts::the Deploy sites workflow::hides each reader's address by itself before it deploys`",
+       "tests": [
+        "src/sites.test.ts::the Deploy sites workflow::hides each reader's address by itself before it deploys"
+       ],
+       "untested": false
+      },
+      {
+       "line": 52,
+       "text": "Every deploy ends by checking that the docs ask for a login: `src/sites.test.ts::the Deploy sites workflow::fails unless the private docs ask for a login, after every deploy`",
+       "tests": [
+        "src/sites.test.ts::the Deploy sites workflow::fails unless the private docs ask for a login, after every deploy"
+       ],
+       "untested": false
+      },
+      {
+       "line": 53,
+       "text": "That check does not look up the docs' names, which a runner may not know yet: `src/sites.test.ts::the Deploy sites workflow::checks the logins without looking up the docs' names, which a runner may not know yet`",
+       "tests": [
+        "src/sites.test.ts::the Deploy sites workflow::checks the logins without looking up the docs' names, which a runner may not know yet"
+       ],
+       "untested": false
+      },
+      {
+       "line": 54,
+       "text": "It fails, and says which, when docs are open: `src/sites.test.ts::the Deploy sites workflow::fails and says which when docs are open`",
+       "tests": [
+        "src/sites.test.ts::the Deploy sites workflow::fails and says which when docs are open"
+       ],
+       "untested": false
+      },
+      {
+       "line": 55,
+       "text": "Each secret reaches only the step that needs it: `src/sites.test.ts::the Deploy sites workflow::gives each secret only to the step that needs it`",
+       "tests": [
+        "src/sites.test.ts::the Deploy sites workflow::gives each secret only to the step that needs it"
+       ],
+       "untested": false
+      },
+      {
+       "line": 56,
        "text": "Take down sites starts by hand only: `src/sites.test.ts::the Take down sites workflow::starts by hand only`",
        "tests": [
         "src/sites.test.ts::the Take down sites workflow::starts by hand only"
@@ -57879,7 +58032,7 @@
        "untested": false
       },
       {
-       "line": 29,
+       "line": 57,
        "text": "It asks for confirmation before anything else: `src/sites.test.ts::the Take down sites workflow::asks for confirmation before anything else`",
        "tests": [
         "src/sites.test.ts::the Take down sites workflow::asks for confirmation before anything else"
@@ -57887,7 +58040,7 @@
        "untested": false
       },
       {
-       "line": 30,
+       "line": 58,
        "text": "It destroys what Deploy sites deploys: `src/sites.test.ts::the Take down sites workflow::destroys the stack and the stage that Deploy sites deploys`",
        "tests": [
         "src/sites.test.ts::the Take down sites workflow::destroys the stack and the stage that Deploy sites deploys"
@@ -57895,7 +58048,15 @@
        "untested": false
       },
       {
-       "line": 31,
+       "line": 59,
+       "text": "It needs neither the sites' files nor the readers, and removes each site before its login: `src/private-docs.test.ts::a private site's docs::can be taken down without the sites' files or the readers, each login after its site`",
+       "tests": [
+        "src/private-docs.test.ts::a private site's docs::can be taken down without the sites' files or the readers, each login after its site"
+       ],
+       "untested": false
+      },
+      {
+       "line": 60,
        "text": "Every workflow that deploys or destroys gives Alchemy the passphrase that encrypts its state: `src/sites.test.ts::the state::has its passphrase in every workflow that keeps state in the account`",
        "tests": [
         "src/sites.test.ts::the state::has its passphrase in every workflow that keeps state in the account"
@@ -57919,6 +58080,12 @@
      "typeErrors::counts each error line tsc prints",
      "typeErrors::is zero for a clean run",
      "typeErrors::refuses a failed run that names no error"
+    ],
+    "src/sites.test.ts": [
+     "the Deploy sites workflow::the Take down sites workflow::asks for confirmation before anything else",
+     "the Deploy sites workflow::the Take down sites workflow::destroys the stack and the stage that Deploy sites deploys",
+     "the Deploy sites workflow::the Take down sites workflow::starts by hand only",
+     "the Deploy sites workflow::the state::has its passphrase in every workflow that keeps state in the account"
     ]
    },
    "adrs": [
@@ -57937,18 +58104,18 @@
     "features_without_spec": 4,
     "features_first_cut": 0,
     "specs": 1,
-    "statements": 7,
-    "statements_citing_tests": 7,
+    "statements": 22,
+    "statements_citing_tests": 22,
     "statements_untested": 0,
-    "tests": 19,
-    "tests_cited": 7,
-    "tests_uncited": 12,
+    "tests": 34,
+    "tests_cited": 18,
+    "tests_uncited": 16,
     "adrs": 1,
     "adrs_by_status": {
      "Accepted": 1
     },
     "adrs_unnamed": 1,
-    "loc": 377,
+    "loc": 439,
     "loc_files": 8
    },
    "changes": {}

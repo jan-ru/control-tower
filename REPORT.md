@@ -1,31 +1,32 @@
 # System health
 
-Generated 2026-12-26 06:43 UTC · 9 of 9 sources reporting · format [v1](https://github.com/jan-ru/control-tower/blob/main/schema/metrics.v1.schema.json)
+Generated 2026-12-27 06:42 UTC · 9 of 9 sources reporting · format [v1](https://github.com/jan-ru/control-tower/blob/main/schema/metrics.v1.schema.json)
 
-Collected 2026-12-26 06:40:32 UTC in 58.8 s ([run](https://github.com/jan-ru/control-tower/actions/runs/51910527576))
+Collected 2026-12-27 06:40:11 UTC in 39.7 s ([run](https://github.com/jan-ru/control-tower/actions/runs/52070145682))
 
 <details><summary>Collection time per source</summary>
 
 | Source | Metrics | Releases and advisories | Total |
 |---|---|---|---|
-| cap-tools | 1.3 s | 2.4 s | 3.8 s |
-| finance-tools | 1.9 s | 53.5 s | 55.5 s |
-| my-svelte-app | 1.8 s | 2.6 s | 4.4 s |
-| businessglossary | 1.5 s | 2.8 s | 4.3 s |
-| design-tokens | 1.2 s | 1.6 s | 2.8 s |
-| control-tower | 1.3 s | 2.0 s | 3.3 s |
-| .github | 1.2 s | 0.9 s | 2.1 s |
-| a-bos-effect | 1.2 s | 1.0 s | 2.1 s |
-| infra | 1.3 s | 2.5 s | 3.9 s |
+| cap-tools | 1.5 s | 2.6 s | 4.1 s |
+| finance-tools | 1.9 s | 33.8 s | 35.7 s |
+| my-svelte-app | 1.4 s | 2.3 s | 3.7 s |
+| businessglossary | 1.4 s | 2.3 s | 3.6 s |
+| design-tokens | 1.1 s | 1.3 s | 2.4 s |
+| control-tower | 1.1 s | 2.0 s | 3.1 s |
+| .github | 1.2 s | 0.8 s | 2.0 s |
+| a-bos-effect | 1.1 s | 0.8 s | 1.8 s |
+| infra | 1.2 s | 3.2 s | 4.4 s |
 
 </details>
 
 ## Needs attention
 
-- ⏳ **design-tokens**: last measured 8 days ago
-- ⏳ **finance-tools · education**: last measured 9 days ago
+- ⏳ **design-tokens**: last measured 9 days ago
+- ⏳ **finance-tools · education**: last measured 10 days ago
+- ⏳ **my-svelte-app**: last measured 8 days ago
 - ❌ **cap-tools**: watched workflow dependabot-quality-docs failed on 2026-12-15 ([run](https://github.com/jan-ru/cap-tools/actions/runs/49469817168)), never succeeded
-- ❌ **finance-tools**: scheduled job backup-freshness failed on 2026-12-25 ([run](https://github.com/jan-ru/finance-tools/actions/runs/51827138174)), never succeeded
+- ❌ **finance-tools**: scheduled job backup-freshness failed on 2026-12-26 ([run](https://github.com/jan-ru/finance-tools/actions/runs/51987704857)), never succeeded
 - ❌ **finance-tools**: scheduled job quality-checks failed on 2026-12-26 ([run](https://github.com/jan-ru/finance-tools/actions/runs/51908101851)), last succeeded 2026-12-12
 
 ## Overview
@@ -34,15 +35,15 @@ Collected 2026-12-26 06:40:32 UTC in 58.8 s ([run](https://github.com/jan-ru/con
 |---|---|---|---|---|---|---|---|---|---|
 | **.github** | [2026-12-25](https://github.com/jan-ru/.github/actions/runs/51839407135) · `e72caa4` | ✅ 3 of 3 passed | _not measured_ | ✅ 86 passed, 0 failed | 74 lines <sub>main · e72caa4</sub> | 1 | _not measured_ | _not measured_ | _not measured_ |
 | **a-bos-effect** | [2026-12-24](https://github.com/jan-ru/a-bos-effect/actions/runs/51647395771) · `fd6db5e` | ✅ 5 of 5 passed | 96.1 % | ✅ 330 passed, 0 failed | 4,228 lines <sub>main · fd6db5e</sub> | 0 | ✅ 0 critical, 0 high <sub>pnpm-audit</sub> | _not measured_ | _not measured_ |
-| **businessglossary** | [2026-12-25](https://github.com/jan-ru/businessglossary/actions/runs/51836712985) · `7cd0d0d` | ✅ 5 of 5 passed | 98.1 % | ✅ 151 passed, 0 failed | 1,871 lines <sub>main · 7cd0d0d</sub> | 1 | ✅ 0 critical, 0 high <sub>osv · v0.1.10</sub> | 6.4 <sub>v5.7.0</sub> | _not measured_ |
-| **cap-tools** | [2026-12-18](https://github.com/jan-ru/cap-tools/actions/runs/50275873838) · `359f9f9` | ✅ 20 of 20 passed | 45.0 % | ✅ 1,983 passed, 0 failed, 73 skipped | 55,846 lines <sub>main · fb17c20</sub> | _not measured_ | ✅ 0 critical, 0 high <sub>osv · 2026.12.18</sub> | 5.4 <sub>v5.7.0</sub> | _not measured_ |
-| **control-tower** | [2026-12-25](https://github.com/jan-ru/control-tower/actions/runs/51840421479) · `df6e4c7` | ✅ 3 of 3 passed | 96.2 % | ✅ 778 passed, 0 failed | 8,615 lines <sub>main · df6e4c7</sub> | 8 | ✅ 0 critical, 0 high <sub>pnpm-audit</sub> | _not measured_ | _not measured_ |
+| **businessglossary** | [2026-12-26](https://github.com/jan-ru/businessglossary/actions/runs/51919562096) · `a0f4dc6` | ✅ 5 of 5 passed | 98.1 % | ✅ 151 passed, 0 failed | 1,872 lines <sub>main · a0f4dc6</sub> | 1 | ✅ 0 critical, 0 high <sub>osv · v0.1.11</sub> | 6.4 <sub>v5.7.0</sub> | _not measured_ |
+| **cap-tools** | [2026-12-26](https://github.com/jan-ru/cap-tools/actions/runs/51981823072) · `43e92b5` | ✅ 20 of 20 passed | 45.1 % | ✅ 1,987 passed, 0 failed, 73 skipped | 55,846 lines <sub>main · 294a8fd</sub> | _not measured_ | ✅ 0 critical, 0 high <sub>osv · 2026.12.26</sub> | 5.4 <sub>v5.7.0</sub> | _not measured_ |
+| **control-tower** | [2026-12-26](https://github.com/jan-ru/control-tower/actions/runs/52011998408) · `280fed6` | ✅ 3 of 3 passed | 96.2 % | ✅ 778 passed, 0 failed | 8,615 lines <sub>main · 280fed6</sub> | 6 | ✅ 0 critical, 0 high <sub>pnpm-audit</sub> | _not measured_ | _not measured_ |
 | **design-tokens** | [2026-12-17](https://github.com/jan-ru/design-tokens/actions/runs/50109649993) · `cd350a7` | ✅ 5 of 5 passed | 71.8 % | ✅ 94 passed, 0 failed | 313 lines <sub>main · f4a770f</sub> | 0 | ✅ 0 critical, 0 high <sub>osv · v0.1.1</sub> | 5.7 <sub>v5.7.0</sub> | _not measured_ |
-| **finance-tools · education** | [2026-12-16](https://github.com/jan-ru/finance-tools/actions/runs/49783528045) · `dd086f5` | ✅ 1 of 1 passed | 96.4 % | ✅ 8,673 passed, 0 failed, 3 skipped | 46,072 lines <sub>main · ea1da1e</sub> <sub>in its packages</sub> | _not measured_ | ✅ 0 critical, 0 high <sub>osv · edu-2026.12.16</sub> | 5.5 <sub>v5.7.0</sub> | _not measured_ |
-| **finance-tools · finance** | [2026-12-25](https://github.com/jan-ru/finance-tools/actions/runs/51791645984) · `6d7fcac` | ✅ 1 of 1 passed | 93.8 % | ✅ 19,261 passed, 0 failed, 30 skipped | 133,587 lines <sub>main · ea1da1e</sub> <sub>in its packages</sub> | _not measured_ | ✅ 0 critical, 0 high, 5 not affected <sub>osv · 2026.12.25</sub> | 5.5 <sub>v5.7.0</sub> | _not measured_ |
-| **infra** | [2026-12-25](https://github.com/jan-ru/infra/actions/runs/51836822580) · `98ad516` | ✅ 2 of 2 passed | _not measured_ | _not measured_ | 377 lines <sub>main · 7449471</sub> | _not measured_ | ✅ 0 critical, 0 high <sub>osv · 2026.12.25</sub> | 5.5 <sub>v5.7.0</sub> | _not measured_ |
-| **my-svelte-app** | [2026-12-18](https://github.com/jan-ru/my-svelte-app/actions/runs/50316776342) · `bd6ed43` | ✅ 1 of 1 passed | 99.4 % | ✅ 1,697 passed, 0 failed | 18,111 lines <sub>main · 2fb82bc</sub> | 5 | ✅ 0 critical, 0 high <sub>osv · 2026.12.18</sub> | 6.8 <sub>v5.7.0</sub> | 0.91 |
-| **Total** | | | 82.2 % <sub>size-weighted, over 7 of 9</sub> | ✅ 24,380 passed, 0 failed, 103 skipped <sub>over 8 of 9</sub> | 292,159 lines <sub>over 9 of 9</sub> | 15 <sub>over 6 of 9</sub> | | 5.9 <sub>mean, not a ranking, over 6 of 9</sub> | |
+| **finance-tools · education** | [2026-12-16](https://github.com/jan-ru/finance-tools/actions/runs/49783528045) · `dd086f5` | ✅ 1 of 1 passed | 96.4 % | ✅ 8,673 passed, 0 failed, 3 skipped | 46,072 lines <sub>main · 1624f6f</sub> <sub>in its packages</sub> | _not measured_ | ✅ 0 critical, 0 high <sub>osv · edu-2026.12.16</sub> | 5.5 <sub>v5.7.0</sub> | _not measured_ |
+| **finance-tools · finance** | [2026-12-25](https://github.com/jan-ru/finance-tools/actions/runs/51791645984) · `6d7fcac` | ✅ 1 of 1 passed | 93.8 % | ✅ 19,261 passed, 0 failed, 30 skipped | 133,587 lines <sub>main · 1624f6f</sub> <sub>in its packages</sub> | _not measured_ | ✅ 0 critical, 0 high, 5 not affected <sub>osv · 2026.12.25</sub> | 5.5 <sub>v5.7.0</sub> | _not measured_ |
+| **infra** | [2026-12-26](https://github.com/jan-ru/infra/actions/runs/52008321412) · `5219717` | ✅ 2 of 2 passed | _not measured_ | _not measured_ | 439 lines <sub>main · 0eeebf7</sub> | _not measured_ | ✅ 0 critical, 0 high <sub>osv · 2026.12.28</sub> | 5.5 <sub>v5.7.0</sub> | _not measured_ |
+| **my-svelte-app** | [2026-12-18](https://github.com/jan-ru/my-svelte-app/actions/runs/50316776342) · `bd6ed43` | ✅ 1 of 1 passed | 99.4 % | ✅ 1,697 passed, 0 failed | 18,111 lines <sub>main · 2fb82bc</sub> | 6 | ✅ 0 critical, 0 high <sub>osv · 2026.12.18</sub> | 6.8 <sub>v5.7.0</sub> | 0.91 |
+| **Total** | | | 82.2 % <sub>size-weighted, over 7 of 9</sub> | ✅ 24,384 passed, 0 failed, 103 skipped <sub>over 8 of 9</sub> | 292,222 lines <sub>over 9 of 9</sub> | 14 <sub>over 6 of 9</sub> | | 5.9 <sub>mean, not a ranking, over 6 of 9</sub> | |
 
 <sub>Coverage of the whole repository or artifact; per-package figures are in its section. Scorecard: OpenSSF Scorecard's overall score, 0 to 10, compared check by check under Security. Lighthouse: performance score of the measured page, 0 to 1. Open issues: issues, not pull requests, open on the default branch's repository when the index was last built. Size: non-blank lines of code without tests, counted on the default branch at the commit shown, not at the release like the other columns (docs/adr/0035-size-is-lines-of-code-without-tests.md). Advisories marked osv are current: looked up in OSV for the latest release's SBOM on every collection. The other advisory counts are as measured, comparable only between files from the same scanner.</sub>
 
@@ -62,7 +63,7 @@ Collected 2026-12-26 06:40:32 UTC in 58.8 s ([run](https://github.com/jan-ru/con
 | a-bos-effect | 1 <sub>▲ +1 since 2026-12-25</sub> | _not measured_ | _not measured_ |
 | infra | 0 | _not measured_ | _not measured_ |
 
-Infrastructure not yet in code (control-tower): 19 entries. The list only shrinks.
+Infrastructure not yet in code (control-tower): 17 <sub>▼ -2 since 2026-12-27</sub> entries. The list only shrinks.
 
 <sub>Accepted non-conformances (System Control Policy §7), read from each repository's files at the head of its default branch. A count that went up since its last move needs a recorded reason, or it is a fault (weekly review, step 5); ▲ and ▼ show the last move and stay until the next. Ratchet baselines are the entries of the repository's `*_baseline.txt` files; known test failures are the lines of `docs/known-test-failures.tsv`. A repository without that file is _not measured_ for the count, never 0. Recorded "not affected" analyses are counted under Advisories.</sub>
 
@@ -70,10 +71,10 @@ Infrastructure not yet in code (control-tower): 19 entries. The list only shrink
 
 | Repository | Last result | 2026-12: failed days | Last 30 days: days passed | Page checks up |
 |---|---|---|---|---|
-| my-svelte-app | 2026-12-25 07:08 UTC ok | 0 <sub>of at most 2</sub> | 17 of 17 | 100.0 % <sub>51 of 51</sub> |
+| my-svelte-app | 2026-12-26 07:08 UTC ok | 0 <sub>of at most 2</sub> | 18 of 18 | 100.0 % <sub>54 of 54</sub> |
 
 <sub>The production probe's daily results (Service Level Policy, §5, Available), read from each repository's `probe-*` artifacts and kept here after GitHub drops them at 90 days. A day's result is its newest run: an incident is a page that ended down or slow after its retries. Page checks up counts each page of each day's result.</sub>
-<sub>my-svelte-app: 17 of the last 30 days have a result; a day without a run is neither passed nor failed</sub>
+<sub>my-svelte-app: 18 of the last 30 days have a result; a day without a run is neither passed nor failed</sub>
 
 ## Dependencies
 
@@ -118,18 +119,18 @@ flowchart LR
     n8 -. "follows its LOGGING.md" .-> n6
     subgraph deploy_targets["Deploy targets"]
         t0(["Cloudflare Pages"])
-        t1(["Cloudflare Workers + D1"])
-        t2(["Coolify"])
-        t3(["Hetzner host"])
-        t4(["Vercel"])
+        t1(["Cloudflare Workers"])
+        t2(["Cloudflare Workers + D1"])
+        t3(["Coolify"])
+        t4(["Hetzner host"])
+        t5(["Vercel"])
     end
-    n1 == "the Worker and its D1 database" ==> t1
-    n3 == "docs" ==> t0
-    n6 == "docs" ==> t0
-    n6 == "app images from GHCR" ==> t2
-    n7 == "the shared host and Rivet" ==> t3
+    n1 == "the Worker and its D1 database" ==> t2
+    n6 == "app images from GHCR" ==> t3
+    n7 == "businessglossary's site, and the docs of cap-tools and finance-tools" ==> t1
+    n7 == "the shared host and Rivet" ==> t4
     n8 == "API docs" ==> t0
-    n8 == "the app" ==> t4
+    n8 == "the app" ==> t5
 ```
 
 <sub>An arrow points from a repository to what it depends on. Solid: stated in its files or read by the collector; dashed: declared in `dependencies.toml`, which no file states; thick: where a repository deploys, declared in `dependencies.toml` with the workflow that does it.</sub>
@@ -184,9 +185,8 @@ flowchart LR
 | Repository | Deploys to | What | Workflow |
 |---|---|---|---|
 | jan-ru/a-bos-effect | Cloudflare Workers + D1 | the Worker and its D1 database | [`.github/workflows/deploy.yml`](https://github.com/jan-ru/a-bos-effect/blob/HEAD/.github/workflows/deploy.yml) |
-| jan-ru/cap-tools | Cloudflare Pages | docs | [`.github/workflows/publish-docs.yml`](https://github.com/jan-ru/cap-tools/blob/HEAD/.github/workflows/publish-docs.yml) |
-| jan-ru/finance-tools | Cloudflare Pages | docs | [`.github/workflows/publish-docs.yml`](https://github.com/jan-ru/finance-tools/blob/HEAD/.github/workflows/publish-docs.yml) |
 | jan-ru/finance-tools | Coolify | app images from GHCR | [`.github/workflows/publish-images.yml`](https://github.com/jan-ru/finance-tools/blob/HEAD/.github/workflows/publish-images.yml) |
+| jan-ru/infra | Cloudflare Workers | businessglossary's site, and the docs of cap-tools and finance-tools | [`.github/workflows/deploy-sites.yml`](https://github.com/jan-ru/infra/blob/HEAD/.github/workflows/deploy-sites.yml) |
 | jan-ru/infra | Hetzner host | the shared host and Rivet | [`.github/workflows/deploy.yml`](https://github.com/jan-ru/infra/blob/HEAD/.github/workflows/deploy.yml) |
 | jan-ru/my-svelte-app | Cloudflare Pages | API docs | [`.github/workflows/docs.yml`](https://github.com/jan-ru/my-svelte-app/blob/HEAD/.github/workflows/docs.yml) |
 | jan-ru/my-svelte-app | Vercel | the app | [`.github/workflows/release-assets.yml`](https://github.com/jan-ru/my-svelte-app/blob/HEAD/.github/workflows/release-assets.yml) |
@@ -197,30 +197,30 @@ Third-party dependencies, their footprint and version drift: [DEPENDENCIES.md](D
 
 | Repository | Release | Published | Age | Commits since | Last change |
 |---|---|---|---|---|---|
-| cap-tools | [2026.12.18](https://github.com/jan-ru/cap-tools/releases/tag/2026.12.18) | 2026-12-18 | 7 days | 5 <sub>whole repository</sub> | 2026-12-24 |
-| finance-tools · education | [edu-2026.12.16](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.12.16) | 2026-12-16 | 9 days | 40 <sub>in its packages</sub> | 2026-12-25 |
-| finance-tools · finance | [2026.12.25](https://github.com/jan-ru/finance-tools/releases/tag/2026.12.25) | 2026-12-25 | 0 days | 3 <sub>in its packages</sub> | 2026-12-25 |
-| my-svelte-app | [2026.12.18](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.12.18) | 2026-12-18 | 7 days | 5 <sub>whole repository</sub> | 2026-12-22 |
-| businessglossary | [v0.1.10](https://github.com/jan-ru/businessglossary/releases/tag/v0.1.10) | 2026-12-25 | 0 days | 0 <sub>whole repository</sub> | 2026-12-25 |
-| design-tokens | [v0.1.1](https://github.com/jan-ru/design-tokens/releases/tag/v0.1.1) | 2026-12-17 | 8 days | 5 <sub>whole repository</sub> | 2026-12-25 |
-| control-tower | [2026.12.18](https://github.com/jan-ru/control-tower/releases/tag/2026.12.18) | 2026-12-18 | 7 days | 22 <sub>whole repository</sub> | 2026-12-25 |
+| cap-tools | [2026.12.26](https://github.com/jan-ru/cap-tools/releases/tag/2026.12.26) | 2026-12-26 | 0 days | 2 <sub>whole repository</sub> | 2026-12-26 |
+| finance-tools · education | [edu-2026.12.16](https://github.com/jan-ru/finance-tools/releases/tag/edu-2026.12.16) | 2026-12-16 | 10 days | 40 <sub>in its packages</sub> | 2026-12-26 |
+| finance-tools · finance | [2026.12.25](https://github.com/jan-ru/finance-tools/releases/tag/2026.12.25) | 2026-12-25 | 1 day | 5 <sub>in its packages</sub> | 2026-12-26 |
+| my-svelte-app | [2026.12.18](https://github.com/jan-ru/my-svelte-app/releases/tag/2026.12.18) | 2026-12-18 | 8 days | 5 <sub>whole repository</sub> | 2026-12-22 |
+| businessglossary | [v0.1.11](https://github.com/jan-ru/businessglossary/releases/tag/v0.1.11) | 2026-12-26 | 0 days | 0 <sub>whole repository</sub> | 2026-12-26 |
+| design-tokens | [v0.1.1](https://github.com/jan-ru/design-tokens/releases/tag/v0.1.1) | 2026-12-17 | 9 days | 5 <sub>whole repository</sub> | 2026-12-25 |
+| control-tower | [2026.12.18](https://github.com/jan-ru/control-tower/releases/tag/2026.12.18) | 2026-12-18 | 8 days | 24 <sub>whole repository</sub> | 2026-12-26 |
 | .github | _no release_ | | | | 2026-12-25 |
 | a-bos-effect | _no release_ | | | | 2026-12-24 |
-| infra | [2026.12.25](https://github.com/jan-ru/infra/releases/tag/2026.12.25) | 2026-12-25 | 0 days | 2 <sub>whole repository</sub> | 2026-12-25 |
+| infra | [2026.12.28](https://github.com/jan-ru/infra/releases/tag/2026.12.28) | 2026-12-26 | 0 days | 1 <sub>whole repository</sub> | 2026-12-26 |
 
 ## Scheduled jobs
 
 | Repository | Workflow | Schedule | Last run | Last success | State |
 |---|---|---|---|---|---|
-| cap-tools | weekly-builds | `0 9 * * 6` weekly on Saturday at 09:00 UTC | [2026-12-19 09:02](https://github.com/jan-ru/cap-tools/actions/runs/50468443763) success | [2026-12-19 09:02](https://github.com/jan-ru/cap-tools/actions/runs/50468443763) | ok |
+| cap-tools | weekly-builds | `0 9 * * 6` weekly on Saturday at 09:00 UTC | [2026-12-26 09:02](https://github.com/jan-ru/cap-tools/actions/runs/51925459589) success | [2026-12-26 09:02](https://github.com/jan-ru/cap-tools/actions/runs/51925459589) | ok |
 | cap-tools | dependabot-quality-docs | `pull_request` | [2026-12-15 05:17](https://github.com/jan-ru/cap-tools/actions/runs/49469817168) failure | never | ❌ failing |
 | cap-tools | dependabot npm / | `0 5 1,15 * *` | [2026-12-15 05:13](https://github.com/jan-ru/cap-tools/actions/runs/49469211144) success | [2026-12-15 05:13](https://github.com/jan-ru/cap-tools/actions/runs/49469211144) | ok |
 | cap-tools | dependabot pip /duck_ui5 | `0 5 1,15 * *` | [2026-12-15 05:08](https://github.com/jan-ru/cap-tools/actions/runs/49468606999) success | [2026-12-15 05:08](https://github.com/jan-ru/cap-tools/actions/runs/49468606999) | ok |
 | cap-tools | dependabot github-actions / | `0 5 1,15 * *` | [2026-12-15 05:12](https://github.com/jan-ru/cap-tools/actions/runs/49469163528) success | [2026-12-15 05:12](https://github.com/jan-ru/cap-tools/actions/runs/49469163528) | ok |
-| finance-tools | backup-freshness | `0 18 * * *` daily at 18:00 UTC | [2026-12-25 18:11](https://github.com/jan-ru/finance-tools/actions/runs/51827138174) failure | never | ❌ failing |
-| finance-tools | docker-build | `0 8 * * 6` weekly on Saturday at 08:00 UTC | [2026-12-19 08:05](https://github.com/jan-ru/finance-tools/actions/runs/50463291614) success | [2026-12-19 08:05](https://github.com/jan-ru/finance-tools/actions/runs/50463291614) | ok |
-| finance-tools | import-guard | `30 6 * * 6` weekly on Saturday at 06:30 UTC | [2026-12-19 06:35](https://github.com/jan-ru/finance-tools/actions/runs/50455184783) success | [2026-12-19 06:35](https://github.com/jan-ru/finance-tools/actions/runs/50455184783) | ok |
-| finance-tools | publish-docs | `0 7 * * 6` weekly on Saturday at 07:00 UTC | [2026-12-19 07:02](https://github.com/jan-ru/finance-tools/actions/runs/50457546117) success | [2026-12-19 07:02](https://github.com/jan-ru/finance-tools/actions/runs/50457546117) | ok |
+| finance-tools | backup-freshness | `0 18 * * *` daily at 18:00 UTC | [2026-12-26 18:10](https://github.com/jan-ru/finance-tools/actions/runs/51987704857) failure | never | ❌ failing |
+| finance-tools | docker-build | `0 8 * * 6` weekly on Saturday at 08:00 UTC | [2026-12-26 08:06](https://github.com/jan-ru/finance-tools/actions/runs/51919500129) success | [2026-12-26 08:06](https://github.com/jan-ru/finance-tools/actions/runs/51919500129) | ok |
+| finance-tools | import-guard | `30 6 * * 6` weekly on Saturday at 06:30 UTC | [2026-12-26 06:38](https://github.com/jan-ru/finance-tools/actions/runs/51910352610) success | [2026-12-26 06:38](https://github.com/jan-ru/finance-tools/actions/runs/51910352610) | ok |
+| finance-tools | publish-docs | `0 7 * * 6` weekly on Saturday at 07:00 UTC | [2026-12-26 07:02](https://github.com/jan-ru/finance-tools/actions/runs/51912868982) success | [2026-12-26 07:02](https://github.com/jan-ru/finance-tools/actions/runs/51912868982) | ok |
 | finance-tools | quality-checks | `0 6 * * 6` weekly on Saturday at 06:00 UTC | [2026-12-26 06:17](https://github.com/jan-ru/finance-tools/actions/runs/51908101851) failure | [2026-12-12 06:22](https://github.com/jan-ru/finance-tools/actions/runs/48941229579) | ❌ failing |
 | finance-tools | dependabot uv / | `0 5 1 * *` monthly on day 1 at 05:00 UTC | [2026-12-25 11:02](https://github.com/jan-ru/finance-tools/actions/runs/51774676166) success | [2026-12-25 11:02](https://github.com/jan-ru/finance-tools/actions/runs/51774676166) | ok |
 | finance-tools | dependabot npm / | `0 5 1 * *` monthly on day 1 at 05:00 UTC | [2026-12-25 11:02](https://github.com/jan-ru/finance-tools/actions/runs/51774677059) success | [2026-12-25 11:02](https://github.com/jan-ru/finance-tools/actions/runs/51774677059) | ok |
@@ -229,7 +229,7 @@ Third-party dependencies, their footprint and version drift: [DEPENDENCIES.md](D
 | my-svelte-app | check-data | `0 6 1 * *` monthly on day 1 at 06:00 UTC | [2026-12-01 06:18](https://github.com/jan-ru/my-svelte-app/actions/runs/46589443367) success | [2026-12-01 06:18](https://github.com/jan-ru/my-svelte-app/actions/runs/46589443367) | ok |
 | my-svelte-app | check-sheetjs | `30 6 1 * *` monthly on day 1 at 06:30 UTC | never | never | ok |
 | my-svelte-app | check-sources | `0 6 * * 1` weekly on Monday at 06:00 UTC | [2026-12-21 06:10](https://github.com/jan-ru/my-svelte-app/actions/runs/50740760475) success | [2026-12-21 06:10](https://github.com/jan-ru/my-svelte-app/actions/runs/50740760475) | ok |
-| my-svelte-app | probe | `0 7 * * *` daily at 07:00 UTC | [2026-12-25 07:08](https://github.com/jan-ru/my-svelte-app/actions/runs/51744844642) success | [2026-12-25 07:08](https://github.com/jan-ru/my-svelte-app/actions/runs/51744844642) | ok |
+| my-svelte-app | probe | `0 7 * * *` daily at 07:00 UTC | [2026-12-26 07:07](https://github.com/jan-ru/my-svelte-app/actions/runs/51913384908) success | [2026-12-26 07:07](https://github.com/jan-ru/my-svelte-app/actions/runs/51913384908) | ok |
 | my-svelte-app | dependabot npm / | `0 5 1,15 * *` | [2026-12-15 05:08](https://github.com/jan-ru/my-svelte-app/actions/runs/49468605319) success | [2026-12-15 05:08](https://github.com/jan-ru/my-svelte-app/actions/runs/49468605319) | ok |
 | my-svelte-app | dependabot github-actions / | `0 5 1,15 * *` | [2026-12-15 05:11](https://github.com/jan-ru/my-svelte-app/actions/runs/49468999078) success | [2026-12-15 05:11](https://github.com/jan-ru/my-svelte-app/actions/runs/49468999078) | ok |
 | businessglossary | dependabot github-actions / | `weekly` weekly on Monday | [2026-12-25 19:07](https://github.com/jan-ru/businessglossary/actions/runs/51833993126) success | [2026-12-25 19:07](https://github.com/jan-ru/businessglossary/actions/runs/51833993126) | ok |
@@ -237,24 +237,24 @@ Third-party dependencies, their footprint and version drift: [DEPENDENCIES.md](D
 | businessglossary | dependabot npm /ui | `weekly` weekly on Monday | [2026-12-25 19:07](https://github.com/jan-ru/businessglossary/actions/runs/51833993142) success | [2026-12-25 19:07](https://github.com/jan-ru/businessglossary/actions/runs/51833993142) | ok |
 | design-tokens | dependabot github-actions / | `weekly` weekly on Monday | [2026-12-21 08:45](https://github.com/jan-ru/design-tokens/actions/runs/50763066594) success | [2026-12-21 08:45](https://github.com/jan-ru/design-tokens/actions/runs/50763066594) | ok |
 | design-tokens | dependabot uv / | `weekly` weekly on Monday | [2026-12-21 08:45](https://github.com/jan-ru/design-tokens/actions/runs/50763066753) success | [2026-12-21 08:45](https://github.com/jan-ru/design-tokens/actions/runs/50763066753) | ok |
-| control-tower | collect | `30 6 * * *` daily at 06:30 UTC | [2026-12-25 06:42](https://github.com/jan-ru/control-tower/actions/runs/51741503458) success | [2026-12-25 06:42](https://github.com/jan-ru/control-tower/actions/runs/51741503458) | ok |
+| control-tower | collect | `30 6 * * *` daily at 06:30 UTC | [2026-12-26 06:40](https://github.com/jan-ru/control-tower/actions/runs/51910527576) success | [2026-12-26 06:40](https://github.com/jan-ru/control-tower/actions/runs/51910527576) | ok |
 | .github | dependabot github-actions / | `weekly` weekly | [2026-12-20 21:51](https://github.com/jan-ru/.github/actions/runs/50684738869) success | [2026-12-20 21:51](https://github.com/jan-ru/.github/actions/runs/50684738869) | ok |
 | .github | dependabot pip /tests | `weekly` weekly | [2026-12-20 21:51](https://github.com/jan-ru/.github/actions/runs/50684738864) success | [2026-12-20 21:51](https://github.com/jan-ru/.github/actions/runs/50684738864) | ok |
 | a-bos-effect | dependabot github-actions / | `weekly` weekly on Monday | [2026-12-21 08:55](https://github.com/jan-ru/a-bos-effect/actions/runs/50764650074) success | [2026-12-21 08:55](https://github.com/jan-ru/a-bos-effect/actions/runs/50764650074) | ok |
 | infra | dependabot github-actions / | `weekly` weekly on Monday | [2026-12-21 15:45](https://github.com/jan-ru/infra/actions/runs/50837747290) success | [2026-12-21 15:45](https://github.com/jan-ru/infra/actions/runs/50837747290) | ok |
 
-<sub>Checked 2026-12-26 06:41 UTC. Scheduled GitHub Actions workflows, the workflows watched in sources.toml (latest run that failed, timed out or succeeded; never late) and Dependabot entries (their full update runs) of each repository in sources.toml; late is no scheduled run for twice the longest gap its schedule allows.</sub>
+<sub>Checked 2026-12-27 06:40 UTC. Scheduled GitHub Actions workflows, the workflows watched in sources.toml (latest run that failed, timed out or succeeded; never late) and Dependabot entries (their full update runs) of each repository in sources.toml; late is no scheduled run for twice the longest gap its schedule allows.</sub>
 
 ## Performance
 
 | Repository | Releases | Lead time, median | Fix releases | Over | Lighthouse |
 |---|---|---|---|---|---|
-| businessglossary | 11 | 9.1 h <sub>77 commits</sub> | 8 of 10 settled <sub>80 %</sub> | since 2026-12-06 | _not measured_ |
-| cap-tools | 4 | 3.8 days <sub>96 commits</sub> | 0 of 4 settled <sub>0 %</sub> | since 2026-11-22 | _not measured_ |
+| businessglossary | 12 | 9.0 h <sub>79 commits</sub> | 9 of 11 settled <sub>82 %</sub> | since 2026-12-06 | _not measured_ |
+| cap-tools | 5 | 3.8 days <sub>103 commits</sub> | 0 of 4 settled <sub>0 %</sub> | since 2026-11-22 | _not measured_ |
 | design-tokens | 2 | 0.0 h <sub>2 commits</sub> | 1 of 2 settled <sub>50 %</sub> | since 2026-12-17 | _not measured_ |
 | finance-tools · education | 4 | 3.0 days <sub>53 commits</sub> | 0 of 4 settled <sub>0 %</sub> | since 2026-11-22 | _not measured_ |
 | finance-tools · finance | 5 | 4.5 days <sub>169 commits</sub> | 0 of 4 settled <sub>0 %</sub> | since 2026-11-22 | _not measured_ |
-| infra | 2 | 39.1 h <sub>6 commits</sub> | 0 of 1 settled <sub>0 %</sub> | since 2026-12-18 | _not measured_ |
+| infra | 5 | 0.2 h <sub>13 commits</sub> | 3 of 4 settled <sub>75 %</sub> | since 2026-12-18 | _not measured_ |
 | my-svelte-app | 10 | 15.6 h <sub>93 commits</sub> | 4 of 10 settled <sub>40 %</sub> | since 2026-11-23 | 0.91 |
 
 <sub>DORA's keys with release in place of deployment, from each artifact's releases since its first with a metrics.json (docs/adr/0010-delivery-performance.md). Lead time: from a commit's committer date to its release, the median over the window's commits. A fix release is the artifact's next release within 2 days; a release is settled once it is older than that or has a next one. Time to restore is left out: nothing records an incident. Shown, never rated against DORA's bands.</sub>
@@ -269,31 +269,31 @@ Third-party dependencies, their footprint and version drift: [DEPENDENCIES.md](D
 |---|---|---|
 | **.github** | _not measured_ | 0 |
 | **a-bos-effect** | ✅ 0 critical, 0 high <sub>pnpm-audit</sub> | 0 |
-| **businessglossary** | ✅ 0 critical, 0 high <sub>osv · v0.1.10</sub> | 0 |
-| **cap-tools** | ✅ 0 critical, 0 high <sub>osv · 2026.12.18</sub> | 0 |
+| **businessglossary** | ✅ 0 critical, 0 high <sub>osv · v0.1.11</sub> | 0 |
+| **cap-tools** | ✅ 0 critical, 0 high <sub>osv · 2026.12.26</sub> | 0 |
 | **control-tower** | ✅ 0 critical, 0 high <sub>pnpm-audit</sub> | 0 |
 | **design-tokens** | ✅ 0 critical, 0 high <sub>osv · v0.1.1</sub> | 0 |
 | **finance-tools · education** | ✅ 0 critical, 0 high <sub>osv · edu-2026.12.16</sub> | 0 |
 | **finance-tools · finance** | ✅ 0 critical, 0 high, 5 not affected <sub>osv · 2026.12.25</sub> | 0 |
-| **infra** | ✅ 0 critical, 0 high <sub>osv · 2026.12.25</sub> | 0 |
+| **infra** | ✅ 0 critical, 0 high <sub>osv · 2026.12.28</sub> | 0 |
 | **my-svelte-app** | ✅ 0 critical, 0 high <sub>osv · 2026.12.18</sub> | 0 |
 
-<details><summary>businessglossary: advisories against v0.1.10: 1</summary>
+<details><summary>businessglossary: advisories against v0.1.11: 1</summary>
 
 | Severity | Advisory | Package | Published |
 |---|---|---|---|
-| unscored | [GHSA-rr9w-vmjp-9cg9](https://osv.dev/vulnerability/GHSA-rr9w-vmjp-9cg9) <sub>CVE-2026-137940</sub> | pillow 13.0.0 | 2026-12-22, 4 days ago |
+| unscored | [GHSA-rr9w-vmjp-9cg9](https://osv.dev/vulnerability/GHSA-rr9w-vmjp-9cg9) <sub>CVE-2026-137940</sub> | pillow 13.0.0 | 2026-12-22, 5 days ago |
 
 <sub>An advisory counts once per affected package version. Unscored: no CVSS v3 vector to score; 1 of 1 have only a CVSS v4 one. (docs/adr/0008-current-advisories.md)</sub>
 
 </details>
 
-<details><summary>cap-tools: advisories against 2026.12.18: 2</summary>
+<details><summary>cap-tools: advisories against 2026.12.26: 2</summary>
 
 | Severity | Advisory | Package | Published |
 |---|---|---|---|
-| medium 5.4 | [GHSA-c859-jr93-m5j4](https://osv.dev/vulnerability/GHSA-c859-jr93-m5j4) <sub>CVE-2026-140006</sub> | minimatch 10.2.6 | 2026-12-01, 24 days ago |
-| unscored | [GHSA-g3hv-75wg-m249](https://osv.dev/vulnerability/GHSA-g3hv-75wg-m249) <sub>CVE-2026-118764</sub> | minimatch 10.2.6 | 2026-10-30, 56 days ago |
+| medium 5.4 | [GHSA-c859-jr93-m5j4](https://osv.dev/vulnerability/GHSA-c859-jr93-m5j4) <sub>CVE-2026-140006</sub> | minimatch 10.2.6 | 2026-12-01, 25 days ago |
+| unscored | [GHSA-g3hv-75wg-m249](https://osv.dev/vulnerability/GHSA-g3hv-75wg-m249) <sub>CVE-2026-118764</sub> | minimatch 10.2.6 | 2026-10-30, 57 days ago |
 
 <sub>An advisory counts once per affected package version. Unscored: no CVSS v3 vector to score; 1 of 1 have only a CVSS v4 one. (docs/adr/0008-current-advisories.md)</sub>
 
@@ -303,7 +303,7 @@ Third-party dependencies, their footprint and version drift: [DEPENDENCIES.md](D
 
 | Severity | Advisory | Package | Published |
 |---|---|---|---|
-| unscored | [GHSA-rr9w-vmjp-9cg9](https://osv.dev/vulnerability/GHSA-rr9w-vmjp-9cg9) <sub>CVE-2026-137940</sub> | pillow 13.0.0 | 2026-12-22, 4 days ago |
+| unscored | [GHSA-rr9w-vmjp-9cg9](https://osv.dev/vulnerability/GHSA-rr9w-vmjp-9cg9) <sub>CVE-2026-137940</sub> | pillow 13.0.0 | 2026-12-22, 5 days ago |
 
 <sub>An advisory counts once per affected package version. Unscored: no CVSS v3 vector to score; 1 of 1 have only a CVSS v4 one. (docs/adr/0008-current-advisories.md)</sub>
 
@@ -313,23 +313,23 @@ Third-party dependencies, their footprint and version drift: [DEPENDENCIES.md](D
 
 | Severity | Advisory | Package | Published | Not affected |
 |---|---|---|---|---|
-| high 8.8 | [GHSA-27vj-qcqg-25rc](https://osv.dev/vulnerability/GHSA-27vj-qcqg-25rc) <sub>CVE-2026-104851, PYSEC-2026-4217</sub> | fsspec 2026.2.0 | 2026-10-05, 81 days ago | code_not_reachable: fsspec 2026.2.0 ReferenceFileSystem jinja RCE, fixed in 2026.6.0; nautilus-trader 1.231.0 (latest stable) pins fsspec==2026.2.0, and no code here opens a reference:// filesystem. (jan-ru/finance-tools#1470) |
-| high 8.1 | [GHSA-2756-j7rr-9464](https://osv.dev/vulnerability/GHSA-2756-j7rr-9464) <sub>CVE-2026-59972</sub> | unzipper 0.10.14 | 2026-12-07, 18 days ago | code_not_reachable: unzipper 0.10.14 arrives through exceljs 4.4.0 (latest), whose streaming reader calls only Parse(), never the vulnerable Extract(); no code here imports unzipper or uses that reader, and the browser apps run exceljs's own build, which holds no unzipper. (jan-ru/finance-tools#2178) |
-| high 7.5 | [GHSA-w5hq-g745-h8pq](https://osv.dev/vulnerability/GHSA-w5hq-g745-h8pq) <sub>CVE-2026-41907, CVE-2026-41988</sub> | uuid 8.3.2 | 2026-04-22, 247 days ago | code_not_reachable: uuid 8.3.2 arrives through exceljs 4.4.0 (latest), which calls only v4() without a buffer; the bug is in v3, v5 and v6 with one. The browser apps run the copy bundled in exceljs's own build, so an override would change the SBOM, not the code. (jan-ru/finance-tools#2101) |
-| medium 6.1 | [GHSA-qm7q-q8h9-jg8q](https://osv.dev/vulnerability/GHSA-qm7q-q8h9-jg8q) <sub>CVE-2026-140391</sub> | dompurify 3.4.17 | 2026-12-03, 22 days ago | |
-| unscored | [GHSA-hrxw-jjj6-2g2j](https://osv.dev/vulnerability/GHSA-hrxw-jjj6-2g2j) <sub>CVE-2026-144292</sub> | dompurify 3.4.17 | 2026-12-03, 22 days ago | |
-| unscored | [GHSA-rr9w-vmjp-9cg9](https://osv.dev/vulnerability/GHSA-rr9w-vmjp-9cg9) <sub>CVE-2026-137940</sub> | pillow 13.0.0 | 2026-12-22, 4 days ago | code_not_reachable: pillow 13.0.0 ImageMath integer divide/modulo of INT32_MIN by -1 crashes (GHSA-rr9w-vmjp-9cg9); fixed upstream in Pillow PR #10641, not yet released. No code here, ours or any installed dependency (fpdf2, python-pptx, pdfplumber, great-docs, reportlab), uses ImageMath. (jan-ru/finance-tools#2285) |
-| unscored | [GHSA-w8v5-vhqr-4h9v](https://osv.dev/vulnerability/GHSA-w8v5-vhqr-4h9v) <sub>CVE-2025-69872, PYSEC-2026-2447</sub> | diskcache 5.6.3 | 2026-02-11, 317 days ago | requires_configuration: diskcache 5.6.3 pickle cache (CVE-2025-69872), no fixed release; openbb-ecb requires it. The pickle cache is opened only when openbb-ecb's cache is enabled, and connectors/ecb forces OPENBB_ECB_NO_CACHE=1, so it is never opened (pinned by TestDiskCacheIsOff); accepted in #1397. (jan-ru/finance-tools#2102) |
+| high 8.8 | [GHSA-27vj-qcqg-25rc](https://osv.dev/vulnerability/GHSA-27vj-qcqg-25rc) <sub>CVE-2026-104851, PYSEC-2026-4217</sub> | fsspec 2026.2.0 | 2026-10-05, 82 days ago | code_not_reachable: fsspec 2026.2.0 ReferenceFileSystem jinja RCE, fixed in 2026.6.0; nautilus-trader 1.231.0 (latest stable) pins fsspec==2026.2.0, and no code here opens a reference:// filesystem. (jan-ru/finance-tools#1470) |
+| high 8.1 | [GHSA-2756-j7rr-9464](https://osv.dev/vulnerability/GHSA-2756-j7rr-9464) <sub>CVE-2026-59972</sub> | unzipper 0.10.14 | 2026-12-07, 19 days ago | code_not_reachable: unzipper 0.10.14 arrives through exceljs 4.4.0 (latest), whose streaming reader calls only Parse(), never the vulnerable Extract(); no code here imports unzipper or uses that reader, and the browser apps run exceljs's own build, which holds no unzipper. (jan-ru/finance-tools#2178) |
+| high 7.5 | [GHSA-w5hq-g745-h8pq](https://osv.dev/vulnerability/GHSA-w5hq-g745-h8pq) <sub>CVE-2026-41907, CVE-2026-41988</sub> | uuid 8.3.2 | 2026-04-22, 248 days ago | code_not_reachable: uuid 8.3.2 arrives through exceljs 4.4.0 (latest), which calls only v4() without a buffer; the bug is in v3, v5 and v6 with one. The browser apps run the copy bundled in exceljs's own build, so an override would change the SBOM, not the code. (jan-ru/finance-tools#2101) |
+| medium 6.1 | [GHSA-qm7q-q8h9-jg8q](https://osv.dev/vulnerability/GHSA-qm7q-q8h9-jg8q) <sub>CVE-2026-140391</sub> | dompurify 3.4.17 | 2026-12-03, 23 days ago | |
+| unscored | [GHSA-hrxw-jjj6-2g2j](https://osv.dev/vulnerability/GHSA-hrxw-jjj6-2g2j) <sub>CVE-2026-144292</sub> | dompurify 3.4.17 | 2026-12-03, 23 days ago | |
+| unscored | [GHSA-rr9w-vmjp-9cg9](https://osv.dev/vulnerability/GHSA-rr9w-vmjp-9cg9) <sub>CVE-2026-137940</sub> | pillow 13.0.0 | 2026-12-22, 5 days ago | code_not_reachable: pillow 13.0.0 ImageMath integer divide/modulo of INT32_MIN by -1 crashes (GHSA-rr9w-vmjp-9cg9); fixed upstream in Pillow PR #10641, not yet released. No code here, ours or any installed dependency (fpdf2, python-pptx, pdfplumber, great-docs, reportlab), uses ImageMath. (jan-ru/finance-tools#2285) |
+| unscored | [GHSA-w8v5-vhqr-4h9v](https://osv.dev/vulnerability/GHSA-w8v5-vhqr-4h9v) <sub>CVE-2025-69872, PYSEC-2026-2447</sub> | diskcache 5.6.3 | 2026-02-11, 318 days ago | requires_configuration: diskcache 5.6.3 pickle cache (CVE-2025-69872), no fixed release; openbb-ecb requires it. The pickle cache is opened only when openbb-ecb's cache is enabled, and connectors/ecb forces OPENBB_ECB_NO_CACHE=1, so it is never opened (pinned by TestDiskCacheIsOff); accepted in #1397. (jan-ru/finance-tools#2102) |
 
 <sub>An advisory counts once per affected package version. Unscored: no CVSS v3 vector to score; 1 of 1 have only a CVSS v4 one. Not affected: the repository's own analysis, from the VEX in its SBOM; counted apart and not flagged (docs/adr/0013-recorded-not-affected-analyses.md). (docs/adr/0008-current-advisories.md)</sub>
 
 </details>
 
-<details><summary>infra: advisories against 2026.12.25: 1</summary>
+<details><summary>infra: advisories against 2026.12.28: 1</summary>
 
 | Severity | Advisory | Package | Published |
 |---|---|---|---|
-| low 3.7 | [GHSA-fchq-xxfc-3c5m](https://osv.dev/vulnerability/GHSA-fchq-xxfc-3c5m) <sub>CVE-2026-154431</sub> | hono 4.13.24 | 2026-12-22, 3 days ago |
+| low 3.7 | [GHSA-fchq-xxfc-3c5m](https://osv.dev/vulnerability/GHSA-fchq-xxfc-3c5m) <sub>CVE-2026-154431</sub> | hono 4.13.24 | 2026-12-22, 4 days ago |
 
 <sub>An advisory counts once per affected package version. (docs/adr/0008-current-advisories.md)</sub>
 
@@ -339,10 +339,10 @@ Third-party dependencies, their footprint and version drift: [DEPENDENCIES.md](D
 
 | Severity | Advisory | Package | Published |
 |---|---|---|---|
-| medium 6.2 | [GHSA-rfgr-cjwv-66j6](https://osv.dev/vulnerability/GHSA-rfgr-cjwv-66j6) <sub>CVE-2026-137201</sub> | semver 7.8.5 | 2026-12-15, 10 days ago |
-| medium 5.4 | [GHSA-c859-jr93-m5j4](https://osv.dev/vulnerability/GHSA-c859-jr93-m5j4) <sub>CVE-2026-140006</sub> | minimatch 10.2.6 | 2026-12-01, 24 days ago |
-| low 3.7 | [GHSA-fchq-xxfc-3c5m](https://osv.dev/vulnerability/GHSA-fchq-xxfc-3c5m) <sub>CVE-2026-154431</sub> | hono 4.13.18 | 2026-12-22, 3 days ago |
-| unscored | [GHSA-g3hv-75wg-m249](https://osv.dev/vulnerability/GHSA-g3hv-75wg-m249) <sub>CVE-2026-118764</sub> | minimatch 10.2.6 | 2026-10-30, 56 days ago |
+| medium 6.2 | [GHSA-rfgr-cjwv-66j6](https://osv.dev/vulnerability/GHSA-rfgr-cjwv-66j6) <sub>CVE-2026-137201</sub> | semver 7.8.5 | 2026-12-15, 11 days ago |
+| medium 5.4 | [GHSA-c859-jr93-m5j4](https://osv.dev/vulnerability/GHSA-c859-jr93-m5j4) <sub>CVE-2026-140006</sub> | minimatch 10.2.6 | 2026-12-01, 25 days ago |
+| low 3.7 | [GHSA-fchq-xxfc-3c5m](https://osv.dev/vulnerability/GHSA-fchq-xxfc-3c5m) <sub>CVE-2026-154431</sub> | hono 4.13.18 | 2026-12-22, 4 days ago |
+| unscored | [GHSA-g3hv-75wg-m249](https://osv.dev/vulnerability/GHSA-g3hv-75wg-m249) <sub>CVE-2026-118764</sub> | minimatch 10.2.6 | 2026-10-30, 57 days ago |
 
 <sub>An advisory counts once per affected package version. Unscored: no CVSS v3 vector to score; 1 of 1 have only a CVSS v4 one. (docs/adr/0008-current-advisories.md)</sub>
 
@@ -426,7 +426,7 @@ Third-party dependencies, their footprint and version drift: [DEPENDENCIES.md](D
 
 ## businessglossary
 
-`refs/tags/v0.1.10` at `7cd0d0d`, measured 2026-12-25 19:30 UTC
+`refs/tags/v0.1.11` at `a0f4dc6`, measured 2026-12-26 08:07 UTC
 
 | | |
 |---|---|
@@ -434,7 +434,7 @@ Third-party dependencies, their footprint and version drift: [DEPENDENCIES.md](D
 | Tests | ✅ 151 passed, 0 failed |
 | Type errors | 0 |
 | Lint errors | 0 |
-| Advisories | 0 critical · 0 high · 0 medium · 0 low · 1 unscored <sub>osv, release v0.1.10, 9 components</sub> |
+| Advisories | 0 critical · 0 high · 0 medium · 0 low · 1 unscored <sub>osv, release v0.1.11, 9 components</sub> |
 | Advisories at measurement | _not measured_ |
 | Secrets found | 0 |
 | Scorecard | 6.4 of 10 <sub>Scorecard v5.7.0, 17 checks decided</sub> |
@@ -452,16 +452,16 @@ Third-party dependencies, their footprint and version drift: [DEPENDENCIES.md](D
 
 ## cap-tools
 
-`refs/tags/2026.12.18` at `359f9f9`, measured 2026-12-18 10:30 UTC
+`refs/tags/2026.12.26` at `43e92b5`, measured 2026-12-26 17:36 UTC
 
 | | |
 |---|---|
-| Coverage | 45.0 % |
-| Tests | ✅ 1,983 passed, 0 failed, 73 skipped |
+| Coverage | 45.1 % |
+| Tests | ✅ 1,987 passed, 0 failed, 73 skipped |
 | Type errors | _not measured_ |
 | Lint errors | _not measured_ |
-| Advisories | 0 critical · 0 high · 1 medium · 0 low · 1 unscored <sub>osv, release 2026.12.18, 307 components</sub> |
-| Advisories at measurement | 0 critical · 23 high · 10 medium · 1 low <sub>pnpm-audit</sub> |
+| Advisories | 0 critical · 0 high · 1 medium · 0 low · 1 unscored <sub>osv, release 2026.12.26, 307 components</sub> |
+| Advisories at measurement | 0 critical · 26 high · 13 medium · 1 low <sub>pnpm-audit</sub> |
 | Secrets found | 0 |
 | Scorecard | 5.4 of 10 <sub>Scorecard v5.7.0, 17 checks decided</sub> |
 | Lighthouse | _not measured_ |
@@ -498,9 +498,9 @@ Third-party dependencies, their footprint and version drift: [DEPENDENCIES.md](D
 | shared/middleware | 0.0 % | ✅ 0 passed, 0 failed |  |
 | shared/analytics-core | 56.9 % | ✅ 54 passed, 0 failed |  |
 | cap_aas | 85.6 % | ✅ 938 passed, 0 failed, 27 skipped | maintainability_weighted_mi 14 |
-| cap_cds_fiori | 36.6 % | ✅ 276 passed, 0 failed, 46 skipped | maintainability_weighted_mi 23.3 |
+| cap_cds_fiori | 36.6 % | ✅ 277 passed, 0 failed, 46 skipped | maintainability_weighted_mi 23.3 |
 | cap_oclif_keycloack | 67.1 % | ✅ 502 passed, 0 failed | maintainability_weighted_mi 15.8 |
-| cap9ui5_3apps/my-analytics-cap/cap | 11.6 % | ✅ 13 passed, 0 failed |  |
+| cap9ui5_3apps/my-analytics-cap/cap | 12.1 % | ✅ 16 passed, 0 failed |  |
 | confluence_structure | 51.3 % | ✅ 80 passed, 0 failed | maintainability_weighted_mi 19 |
 | duck_ui5 | 20.3 % | ✅ 104 passed, 0 failed | maintainability_weighted_mi 29.8 |
 | analytics-dashboard | 0.0 % | ✅ 3 passed, 0 failed | maintainability_weighted_mi 51.2 |
@@ -511,7 +511,7 @@ Third-party dependencies, their footprint and version drift: [DEPENDENCIES.md](D
 
 ## control-tower
 
-`refs/heads/main` at `df6e4c7`, measured 2026-12-25 20:02 UTC
+`refs/heads/main` at `280fed6`, measured 2026-12-26 21:35 UTC
 
 | | |
 |---|---|
@@ -673,7 +673,7 @@ Third-party dependencies, their footprint and version drift: [DEPENDENCIES.md](D
 
 ## infra
 
-`refs/tags/2026.12.25` at `98ad516`, measured 2026-12-25 19:31 UTC
+`refs/tags/2026.12.28` at `5219717`, measured 2026-12-26 21:04 UTC
 
 | | |
 |---|---|
@@ -681,7 +681,7 @@ Third-party dependencies, their footprint and version drift: [DEPENDENCIES.md](D
 | Tests | _not measured_ |
 | Type errors | 0 |
 | Lint errors | _not measured_ |
-| Advisories | 0 critical · 0 high · 0 medium · 1 low · 0 unscored <sub>osv, release 2026.12.25, 235 components</sub> |
+| Advisories | 0 critical · 0 high · 0 medium · 1 low · 0 unscored <sub>osv, release 2026.12.28, 235 components</sub> |
 | Advisories at measurement | _not measured_ |
 | Secrets found | 0 |
 | Scorecard | 5.5 of 10 <sub>Scorecard v5.7.0, 17 checks decided</sub> |
@@ -717,17 +717,25 @@ Third-party dependencies, their footprint and version drift: [DEPENDENCIES.md](D
 ```mermaid
 xychart-beta
     title "businessglossary: line coverage (%)"
-    x-axis ["12-07 14:30", "12-07 14:30", "12-07 14:30", "12-07 15:41", "12-15 16:42", "12-17 11:44", "12-17 12:22", "12-17 17:49", "12-18 05:26", "12-25 11:02", "12-25 19:30"]
+    x-axis ["12-07 14:30", "12-07 14:30", "12-07 14:30", "12-07 15:41", "12-15 16:42", "12-17 11:44", "12-17 12:22", "12-17 17:49", "12-18 05:26", "12-25 11:02", "12-25 19:30", "12-26 08:07"]
     y-axis "coverage %" 77 --> 100
-    line [79.7, 79.7, 80.8, 95.2, 98, 98.1, 98.1, 98.1, 98.1, 98.1, 98.1]
+    line [79.7, 79.7, 80.8, 95.2, 98, 98.1, 98.1, 98.1, 98.1, 98.1, 98.1, 98.1]
+```
+
+```mermaid
+xychart-beta
+    title "cap-tools: line coverage (%)"
+    x-axis ["12-18", "12-26"]
+    y-axis "coverage %" 43 --> 47
+    line [45, 45.1]
 ```
 
 ```mermaid
 xychart-beta
     title "control-tower: line coverage (%)"
-    x-axis ["12-14 19:54", "12-15 21:35", "12-16 12:59", "12-17 19:37", "12-18 20:53", "12-19 10:48", "12-21 05:22", "12-21 19:46", "12-22 13:05", "12-23 07:12", "12-24 19:12", "12-25 20:02"]
+    x-axis ["12-14 19:54", "12-15 21:35", "12-16 12:59", "12-17 19:37", "12-18 20:53", "12-19 10:48", "12-21 05:22", "12-21 19:46", "12-22 13:05", "12-23 07:12", "12-24 19:12", "12-25 20:02", "12-26 21:35"]
     y-axis "coverage %" 93 --> 98
-    line [95.4, 95.6, 95.5, 95.6, 95.9, 96.1, 96.2, 96, 96.1, 96.1, 96.2, 96.2]
+    line [95.4, 95.6, 95.5, 95.6, 95.9, 96.1, 96.2, 96, 96.1, 96.1, 96.2, 96.2, 96.2]
 ```
 
 ```mermaid
@@ -762,4 +770,4 @@ xychart-beta
     line [99, 99.1, 99.1, 99.1, 99.3, 99.4, 99.4, 99.3, 99.4, 99.4, 99.4, 99.4, 99.4]
 ```
 
-<sub>A coverage trend needs two measurements with coverage; one so far: a-bos-effect, cap-tools.</sub>
+<sub>A coverage trend needs two measurements with coverage; one so far: a-bos-effect.</sub>

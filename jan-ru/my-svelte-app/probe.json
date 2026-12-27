@@ -1,6 +1,6 @@
 {
  "repo": "jan-ru/my-svelte-app",
- "checked_at": "2026-12-26T06:42:00Z",
+ "checked_at": "2026-12-27T06:41:16Z",
  "runs": [
   {
    "id": "probe-48255055122-1",
@@ -373,6 +373,28 @@
      "path": "/financials",
      "outcome": "up",
      "ms": 1632
+    }
+   ]
+  },
+  {
+   "id": "probe-51913384908-1",
+   "at": "2026-12-26T07:08:06Z",
+   "outcome": "ok",
+   "pages": [
+    {
+     "path": "/",
+     "outcome": "up",
+     "ms": 543
+    },
+    {
+     "path": "/industries",
+     "outcome": "up",
+     "ms": 287
+    },
+    {
+     "path": "/financials",
+     "outcome": "up",
+     "ms": 1565
     }
    ]
   }
