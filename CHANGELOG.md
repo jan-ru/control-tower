@@ -39,6 +39,9 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Changed
 
+- **finance-tools' old docs site is gone from the records**: its Cloudflare Pages project `finance-tools-docs` was
+  deleted on 2026-12-27, so it leaves the Cloudflare row of `docs/services.md` and the list of infrastructure
+  not yet in code (v0.8). So do finance-tools' two Cloudflare secrets, which no workflow read any more.
 - **The docs sites of cap-tools and finance-tools are recorded where they run now**: on Cloudflare Workers, at
   `https://cap-docs.jrmuller.nl` and `https://finance-docs.jrmuller.nl`, each behind an Access login, deployed by infra.
   The map and `dependencies.toml` say so, and two entries of cap-tools leave the list of infrastructure not yet in code
