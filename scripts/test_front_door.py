@@ -7,6 +7,8 @@ import json
 import os
 import re
 import subprocess
+import tarfile
+import tempfile
 import tomllib
 import unittest
 from html.parser import HTMLParser
@@ -251,6 +253,22 @@ class Html(unittest.TestCase):
     def test_the_directory_holds_the_page_and_the_files_it_loads_and_nothing_more(self):
         self.assertEqual({path.name for path in PAGE.iterdir()}, FILES)
         self.assertEqual({"index.html", *self.page.sources}, FILES)
+
+
+class Release(unittest.TestCase):
+    """What a release carries, for infra to publish."""
+
+    def test_a_release_packs_the_four_files_at_the_root_of_the_archive(self):
+        workflow = (ROOT / ".github" / "workflows" / "metrics.yml").read_text(encoding="utf-8")
+        command = re.search(r"^ *(tar .*front-door\.tar\.gz.*)$", workflow, re.MULTILINE)
+        self.assertIsNotNone(command)
+        with tempfile.TemporaryDirectory() as temp:
+            (Path(temp) / "release-assets").mkdir()
+            env = os.environ | {"RUNNER_TEMP": temp, "COPYFILE_DISABLE": "1"}  # macOS tar adds its own files otherwise
+            subprocess.run(["bash", "-c", command.group(1)], cwd=ROOT, env=env, check=True)
+            with tarfile.open(Path(temp) / "release-assets" / "front-door.tar.gz") as archive:
+                names = {Path(member.name).as_posix() for member in archive.getmembers() if member.isfile()}
+        self.assertEqual(names, FILES)
 
 
 if __name__ == "__main__":

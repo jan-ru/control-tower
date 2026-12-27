@@ -5,6 +5,12 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ## [Unreleased]
 
+### Added
+
+- **The front door** (#218, ADR-0048): `front-door/` is one public page that links to every app and site, with each
+  one's latest release and last daily check. A release now carries it as `front-door.tar.gz`. jan-ru/infra does not
+  publish it yet.
+
 ### Changed
 
 - **The site of these documents is recorded where it runs**: at `https://control-docs.jrmuller.nl`, on Cloudflare Workers,

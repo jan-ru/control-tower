@@ -233,6 +233,9 @@ class Workflow(unittest.TestCase):
         self.assertIn("out: ${{ runner.temp }}/release-assets", steps["The docs site"])
         self.assertIn("ref: ${{ github.ref_name }}", steps["The docs site"])
         self.assertIn("--lockfile-only", steps["sbom.cdx.json"])
+        # steps["release-assets"] is the upload step, whose artifact has the same name; this is the step that fills it
+        fills = next(s for s in text.split("\n      - ") if s.startswith("name: release-assets\n"))
+        self.assertIn("front-door.tar.gz", fills)
         self.assertIn("name: release-assets", steps[names[-1]])
         metrics = next(s for s in steps.values() if "name: metrics\n" in s)
         self.assertIn("if: github.event_name == 'push' && github.ref == 'refs/heads/main'", metrics)

@@ -10,8 +10,10 @@ name: Metrics
 # A release (jan-ru/.github ADR-0001; README, Releasing): a person pushes a CalVer tag (YYYY.0M.0D) on a release PR's
 # merge commit. The same job measures the tag, then writes the SBOM of github-config's pnpm-lock.yaml, prints
 # control-tower's own release overview (./overview, ADR-0040) and builds the documentation site (./docs-site, ADR-0047),
-# which jan-ru/infra publishes from the release, and hands the four over as the artifact `release-assets`. `release` calls the shared workflow, which refuses the tag unless main's ruleset and the PR's checks
-# make it green, takes the notes from the tag's section of CHANGELOG.md, and creates a full release with the assets.
+# which jan-ru/infra publishes from the release, packs the front door's page (front-door/, ADR-0048), and hands the five
+# over as the artifact `release-assets`. `release` calls the shared workflow, which refuses the tag unless main's
+# ruleset and the PR's checks make it green, takes the notes from the tag's section of CHANGELOG.md, and creates a full
+# release with the assets.
 # A failed step after metrics.json fails the job, so the tag gets no release. Nothing deploys: control-tower runs from
 # its scheduled workflows on main, and other repositories pin its actions by a released tag's commit.
 on:
@@ -127,6 +129,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         run: |
           mkdir -p "$RUNNER_TEMP/release-assets"
+          tar -czf "$RUNNER_TEMP/release-assets/front-door.tar.gz" -C front-door . # for infra to publish (ADR-0048)
           cp metrics.json sbom.cdx.json "$RUNNER_TEMP/release-assets/"
           cp "$RUNNER_TEMP/release-overview/overview-platform.pdf" \
             "$RUNNER_TEMP/release-assets/control-tower-release-overview-$GITHUB_REF_NAME.pdf"
