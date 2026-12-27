@@ -3,6 +3,11 @@
 Every pull request adds its entry under `## [Unreleased]`, in the [Keep a Changelog](https://keepachangelog.com)
 format. A release renames that heading to the tag; how is in the README's [Releasing](README.md#releasing) section.
 
+### Changed
+
+- **github-config runs on Node 26**, the current LTS line, instead of 24. The workflows install Corepack themselves,
+  because Node no longer brings it.
+
 ## [Unreleased]
 
 ### Added
