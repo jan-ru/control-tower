@@ -5,7 +5,7 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0048: One public front door at jrmuller.nl links to every app and shows its latest release and last daily check
 
-- **Proposed:** 2026-12-27
+- **Proposed:** 2026-12-27, for #218.
 - **Component:** a new directory `front-door/`, next to [`browser/`](../../browser/index.html); its spec comes with the build
 - **Related:** [ADR-0002](0002-pull-metrics-do-not-push.md) (the collected history),
   [ADR-0021](0021-static-browser.md) (the index in a static page),
