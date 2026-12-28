@@ -5,6 +5,8 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ## [Unreleased]
 
+## [2026.12.28] — 2026-12-28
+
 ### Added
 
 - **The front door** (#218, ADR-0048): `front-door/` is one public page that links to every app and site, with each
