@@ -1,34 +1,34 @@
 {
  "version": 3,
- "generated_at": "2026-12-27T06:41:55Z",
+ "generated_at": "2026-12-28T06:52:37Z",
  "metrics": {
-  "features": 133,
-  "features_with_spec": 80,
+  "features": 137,
+  "features_with_spec": 84,
   "features_without_spec": 4,
   "features_first_cut": 49,
-  "specs": 80,
-  "statements": 1683,
-  "statements_citing_tests": 1677,
+  "specs": 84,
+  "statements": 1812,
+  "statements_citing_tests": 1806,
   "statements_untested": 6,
-  "tests": 20898,
-  "tests_cited": 3128,
-  "tests_uncited": 17770,
-  "adrs": 240,
-  "adrs_unnamed": 210,
-  "loc": 292222,
-  "loc_files": 2087,
+  "tests": 21053,
+  "tests_cited": 3270,
+  "tests_uncited": 17783,
+  "adrs": 244,
+  "adrs_unnamed": 212,
+  "loc": 294530,
+  "loc_files": 2101,
   "adrs_by_status": {
    "": 1,
-   "Accepted": 179,
+   "Accepted": 183,
    "Proposed": 18,
    "Superseded": 42
   }
  },
  "repos": {
   "jan-ru/cap-tools": {
-   "checked_at": "2026-12-27T06:41:55Z",
+   "checked_at": "2026-12-28T06:52:37Z",
    "branch": "main",
-   "commit": "294a8fd31f01ba9d7facdf35768fca7fe6e1486d",
+   "commit": "063dd646859f8ece22b84b3d5c811310c0f16954",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -88,7 +88,7 @@
      "name": "sap-tools",
      "manifest": "package.json",
      "workspace": "pnpm",
-     "lines": 1852
+     "lines": 2066
     },
     {
      "path": "analytics-dashboard",
@@ -3866,6 +3866,14 @@
      "lines": 36
     },
     {
+     "path": "scripts/docs-site-clean.mjs",
+     "package": ".",
+     "features": [
+      "workspace"
+     ],
+     "lines": 214
+    },
+    {
      "path": "scripts/gates.sh",
      "package": ".",
      "features": [
@@ -4121,7 +4129,7 @@
      "spec": "docs/specs/workspace/workspace.md",
      "first_cut": false,
      "adrs": [],
-     "files": 30,
+     "files": 32,
      "home": {
       "kind": "repo",
       "path": "."
@@ -6957,7 +6965,7 @@
      ],
      "statements": [
       {
-       "line": 187,
+       "line": 198,
        "text": "`metrics.json` names the repository, commit, ref and run, with a UTC timestamp to the second: `scripts/metrics.test.mjs::identity comes from the run, with a second-precision UTC timestamp`",
        "tests": [
         "scripts/metrics.test.mjs::identity comes from the run, with a second-precision UTC timestamp"
@@ -6965,7 +6973,7 @@
        "untested": false
       },
       {
-       "line": 188,
+       "line": 199,
        "text": "Anything not measured is left out, never written as 0 or null: `scripts/metrics.test.mjs::nothing measured leaves every category out, never 0 or null`, `scripts/metrics.test.mjs::parsers reject what they cannot read instead of inventing figures`",
        "tests": [
         "scripts/metrics.test.mjs::nothing measured leaves every category out, never 0 or null",
@@ -6974,7 +6982,7 @@
        "untested": false
       },
       {
-       "line": 189,
+       "line": 200,
        "text": "A package's tests and coverage come from its reports; the top level sums the tests: `scripts/metrics.test.mjs::a measured package gets coverage and tests; top-level tests are the sum`",
        "tests": [
         "scripts/metrics.test.mjs::a measured package gets coverage and tests; top-level tests are the sum"
@@ -6982,7 +6990,7 @@
        "untested": false
       },
       {
-       "line": 190,
+       "line": 201,
        "text": "The repository's line coverage is the sum of covered over total lines of every package, not the mean of percentages: `scripts/metrics.test.mjs::lineCounts and pyLineCounts read covered and total lines, or nothing`, `scripts/metrics.test.mjs::the repository figure is the sum of lines over every package, not the mean of percentages`",
        "tests": [
         "scripts/metrics.test.mjs::lineCounts and pyLineCounts read covered and total lines, or nothing",
@@ -6991,7 +6999,7 @@
        "untested": false
       },
       {
-       "line": 191,
+       "line": 202,
        "text": "The repository figure is left out when any package has no line counts or failing tests: `scripts/metrics.test.mjs::the repository figure is left out when a package has no line counts or failing tests`",
        "tests": [
         "scripts/metrics.test.mjs::the repository figure is left out when a package has no line counts or failing tests"
@@ -6999,7 +7007,7 @@
        "untested": false
       },
       {
-       "line": 192,
+       "line": 203,
        "text": "A Python package's coverage.py lines are added to its V8 lines, and without them it has no figure: `scripts/metrics.test.mjs::a Python package's coverage.py lines are added to its V8 lines; without them it has no figure`",
        "tests": [
         "scripts/metrics.test.mjs::a Python package's coverage.py lines are added to its V8 lines; without them it has no figure"
@@ -7007,7 +7015,7 @@
        "untested": false
       },
       {
-       "line": 193,
+       "line": 204,
        "text": "Coverage counts only beside a test report with no failures: `scripts/metrics.test.mjs::a package with failing tests keeps its counts but loses its coverage`, `scripts/metrics.test.mjs::coverage without a test report is not trusted`",
        "tests": [
         "scripts/metrics.test.mjs::a package with failing tests keeps its counts but loses its coverage",
@@ -7016,7 +7024,7 @@
        "untested": false
       },
       {
-       "line": 194,
+       "line": 205,
        "text": "A gate passes only when its job succeeded: `scripts/metrics.test.mjs::gates: only success passes`",
        "tests": [
         "scripts/metrics.test.mjs::gates: only success passes"
@@ -7024,7 +7032,7 @@
        "untested": false
       },
       {
-       "line": 195,
+       "line": 206,
        "text": "The pnpm audit counts are recorded with `moderate` as `medium`: `scripts/metrics.test.mjs::npm audit maps moderate to medium and names its scanner`",
        "tests": [
         "scripts/metrics.test.mjs::npm audit maps moderate to medium and names its scanner"
@@ -7032,7 +7040,7 @@
        "untested": false
       },
       {
-       "line": 196,
+       "line": 207,
        "text": "The maintainability index goes under `extra`, per package only where the names match: `scripts/metrics.test.mjs::maintainability goes to extra, per package only where the names match`",
        "tests": [
         "scripts/metrics.test.mjs::maintainability goes to extra, per package only where the names match"
@@ -7040,7 +7048,7 @@
        "untested": false
       },
       {
-       "line": 197,
+       "line": 208,
        "text": "The packages are the non-glob entries of `pnpm-workspace.yaml`: `scripts/metrics.test.mjs::workspacePackages reads the packages list of pnpm-workspace.yaml, without globs`",
        "tests": [
         "scripts/metrics.test.mjs::workspacePackages reads the packages list of pnpm-workspace.yaml, without globs"
@@ -7048,7 +7056,7 @@
        "untested": false
       },
       {
-       "line": 198,
+       "line": 209,
        "text": "An accepted advisory must have every field in its shape, with a CycloneDX justification and an id used once: `scripts/vex.test.mjs::a well-formed file parses with no problems`, `scripts/vex.test.mjs::every field is checked for its shape`, `scripts/vex.test.mjs::the accepted id forms parse`, `scripts/vex.test.mjs::a scoped package parses`, `scripts/vex.test.mjs::a duplicate id is a problem`, `scripts/vex.test.mjs::the justifications are exactly CycloneDX 1.5 and later's nine`, `scripts/vex.test.mjs::a file that is not { advisories: [...] } of objects is a problem, not a crash`",
        "tests": [
         "scripts/vex.test.mjs::a well-formed file parses with no problems",
@@ -7062,7 +7070,7 @@
        "untested": false
       },
       {
-       "line": 199,
+       "line": 210,
        "text": "The locked versions are read from the lock's workspace document, not its snapshots: `scripts/vex.test.mjs::the lock's packages are read with their versions, scoped names too, snapshots not`, `scripts/vex.test.mjs::only the document with importers counts`",
        "tests": [
         "scripts/vex.test.mjs::the lock's packages are read with their versions, scoped names too, snapshots not",
@@ -7071,7 +7079,7 @@
        "untested": false
       },
       {
-       "line": 200,
+       "line": 211,
        "text": "An acceptance must name exactly the locked versions of exactly its package: `scripts/vex.test.mjs::an acceptance must name exactly the locked versions, both ways`, `scripts/vex.test.mjs::names are exact: lodash.camelcase is not lodash-camelcase`",
        "tests": [
         "scripts/vex.test.mjs::an acceptance must name exactly the locked versions, both ways",
@@ -7080,7 +7088,7 @@
        "untested": false
       },
       {
-       "line": 201,
+       "line": 212,
        "text": "An acceptance needs an open issue; an unreadable GitHub fails only in CI: `scripts/vex.test.mjs::only an open issue keeps an acceptance; an unreadable GitHub fails only in CI`",
        "tests": [
         "scripts/vex.test.mjs::only an open issue keeps an acceptance; an unreadable GitHub fails only in CI"
@@ -7088,7 +7096,7 @@
        "untested": false
       },
       {
-       "line": 202,
+       "line": 213,
        "text": "The SBOM gets a `not_affected` analysis only for shipped listed versions, sorted by id, keeping existing `bom-ref`s: `scripts/vex.test.mjs::VEX marks only the listed versions, with bom-ref on just those components`, `scripts/vex.test.mjs::VEX: a scoped purl matches, several versions each, entries sorted by id`, `scripts/vex.test.mjs::VEX keeps a bom-ref the SBOM already has, and points at it`, `scripts/vex.test.mjs::VEX: an acceptance whose package is not shipped adds nothing, and nothing accepted adds no key`",
        "tests": [
         "scripts/vex.test.mjs::VEX marks only the listed versions, with bom-ref on just those components",
@@ -7099,7 +7107,7 @@
        "untested": false
       },
       {
-       "line": 203,
+       "line": 214,
        "text": "`metrics.mjs` refuses to run without the repository, commit and ref: `scripts/metrics.test.mjs::metrics.mjs refuses to run without the repository, commit and ref`",
        "tests": [
         "scripts/metrics.test.mjs::metrics.mjs refuses to run without the repository, commit and ref"
@@ -7107,7 +7115,7 @@
        "untested": false
       },
       {
-       "line": 204,
+       "line": 215,
        "text": "`gates.sh` warns on a Node major other than `.nvmrc`'s, and fails on it with `GATES_STRICT_NODE=1`: `scripts/ci.test.mjs::gates.sh warns on a Node major other than .nvmrc, and fails on it with GATES_STRICT_NODE=1`",
        "tests": [
         "scripts/ci.test.mjs::gates.sh warns on a Node major other than .nvmrc, and fails on it with GATES_STRICT_NODE=1"
@@ -7115,7 +7123,7 @@
        "untested": false
       },
       {
-       "line": 205,
+       "line": 216,
        "text": "duck_ui5's Python is type-checked by ty from the locked `dev` extra before pytest, in `Tests (duck_ui5)` and in `gates.sh` (#326): `scripts/ci.test.mjs::duck_ui5 type-checks its Python with the locked ty before pytest, in CI and in gates.sh`",
        "tests": [
         "scripts/ci.test.mjs::duck_ui5 type-checks its Python with the locked ty before pytest, in CI and in gates.sh"
@@ -7123,7 +7131,7 @@
        "untested": false
       },
       {
-       "line": 206,
+       "line": 217,
        "text": "A declared dependency nothing uses, or a used one not declared, fails the Dependencies (knip) job and `gates.sh ci` (#337): `scripts/ci.test.mjs::a declared dependency nothing uses, or a used one not declared, fails the knip job and gates.sh ci (#337)`",
        "tests": [
         "scripts/ci.test.mjs::a declared dependency nothing uses, or a used one not declared, fails the knip job and gates.sh ci (#337)"
@@ -7131,7 +7139,7 @@
        "untested": false
       },
       {
-       "line": 207,
+       "line": 218,
        "text": "A file not formatted in its package's style fails the ESLint job and `gates.sh lint`; Biome formats `cap_aas`, `cap_oclif_keycloack`, `cap_cds_fiori` (`srv/`, `test/`) and `confluence_structure` (#347): `scripts/ci.test.mjs::a file not formatted in its package's style fails the ESLint job and gates.sh lint (#347)`",
        "tests": [
         "scripts/ci.test.mjs::a file not formatted in its package's style fails the ESLint job and gates.sh lint (#347)"
@@ -7139,7 +7147,7 @@
        "untested": false
       },
       {
-       "line": 208,
+       "line": 219,
        "text": "The docs site is built and packed here without a secret, and nothing here deploys it: `scripts/ci.test.mjs::the docs site is built and packed here, and published by jan-ru/infra: no secret, no deploy`",
        "tests": [
         "scripts/ci.test.mjs::the docs site is built and packed here, and published by jan-ru/infra: no secret, no deploy"
@@ -7147,7 +7155,70 @@
        "untested": false
       },
       {
-       "line": 209,
+       "line": 220,
+       "text": "The docs site loses every file from outside the `sections:` folders that Great Docs did not make itself, but for the root `LICENSE`: `scripts/docs-site-clean.test.mjs::the generated files, the licence and the section folders stay, compared in Great Docs' spelling`, `scripts/docs-site-clean.test.mjs::every other file is removed, with the folders it leaves empty`, `scripts/docs-site-clean.test.mjs::a generated name outside the sections is refused when the repository has a file at that path`, `scripts/docs-site-clean.test.mjs::a root script or stylesheet that is a file of the repository is removed`, `scripts/docs-site-clean.test.mjs::the command prints what it removes, and exits non-zero on an error`",
+       "tests": [
+        "scripts/docs-site-clean.test.mjs::the generated files, the licence and the section folders stay, compared in Great Docs' spelling",
+        "scripts/docs-site-clean.test.mjs::every other file is removed, with the folders it leaves empty",
+        "scripts/docs-site-clean.test.mjs::a generated name outside the sections is refused when the repository has a file at that path",
+        "scripts/docs-site-clean.test.mjs::a root script or stylesheet that is a file of the repository is removed",
+        "scripts/docs-site-clean.test.mjs::the command prints what it removes, and exits non-zero on an error"
+       ],
+       "untested": false
+      },
+      {
+       "line": 221,
+       "text": "A page from outside the published folders fails the clean-up before anything changes: `scripts/docs-site-clean.test.mjs::a page that is neither in a section nor one Great Docs makes by name fails the step before anything changes`, `scripts/docs-site-clean.test.mjs::a generated page name is refused when the repository has a source of that name that Quarto renders`",
+       "tests": [
+        "scripts/docs-site-clean.test.mjs::a page that is neither in a section nor one Great Docs makes by name fails the step before anything changes",
+        "scripts/docs-site-clean.test.mjs::a generated page name is refused when the repository has a source of that name that Quarto renders"
+       ],
+       "untested": false
+      },
+      {
+       "line": 222,
+       "text": "A symlink in a section folder that leads outside the sections fails it: `scripts/docs-site-clean.test.mjs::a symlink in a section folder of the repository that leads outside the sections fails the step`",
+       "tests": [
+        "scripts/docs-site-clean.test.mjs::a symlink in a section folder of the repository that leads outside the sections fails the step"
+       ],
+       "untested": false
+      },
+      {
+       "line": 223,
+       "text": "A link to a removed file becomes its text, and a second run changes nothing: `scripts/docs-site-clean.test.mjs::links to a removed file become their text, from any depth, with a fragment or a query`, `scripts/docs-site-clean.test.mjs::a second run changes nothing`",
+       "tests": [
+        "scripts/docs-site-clean.test.mjs::links to a removed file become their text, from any depth, with a fragment or a query",
+        "scripts/docs-site-clean.test.mjs::a second run changes nothing"
+       ],
+       "untested": false
+      },
+      {
+       "line": 224,
+       "text": "A missing or empty site, a section without pages or unreadable sections fail the clean-up: `scripts/docs-site-clean.test.mjs::a missing or empty site, a section without pages or a config without readable sections is an error`, `scripts/docs-site-clean.test.mjs::the sections of this repository's great-docs.yml are read as a YAML parser reads them`",
+       "tests": [
+        "scripts/docs-site-clean.test.mjs::a missing or empty site, a section without pages or a config without readable sections is an error",
+        "scripts/docs-site-clean.test.mjs::the sections of this repository's great-docs.yml are read as a YAML parser reads them"
+       ],
+       "untested": false
+      },
+      {
+       "line": 225,
+       "text": "A cleaned site with a dead address in an index, a symlink or no `search.json` fails it: `scripts/docs-site-clean.test.mjs::afterwards every address in the indexes has a file, there is no symlink, and search.json exists`",
+       "tests": [
+        "scripts/docs-site-clean.test.mjs::afterwards every address in the indexes has a file, there is no symlink, and search.json exists"
+       ],
+       "untested": false
+      },
+      {
+       "line": 226,
+       "text": "The docs-site workflow runs the clean-up between the build and the packing, on pull requests too: `scripts/ci.test.mjs::files from outside the published folders are removed from the site before it is packed, on pull requests too`",
+       "tests": [
+        "scripts/ci.test.mjs::files from outside the published folders are removed from the site before it is packed, on pull requests too"
+       ],
+       "untested": false
+      },
+      {
+       "line": 227,
        "text": "The pre-push hook runs `gates.sh ci` and is skipped by `SKIP_GATES=1`: `scripts/ci.test.mjs::the pre-push hook runs gates.sh ci, and SKIP_GATES=1 skips it`",
        "tests": [
         "scripts/ci.test.mjs::the pre-push hook runs gates.sh ci, and SKIP_GATES=1 skips it"
@@ -7155,7 +7226,7 @@
        "untested": false
       },
       {
-       "line": 210,
+       "line": 228,
        "text": "The pre-push hook's test runs in its scratch repository even when `GIT_DIR` is set, as inside a git hook in a linked worktree: never the repository being pushed, nor its gates (#318): `scripts/ci.test.mjs::the pre-push hook test stays in its scratch repository when GIT_DIR points elsewhere, as inside a git hook`",
        "tests": [
         "scripts/ci.test.mjs::the pre-push hook test stays in its scratch repository when GIT_DIR points elsewhere, as inside a git hook"
@@ -7163,7 +7234,7 @@
        "untested": false
       },
       {
-       "line": 211,
+       "line": 229,
        "text": "A release tag runs every job but the pull-request-only Secrets scan, builds `metrics.json` and the SBOM, prints the release overview with control-tower's generator (its ADR-0040), releases through the shared workflow with all three as assets, and deploys the docs: `scripts/ci.test.mjs::a release tag runs every job but the Secrets scan, builds metrics.json, the SBOM and the overview, releases and deploys the docs`",
        "tests": [
         "scripts/ci.test.mjs::a release tag runs every job but the Secrets scan, builds metrics.json, the SBOM and the overview, releases and deploys the docs"
@@ -9197,26 +9268,26 @@
     "features_without_spec": 0,
     "features_first_cut": 0,
     "specs": 19,
-    "statements": 302,
-    "statements_citing_tests": 300,
+    "statements": 309,
+    "statements_citing_tests": 307,
     "statements_untested": 2,
-    "tests": 2202,
-    "tests_cited": 546,
+    "tests": 2216,
+    "tests_cited": 560,
     "tests_uncited": 1656,
     "adrs": 10,
     "adrs_by_status": {
      "Accepted": 10
     },
     "adrs_unnamed": 10,
-    "loc": 55846,
-    "loc_files": 461
+    "loc": 56060,
+    "loc_files": 462
    },
    "changes": {}
   },
   "jan-ru/finance-tools": {
-   "checked_at": "2026-12-27T06:41:55Z",
+   "checked_at": "2026-12-28T06:52:37Z",
    "branch": "main",
-   "commit": "1624f6f3286f4b34da4b1d2555fe05433ab2de28",
+   "commit": "b9cbd11b970b9d5f5bb5074572fbfcde866e907d",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -9289,7 +9360,7 @@
      "name": "finance-tools-js",
      "manifest": "package.json",
      "workspace": "pnpm",
-     "lines": 45093
+     "lines": 46025
     },
     {
      "path": "B2T/engine",
@@ -9317,7 +9388,7 @@
      "name": "financial-statement-generator",
      "manifest": "package.json",
      "workspace": "pnpm",
-     "lines": 15954
+     "lines": 15953
     },
     {
      "path": "a-bos",
@@ -9387,7 +9458,7 @@
      "name": "caseware",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 22697
+     "lines": 22605
     },
     {
      "path": "ci/js-smoke",
@@ -9534,7 +9605,7 @@
      "name": "connectors-core",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 1561
+     "lines": 1569
     },
     {
      "path": "shared/disclosure",
@@ -9548,7 +9619,7 @@
      "name": "duckdb-utils",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 371
+     "lines": 373
     },
     {
      "path": "shared/errors",
@@ -11490,7 +11561,7 @@
      "features": [
       "fpa-arquero"
      ],
-     "lines": 79
+     "lines": 78
     },
     {
      "path": "a-bos/approvals/src/handler.ts",
@@ -13642,7 +13713,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 297
+     "lines": 285
     },
     {
      "path": "caseware/src/caseware/core/average_employees.py",
@@ -13826,7 +13897,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 261
+     "lines": 238
     },
     {
      "path": "caseware/src/caseware/core/notes_request.py",
@@ -13906,7 +13977,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 390
+     "lines": 373
     },
     {
      "path": "caseware/src/caseware/core/tagging.py",
@@ -13930,7 +14001,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 426
+     "lines": 386
     },
     {
      "path": "caseware/src/caseware/core/xaf_identity.py",
@@ -17969,7 +18040,7 @@
      "features": [
       "repo-checks"
      ],
-     "lines": 683
+     "lines": 688
     },
     {
      "path": "scripts/build_requirements_site_selftest.py",
@@ -17977,7 +18048,7 @@
      "features": [
       "repo-checks"
      ],
-     "lines": 684
+     "lines": 695
     },
     {
      "path": "scripts/changelog_collect.py",
@@ -17988,12 +18059,20 @@
      "lines": 143
     },
     {
+     "path": "scripts/check_built_docs.py",
+     "package": ".",
+     "features": [
+      "repo-checks"
+     ],
+     "lines": 240
+    },
+    {
      "path": "scripts/check_clients_public.py",
      "package": ".",
      "features": [
       "repo-checks"
      ],
-     "lines": 1184
+     "lines": 1183
     },
     {
      "path": "scripts/check_clients_public_wiring.py",
@@ -18157,7 +18236,7 @@
      "features": [
       "repo-checks"
      ],
-     "lines": 197
+     "lines": 231
     },
     {
      "path": "scripts/checks/_generated_block.py",
@@ -18246,7 +18325,7 @@
      "features": [
       "repo-checks"
      ],
-     "lines": 294
+     "lines": 295
     },
     {
      "path": "scripts/checks/_scripts_readme_cases.py",
@@ -18464,7 +18543,7 @@
      "features": [
       "repo-checks"
      ],
-     "lines": 168
+     "lines": 184
     },
     {
      "path": "scripts/checks/doc_paragraphs.py",
@@ -18754,6 +18833,14 @@
       "repo-checks"
      ],
      "lines": 208
+    },
+    {
+     "path": "scripts/clean_docs_site.py",
+     "package": ".",
+     "features": [
+      "repo-checks"
+     ],
+     "lines": 626
     },
     {
      "path": "scripts/compact_parquet.py",
@@ -19154,7 +19241,7 @@
      "features": [
       "shared-connectors-core"
      ],
-     "lines": 487
+     "lines": 495
     },
     {
      "path": "shared/disclosure/src/disclosure/__init__.py",
@@ -19290,7 +19377,7 @@
      "features": [
       "shared-duckdb-utils"
      ],
-     "lines": 213
+     "lines": 215
     },
     {
      "path": "shared/duckdb_utils/src/duckdb_utils/parquet.py",
@@ -20413,7 +20500,7 @@
      "spec": null,
      "first_cut": true,
      "adrs": [],
-     "files": 259,
+     "files": 261,
      "home": {
       "kind": "repo",
       "path": "."
@@ -42173,8 +42260,8 @@
      "Superseded": 37
     },
     "adrs_unnamed": 161,
-    "loc": 202724,
-    "loc_files": 1271,
+    "loc": 203573,
+    "loc_files": 1273,
     "baseline_files": 22,
     "baseline_entries": 445,
     "known_test_failures": 0
@@ -42187,9 +42274,9 @@
    }
   },
   "jan-ru/my-svelte-app": {
-   "checked_at": "2026-12-27T06:41:55Z",
+   "checked_at": "2026-12-28T06:52:37Z",
    "branch": "main",
-   "commit": "2fb82bc9fc52002a290973b887716955fe945a59",
+   "commit": "cef8af8dbcbd0be47c55e327987d3caf8276347a",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -48998,9 +49085,9 @@
    "changes": {}
   },
   "jan-ru/businessglossary": {
-   "checked_at": "2026-12-27T06:41:55Z",
+   "checked_at": "2026-12-28T06:52:37Z",
    "branch": "main",
-   "commit": "a0f4dc6e62b836e6e889d7906d73693dd527638c",
+   "commit": "3298c4cb7868cc4d2a87c68be760e729eca8fcea",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -49011,7 +49098,7 @@
      "name": "businessglossary",
      "manifest": "pyproject.toml",
      "workspace": null,
-     "lines": 1872
+     "lines": 1962
     }
    ],
    "modules": [
@@ -49037,7 +49124,7 @@
      "features": [
       "exports"
      ],
-     "lines": 101
+     "lines": 103
     },
     {
      "path": "businessglossary/lookup.py",
@@ -49053,7 +49140,7 @@
      "features": [
       "exports"
      ],
-     "lines": 81
+     "lines": 83
     },
     {
      "path": "businessglossary/model.py",
@@ -49061,7 +49148,7 @@
      "features": [
       "glossary"
      ],
-     "lines": 73
+     "lines": 83
     },
     {
      "path": "businessglossary/pdf/__init__.py",
@@ -49165,7 +49252,15 @@
      "features": [
       "ui"
      ],
-     "lines": 20
+     "lines": 26
+    },
+    {
+     "path": "ui/src/lib/ThemeButton.svelte",
+     "package": ".",
+     "features": [
+      "ui"
+     ],
+     "lines": 41
     },
     {
      "path": "ui/src/lib/glossary.ts",
@@ -49173,7 +49268,7 @@
      "features": [
       "ui"
      ],
-     "lines": 50
+     "lines": 56
     },
     {
      "path": "ui/src/lib/links.ts",
@@ -49197,7 +49292,7 @@
      "features": [
       "ui"
      ],
-     "lines": 20
+     "lines": 24
     },
     {
      "path": "ui/src/routes/+layout.svelte",
@@ -49205,7 +49300,7 @@
      "features": [
       "ui"
      ],
-     "lines": 24
+     "lines": 30
     },
     {
      "path": "ui/src/routes/+layout.ts",
@@ -49221,7 +49316,7 @@
      "features": [
       "ui"
      ],
-     "lines": 46
+     "lines": 55
     },
     {
      "path": "ui/src/routes/scheme/[id]/+page.svelte",
@@ -49253,7 +49348,7 @@
      "features": [
       "ui"
      ],
-     "lines": 85
+     "lines": 89
     },
     {
      "path": "ui/vite.config.ts",
@@ -49295,7 +49390,7 @@
      "spec": "docs/specs/ui.md",
      "first_cut": false,
      "adrs": [],
-     "files": 33,
+     "files": 34,
      "home": {
       "kind": "repo",
       "path": "."
@@ -49358,7 +49453,7 @@
      ],
      "statements": [
       {
-       "line": 92,
+       "line": 96,
        "text": "The JSON export adds `narrower` and makes `related` symmetric: `tests/test_glossary.py::test_json_export_adds_inverse_links`",
        "tests": [
         "tests/test_glossary.py::test_json_export_adds_inverse_links"
@@ -49366,7 +49461,7 @@
        "untested": false
       },
       {
-       "line": 93,
+       "line": 97,
        "text": "The JSON-LD export has a `skos:ConceptScheme` node and `skos:Concept` nodes with language-tagged preferred labels: `tests/test_glossary.py::test_jsonld_is_skos`",
        "tests": [
         "tests/test_glossary.py::test_jsonld_is_skos"
@@ -49374,7 +49469,7 @@
        "untested": false
       },
       {
-       "line": 94,
+       "line": 98,
        "text": "Matches become `skos:<type>Match` links; a verbatim match adds its URL to `dcterms:source` and its license as `bg:definitionLicense`; the JSON export keeps the match as written: `tests/test_glossary.py::test_matches_in_jsonld_and_markdown`",
        "tests": [
         "tests/test_glossary.py::test_matches_in_jsonld_and_markdown"
@@ -49382,7 +49477,15 @@
        "untested": false
       },
       {
-       "line": 96,
+       "line": 100,
+       "text": "`used_in` is a list or `null` in the JSON export, `bg:usedIn` in JSON-LD and a \"Used in\" line before Status in Markdown; the last two leave it out when there are no values: `tests/test_glossary.py::test_used_in_in_the_exports`",
+       "tests": [
+        "tests/test_glossary.py::test_used_in_in_the_exports"
+       ],
+       "untested": false
+      },
+      {
+       "line": 102,
        "text": "Markdown renders one scheme: the generator comment, the title, group headings with \"Other\" for ungrouped terms, anchors, labels in the scheme's language, anchor links within the scheme, plain-text links naming another scheme, the inverse `narrower`, properties, and no terms of other schemes; two renders are equal: `tests/test_glossary.py::test_markdown_renders_one_scheme`",
        "tests": [
         "tests/test_glossary.py::test_markdown_renders_one_scheme"
@@ -49390,7 +49493,7 @@
        "untested": false
       },
       {
-       "line": 99,
+       "line": 105,
        "text": "Markdown of a verbatim term credits its source and license, and lists every match: `tests/test_glossary.py::test_matches_in_jsonld_and_markdown`",
        "tests": [
         "tests/test_glossary.py::test_matches_in_jsonld_and_markdown"
@@ -49398,7 +49501,7 @@
        "untested": false
       },
       {
-       "line": 100,
+       "line": 106,
        "text": "Markdown without a title leaves out the heading and description but keeps the generator comment; a scheme with no groups has its terms as `##` headings: `tests/test_glossary.py::test_markdown_without_title_and_ungrouped_terms`",
        "tests": [
         "tests/test_glossary.py::test_markdown_without_title_and_ungrouped_terms"
@@ -49406,7 +49509,7 @@
        "untested": false
       },
       {
-       "line": 102,
+       "line": 108,
        "text": "The generator comment names no version, so a page renders the same under every release for the same terms: `tests/test_glossary.py::test_markdown_names_no_version_so_a_release_changes_only_pages_whose_terms_changed`",
        "tests": [
         "tests/test_glossary.py::test_markdown_names_no_version_so_a_release_changes_only_pages_whose_terms_changed"
@@ -49414,7 +49517,7 @@
        "untested": false
       },
       {
-       "line": 103,
+       "line": 109,
        "text": "Markdown of an unknown scheme raises `KeyError`: `tests/test_glossary.py::test_markdown_unknown_scheme`",
        "tests": [
         "tests/test_glossary.py::test_markdown_unknown_scheme"
@@ -49422,7 +49525,7 @@
        "untested": false
       },
       {
-       "line": 104,
+       "line": 110,
        "text": "Every packaged scheme renders, with its title in its default language: `tests/test_glossary.py::test_markdown_renders_every_real_scheme`",
        "tests": [
         "tests/test_glossary.py::test_markdown_renders_every_real_scheme"
@@ -49430,7 +49533,7 @@
        "untested": false
       },
       {
-       "line": 105,
+       "line": 111,
        "text": "\"Other\" is placed where the first ungrouped term is, not last: `tests/test_glossary.py::test_other_is_placed_where_the_first_ungrouped_term_is`",
        "tests": [
         "tests/test_glossary.py::test_other_is_placed_where_the_first_ungrouped_term_is"
@@ -49438,7 +49541,7 @@
        "untested": false
       },
       {
-       "line": 106,
+       "line": 112,
        "text": "`validate` and `export` refuse an invalid glossary with exit code 1 and the problems on stderr: `tests/test_cli.py::test_validate_and_export_refuse_an_invalid_glossary_with_exit_1_and_the_problems_on_stderr`",
        "tests": [
         "tests/test_cli.py::test_validate_and_export_refuse_an_invalid_glossary_with_exit_1_and_the_problems_on_stderr"
@@ -49446,7 +49549,7 @@
        "untested": false
       },
       {
-       "line": 107,
+       "line": 113,
        "text": "`export` refuses `--scheme` without `--format markdown`, `markdown` without `--scheme`, and `--no-title` without `markdown`: `tests/test_cli.py::test_export_refuses_a_scheme_without_markdown_markdown_without_a_scheme_and_no_title_without_markdown`",
        "tests": [
         "tests/test_cli.py::test_export_refuses_a_scheme_without_markdown_markdown_without_a_scheme_and_no_title_without_markdown"
@@ -49454,7 +49557,7 @@
        "untested": false
       },
       {
-       "line": 109,
+       "line": 115,
        "text": "`export --out` writes the file, creating its folder: `tests/test_cli.py::test_export_out_writes_the_file_creating_its_folder`",
        "tests": [
         "tests/test_cli.py::test_export_out_writes_the_file_creating_its_folder"
@@ -49462,7 +49565,7 @@
        "untested": false
       },
       {
-       "line": 110,
+       "line": 116,
        "text": "`validate` and `export` refuse a `--dir` that does not exist or holds no `*.yaml` file, with exit code 1 and the reason on stderr: `tests/test_cli.py::test_validate_and_export_refuse_a_dir_that_is_missing_or_has_no_schemes`",
        "tests": [
         "tests/test_cli.py::test_validate_and_export_refuse_a_dir_that_is_missing_or_has_no_schemes"
@@ -49470,7 +49573,7 @@
        "untested": false
       },
       {
-       "line": 112,
+       "line": 118,
        "text": "`validate` and `export` report every schema error in every file, one line each, with exit code 1 and no traceback, and do not run the consistency checks on a glossary that did not load: `tests/test_cli.py::test_validate_and_export_report_every_schema_error_in_every_file_as_a_problem`",
        "tests": [
         "tests/test_cli.py::test_validate_and_export_report_every_schema_error_in_every_file_as_a_problem"
@@ -49526,7 +49629,7 @@
      ],
      "statements": [
       {
-       "line": 97,
+       "line": 104,
        "text": "The packaged glossary loads as the four schemes and passes every check: `tests/test_glossary.py::test_real_glossary_is_valid`",
        "tests": [
         "tests/test_glossary.py::test_real_glossary_is_valid"
@@ -49534,7 +49637,7 @@
        "untested": false
       },
       {
-       "line": 98,
+       "line": 105,
        "text": "An id used twice is reported: `tests/test_glossary.py::test_duplicate_id`",
        "tests": [
         "tests/test_glossary.py::test_duplicate_id"
@@ -49542,7 +49645,7 @@
        "untested": false
       },
       {
-       "line": 99,
+       "line": 106,
        "text": "A released id that no concept has is reported, after the duplicate ids; a concept that moved to another scheme or is `deprecated` is still present: `tests/test_glossary.py::test_a_released_id_that_no_concept_has_is_reported`, `tests/test_glossary.py::test_a_released_id_that_moved_to_another_scheme_is_present`, `tests/test_glossary.py::test_a_deprecated_concept_is_present`, `tests/test_glossary.py::test_missing_released_ids_follow_the_duplicates_and_precede_the_concepts`",
        "tests": [
         "tests/test_glossary.py::test_a_released_id_that_no_concept_has_is_reported",
@@ -49553,7 +49656,7 @@
        "untested": false
       },
       {
-       "line": 104,
+       "line": 111,
        "text": "No id of the last `v*` tag is missing from the packaged glossary; a dropped id is found and a moved one is not; the last release is the last `v*` tag in HEAD's history, so a checkout behind a newer tag compares with its own, and a checkout without tags fails rather than skips: `tests/test_stable_ids.py::test_no_id_of_the_last_release_is_missing`, `tests/test_stable_ids.py::test_a_dropped_id_is_reported_and_a_moved_one_is_not`, `tests/test_stable_ids.py::test_the_last_release_is_the_last_tag_in_heads_history`, `tests/test_stable_ids.py::test_a_checkout_behind_a_newer_tag_compares_with_its_own_last_tag`, `tests/test_stable_ids.py::test_a_repository_without_tags_fails_rather_than_skips`",
        "tests": [
         "tests/test_stable_ids.py::test_no_id_of_the_last_release_is_missing",
@@ -49565,7 +49668,7 @@
        "untested": false
       },
       {
-       "line": 112,
+       "line": 119,
        "text": "A label two concepts share, compared without case, is reported unless each lists the other in `related`; one direction is not enough: `tests/test_glossary.py::test_shared_label_needs_both_related_links`",
        "tests": [
         "tests/test_glossary.py::test_shared_label_needs_both_related_links"
@@ -49573,7 +49676,7 @@
        "untested": false
       },
       {
-       "line": 114,
+       "line": 121,
        "text": "The same word as labels in two different languages is not a shared label: `tests/test_glossary.py::test_same_word_in_two_languages_is_not_shared`",
        "tests": [
         "tests/test_glossary.py::test_same_word_in_two_languages_is_not_shared"
@@ -49581,7 +49684,7 @@
        "untested": false
       },
       {
-       "line": 115,
+       "line": 122,
        "text": "A shared label is also found when the labels differ only in spacing: `tests/test_glossary.py::test_a_shared_label_is_found_when_the_labels_differ_only_in_spacing`",
        "tests": [
         "tests/test_glossary.py::test_a_shared_label_is_found_when_the_labels_differ_only_in_spacing"
@@ -49589,7 +49692,7 @@
        "untested": false
       },
       {
-       "line": 116,
+       "line": 123,
        "text": "A `broader` or `related` id that names no concept, or the concept itself, is reported: `tests/test_glossary.py::test_dangling_and_self_links`",
        "tests": [
         "tests/test_glossary.py::test_dangling_and_self_links"
@@ -49597,7 +49700,7 @@
        "untested": false
       },
       {
-       "line": 117,
+       "line": 124,
        "text": "A `broader` cycle is reported: `tests/test_glossary.py::test_broader_cycle`",
        "tests": [
         "tests/test_glossary.py::test_broader_cycle"
@@ -49605,7 +49708,7 @@
        "untested": false
       },
       {
-       "line": 118,
+       "line": 125,
        "text": "A concept without an `en` preferred label is reported: `tests/test_glossary.py::test_pivot_label_required`",
        "tests": [
         "tests/test_glossary.py::test_pivot_label_required"
@@ -49613,7 +49716,7 @@
        "untested": false
       },
       {
-       "line": 119,
+       "line": 126,
        "text": "An `approved` concept without an owner is reported: `tests/test_glossary.py::test_approved_needs_owner`",
        "tests": [
         "tests/test_glossary.py::test_approved_needs_owner"
@@ -49621,7 +49724,7 @@
        "untested": false
       },
       {
-       "line": 120,
+       "line": 127,
        "text": "A verbatim match needs a version and a license, and a concept may have only one: `tests/test_glossary.py::test_verbatim_match_needs_version_and_license_and_is_unique`",
        "tests": [
         "tests/test_glossary.py::test_verbatim_match_needs_version_and_license_and_is_unique"
@@ -49629,7 +49732,7 @@
        "untested": false
       },
       {
-       "line": 121,
+       "line": 128,
        "text": "A match whose `url` is not http or https is refused by the model: `tests/test_glossary.py::test_match_url_must_be_http`",
        "tests": [
         "tests/test_glossary.py::test_match_url_must_be_http"
@@ -49637,7 +49740,31 @@
        "untested": false
       },
       {
-       "line": 122,
+       "line": 129,
+       "text": "`used_in` is optional, `[]` differs from left out, and its values are kept in one order: `tests/test_glossary.py::test_used_in_is_optional_and_kept_in_one_order`",
+       "tests": [
+        "tests/test_glossary.py::test_used_in_is_optional_and_kept_in_one_order"
+       ],
+       "untested": false
+      },
+      {
+       "line": 130,
+       "text": "An unknown or repeated `used_in` value is refused by the model: `tests/test_glossary.py::test_used_in_refuses_an_unknown_and_a_repeated_use`",
+       "tests": [
+        "tests/test_glossary.py::test_used_in_refuses_an_unknown_and_a_repeated_use"
+       ],
+       "untested": false
+      },
+      {
+       "line": 131,
+       "text": "Every packaged term has been judged, so a new term needs a judgement before it is merged, although the model does not require one: `tests/test_glossary.py::test_every_packaged_term_is_judged_for_its_uses`",
+       "tests": [
+        "tests/test_glossary.py::test_every_packaged_term_is_judged_for_its_uses"
+       ],
+       "untested": false
+      },
+      {
+       "line": 133,
        "text": "A bad language tag or a blank preferred label is reported: `tests/test_glossary.py::test_a_bad_language_tag_or_a_blank_preferred_label_is_reported`",
        "tests": [
         "tests/test_glossary.py::test_a_bad_language_tag_or_a_blank_preferred_label_is_reported"
@@ -49645,7 +49772,7 @@
        "untested": false
       },
       {
-       "line": 123,
+       "line": 134,
        "text": "`label` gives the label in the asked language and falls back to English; `concept` raises `KeyError` for an unknown id: `tests/test_glossary.py::test_lookup`",
        "tests": [
         "tests/test_glossary.py::test_lookup"
@@ -49653,7 +49780,7 @@
        "untested": false
       },
       {
-       "line": 125,
+       "line": 136,
        "text": "`import businessglossary` and `load()` do not import reportlab: `tests/test_pdf_markup.py::test_core_import_does_not_load_reportlab`",
        "tests": [
         "tests/test_pdf_markup.py::test_core_import_does_not_load_reportlab"
@@ -49661,7 +49788,7 @@
        "untested": false
       },
       {
-       "line": 126,
+       "line": 137,
        "text": "A scheme id used by two schemes is reported: `tests/test_glossary.py::test_a_scheme_id_used_twice_is_reported`",
        "tests": [
         "tests/test_glossary.py::test_a_scheme_id_used_twice_is_reported"
@@ -50030,9 +50157,9 @@
       },
       {
        "line": 125,
-       "text": "The diff ignores changes to `matches`, `properties`, `group`, `sources` and `owner`: `tests/test_pdf_history.py::test_the_diff_ignores_matches_properties_group_sources_and_owner`",
+       "text": "The diff ignores changes to `matches`, `properties`, `group`, `sources`, `owner` and `used_in`: `tests/test_pdf_history.py::test_the_diff_ignores_matches_properties_group_sources_owner_and_used_in`",
        "tests": [
-        "tests/test_pdf_history.py::test_the_diff_ignores_matches_properties_group_sources_and_owner"
+        "tests/test_pdf_history.py::test_the_diff_ignores_matches_properties_group_sources_owner_and_used_in"
        ],
        "untested": false
       }
@@ -50045,7 +50172,7 @@
      ],
      "statements": [
       {
-       "line": 45,
+       "line": 54,
        "text": "The build has a page for every term and every scheme: `ui/src/lib/site.test.ts::the built site::has a page for every term and every scheme`",
        "tests": [
         "ui/src/lib/site.test.ts::the built site::has a page for every term and every scheme"
@@ -50053,7 +50180,7 @@
        "untested": false
       },
       {
-       "line": 46,
+       "line": 55,
        "text": "A term's page links to each of its broader, narrower and related terms: `ui/src/lib/site.test.ts::the built site::links a term to its broader, narrower and related terms`",
        "tests": [
         "ui/src/lib/site.test.ts::the built site::links a term to its broader, narrower and related terms"
@@ -50061,7 +50188,7 @@
        "untested": false
       },
       {
-       "line": 47,
+       "line": 56,
        "text": "A term's IRI is the address of its page: `ui/src/lib/site.test.ts::the built site::has a term's page at the path of its IRI`",
        "tests": [
         "ui/src/lib/site.test.ts::the built site::has a term's page at the path of its IRI"
@@ -50069,7 +50196,7 @@
        "untested": false
       },
       {
-       "line": 48,
+       "line": 57,
        "text": "A term's page shows a property's name with spaces for its underscores: `ui/src/lib/site.test.ts::the built site::names a property in words`",
        "tests": [
         "ui/src/lib/site.test.ts::the built site::names a property in words"
@@ -50077,7 +50204,7 @@
        "untested": false
       },
       {
-       "line": 49,
+       "line": 58,
        "text": "A link to the private repository is recognised by its whole name: `ui/src/lib/links.test.ts::private links::are those to the private repository, and not to one whose name only starts the same`",
        "tests": [
         "ui/src/lib/links.test.ts::private links::are those to the private repository, and not to one whose name only starts the same"
@@ -50085,7 +50212,7 @@
        "untested": false
       },
       {
-       "line": 50,
+       "line": 59,
        "text": "A private source is named by its repository and path: `ui/src/lib/links.test.ts::private links::are named by repository and path`",
        "tests": [
         "ui/src/lib/links.test.ts::private links::are named by repository and path"
@@ -50093,7 +50220,7 @@
        "untested": false
       },
       {
-       "line": 51,
+       "line": 60,
        "text": "A private link in a definition is shown as its text, and other links stay: `ui/src/lib/links.test.ts::private links::become their text in a definition, and other links stay`",
        "tests": [
         "ui/src/lib/links.test.ts::private links::become their text in a definition, and other links stay"
@@ -50101,7 +50228,7 @@
        "untested": false
       },
       {
-       "line": 52,
+       "line": 61,
        "text": "No page links to the private repository: `ui/src/lib/links.test.ts::private links::are on no page of the built site`",
        "tests": [
         "ui/src/lib/links.test.ts::private links::are on no page of the built site"
@@ -50109,7 +50236,39 @@
        "untested": false
       },
       {
-       "line": 53,
+       "line": 62,
+       "text": "The home page shows its title and what the glossary is: `ui/src/lib/site.test.ts::the built site::shows its title and what it is on the home page`",
+       "tests": [
+        "ui/src/lib/site.test.ts::the built site::shows its title and what it is on the home page"
+       ],
+       "untested": false
+      },
+      {
+       "line": 63,
+       "text": "The bar marks a scheme on that scheme's page, and nowhere else: `ui/src/lib/site.test.ts::the built site::marks a scheme in the bar on that scheme's page, and nowhere else`",
+       "tests": [
+        "ui/src/lib/site.test.ts::the built site::marks a scheme in the bar on that scheme's page, and nowhere else"
+       ],
+       "untested": false
+      },
+      {
+       "line": 64,
+       "text": "The light/dark button has a name for a screen reader, and is hidden until its script has started: `ui/src/lib/site.test.ts::the built site::has a named button for dark mode, hidden until the script that works it has started`",
+       "tests": [
+        "ui/src/lib/site.test.ts::the built site::has a named button for dark mode, hidden until the script that works it has started"
+       ],
+       "untested": false
+      },
+      {
+       "line": 65,
+       "text": "A remembered choice is applied before the page is drawn, and any other stored value is ignored: `ui/src/lib/site.test.ts::the built site::applies a remembered light or dark choice before the page is drawn`",
+       "tests": [
+        "ui/src/lib/site.test.ts::the built site::applies a remembered light or dark choice before the page is drawn"
+       ],
+       "untested": false
+      },
+      {
+       "line": 66,
        "text": "The build has a `404.html`: `ui/src/lib/site.test.ts::the built site::has a page for an address that does not exist`",
        "tests": [
         "ui/src/lib/site.test.ts::the built site::has a page for an address that does not exist"
@@ -50117,7 +50276,7 @@
        "untested": false
       },
       {
-       "line": 54,
+       "line": 67,
        "text": "An empty search gives every term, in glossary order: `ui/src/lib/search.test.ts::search::gives every term, in glossary order, for an empty query`",
        "tests": [
         "ui/src/lib/search.test.ts::search::gives every term, in glossary order, for an empty query"
@@ -50125,7 +50284,7 @@
        "untested": false
       },
       {
-       "line": 55,
+       "line": 68,
        "text": "A search matches labels in every language, other labels and definitions, whatever the case: `ui/src/lib/search.test.ts::search::matches labels in every language, other labels and definitions, whatever the case`",
        "tests": [
         "ui/src/lib/search.test.ts::search::matches labels in every language, other labels and definitions, whatever the case"
@@ -50133,7 +50292,7 @@
        "untested": false
       },
       {
-       "line": 56,
+       "line": 69,
        "text": "A search looks at a term's id: `ui/src/lib/search.test.ts::search::finds a term by its id`",
        "tests": [
         "ui/src/lib/search.test.ts::search::finds a term by its id"
@@ -50141,7 +50300,7 @@
        "untested": false
       },
       {
-       "line": 57,
+       "line": 70,
        "text": "Terms whose labels match come before terms whose definition does: `ui/src/lib/search.test.ts::search::puts terms whose label matches before terms whose definition does`",
        "tests": [
         "ui/src/lib/search.test.ts::search::puts terms whose label matches before terms whose definition does"
@@ -50149,7 +50308,7 @@
        "untested": false
       },
       {
-       "line": 58,
+       "line": 71,
        "text": "A search needs every word of the query: `ui/src/lib/search.test.ts::search::needs every word of the query`",
        "tests": [
         "ui/src/lib/search.test.ts::search::needs every word of the query"
@@ -50157,7 +50316,7 @@
        "untested": false
       },
       {
-       "line": 59,
+       "line": 72,
        "text": "A search keeps to one scheme when one is chosen: `ui/src/lib/search.test.ts::search::keeps to one scheme when one is chosen`",
        "tests": [
         "ui/src/lib/search.test.ts::search::keeps to one scheme when one is chosen"
@@ -50165,7 +50324,31 @@
        "untested": false
       },
       {
-       "line": 60,
+       "line": 73,
+       "text": "A search keeps to one use when one is chosen, together with the query and the scheme: `ui/src/lib/search.test.ts::search::keeps to one use when one is chosen, together with a query and a scheme`",
+       "tests": [
+        "ui/src/lib/search.test.ts::search::keeps to one use when one is chosen, together with a query and a scheme"
+       ],
+       "untested": false
+      },
+      {
+       "line": 74,
+       "text": "A term's page says where the term is meant to be used, or \"Business meaning only\": `ui/src/lib/site.test.ts::the built site::says on a term's page where the term is meant to be used`",
+       "tests": [
+        "ui/src/lib/site.test.ts::the built site::says on a term's page where the term is meant to be used"
+       ],
+       "untested": false
+      },
+      {
+       "line": 75,
+       "text": "The home page shows each term's uses and offers a filter on them: `ui/src/lib/site.test.ts::the built site::shows the uses of each term, and a filter on them, on the home page`",
+       "tests": [
+        "ui/src/lib/site.test.ts::the built site::shows the uses of each term, and a filter on them, on the home page"
+       ],
+       "untested": false
+      },
+      {
+       "line": 76,
        "text": "The committed `tokens.css` is what `scripts/tokens.ts` builds from the pinned design tokens, Morning Horizon in light mode and Evening Horizon in dark: `ui/src/lib/tokens.test.ts::the colours::are the pinned design tokens, Morning Horizon in light and Evening Horizon in dark`",
        "tests": [
         "ui/src/lib/tokens.test.ts::the colours::are the pinned design tokens, Morning Horizon in light and Evening Horizon in dark"
@@ -50173,7 +50356,7 @@
        "untested": false
       },
       {
-       "line": 62,
+       "line": 78,
        "text": "`app.css` holds no hex colour: `ui/src/lib/tokens.test.ts::the colours::are not written by hand in the stylesheet`",
        "tests": [
         "ui/src/lib/tokens.test.ts::the colours::are not written by hand in the stylesheet"
@@ -50214,9 +50397,9 @@
       },
       {
        "line": 83,
-       "text": "CI checks, builds and tests the site on Node 24 with the locked dependencies: `tests/test_workflows.py::test_ci_checks_the_site_on_node_24_with_the_locked_dependencies`",
+       "text": "CI checks, builds and tests the site on Node 26 with the locked dependencies: `tests/test_workflows.py::test_ci_checks_the_site_on_node_26_with_the_locked_dependencies`",
        "tests": [
-        "tests/test_workflows.py::test_ci_checks_the_site_on_node_24_with_the_locked_dependencies"
+        "tests/test_workflows.py::test_ci_checks_the_site_on_node_26_with_the_locked_dependencies"
        ],
        "untested": false
       },
@@ -50248,32 +50431,43 @@
     }
    ],
    "uncited_tests": {},
-   "adrs": [],
+   "adrs": [
+    {
+     "path": "docs/adr/0001-used-in-records-intended-use.md",
+     "title": "ADR-0001: A term records where it is meant to be used, not where it is used",
+     "status": "Accepted",
+     "date": "2026-12-27",
+     "supersedes": [],
+     "superseded_by": []
+    }
+   ],
    "metrics": {
     "features": 7,
     "features_with_spec": 7,
     "features_without_spec": 0,
     "features_first_cut": 0,
     "specs": 7,
-    "statements": 100,
-    "statements_citing_tests": 100,
+    "statements": 111,
+    "statements_citing_tests": 111,
     "statements_untested": 0,
-    "tests": 136,
-    "tests_cited": 136,
+    "tests": 147,
+    "tests_cited": 147,
     "tests_uncited": 0,
-    "adrs": 0,
-    "adrs_by_status": {},
-    "adrs_unnamed": 0,
-    "loc": 1872,
-    "loc_files": 31,
+    "adrs": 1,
+    "adrs_by_status": {
+     "Accepted": 1
+    },
+    "adrs_unnamed": 1,
+    "loc": 1962,
+    "loc_files": 32,
     "open_issues": 1
    },
    "changes": {}
   },
   "jan-ru/design-tokens": {
-   "checked_at": "2026-12-27T06:41:55Z",
+   "checked_at": "2026-12-28T06:52:37Z",
    "branch": "main",
-   "commit": "f4a770fcd717e23e63f1072143f70a143e17151b",
+   "commit": "77b8c34b78fee5aee7761a897b93acc1ce48f8fe",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -50284,14 +50478,14 @@
      "name": "@jan-ru/design-tokens",
      "manifest": "package.json",
      "workspace": null,
-     "lines": 313
+     "lines": 426
     },
     {
      "path": ".",
      "name": "design-tokens",
      "manifest": "pyproject.toml",
      "workspace": null,
-     "lines": 313
+     "lines": 426
     }
    ],
    "modules": [
@@ -50309,7 +50503,15 @@
      "features": [
       "textual-theme"
      ],
-     "lines": 28
+     "lines": 29
+    },
+    {
+     "path": "design_tokens/great_docs.py",
+     "package": ".",
+     "features": [
+      "great-docs-stylesheet"
+     ],
+     "lines": 112
     },
     {
      "path": "design_tokens/textual.py",
@@ -50362,6 +50564,18 @@
      }
     },
     {
+     "id": "great-docs-stylesheet",
+     "name": "The stylesheet for Great Docs sites",
+     "spec": "docs/specs/great-docs-stylesheet.md",
+     "first_cut": false,
+     "adrs": [],
+     "files": 2,
+     "home": {
+      "kind": "repo",
+      "path": "."
+     }
+    },
+    {
      "id": "release-metrics",
      "name": "Release metrics",
      "spec": "docs/specs/release-metrics.md",
@@ -50387,6 +50601,71 @@
     }
    ],
    "specs": [
+    {
+     "path": "docs/specs/great-docs-stylesheet.md",
+     "features": [
+      "great-docs-stylesheet"
+     ],
+     "statements": [
+      {
+       "line": 27,
+       "text": "The mapping is the one above, in order: `tests/test_great_docs.py::test_the_mapping_is_the_glossary_s_names_to_horizon_tokens_in_order`",
+       "tests": [
+        "tests/test_great_docs.py::test_the_mapping_is_the_glossary_s_names_to_horizon_tokens_in_order"
+       ],
+       "untested": false
+      },
+      {
+       "line": 28,
+       "text": "Light mode gets Morning Horizon's colours and dark mode Evening Horizon's: `tests/test_great_docs.py::test_morning_gives_the_light_colours_and_evening_the_dark_ones`",
+       "tests": [
+        "tests/test_great_docs.py::test_morning_gives_the_light_colours_and_evening_the_dark_ones"
+       ],
+       "untested": false
+      },
+      {
+       "line": 29,
+       "text": "Every colour comes from a token: `tests/test_great_docs.py::test_the_rules_hold_no_colour_of_their_own`, `tests/test_great_docs.py::test_every_variable_used_is_defined`",
+       "tests": [
+        "tests/test_great_docs.py::test_the_rules_hold_no_colour_of_their_own",
+        "tests/test_great_docs.py::test_every_variable_used_is_defined"
+       ],
+       "untested": false
+      },
+      {
+       "line": 30,
+       "text": "Text, links and labels reach a contrast of 4.5 to 1 on the page, and code on its background: `tests/test_great_docs.py::test_text_links_and_labels_reach_4_5_to_1_on_the_page`",
+       "tests": [
+        "tests/test_great_docs.py::test_text_links_and_labels_reach_4_5_to_1_on_the_page"
+       ],
+       "untested": false
+      },
+      {
+       "line": 31,
+       "text": "The first line says that the file is generated and credits SAP: `tests/test_great_docs.py::test_the_stylesheet_says_it_is_generated_and_credits_sap`",
+       "tests": [
+        "tests/test_great_docs.py::test_the_stylesheet_says_it_is_generated_and_credits_sap"
+       ],
+       "untested": false
+      },
+      {
+       "line": 32,
+       "text": "The output is well-formed, ends in one newline and is the same each time: `tests/test_great_docs.py::test_the_braces_balance_and_it_ends_in_one_newline`",
+       "tests": [
+        "tests/test_great_docs.py::test_the_braces_balance_and_it_ends_in_one_newline"
+       ],
+       "untested": false
+      },
+      {
+       "line": 33,
+       "text": "`python -m design_tokens great-docs` prints it: `tests/test_cli.py::test_great_docs_prints_the_stylesheet`",
+       "tests": [
+        "tests/test_cli.py::test_great_docs_prints_the_stylesheet"
+       ],
+       "untested": false
+      }
+     ]
+    },
     {
      "path": "docs/specs/release-metrics.md",
      "features": [
@@ -50762,30 +51041,30 @@
    },
    "adrs": [],
    "metrics": {
-    "features": 4,
-    "features_with_spec": 4,
+    "features": 5,
+    "features_with_spec": 5,
     "features_without_spec": 0,
     "features_first_cut": 0,
-    "specs": 4,
-    "statements": 38,
-    "statements_citing_tests": 38,
+    "specs": 5,
+    "statements": 45,
+    "statements_citing_tests": 45,
     "statements_untested": 0,
-    "tests": 68,
-    "tests_cited": 66,
+    "tests": 76,
+    "tests_cited": 74,
     "tests_uncited": 2,
     "adrs": 0,
     "adrs_by_status": {},
     "adrs_unnamed": 0,
-    "loc": 313,
-    "loc_files": 5,
+    "loc": 426,
+    "loc_files": 6,
     "open_issues": 0
    },
    "changes": {}
   },
   "jan-ru/control-tower": {
-   "checked_at": "2026-12-27T06:41:55Z",
+   "checked_at": "2026-12-28T06:52:37Z",
    "branch": "main",
-   "commit": "280fed691c302ffd92ab83112d29d9d7237a5779",
+   "commit": "6a26462f3a9f9b3841c6ffbf0c5bb3f5ce257b18",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -50823,6 +51102,22 @@
       "browser"
      ],
      "lines": 518
+    },
+    {
+     "path": "front-door/app.js",
+     "package": null,
+     "features": [
+      "front-door"
+     ],
+     "lines": 41
+    },
+    {
+     "path": "front-door/figures.js",
+     "package": null,
+     "features": [
+      "front-door"
+     ],
+     "lines": 49
     },
     {
      "path": "github-config/alchemy.run.ts",
@@ -50990,6 +51285,14 @@
       "dependency-graph"
      ],
      "lines": 221
+    },
+    {
+     "path": "scripts/docs_site.py",
+     "package": null,
+     "features": [
+      "docs-site"
+     ],
+     "lines": 139
     },
     {
      "path": "scripts/features.py",
@@ -51473,6 +51776,35 @@
       "kind": "repo",
       "path": "."
      }
+    },
+    {
+     "id": "docs-site",
+     "name": "The documents as a site, built for each release",
+     "spec": "docs/specs/docs-site.md",
+     "first_cut": false,
+     "adrs": [
+      "docs/adr/0047-the-documents-as-a-site.md"
+     ],
+     "files": 6,
+     "home": {
+      "kind": "repo",
+      "path": "."
+     }
+    },
+    {
+     "id": "front-door",
+     "name": "One public page that links to every app and site",
+     "spec": "docs/specs/front-door.md",
+     "first_cut": false,
+     "adrs": [
+      "docs/adr/0048-one-front-door.md",
+      "docs/adr/0021-static-browser.md"
+     ],
+     "files": 6,
+     "home": {
+      "kind": "repo",
+      "path": "."
+     }
     }
    ],
    "specs": [
@@ -51784,7 +52116,7 @@
      ],
      "statements": [
       {
-       "line": 43,
+       "line": 45,
        "text": "A probe artifact becomes a run with its artifact name, start time, outcome and each page's outcome and time; a file that is not a result this reads (another schema, an unknown outcome, no pages, a bad time) is none. `scripts/test_availability.py::Parse::test_a_result_is_reduced_to_when_it_started_its_outcome_and_each_page` `scripts/test_availability.py::Parse::test_a_file_this_does_not_read_is_none`",
        "tests": [
         "scripts/test_availability.py::Parse::test_a_result_is_reduced_to_when_it_started_its_outcome_and_each_page",
@@ -51793,7 +52125,7 @@
        "untested": false
       },
       {
-       "line": 47,
+       "line": 49,
        "text": "Each unexpired `probe-*` artifact not stored yet is downloaded and added, in time order; other artifacts are ignored, and listing stops at the first page whose probe artifacts are all stored. `scripts/test_availability.py::Collect::test_each_probe_artifact_becomes_a_run_in_time_order_and_other_artifacts_are_ignored` `scripts/test_availability.py::Collect::test_listing_pages_until_a_page_holds_only_artifacts_already_stored`",
        "tests": [
         "scripts/test_availability.py::Collect::test_each_probe_artifact_becomes_a_run_in_time_order_and_other_artifacts_are_ignored",
@@ -51802,7 +52134,7 @@
        "untested": false
       },
       {
-       "line": 51,
+       "line": 53,
        "text": "A stored run is kept as it was and not downloaded again. `scripts/test_availability.py::Collect::test_a_stored_run_is_kept_and_not_downloaded_again`",
        "tests": [
         "scripts/test_availability.py::Collect::test_a_stored_run_is_kept_and_not_downloaded_again"
@@ -51810,7 +52142,7 @@
        "untested": false
       },
       {
-       "line": 53,
+       "line": 55,
        "text": "An artifact that is not a result is skipped, counted on stderr and never stored. `scripts/test_availability.py::Collect::test_an_artifact_that_is_not_a_result_is_skipped_and_counted_never_stored`",
        "tests": [
         "scripts/test_availability.py::Collect::test_an_artifact_that_is_not_a_result_is_skipped_and_counted_never_stored"
@@ -51818,7 +52150,7 @@
        "untested": false
       },
       {
-       "line": 55,
+       "line": 57,
        "text": "A repository that cannot be read keeps its runs and records why; the others are still read, and the run exits 1. `scripts/test_availability.py::Collect::test_a_repository_that_cannot_be_read_keeps_its_runs_and_says_why`",
        "tests": [
         "scripts/test_availability.py::Collect::test_a_repository_that_cannot_be_read_keeps_its_runs_and_says_why"
@@ -51826,7 +52158,7 @@
        "untested": false
       },
       {
-       "line": 57,
+       "line": 59,
        "text": "The repositories read are those whose source says `probe = true`, once each; my-svelte-app is one. `scripts/test_availability.py::Collect::test_the_repositories_are_those_whose_source_says_probe_true_once_each` `scripts/test_availability.py::Collect::test_the_repository_s_own_sources_toml_lists_my_svelte_app_as_probed` `scripts/test_sources.py::Check::test_a_source_may_say_it_probes` `scripts/test_sources.py::Check::test_values_have_their_type`",
        "tests": [
         "scripts/test_availability.py::Collect::test_the_repositories_are_those_whose_source_says_probe_true_once_each",
@@ -51837,7 +52169,7 @@
        "untested": false
       },
       {
-       "line": 62,
+       "line": 64,
        "text": "The Production availability section shows, per repository, the last result (a failed one names its pages), the failed days of the calendar month against the allowance, the days passed of those with a result in the last 30 days, and the share of page checks that were up. A probe with no result yet is _not measured_, and without a probe there is no section. `scripts/test_report.py::Report::test_the_availability_shows_the_last_result_the_month_s_failed_days_and_the_window` `scripts/test_report.py::Report::test_a_probe_without_results_is_not_measured_and_without_a_probe_there_is_no_section`",
        "tests": [
         "scripts/test_report.py::Report::test_the_availability_shows_the_last_result_the_month_s_failed_days_and_the_window",
@@ -51846,7 +52178,7 @@
        "untested": false
       },
       {
-       "line": 68,
+       "line": 70,
        "text": "A day's result is its newest run. `scripts/test_report.py::Report::test_a_day_s_result_is_its_newest_run_so_a_rerun_after_a_fix_restores_the_day`",
        "tests": [
         "scripts/test_report.py::Report::test_a_day_s_result_is_its_newest_run_so_a_rerun_after_a_fix_restores_the_day"
@@ -51854,7 +52186,7 @@
        "untested": false
       },
       {
-       "line": 70,
+       "line": 72,
        "text": "More than 2 failed days in the calendar month is a line under Needs attention, naming the days; two or fewer, and failed days of other months, raise nothing. `scripts/test_report.py::Report::test_more_failed_days_this_month_than_the_policy_allows_is_flagged_and_other_months_do_not_count`",
        "tests": [
         "scripts/test_report.py::Report::test_more_failed_days_this_month_than_the_policy_allows_is_flagged_and_other_months_do_not_count"
@@ -51862,7 +52194,7 @@
        "untested": false
       },
       {
-       "line": 73,
+       "line": 75,
        "text": "The daily run runs `availability.py` after `schedules.py`. `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_scripts_run_in_order_and_a_clean_run_exits_0`",
        "tests": [
         "scripts/test_collect_and_commit.py::CollectAndCommit::test_the_scripts_run_in_order_and_a_clean_run_exits_0"
@@ -52194,7 +52526,7 @@
      ],
      "statements": [
       {
-       "line": 159,
+       "line": 161,
        "text": "A valid file is stored under its repository, artifact and commit; one that names no artifact under `_repository`. `scripts/test_collect.py::Collect::test_stores_a_valid_file_by_repo_artifact_and_commit` `scripts/test_collect.py::Collect::test_a_named_artifact_gets_its_own_directory`",
        "tests": [
         "scripts/test_collect.py::Collect::test_stores_a_valid_file_by_repo_artifact_and_commit",
@@ -52203,7 +52535,7 @@
        "untested": false
       },
       {
-       "line": 162,
+       "line": 164,
        "text": "A commit already stored is never replaced. `scripts/test_collect.py::Collect::test_a_commit_already_stored_is_not_replaced`",
        "tests": [
         "scripts/test_collect.py::Collect::test_a_commit_already_stored_is_not_replaced"
@@ -52211,7 +52543,7 @@
        "untested": false
       },
       {
-       "line": 164,
+       "line": 166,
        "text": "A file that is not JSON, fails the schema, names another repository or repeats a package name is reported, not stored. `scripts/test_collect.py::Collect::test_not_json_is_reported` `scripts/test_collect.py::Collect::test_schema_failure_is_reported_not_stored` `scripts/test_collect.py::Collect::test_a_file_naming_another_repo_is_rejected` `scripts/test_collect.py::Collect::test_duplicate_package_names_are_rejected`",
        "tests": [
         "scripts/test_collect.py::Collect::test_not_json_is_reported",
@@ -52222,7 +52554,7 @@
        "untested": false
       },
       {
-       "line": 170,
+       "line": 172,
        "text": "All files of a run go to one schema process, which says which files fail; a check that fails without naming a file fails every file. `scripts/test_collect_io.py::SchemaBatch::test_one_process_says_which_files_fail` `scripts/test_collect_io.py::SchemaBatch::test_a_check_that_fails_without_naming_a_file_fails_every_file`",
        "tests": [
         "scripts/test_collect_io.py::SchemaBatch::test_one_process_says_which_files_fail",
@@ -52231,7 +52563,7 @@
        "untested": false
       },
       {
-       "line": 174,
+       "line": 176,
        "text": "The real schema accepts `examples/valid/` and rejects a file from `examples/invalid/`. `scripts/test_collect.py::RealSchema::test_valid_examples_pass_and_an_invalid_one_fails`",
        "tests": [
         "scripts/test_collect.py::RealSchema::test_valid_examples_pass_and_an_invalid_one_fails"
@@ -52239,7 +52571,7 @@
        "untested": false
       },
       {
-       "line": 176,
+       "line": 178,
        "text": "A source that fails does not stop the others; one that has published nothing yet is not a failure. `scripts/test_collect.py::Collect::test_a_source_that_fails_does_not_stop_the_others` `scripts/test_collect.py::Collect::test_nothing_published_is_not_a_failure`",
        "tests": [
         "scripts/test_collect.py::Collect::test_a_source_that_fails_does_not_stop_the_others",
@@ -52248,7 +52580,7 @@
        "untested": false
       },
       {
-       "line": 179,
+       "line": 181,
        "text": "`latest.json` holds one entry per repository and artifact, the newest by `measured_at` compared as instants. `scripts/test_collect.py::Collect::test_latest_compares_instants_not_strings` `scripts/test_collect.py::Collect::test_latest_has_one_entry_per_repo_and_artifact`",
        "tests": [
         "scripts/test_collect.py::Collect::test_latest_compares_instants_not_strings",
@@ -52257,7 +52589,7 @@
        "untested": false
       },
       {
-       "line": 182,
+       "line": 184,
        "text": "An `artifact` source takes `metrics.json` from the newest unexpired artifact from its branch; none yet is empty, a zip without the file is an error. A `release` source takes only `metrics.json` assets. `scripts/test_collect.py::Fetchers::test_artifact_takes_the_newest_unexpired_one_from_the_branch` `scripts/test_collect.py::Fetchers::test_no_artifact_yet_is_empty` `scripts/test_collect.py::Fetchers::test_artifact_without_metrics_json_is_an_error` `scripts/test_collect.py::Fetchers::test_releases_take_only_metrics_json_assets`",
        "tests": [
         "scripts/test_collect.py::Fetchers::test_artifact_takes_the_newest_unexpired_one_from_the_branch",
@@ -52268,7 +52600,7 @@
        "untested": false
       },
       {
-       "line": 191,
+       "line": 193,
        "text": "A release counts for the artifact of the stored file at its tag; for a moved tag the newest stored file decides, by instant; a file that names no artifact counts for the repository. `scripts/test_collect.py::Releases::test_a_release_counts_for_the_artifact_of_the_stored_file_at_its_tag` `scripts/test_collect.py::Releases::test_for_a_moved_tag_the_newest_stored_file_decides_by_instant` `scripts/test_collect.py::Releases::test_a_file_at_the_tag_that_names_no_artifact_counts_for_the_repository_by_its_commits`",
        "tests": [
         "scripts/test_collect.py::Releases::test_a_release_counts_for_the_artifact_of_the_stored_file_at_its_tag",
@@ -52278,7 +52610,7 @@
        "untested": false
       },
       {
-       "line": 196,
+       "line": 198,
        "text": "The newest release per artifact is taken by instant, and drafts are skipped; before any stored file, the newest release is the single repository entry. `scripts/test_collect.py::Releases::test_the_newest_release_per_key_by_instant_and_drafts_are_skipped` `scripts/test_collect.py::Releases::test_before_any_file_the_newest_release_is_the_single_repository_entry`",
        "tests": [
         "scripts/test_collect.py::Releases::test_the_newest_release_per_key_by_instant_and_drafts_are_skipped",
@@ -52287,7 +52619,7 @@
        "untested": false
       },
       {
-       "line": 200,
+       "line": 202,
        "text": "The split point is the oldest release with a stored file, compared as instants, a tie counting as after; releases after it without a file are `missing_metrics`, newest first, and those before it are ignored. `scripts/test_collect.py::Releases::test_the_split_point_is_compared_as_instants_and_a_tie_counts_as_after` `scripts/test_collect.py::Releases::test_the_split_point_is_the_oldest_release_with_a_file_and_edu_before_or_after_finance` `scripts/test_collect.py::Releases::test_a_release_without_a_file_after_the_first_one_is_listed_as_missing_metrics_newest_first` `scripts/test_collect.py::Releases::test_a_release_without_a_file_before_the_first_one_with_a_file_is_ignored` `scripts/test_collect.py::Releases::test_missing_releases_are_sorted_newest_first_by_instant_whatever_order_and_offsets_the_api_gives`",
        "tests": [
         "scripts/test_collect.py::Releases::test_the_split_point_is_compared_as_instants_and_a_tie_counts_as_after",
@@ -52299,7 +52631,7 @@
        "untested": false
       },
       {
-       "line": 207,
+       "line": 209,
        "text": "Releases are read across all pages; a missing release never costs a compare. `scripts/test_collect.py::Releases::test_the_releases_are_paged_so_an_artifact_is_not_lost_past_the_first_page` `scripts/test_collect.py::Releases::test_a_missing_release_never_costs_a_compare`",
        "tests": [
         "scripts/test_collect.py::Releases::test_the_releases_are_paged_so_an_artifact_is_not_lost_past_the_first_page",
@@ -52308,7 +52640,7 @@
        "untested": false
       },
       {
-       "line": 210,
+       "line": 212,
        "text": "Commits since a release count only those touching the artifact's package paths, once each; a package that is no path, or a compare that lists fewer commits than `ahead_by`, counts every commit and says so. `scripts/test_collect.py::Releases::test_only_commits_touching_a_package_path_count_and_a_commit_counts_once` `scripts/test_collect.py::Releases::test_a_package_that_is_no_path_falls_back_to_every_commit_and_says_which` `scripts/test_collect.py::Releases::test_a_compare_that_lists_fewer_commits_than_ahead_by_counts_every_commit` `scripts/test_collect.py::Releases::test_another_api_error_is_an_error_and_not_a_fallback`",
        "tests": [
         "scripts/test_collect.py::Releases::test_only_commits_touching_a_package_path_count_and_a_commit_counts_once",
@@ -52319,7 +52651,7 @@
        "untested": false
       },
       {
-       "line": 216,
+       "line": 218,
        "text": "A repository count is one compare call; every unreleased commit is read across compare pages; a compare that never lists anything ends. `scripts/test_collect.py::Releases::test_a_repository_count_is_one_compare_call_however_many_commits` `scripts/test_collect.py::Releases::test_every_unreleased_commit_is_read_across_compare_pages` `scripts/test_collect.py::Releases::test_a_compare_that_never_lists_anything_ends`",
        "tests": [
         "scripts/test_collect.py::Releases::test_a_repository_count_is_one_compare_call_however_many_commits",
@@ -52329,7 +52661,7 @@
        "untested": false
       },
       {
-       "line": 221,
+       "line": 223,
        "text": "Tags, branches and package paths are quoted in URLs; a commit's files are fetched once per source. `scripts/test_collect.py::Releases::test_a_tag_and_branch_are_quoted_in_the_compare_url` `scripts/test_collect.py::Releases::test_a_package_path_and_the_branch_are_quoted_when_checked` `scripts/test_collect.py::Releases::test_a_commits_files_are_fetched_once_per_source_for_two_artifacts_at_one_tag`",
        "tests": [
         "scripts/test_collect.py::Releases::test_a_tag_and_branch_are_quoted_in_the_compare_url",
@@ -52339,7 +52671,7 @@
        "untested": false
       },
       {
-       "line": 225,
+       "line": 227,
        "text": "A source whose releases cannot be read keeps its old file, and the others are written. `scripts/test_collect.py::Releases::test_a_source_whose_releases_cannot_be_read_keeps_its_old_file_and_the_others_are_written`",
        "tests": [
         "scripts/test_collect.py::Releases::test_a_source_whose_releases_cannot_be_read_keeps_its_old_file_and_the_others_are_written"
@@ -52347,7 +52679,7 @@
        "untested": false
       },
       {
-       "line": 227,
+       "line": 229,
        "text": "No release is an empty list with the branch and the time checked; `releases.json` is not a measurement. `scripts/test_collect.py::Releases::test_no_release_is_an_empty_list_with_the_branch_and_the_time_checked` `scripts/test_collect.py::Releases::test_releases_json_is_not_a_measurement`",
        "tests": [
         "scripts/test_collect.py::Releases::test_no_release_is_an_empty_list_with_the_branch_and_the_time_checked",
@@ -52356,7 +52688,7 @@
        "untested": false
       },
       {
-       "line": 233,
+       "line": 235,
        "text": "Lead time runs from each commit's committer date to the release; each artifact compares with its own previous release and counts its packages' commits. `scripts/test_collect.py::Deliveries::test_lead_time_runs_from_each_commits_committer_date_to_the_release` `scripts/test_collect.py::Deliveries::test_each_artifact_compares_with_its_own_previous_release_and_counts_its_packages` `scripts/test_collect.py::Deliveries::test_a_package_that_is_no_path_counts_every_commit`",
        "tests": [
         "scripts/test_collect.py::Deliveries::test_lead_time_runs_from_each_commits_committer_date_to_the_release",
@@ -52366,7 +52698,7 @@
        "untested": false
       },
       {
-       "line": 238,
+       "line": 240,
        "text": "Releases before the first with a stored file, and those without one, are not counted. `scripts/test_collect.py::Deliveries::test_releases_before_the_first_with_a_file_and_without_one_are_not_counted`",
        "tests": [
         "scripts/test_collect.py::Deliveries::test_releases_before_the_first_with_a_file_and_without_one_are_not_counted"
@@ -52374,7 +52706,7 @@
        "untested": false
       },
       {
-       "line": 240,
+       "line": 242,
        "text": "A stored entry with the same previous release is reused and costs no compare; one whose previous release changed is recomputed. `scripts/test_collect.py::Deliveries::test_a_stored_entry_is_reused_and_costs_no_compare` `scripts/test_collect.py::Deliveries::test_an_entry_is_recomputed_when_its_previous_release_changed`",
        "tests": [
         "scripts/test_collect.py::Deliveries::test_a_stored_entry_is_reused_and_costs_no_compare",
@@ -52383,7 +52715,7 @@
        "untested": false
       },
       {
-       "line": 244,
+       "line": 246,
        "text": "A compare is read to its last page, and one that lists fewer commits than `ahead_by` counts every commit. `scripts/test_collect.py::Deliveries::test_a_compare_over_several_pages_is_read_to_the_end` `scripts/test_collect.py::Deliveries::test_a_compare_that_lists_fewer_commits_than_ahead_by_counts_every_commit`",
        "tests": [
         "scripts/test_collect.py::Deliveries::test_a_compare_over_several_pages_is_read_to_the_end",
@@ -52392,7 +52724,7 @@
        "untested": false
       },
       {
-       "line": 247,
+       "line": 249,
        "text": "A path lookup is shared with the release status. `scripts/test_collect.py::Deliveries::test_a_path_lookup_is_shared_with_the_release_status`",
        "tests": [
         "scripts/test_collect.py::Deliveries::test_a_path_lookup_is_shared_with_the_release_status"
@@ -52400,7 +52732,7 @@
        "untested": false
       },
       {
-       "line": 249,
+       "line": 251,
        "text": "When a compare fails, the old file stays and the run fails. `scripts/test_collect.py::Deliveries::test_when_a_compare_fails_the_old_file_stays_and_the_run_fails`",
        "tests": [
         "scripts/test_collect.py::Deliveries::test_when_a_compare_fails_the_old_file_stays_and_the_run_fails"
@@ -52408,7 +52740,7 @@
        "untested": false
       },
       {
-       "line": 264,
+       "line": 266,
        "text": "The cron lines are read quoted either way or not, with or without a comment; a workflow without a schedule has none. `scripts/test_schedules.py::Cron::test_cron_lines_are_read_from_the_workflow_text_quoted_or_not_with_or_without_a_comment` `scripts/test_schedules.py::Cron::test_a_workflow_without_a_schedule_has_no_cron_lines`",
        "tests": [
         "scripts/test_schedules.py::Cron::test_cron_lines_are_read_from_the_workflow_text_quoted_or_not_with_or_without_a_comment",
@@ -52417,7 +52749,7 @@
        "untested": false
       },
       {
-       "line": 267,
+       "line": 269,
        "text": "The cadence reads in plain words for the schedules in use (every N minutes, hourly, daily, weekly or on named days, monthly), in UTC; another schedule has none. `scripts/test_schedules.py::Cron::test_the_cadence_reads_in_plain_words` `scripts/test_schedules.py::Cron::test_a_schedule_with_no_short_description_has_no_cadence`",
        "tests": [
         "scripts/test_schedules.py::Cron::test_the_cadence_reads_in_plain_words",
@@ -52426,7 +52758,7 @@
        "untested": false
       },
       {
-       "line": 271,
+       "line": 273,
        "text": "The interval is the longest gap between two consecutive runs over five years, all of a workflow's cron lines together, so a weekday job is not late on a Monday; with day of month and day of week both restricted, a day matching either fires, as in cron. A line that cannot be read (names, `@daily`, a value out of range) or that never fires has no interval and no cadence, and is kept as written. `scripts/test_schedules.py::Cron::test_the_interval_is_the_longest_gap_between_two_runs` `scripts/test_schedules.py::Cron::test_day_of_month_and_day_of_week_both_restricted_fire_on_either` `scripts/test_schedules.py::Cron::test_a_line_that_cannot_be_read_has_no_interval_or_cadence` `scripts/test_schedules.py::Fetch::test_a_schedule_that_cannot_be_read_is_kept_as_written_without_cadence_or_interval`",
        "tests": [
         "scripts/test_schedules.py::Cron::test_the_interval_is_the_longest_gap_between_two_runs",
@@ -52437,7 +52769,7 @@
        "untested": false
       },
       {
-       "line": 279,
+       "line": 281,
        "text": "The state is `disabled` when GitHub does not run the workflow; else `late` when the last scheduled run (or, if it never ran, the time the workflow was added) is more than twice the interval ago; else `failing` when the latest completed scheduled run failed, timed out or could not start (cancelled is not failing); else `ok`. Without an interval only the latest run counts. `scripts/test_schedules.py::State::test_a_run_within_twice_the_interval_that_succeeded_is_ok` `scripts/test_schedules.py::State::test_no_run_within_twice_the_interval_is_late` `scripts/test_schedules.py::State::test_a_workflow_that_never_ran_is_late_only_twice_the_interval_after_it_was_added` `scripts/test_schedules.py::State::test_the_latest_run_that_failed_is_failing` `scripts/test_schedules.py::State::test_late_comes_before_failing` `scripts/test_schedules.py::State::test_a_disabled_workflow_is_disabled` `scripts/test_schedules.py::State::test_without_an_interval_only_the_latest_run_counts`",
        "tests": [
         "scripts/test_schedules.py::State::test_a_run_within_twice_the_interval_that_succeeded_is_ok",
@@ -52451,7 +52783,7 @@
        "untested": false
       },
       {
-       "line": 290,
+       "line": 292,
        "text": "Only workflows with a schedule are listed, with their last completed run (one in progress is not it) and last success; workflows without a file (`dynamic/...`: Dependabot, CodeQL, Pages) have no file to read (Dependabot's entries are below), and one whose file is gone is left out. A repository without scheduled workflows has no jobs. `scripts/test_schedules.py::Fetch::test_only_workflows_with_a_schedule_are_listed_with_their_runs_and_state` `scripts/test_schedules.py::Fetch::test_a_repository_without_scheduled_workflows_has_no_jobs` `scripts/test_schedules.py::Fetch::test_a_workflow_whose_file_is_gone_is_left_out` `scripts/test_schedules.py::Fetch::test_a_job_that_never_ran_has_no_runs_and_is_measured_from_when_it_was_added`",
        "tests": [
         "scripts/test_schedules.py::Fetch::test_only_workflows_with_a_schedule_are_listed_with_their_runs_and_state",
@@ -52462,7 +52794,7 @@
        "untested": false
       },
       {
-       "line": 297,
+       "line": 299,
        "text": "Each entry of `.github/dependabot.yml` (or `.yaml`) is a job after the workflows (#163), named `dependabot`, its ecosystem and first directory (`+N` for more), with the config as its `path`. No YAML parser: the entries' ecosystem, `directory` or `directories` (listed or in brackets) and schedule are read by indentation, quoted or not, with comments; the lists under `ignore:` and `groups:` are not directories. A repository without the file has none. `scripts/test_schedules.py::Dependabot::test_entries_are_read_with_their_directories_and_schedule_and_nothing_from_ignore_or_groups` `scripts/test_schedules.py::Dependabot::test_a_list_at_the_left_margin_and_a_directories_list_in_brackets_are_read` `scripts/test_schedules.py::Dependabot::test_a_repository_without_a_dependabot_config_has_no_dependabot_jobs_and_yaml_is_read_too`",
        "tests": [
         "scripts/test_schedules.py::Dependabot::test_entries_are_read_with_their_directories_and_schedule_and_nothing_from_ignore_or_groups",
@@ -52472,7 +52804,7 @@
        "untested": false
       },
       {
-       "line": 304,
+       "line": 306,
        "text": "An entry's schedule is its `cronjob` (interval and cadence as for a workflow, in its `timezone`) or its interval: daily runs on weekdays, so its longest gap is 3 days; weekly 7 (on its `day` when one is set, else GitHub picks the day); monthly 31. Another interval has no interval or cadence, so only its latest run counts. `scripts/test_schedules.py::Dependabot::test_the_schedule_gives_the_interval_and_cadence`",
        "tests": [
         "scripts/test_schedules.py::Dependabot::test_the_schedule_gives_the_interval_and_cadence"
@@ -52480,7 +52812,7 @@
        "untested": false
       },
       {
-       "line": 308,
+       "line": 310,
        "text": "An entry's runs are the full update runs of the `dependabot-updates` workflow whose title names its ecosystem and the same directories (`/.` is `/`, in any order); a targeted run (`... for <dependencies> - Update`, a rebase, recreate or security update of one pull request) does not count. The state follows the rules above, with the workflow's own state for `disabled`, and an entry that never ran measured from the config's last commit. `scripts/test_schedules.py::Dependabot::test_a_full_run_title_names_its_ecosystem_and_directories_and_a_targeted_one_names_none` `scripts/test_schedules.py::Dependabot::test_each_entry_is_a_job_with_its_latest_full_run_and_targeted_runs_do_not_count` `scripts/test_schedules.py::Dependabot::test_an_entry_that_never_ran_is_measured_from_the_last_change_of_the_config` `scripts/test_schedules.py::Dependabot::test_a_disabled_dependabot_workflow_makes_its_entries_disabled`",
        "tests": [
         "scripts/test_schedules.py::Dependabot::test_a_full_run_title_names_its_ecosystem_and_directories_and_a_targeted_one_names_none",
@@ -52491,7 +52823,7 @@
        "untested": false
       },
       {
-       "line": 316,
+       "line": 318,
        "text": "Dependabot's completed runs are read 100 at a time, newest first, until each entry has its latest run and its latest success, or after 10 pages; what is not found by then is null. `scripts/test_schedules.py::Dependabot::test_runs_are_read_a_page_at_a_time_until_each_entry_has_its_latest_run_and_success` `scripts/test_schedules.py::Dependabot::test_reading_runs_stops_at_the_cap_and_what_was_not_found_is_none`",
        "tests": [
         "scripts/test_schedules.py::Dependabot::test_runs_are_read_a_page_at_a_time_until_each_entry_has_its_latest_run_and_success",
@@ -52500,7 +52832,7 @@
        "untested": false
       },
       {
-       "line": 320,
+       "line": 322,
        "text": "When not one of Dependabot's 5 newest runs has a title in the form a run is matched by (`<ecosystem> in <directories> - Update #N`, with or without `for`) for an ecosystem of the configuration, every Dependabot entry of the repository is `unrecognised` (#184), not never run and later late. The newest decide, so older runs with the old form do not hide a change; one recognised title among them is enough; no runs at all is not unrecognised. A change to the directories part alone is not caught. `scripts/test_schedules.py::Dependabot::test_runs_whose_titles_are_all_unrecognised_make_every_entry_unrecognised_not_never_run` `scripts/test_schedules.py::Dependabot::test_the_newest_runs_decide_so_old_titles_further_back_do_not_hide_a_change` `scripts/test_schedules.py::Dependabot::test_a_title_of_the_right_form_for_an_ecosystem_not_configured_is_unrecognised` `scripts/test_schedules.py::Dependabot::test_no_runs_at_all_is_not_unrecognised`",
        "tests": [
         "scripts/test_schedules.py::Dependabot::test_runs_whose_titles_are_all_unrecognised_make_every_entry_unrecognised_not_never_run",
@@ -52511,7 +52843,7 @@
        "untested": false
       },
       {
-       "line": 329,
+       "line": 331,
        "text": "Every job says its `kind` (#183): `schedule`, `dependabot` or `watched`, and all three have one shape, built by `Job` in `scripts/jobs.py`; the `watched` flag of #176 is gone. A job written before `kind` (its `watched` flag, or a `dependabot.yml` path) still reads as its kind. `scripts/test_schedules.py::Watch::test_every_job_names_its_kind_and_none_carries_the_old_watched_flag` `scripts/test_jobs.py::Kind::test_a_job_names_its_kind` `scripts/test_jobs.py::Kind::test_a_job_from_before_kind_reads_its_kind_from_what_it_had` `scripts/test_jobs.py::Kind::test_a_job_becomes_the_dict_schedules_json_holds`",
        "tests": [
         "scripts/test_schedules.py::Watch::test_every_job_names_its_kind_and_none_carries_the_old_watched_flag",
@@ -52522,7 +52854,7 @@
        "untested": false
       },
       {
-       "line": 336,
+       "line": 338,
        "text": "A workflow listed under its source's `watch` (#176) is a job after the scheduled workflows, of kind `watched`, with the events under its `on:` (a name, a list or a mapping, `\"on\"` or `true` as the key) as its schedule. Its last run is the newest of its latest failed, timed-out and successful runs, on any branch and for any event, so the skipped and cancelled runs that a pull-request workflow mostly has do not hide a failure; it has no interval, so it is never late. One GitHub does not list, or whose file is gone, is `missing`. One that also has a schedule is listed once, as scheduled. `main` reads the lists from `sources.toml`. `scripts/test_schedules.py::Watch::test_triggers_are_read_from_the_on_key_in_each_form` `scripts/test_schedules.py::Watch::test_a_watched_workflow_is_a_job_with_its_triggers_and_its_latest_run_skipped_ones_left_out` `scripts/test_schedules.py::Watch::test_a_watched_workflow_is_never_late_and_one_that_only_skipped_is_ok_without_a_run` `scripts/test_schedules.py::Watch::test_a_watched_workflow_that_is_not_there_is_missing` `scripts/test_schedules.py::Watch::test_a_watched_workflow_that_has_a_schedule_is_listed_once_as_scheduled` `scripts/test_schedules.py::Collect::test_the_watched_workflows_of_each_source_come_from_sources_toml`",
        "tests": [
         "scripts/test_schedules.py::Watch::test_triggers_are_read_from_the_on_key_in_each_form",
@@ -52535,7 +52867,7 @@
        "untested": false
       },
       {
-       "line": 348,
+       "line": 350,
        "text": "Each repository is checked once, in the order of `sources.toml`. `scripts/test_schedules.py::Collect::test_each_repository_is_checked_once_in_the_order_of_the_sources`",
        "tests": [
         "scripts/test_schedules.py::Collect::test_each_repository_is_checked_once_in_the_order_of_the_sources"
@@ -52543,7 +52875,7 @@
        "untested": false
       },
       {
-       "line": 350,
+       "line": 352,
        "text": "A repository that cannot be read keeps its jobs and `checked_at` from the run before, with the error; one never read has no jobs. `main` writes `schedules.json` and then exits 1 when any repository could not be read, else 0. `scripts/test_schedules.py::Collect::test_a_repository_that_cannot_be_read_keeps_its_jobs_from_the_run_before_and_says_why` `scripts/test_schedules.py::Collect::test_a_repository_never_read_has_no_jobs_and_the_error` `scripts/test_schedules.py::Collect::test_main_writes_schedules_json_and_fails_when_a_repository_could_not_be_read`",
        "tests": [
         "scripts/test_schedules.py::Collect::test_a_repository_that_cannot_be_read_keeps_its_jobs_from_the_run_before_and_says_why",
@@ -52553,7 +52885,7 @@
        "untested": false
       },
       {
-       "line": 358,
+       "line": 360,
        "text": "Each source is timed in both phases, even when it fails; its `metrics` time is its fetch and its share of the schema check and storing. `scripts/test_collect.py::RunTiming::test_each_source_is_timed_in_both_phases_even_when_it_fails` `scripts/test_collect.py::RunTiming::test_a_sources_metrics_time_is_its_fetch_and_its_share_of_the_schema_check_and_storing`",
        "tests": [
         "scripts/test_collect.py::RunTiming::test_each_source_is_timed_in_both_phases_even_when_it_fails",
@@ -52562,7 +52894,7 @@
        "untested": false
       },
       {
-       "line": 362,
+       "line": 364,
        "text": "`run.json` has the start, finish, duration, sources and, in Actions, the run's link; a local run has none. `scripts/test_collect.py::RunTiming::test_the_run_record_has_start_finish_duration_sources_and_the_run_link` `scripts/test_collect.py::RunTiming::test_a_local_run_has_no_link`",
        "tests": [
         "scripts/test_collect.py::RunTiming::test_the_run_record_has_start_finish_duration_sources_and_the_run_link",
@@ -52571,7 +52903,7 @@
        "untested": false
       },
       {
-       "line": 365,
+       "line": 367,
        "text": "The summary lists each release status, and a source without a release as such. `scripts/test_collect.py::Releases::test_the_summary_lists_each_release_status` `scripts/test_collect.py::Releases::test_a_source_without_a_release_is_summarised_as_such`",
        "tests": [
         "scripts/test_collect.py::Releases::test_the_summary_lists_each_release_status",
@@ -52580,7 +52912,7 @@
        "untested": false
       },
       {
-       "line": 368,
+       "line": 370,
        "text": "A whole run over a fake GitHub on localhost, through the real client, stores, checks and times each source; a source that cannot be listed fails both stages and no other. `scripts/test_collect_io.py::Run::test_a_run_over_a_fake_github_stores_checks_and_times_each_source` `scripts/test_collect_io.py::Run::test_a_source_that_cannot_be_listed_fails_both_stages_and_not_the_others`",
        "tests": [
         "scripts/test_collect_io.py::Run::test_a_run_over_a_fake_github_stores_checks_and_times_each_source",
@@ -52589,7 +52921,7 @@
        "untested": false
       },
       {
-       "line": 375,
+       "line": 377,
        "text": "`collect.yml`'s *Collect and commit* step runs `scripts/collect_and_commit.sh` on the history worktree. `scripts/test_collect.py::DailyRun::test_the_collect_step_runs_collect_and_commit_on_the_history_worktree`",
        "tests": [
         "scripts/test_collect.py::DailyRun::test_the_collect_step_runs_collect_and_commit_on_the_history_worktree"
@@ -52597,7 +52929,7 @@
        "untested": false
       },
       {
-       "line": 377,
+       "line": 379,
        "text": "It runs `collect.py`, `schedules.py`, `dependencies.py`, `index.py`, `report.py` and `third_party.py` in that order, commits and pushes, and exits 0 when none failed. `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_scripts_run_in_order_and_a_clean_run_exits_0`",
        "tests": [
         "scripts/test_collect_and_commit.py::CollectAndCommit::test_the_scripts_run_in_order_and_a_clean_run_exits_0"
@@ -52605,7 +52937,7 @@
        "untested": false
       },
       {
-       "line": 380,
+       "line": 382,
        "text": "A failing script does not stop the later ones: the run is committed and pushed, and only then fails with that status. `scripts/test_collect_and_commit.py::CollectAndCommit::test_a_failing_script_still_has_the_run_committed_and_pushed_and_then_fails_it`",
        "tests": [
         "scripts/test_collect_and_commit.py::CollectAndCommit::test_a_failing_script_still_has_the_run_committed_and_pushed_and_then_fails_it"
@@ -52613,7 +52945,7 @@
        "untested": false
       },
       {
-       "line": 382,
+       "line": 384,
        "text": "When several fail, the run fails with the last failing status. `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_last_failing_status_is_the_run_s`",
        "tests": [
         "scripts/test_collect_and_commit.py::CollectAndCommit::test_the_last_failing_status_is_the_run_s"
@@ -52621,7 +52953,7 @@
        "untested": false
       },
       {
-       "line": 384,
+       "line": 386,
        "text": "The index from before `index.py` is kept as `$RUNNER_TEMP/previous-index.json` for the what-got-worse step; without one there is nothing to keep. `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_index_from_before_index_py_is_kept_for_the_comparison` `scripts/test_collect_and_commit.py::CollectAndCommit::test_without_an_index_before_there_is_nothing_to_keep`",
        "tests": [
         "scripts/test_collect_and_commit.py::CollectAndCommit::test_the_index_from_before_index_py_is_kept_for_the_comparison",
@@ -52630,7 +52962,7 @@
        "untested": false
       },
       {
-       "line": 388,
+       "line": 390,
        "text": "So is `schedules.json` from before `schedules.py`, as `$RUNNER_TEMP/previous-schedules.json` (#157). `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_schedules_from_before_schedules_py_are_kept_for_the_comparison` `scripts/test_collect_and_commit.py::CollectAndCommit::test_without_schedules_before_there_are_none_to_keep`",
        "tests": [
         "scripts/test_collect_and_commit.py::CollectAndCommit::test_the_schedules_from_before_schedules_py_are_kept_for_the_comparison",
@@ -52639,7 +52971,7 @@
        "untested": false
       },
       {
-       "line": 391,
+       "line": 393,
        "text": "`REPORT.md` is appended to the step summary only when it was written. `scripts/test_collect_and_commit.py::CollectAndCommit::test_the_report_is_appended_to_the_step_summary_only_when_it_was_written`",
        "tests": [
         "scripts/test_collect_and_commit.py::CollectAndCommit::test_the_report_is_appended_to_the_step_summary_only_when_it_was_written"
@@ -52647,7 +52979,7 @@
        "untested": false
       },
       {
-       "line": 393,
+       "line": 395,
        "text": "A run that added no measurement is committed as `report: refreshed`; one that changed nothing commits nothing. `scripts/test_collect_and_commit.py::CollectAndCommit::test_a_run_that_wrote_no_measurement_is_committed_as_report_refreshed` `scripts/test_collect_and_commit.py::CollectAndCommit::test_a_run_that_changed_nothing_commits_nothing`",
        "tests": [
         "scripts/test_collect_and_commit.py::CollectAndCommit::test_a_run_that_wrote_no_measurement_is_committed_as_report_refreshed",
@@ -52656,7 +52988,7 @@
        "untested": false
       },
       {
-       "line": 399,
+       "line": 401,
        "text": "The client reuses one connection and carries the token; a 404 reads as not found and names the endpoint; a download follows the redirect without the token. `scripts/test_collect_io.py::Client::test_answers_reuse_one_connection_and_carry_the_token` `scripts/test_collect_io.py::Client::test_a_404_reads_as_not_found_and_names_the_endpoint` `scripts/test_collect_io.py::Client::test_a_download_follows_the_redirect_without_the_token`",
        "tests": [
         "scripts/test_collect_io.py::Client::test_answers_reuse_one_connection_and_carry_the_token",
@@ -52666,7 +52998,7 @@
        "untested": false
       },
       {
-       "line": 404,
+       "line": 406,
        "text": "An error from `gh` carries its stderr into the report and still reads as not found; the endpoint is named in the errors of the metrics fetch and the release step. `scripts/test_collect.py::Releases::test_an_error_from_gh_carries_its_stderr_into_the_report` `scripts/test_collect.py::Releases::test_gh_raises_an_error_that_shows_stderr_and_still_reads_as_not_found` `scripts/test_collect.py::Releases::test_the_endpoint_is_named_in_the_errors_of_the_metrics_fetch_and_of_the_release_step` `scripts/test_collect.py::Releases::test_the_release_step_error_names_its_own_endpoint`",
        "tests": [
         "scripts/test_collect.py::Releases::test_an_error_from_gh_carries_its_stderr_into_the_report",
@@ -52677,7 +53009,7 @@
        "untested": false
       },
       {
-       "line": 410,
+       "line": 412,
        "text": "An unknown `kind` in `sources.toml` stops the run before it starts (exit 2). `scripts/test_collect.py::Main::test_an_unknown_kind_stops_the_run_before_it_starts`",
        "tests": [
         "scripts/test_collect.py::Main::test_an_unknown_kind_stops_the_run_before_it_starts"
@@ -52685,7 +53017,7 @@
        "untested": false
       },
       {
-       "line": 412,
+       "line": 414,
        "text": "A misspelt key in `sources.toml` stops the run before it starts (exit 2), naming the key and its repository. `scripts/test_collect.py::Main::test_a_misspelt_key_stops_the_run_before_it_starts_and_names_it`",
        "tests": [
         "scripts/test_collect.py::Main::test_a_misspelt_key_stops_the_run_before_it_starts_and_names_it"
@@ -52693,7 +53025,7 @@
        "untested": false
       },
       {
-       "line": 414,
+       "line": 416,
        "text": "`sources.toml` is read and checked in one place, `scripts/sources.py`: unknown keys and settings, keys of the other kind, missing keys and wrong types are refused, every problem named at once; one repository may still be several sources; the repository's own file passes. `scripts/test_sources.py::Check::test_an_unknown_key_of_a_source_is_named_with_its_repository` `scripts/test_sources.py::Check::test_a_key_of_the_other_kind_is_refused` `scripts/test_sources.py::Check::test_an_unknown_setting_is_named` `scripts/test_sources.py::Check::test_required_keys_must_be_there` `scripts/test_sources.py::Check::test_values_have_their_type` `scripts/test_sources.py::Check::test_one_repository_may_be_several_sources` `scripts/test_sources.py::Check::test_every_problem_is_reported_at_once_in_the_error_text` `scripts/test_sources.py::Load::test_the_repository_s_own_sources_toml_is_valid`",
        "tests": [
         "scripts/test_sources.py::Check::test_an_unknown_key_of_a_source_is_named_with_its_repository",
@@ -52708,7 +53040,7 @@
        "untested": false
       },
       {
-       "line": 425,
+       "line": 427,
        "text": "Timestamps are read by one `instant()` (`scripts/timestamps.py`): `Z` or an offset becomes UTC; one without an offset is taken as UTC. `scripts/test_sources.py::Instant::test_a_timestamp_reads_in_utc_whatever_its_offset` `scripts/test_sources.py::Instant::test_a_timestamp_without_an_offset_is_taken_as_utc`",
        "tests": [
         "scripts/test_sources.py::Instant::test_a_timestamp_reads_in_utc_whatever_its_offset",
@@ -53119,6 +53451,119 @@
      ]
     },
     {
+     "path": "docs/specs/docs-site.md",
+     "features": [
+      "docs-site"
+     ],
+     "statements": [
+      {
+       "line": 36,
+       "text": "Every document in the five folders is on the site, and so are the README, the vision and the two maps. A working document in `docs/designs/`, which is only ever on a branch, is not. `scripts/test_docs_site.py::Repository::test_every_document_has_a_place_on_the_site`",
+       "tests": [
+        "scripts/test_docs_site.py::Repository::test_every_document_has_a_place_on_the_site"
+       ],
+       "untested": false
+      },
+      {
+       "line": 39,
+       "text": "No two documents have the same place, and none has that of an index page that Great Docs makes. `scripts/test_docs_site.py::Repository::test_no_document_takes_anothers_place_or_a_generated_index_pages`",
+       "tests": [
+        "scripts/test_docs_site.py::Repository::test_no_document_takes_anothers_place_or_a_generated_index_pages"
+       ],
+       "untested": false
+      },
+      {
+       "line": 41,
+       "text": "A copy whose name would start with a number, which Great Docs drops, starts with its folder's name. `scripts/test_docs_site.py::Repository::test_no_copys_name_starts_with_a_number`",
+       "tests": [
+        "scripts/test_docs_site.py::Repository::test_no_copys_name_starts_with_a_number"
+       ],
+       "untested": false
+      },
+      {
+       "line": 43,
+       "text": "A link to a document on the site goes to its copy, with the same section; a link to one of the folders goes to its index page. `scripts/test_docs_site.py::Staged::test_a_link_to_a_published_document_goes_to_its_copy`",
+       "tests": [
+        "scripts/test_docs_site.py::Staged::test_a_link_to_a_published_document_goes_to_its_copy"
+       ],
+       "untested": false
+      },
+      {
+       "line": 46,
+       "text": "A link to any other file goes to GitHub, at the release's tag or `main`. `scripts/test_docs_site.py::Staged::test_a_link_to_another_file_goes_to_github_at_the_ref`",
+       "tests": [
+        "scripts/test_docs_site.py::Staged::test_a_link_to_another_file_goes_to_github_at_the_ref"
+       ],
+       "untested": false
+      },
+      {
+       "line": 48,
+       "text": "Web addresses, links within a page and anything written as code stay as they are. `scripts/test_docs_site.py::Staged::test_other_links_and_code_stay_as_they_are`",
+       "tests": [
+        "scripts/test_docs_site.py::Staged::test_other_links_and_code_stay_as_they_are"
+       ],
+       "untested": false
+      },
+      {
+       "line": 50,
+       "text": "The title moves from the heading to the front matter, beside what was there; a document without one stops the build. `scripts/test_docs_site.py::Staged::test_the_title_moves_to_the_front_matter` `scripts/test_docs_site.py::Staged::test_a_document_without_a_title_is_refused`",
+       "tests": [
+        "scripts/test_docs_site.py::Staged::test_the_title_moves_to_the_front_matter",
+        "scripts/test_docs_site.py::Staged::test_a_document_without_a_title_is_refused"
+       ],
+       "untested": false
+      },
+      {
+       "line": 53,
+       "text": "A Mermaid diagram gets Quarto's form. `scripts/test_docs_site.py::Staged::test_a_diagram_gets_quartos_form`",
+       "tests": [
+        "scripts/test_docs_site.py::Staged::test_a_diagram_gets_quartos_form"
+       ],
+       "untested": false
+      },
+      {
+       "line": 55,
+       "text": "The README keeps its heading and loses its badges. `scripts/test_docs_site.py::Staged::test_the_readme_keeps_its_heading_and_loses_its_badges`",
+       "tests": [
+        "scripts/test_docs_site.py::Staged::test_the_readme_keeps_its_heading_and_loses_its_badges"
+       ],
+       "untested": false
+      },
+      {
+       "line": 57,
+       "text": "`finish` names each link to a page or a section that the site does not have, and exits 1. `scripts/test_docs_site.py::Finish::test_a_link_that_leads_nowhere_fails_and_is_named`",
+       "tests": [
+        "scripts/test_docs_site.py::Finish::test_a_link_that_leads_nowhere_fails_and_is_named"
+       ],
+       "untested": false
+      },
+      {
+       "line": 59,
+       "text": "It passes a site whose links all lead somewhere, and takes the box out of the home page. `scripts/test_docs_site.py::Finish::test_a_whole_site_passes_without_the_box`",
+       "tests": [
+        "scripts/test_docs_site.py::Finish::test_a_whole_site_passes_without_the_box"
+       ],
+       "untested": false
+      },
+      {
+       "line": 61,
+       "text": "A folder without a home page is no site. `scripts/test_docs_site.py::Finish::test_a_folder_without_a_home_page_fails`",
+       "tests": [
+        "scripts/test_docs_site.py::Finish::test_a_folder_without_a_home_page_fails"
+       ],
+       "untested": false
+      },
+      {
+       "line": 63,
+       "text": "The site is built on every pull request, with the same action as a release's. `scripts/test_docs_site.py::Workflow::test_a_pull_request_builds_the_site_as_a_release_does`",
+       "tests": [
+        "scripts/test_docs_site.py::Workflow::test_a_pull_request_builds_the_site_as_a_release_does"
+       ],
+       "untested": false
+      }
+     ]
+    },
+    {
      "path": "docs/specs/feature-registry.md",
      "features": [
       "feature-registry"
@@ -53297,6 +53742,222 @@
        "tests": [
         "scripts/test_features.py::Main::test_errors_render_as_text_and_end_in_fail",
         "scripts/test_features.py::Main::test_the_real_registry_passes"
+       ],
+       "untested": false
+      }
+     ]
+    },
+    {
+     "path": "docs/specs/front-door.md",
+     "features": [
+      "front-door"
+     ],
+     "statements": [
+      {
+       "line": 40,
+       "text": "An entry shows its latest release with the release's date, and reads \"Daily check: not measured\" without a daily check. `scripts/test_front_door.py::Figures::test_an_entry_shows_its_latest_release_and_that_it_has_no_daily_check`",
+       "tests": [
+        "scripts/test_front_door.py::Figures::test_an_entry_shows_its_latest_release_and_that_it_has_no_daily_check"
+       ],
+       "untested": false
+      },
+      {
+       "line": 43,
+       "text": "Of several releases, the one published last is shown. `scripts/test_front_door.py::Figures::test_of_several_releases_the_one_published_last_is_shown`",
+       "tests": [
+        "scripts/test_front_door.py::Figures::test_of_several_releases_the_one_published_last_is_shown"
+       ],
+       "untested": false
+      },
+      {
+       "line": 45,
+       "text": "That holds for a release without a `metrics.json` too, which the collector lists apart. `scripts/test_front_door.py::Figures::test_a_newer_release_without_a_metrics_json_is_the_latest`",
+       "tests": [
+        "scripts/test_front_door.py::Figures::test_a_newer_release_without_a_metrics_json_is_the_latest"
+       ],
+       "untested": false
+      },
+      {
+       "line": 47,
+       "text": "A repository without a release reads \"No release yet\". `scripts/test_front_door.py::Figures::test_a_repository_without_a_release_says_so`",
+       "tests": [
+        "scripts/test_front_door.py::Figures::test_a_repository_without_a_release_says_so"
+       ],
+       "untested": false
+      },
+      {
+       "line": 49,
+       "text": "The newest check reads \"Up on\" or \"Problem found on\", with its date. `scripts/test_front_door.py::Figures::test_the_newest_check_says_up_or_problem_found_with_its_day`",
+       "tests": [
+        "scripts/test_front_door.py::Figures::test_the_newest_check_says_up_or_problem_found_with_its_day"
+       ],
+       "untested": false
+      },
+      {
+       "line": 51,
+       "text": "A check more than 3 days old reads \"Last checked on <date>, out of date\", whatever its outcome. `scripts/test_front_door.py::Figures::test_a_check_more_than_three_days_old_is_out_of_date_and_neither_up_nor_down`",
+       "tests": [
+        "scripts/test_front_door.py::Figures::test_a_check_more_than_three_days_old_is_out_of_date_and_neither_up_nor_down"
+       ],
+       "untested": false
+      },
+      {
+       "line": 53,
+       "text": "An app that is checked but has no result yet reads \"Daily check: not measured\". `scripts/test_front_door.py::Figures::test_an_app_that_is_checked_but_has_no_result_yet_reads_not_measured`",
+       "tests": [
+        "scripts/test_front_door.py::Figures::test_an_app_that_is_checked_but_has_no_result_yet_reads_not_measured"
+       ],
+       "untested": false
+      },
+      {
+       "line": 55,
+       "text": "Dates are days in UTC, whatever the visitor's time zone. `scripts/test_front_door.py::Figures::test_days_are_utc`",
+       "tests": [
+        "scripts/test_front_door.py::Figures::test_days_are_utc"
+       ],
+       "untested": false
+      },
+      {
+       "line": 57,
+       "text": "A releases file that does not load or is not as expected makes only its own entries read \"Figures not available\". `scripts/test_front_door.py::Page::test_a_file_that_does_not_load_or_is_not_as_expected_affects_only_its_own_entries`",
+       "tests": [
+        "scripts/test_front_door.py::Page::test_a_file_that_does_not_load_or_is_not_as_expected_affects_only_its_own_entries"
+       ],
+       "untested": false
+      },
+      {
+       "line": 59,
+       "text": "A daily check's file that does not load makes the entry read \"Figures not available\", and so does an unknown outcome of at most 3 days old. `scripts/test_front_door.py::Page::test_a_check_that_does_not_load_or_has_an_unknown_outcome_makes_the_entry_unavailable`",
+       "tests": [
+        "scripts/test_front_door.py::Page::test_a_check_that_does_not_load_or_has_an_unknown_outcome_makes_the_entry_unavailable"
+       ],
+       "untested": false
+      },
+      {
+       "line": 62,
+       "text": "A file that two entries need is asked for once. `scripts/test_front_door.py::Page::test_a_file_two_entries_need_is_asked_for_once`",
+       "tests": [
+        "scripts/test_front_door.py::Page::test_a_file_two_entries_need_is_asked_for_once"
+       ],
+       "untested": false
+      },
+      {
+       "line": 64,
+       "text": "The page says \"Figures collected on <date>.\" with the oldest collection among the files of the entries that show figures. `scripts/test_front_door.py::Page::test_the_figures_date_is_the_oldest_collection_among_the_files_read`",
+       "tests": [
+        "scripts/test_front_door.py::Page::test_the_figures_date_is_the_oldest_collection_among_the_files_read"
+       ],
+       "untested": false
+      },
+      {
+       "line": 67,
+       "text": "That date counts the daily check's file too. `scripts/test_front_door.py::Page::test_the_figures_date_counts_the_daily_checks_file`",
+       "tests": [
+        "scripts/test_front_door.py::Page::test_the_figures_date_counts_the_daily_checks_file"
+       ],
+       "untested": false
+      },
+      {
+       "line": 69,
+       "text": "It leaves out the files of an entry whose figures are not available. `scripts/test_front_door.py::Page::test_the_figures_date_leaves_out_the_files_of_an_entry_without_figures`",
+       "tests": [
+        "scripts/test_front_door.py::Page::test_the_figures_date_leaves_out_the_files_of_an_entry_without_figures"
+       ],
+       "untested": false
+      },
+      {
+       "line": 71,
+       "text": "The page reads the files as the collector writes them. `scripts/test_front_door.py::Collector::test_the_page_reads_what_the_collector_writes`",
+       "tests": [
+        "scripts/test_front_door.py::Collector::test_the_page_reads_what_the_collector_writes"
+       ],
+       "untested": false
+      },
+      {
+       "line": 73,
+       "text": "A request is given up after 10 seconds. `scripts/test_front_door.py::Requests::test_a_request_is_given_up_after_10_seconds`",
+       "tests": [
+        "scripts/test_front_door.py::Requests::test_a_request_is_given_up_after_10_seconds"
+       ],
+       "untested": false
+      },
+      {
+       "line": 75,
+       "text": "A request sends no credentials and no referrer. `scripts/test_front_door.py::Requests::test_a_request_sends_no_credentials_and_no_referrer`",
+       "tests": [
+        "scripts/test_front_door.py::Requests::test_a_request_sends_no_credentials_and_no_referrer"
+       ],
+       "untested": false
+      },
+      {
+       "line": 77,
+       "text": "`figures.js` runs before `app.js`, and the collection date has one place in the page. `scripts/test_front_door.py::Html::test_figures_js_runs_before_app_js_and_the_collection_date_has_one_place`",
+       "tests": [
+        "scripts/test_front_door.py::Html::test_figures_js_runs_before_app_js_and_the_collection_date_has_one_place"
+       ],
+       "untested": false
+      },
+      {
+       "line": 79,
+       "text": "Without a file read, the page shows no such date. `scripts/test_front_door.py::Page::test_no_date_is_shown_when_no_file_was_read`",
+       "tests": [
+        "scripts/test_front_door.py::Page::test_no_date_is_shown_when_no_file_was_read"
+       ],
+       "untested": false
+      },
+      {
+       "line": 81,
+       "text": "Text from the data goes into the page as text, never as HTML. `scripts/test_front_door.py::Page::test_text_from_the_data_is_put_in_as_text`",
+       "tests": [
+        "scripts/test_front_door.py::Page::test_text_from_the_data_is_put_in_as_text"
+       ],
+       "untested": false
+      },
+      {
+       "line": 83,
+       "text": "Without JavaScript the page lists the six apps and sites with their links and access, the business glossary first. `scripts/test_front_door.py::Html::test_the_entries_are_the_six_apps_and_sites_with_the_glossary_first`",
+       "tests": [
+        "scripts/test_front_door.py::Html::test_the_entries_are_the_six_apps_and_sites_with_the_glossary_first"
+       ],
+       "untested": false
+      },
+      {
+       "line": 85,
+       "text": "Every entry says what it is for. `scripts/test_front_door.py::Html::test_every_entry_says_what_it_is_for`",
+       "tests": [
+        "scripts/test_front_door.py::Html::test_every_entry_says_what_it_is_for"
+       ],
+       "untested": false
+      },
+      {
+       "line": 87,
+       "text": "Every entry's repository is a source in `sources.toml`, and the repositories with an entry that shows a daily check are the sources that probe. `scripts/test_front_door.py::Html::test_every_repository_is_a_source_and_the_ones_with_a_daily_check_are_those_that_probe`",
+       "tests": [
+        "scripts/test_front_door.py::Html::test_every_repository_is_a_source_and_the_ones_with_a_daily_check_are_those_that_probe"
+       ],
+       "untested": false
+      },
+      {
+       "line": 90,
+       "text": "The page's Content Security Policy allows its own scripts and style, and connections to `raw.githubusercontent.com` only; nothing is inline. `scripts/test_front_door.py::Html::test_the_policy_allows_the_pages_own_files_and_the_history_branchs_host_only`",
+       "tests": [
+        "scripts/test_front_door.py::Html::test_the_policy_allows_the_pages_own_files_and_the_history_branchs_host_only"
+       ],
+       "untested": false
+      },
+      {
+       "line": 93,
+       "text": "`front-door/` holds `index.html` and the files it loads, and nothing more. `scripts/test_front_door.py::Html::test_the_directory_holds_the_page_and_the_files_it_loads_and_nothing_more`",
+       "tests": [
+        "scripts/test_front_door.py::Html::test_the_directory_holds_the_page_and_the_files_it_loads_and_nothing_more"
+       ],
+       "untested": false
+      },
+      {
+       "line": 95,
+       "text": "A release packs those four files at the root of `front-door.tar.gz`. `scripts/test_front_door.py::Release::test_a_release_packs_the_four_files_at_the_root_of_the_archive`",
+       "tests": [
+        "scripts/test_front_door.py::Release::test_a_release_packs_the_four_files_at_the_root_of_the_archive"
        ],
        "untested": false
       }
@@ -55109,7 +55770,7 @@
      ],
      "statements": [
       {
-       "line": 85,
+       "line": 86,
        "text": "With every report present, the file has its identity from the environment, the run's link, the two packages' tests summed at the top, pnpm's advisories at the top and on `github-config` (`moderate` as `medium`), the gates, and Vitest's pending and todo counted as skipped. `scripts/test_self_metrics.py::Compose::test_every_report_present`",
        "tests": [
         "scripts/test_self_metrics.py::Compose::test_every_report_present"
@@ -55117,7 +55778,7 @@
        "untested": false
       },
       {
-       "line": 89,
+       "line": 90,
        "text": "Each package has its own coverage, rounded to one decimal; the repository's is covered lines over all lines of both packages, not the average of their percentages. `scripts/test_self_metrics.py::Compose::test_every_report_present` `scripts/test_self_metrics.py::Compose::test_the_repository_coverage_is_over_every_measured_line_not_an_average`",
        "tests": [
         "scripts/test_self_metrics.py::Compose::test_every_report_present",
@@ -55126,7 +55787,7 @@
        "untested": false
       },
       {
-       "line": 93,
+       "line": 94,
        "text": "Without both coverage reports the repository has no coverage figure; a package keeps its own. A coverage report with no lines measures nothing. `scripts/test_self_metrics.py::Compose::test_without_both_coverage_reports_the_repository_has_no_coverage_figure` `scripts/test_self_metrics.py::Compose::test_a_coverage_report_with_no_lines_measures_nothing`",
        "tests": [
         "scripts/test_self_metrics.py::Compose::test_without_both_coverage_reports_the_repository_has_no_coverage_figure",
@@ -55135,7 +55796,7 @@
        "untested": false
       },
       {
-       "line": 97,
+       "line": 98,
        "text": "A missing report leaves its figure out: its package is listed by name only, and without an audit or gates there is no `security` or `gates`. `scripts/test_self_metrics.py::Compose::test_a_missing_report_leaves_its_figure_out`",
        "tests": [
         "scripts/test_self_metrics.py::Compose::test_a_missing_report_leaves_its_figure_out"
@@ -55143,7 +55804,7 @@
        "untested": false
       },
       {
-       "line": 100,
+       "line": 101,
        "text": "With nothing measured the file still lists both packages, with no `quality`, and no `source` outside Actions. `scripts/test_self_metrics.py::Compose::test_nothing_measured_is_still_a_valid_shape`",
        "tests": [
         "scripts/test_self_metrics.py::Compose::test_nothing_measured_is_still_a_valid_shape"
@@ -55151,7 +55812,7 @@
        "untested": false
       },
       {
-       "line": 102,
+       "line": 103,
        "text": "A pull request names its head branch as the ref and keeps the measured commit. `scripts/test_self_metrics.py::Compose::test_a_pull_request_names_its_head_branch_as_the_ref`",
        "tests": [
         "scripts/test_self_metrics.py::Compose::test_a_pull_request_names_its_head_branch_as_the_ref"
@@ -55159,7 +55820,7 @@
        "untested": false
       },
       {
-       "line": 104,
+       "line": 105,
        "text": "A gate passes only on `success`, and `--gate` must be `NAME=OUTCOME` with a name. `scripts/test_self_metrics.py::Compose::test_a_gate_passes_only_on_success` `scripts/test_self_metrics.py::Compose::test_a_gate_argument_must_be_name_equals_outcome`",
        "tests": [
         "scripts/test_self_metrics.py::Compose::test_a_gate_passes_only_on_success",
@@ -55168,7 +55829,7 @@
        "untested": false
       },
       {
-       "line": 107,
+       "line": 108,
        "text": "The command reads the reports directory and prints the file; with `CHECK_REAL=1` and `CHECK` set it passes the real schema. `scripts/test_self_metrics.py::Main::test_reads_the_reports_directory_and_validates_against_the_schema`",
        "tests": [
         "scripts/test_self_metrics.py::Main::test_reads_the_reports_directory_and_validates_against_the_schema"
@@ -55176,7 +55837,7 @@
        "untested": false
       },
       {
-       "line": 110,
+       "line": 111,
        "text": "`unittest_json` counts a failure, an error and an unexpected success as failed, a skip as skipped, and an expected failure as none of them. `scripts/test_self_metrics.py::UnittestJson::test_counts`",
        "tests": [
         "scripts/test_self_metrics.py::UnittestJson::test_counts"
@@ -55184,7 +55845,7 @@
        "untested": false
       },
       {
-       "line": 113,
+       "line": 114,
        "text": "`unittest_json` exits 1 when the suite fails, after writing its file, and 2 on bad usage. `scripts/test_self_metrics.py::UnittestJson::test_exits_1_when_the_suite_fails_after_writing_its_file_and_2_on_bad_usage`",
        "tests": [
         "scripts/test_self_metrics.py::UnittestJson::test_exits_1_when_the_suite_fails_after_writing_its_file_and_2_on_bad_usage"
@@ -55192,7 +55853,7 @@
        "untested": false
       },
       {
-       "line": 115,
+       "line": 116,
        "text": "`metrics.yml` runs Vitest with coverage on, writes the file whatever the outcomes of its three steps marked continue-on-error, checks it against the schema, and uploads it only on a push. `scripts/test_self_metrics.py::Workflow::test_metrics_yml_writes_the_file_whatever_its_steps_did_checks_it_and_uploads_it_only_on_a_push`",
        "tests": [
         "scripts/test_self_metrics.py::Workflow::test_metrics_yml_writes_the_file_whatever_its_steps_did_checks_it_and_uploads_it_only_on_a_push"
@@ -55200,7 +55861,7 @@
        "untested": false
       },
       {
-       "line": 118,
+       "line": 119,
        "text": "The secrets found are written in the top-level `security` only, never a package's, beside the advisories or alone; 0 is written, and no count leaves the field out. `scripts/test_self_metrics.py::Compose::test_the_secrets_found_are_the_repositorys_and_none_is_not_measured`",
        "tests": [
         "scripts/test_self_metrics.py::Compose::test_the_secrets_found_are_the_repositorys_and_none_is_not_measured"
@@ -55208,7 +55869,7 @@
        "untested": false
       },
       {
-       "line": 121,
+       "line": 122,
        "text": "`--secrets-found` takes a count of 0 or more; an empty value, what a failed scan leaves, is not measured and leaves the field out. `scripts/test_self_metrics.py::Compose::test_a_secrets_found_argument_is_a_count_and_empty_is_not_measured` `scripts/test_self_metrics.py::Main::test_an_empty_secrets_found_from_a_failed_scan_leaves_the_field_out`",
        "tests": [
         "scripts/test_self_metrics.py::Compose::test_a_secrets_found_argument_is_a_count_and_empty_is_not_measured",
@@ -55217,15 +55878,15 @@
        "untested": false
       },
       {
-       "line": 125,
-       "text": "At a release tag, `metrics.yml` writes the SBOM, the release overview and the artifact `release-assets` after `metrics.json`, none of them allowed to fail, and only then does `release` call the shared release workflow, pinned by commit, with the changelog and that artifact; `metrics` is uploaded only from `main`. `scripts/test_self_metrics.py::Workflow::test_metrics_yml_releases_a_tag_with_its_metrics_sbom_and_overview_through_the_shared_workflow`",
+       "line": 126,
+       "text": "At a release tag, `metrics.yml` writes the SBOM, the release overview, the documentation site and the artifact `release-assets`, which holds `front-door.tar.gz` too, after `metrics.json`, none of them allowed to fail, and only then does `release` call the shared release workflow, pinned by commit, with the changelog and that artifact; `metrics` is uploaded only from `main`. `scripts/test_self_metrics.py::Workflow::test_metrics_yml_releases_a_tag_with_its_metrics_sbom_overview_and_docs_through_the_shared_workflow`",
        "tests": [
-        "scripts/test_self_metrics.py::Workflow::test_metrics_yml_releases_a_tag_with_its_metrics_sbom_and_overview_through_the_shared_workflow"
+        "scripts/test_self_metrics.py::Workflow::test_metrics_yml_releases_a_tag_with_its_metrics_sbom_overview_and_docs_through_the_shared_workflow"
        ],
        "untested": false
       },
       {
-       "line": 129,
+       "line": 131,
        "text": "`metrics.yml` counts the secrets in the tree with the shared gitleaks action straight after the checkout, as a step that may fail, and passes the count to `self_metrics.py`. `scripts/test_self_metrics.py::Workflow::test_metrics_yml_counts_the_secrets_in_the_tree_right_after_the_checkout_and_passes_the_count_on`",
        "tests": [
         "scripts/test_self_metrics.py::Workflow::test_metrics_yml_counts_the_secrets_in_the_tree_right_after_the_checkout_and_passes_the_count_on"
@@ -55233,7 +55894,7 @@
        "untested": false
       },
       {
-       "line": 132,
+       "line": 134,
        "text": "`validate.yml`'s `Secrets (gitleaks)` job scans a pull request's own commits, base to head, with the shared action, and github-config requires it on `main`. `scripts/test_self_metrics.py::Workflow::test_validate_yml_checks_a_pull_requests_commits_for_secrets_under_the_required_name`",
        "tests": [
         "scripts/test_self_metrics.py::Workflow::test_validate_yml_checks_a_pull_requests_commits_for_secrets_under_the_required_name"
@@ -56035,41 +56696,57 @@
      "date": "2026-12-24",
      "supersedes": [],
      "superseded_by": []
+    },
+    {
+     "path": "docs/adr/0047-the-documents-as-a-site.md",
+     "title": "ADR-0047: The documents are published as a site, built with Great Docs for each release and deployed by infra",
+     "status": "Accepted",
+     "date": "2026-12-27",
+     "supersedes": [],
+     "superseded_by": []
+    },
+    {
+     "path": "docs/adr/0048-one-front-door.md",
+     "title": "ADR-0048: One public front door at jrmuller.nl links to every app and shows its latest release and last daily check",
+     "status": "Accepted",
+     "date": "2026-12-27",
+     "supersedes": [],
+     "superseded_by": []
     }
    ],
    "metrics": {
-    "features": 16,
-    "features_with_spec": 16,
+    "features": 18,
+    "features_with_spec": 18,
     "features_without_spec": 0,
     "features_first_cut": 0,
-    "specs": 16,
-    "statements": 463,
-    "statements_citing_tests": 463,
+    "specs": 18,
+    "statements": 502,
+    "statements_citing_tests": 502,
     "statements_untested": 0,
-    "tests": 778,
-    "tests_cited": 770,
+    "tests": 818,
+    "tests_cited": 810,
     "tests_uncited": 8,
-    "adrs": 46,
+    "adrs": 48,
     "adrs_by_status": {
-     "Accepted": 40,
+     "Accepted": 42,
      "Proposed": 3,
      "Superseded": 3
     },
     "adrs_unnamed": 16,
-    "loc": 8615,
-    "loc_files": 51,
-    "infrastructure_not_in_code": 17,
+    "loc": 8844,
+    "loc_files": 54,
+    "infrastructure_not_in_code": 16,
     "open_issues": 6
    },
    "changes": {
     "infrastructure_not_in_code": {
-     "from": 19,
-     "on": "2026-12-27"
+     "from": 17,
+     "on": "2026-12-28"
     }
    }
   },
   "jan-ru/.github": {
-   "checked_at": "2026-12-27T06:41:55Z",
+   "checked_at": "2026-12-28T06:52:37Z",
    "branch": "main",
    "commit": "e72caa4c11abe79f0cbddf73b568e7c5eb37ff3f",
    "private": false,
@@ -56641,9 +57318,9 @@
    "changes": {}
   },
   "jan-ru/a-bos-effect": {
-   "checked_at": "2026-12-27T06:41:55Z",
+   "checked_at": "2026-12-28T06:52:37Z",
    "branch": "main",
-   "commit": "fd6db5ea6e6c6a26081ce51f662e97067931c4b3",
+   "commit": "5ee422642ad03344cec5115f7c286c9e490ec600",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -57729,9 +58406,9 @@
    }
   },
   "jan-ru/infra": {
-   "checked_at": "2026-12-27T06:41:55Z",
+   "checked_at": "2026-12-28T06:52:37Z",
    "branch": "main",
-   "commit": "0eeebf7f1d095ef441f932398350afcfaa74b779",
+   "commit": "0db02ec4d28dd017415c48f4f4ef5cc59e4da969",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -57748,7 +58425,7 @@
      "name": "infra",
      "manifest": "package.json",
      "workspace": "pnpm",
-     "lines": 439
+     "lines": 1252
     }
    ],
    "modules": [
@@ -57758,7 +58435,7 @@
      "features": [
       "sites"
      ],
-     "lines": 22
+     "lines": 23
     },
     {
      "path": "host.run.ts",
@@ -57775,6 +58452,14 @@
       "rivet-control-plane"
      ],
      "lines": 26
+    },
+    {
+     "path": "scripts/merge-sboms.ts",
+     "package": ".",
+     "features": [
+      "release-assets"
+     ],
+     "lines": 76
     },
     {
      "path": "scripts/release-metrics.ts",
@@ -57806,7 +58491,7 @@
      "features": [
       "sites"
      ],
-     "lines": 87
+     "lines": 95
     },
     {
      "path": "src/state.ts",
@@ -57816,6 +58501,46 @@
       "sites"
      ],
      "lines": 16
+    },
+    {
+     "path": "tui/src/App.ts",
+     "package": ".",
+     "features": [
+      "tui"
+     ],
+     "lines": 436
+    },
+    {
+     "path": "tui/src/Gh.ts",
+     "package": ".",
+     "features": [
+      "tui"
+     ],
+     "lines": 148
+    },
+    {
+     "path": "tui/src/Sites.ts",
+     "package": ".",
+     "features": [
+      "tui"
+     ],
+     "lines": 108
+    },
+    {
+     "path": "tui/src/main.ts",
+     "package": ".",
+     "features": [
+      "tui"
+     ],
+     "lines": 13
+    },
+    {
+     "path": "tui/src/warnOfCutOffStart.ts",
+     "package": ".",
+     "features": [
+      "tui"
+     ],
+     "lines": 23
     }
    ],
    "features": [
@@ -57873,7 +58598,19 @@
      "spec": null,
      "first_cut": false,
      "adrs": [],
-     "files": 4,
+     "files": 6,
+     "home": {
+      "kind": "repo",
+      "path": "."
+     }
+    },
+    {
+     "id": "tui",
+     "name": "The terminal UI: what is released, deployed and up, and Deploy sites",
+     "spec": "docs/specs/tui.md",
+     "first_cut": false,
+     "adrs": [],
+     "files": 12,
      "home": {
       "kind": "repo",
       "path": "."
@@ -57888,7 +58625,7 @@
      ],
      "statements": [
       {
-       "line": 39,
+       "line": 42,
        "text": "Deploy sites starts by hand only: `src/sites.test.ts::the Deploy sites workflow::starts by hand only`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::starts by hand only"
@@ -57896,7 +58633,7 @@
        "untested": false
       },
       {
-       "line": 40,
+       "line": 43,
        "text": "The site's code and its packages run in a job without secrets or the `production` environment: `src/sites.test.ts::the Deploy sites workflow::gives the job that runs the site's code no secret and no environment`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::gives the job that runs the site's code no secret and no environment"
@@ -57904,7 +58641,7 @@
        "untested": false
       },
       {
-       "line": 41,
+       "line": 44,
        "text": "The deploy publishes the files the first job built: `src/sites.test.ts::the Deploy sites workflow::puts the build where the stack reads it`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::puts the build where the stack reads it"
@@ -57912,7 +58649,7 @@
        "untested": false
       },
       {
-       "line": 42,
+       "line": 45,
        "text": "It takes the newest release by the date in its tag, finance or education: `src/sites.test.ts::the Deploy sites workflow::publishes the newest release by the date in its tag, an education release too`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::publishes the newest release by the date in its tag, an education release too"
@@ -57920,7 +58657,7 @@
        "untested": false
       },
       {
-       "line": 43,
+       "line": 46,
        "text": "A release named in an input is published instead: `src/sites.test.ts::the Deploy sites workflow::publishes the release that is named`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::publishes the release that is named"
@@ -57928,7 +58665,7 @@
        "untested": false
       },
       {
-       "line": 44,
+       "line": 47,
        "text": "A token that cannot read a repository, a draft or a release without docs stops it, with the reason: `src/sites.test.ts::the Deploy sites workflow::stops at a token that cannot read a repository, a draft, or a release without docs, and says which`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::stops at a token that cannot read a repository, a draft, or a release without docs, and says which"
@@ -57936,7 +58673,7 @@
        "untested": false
       },
       {
-       "line": 45,
+       "line": 48,
        "text": "A login exists before its site's address does, covers that Worker only and admits the listed readers only: `src/private-docs.test.ts::a private site's docs::get a login before their address, for the same listed readers only`",
        "tests": [
         "src/private-docs.test.ts::a private site's docs::get a login before their address, for the same listed readers only"
@@ -57944,7 +58681,7 @@
        "untested": false
       },
       {
-       "line": 46,
+       "line": 49,
        "text": "The docs have no `workers.dev` or preview address: `src/private-docs.test.ts::a private site's docs::have no other address: neither workers.dev nor previews`",
        "tests": [
         "src/private-docs.test.ts::a private site's docs::have no other address: neither workers.dev nor previews"
@@ -57952,7 +58689,7 @@
        "untested": false
       },
       {
-       "line": 47,
+       "line": 50,
        "text": "A refused login leaves its docs without an address: `src/private-docs.test.ts::a private site's docs::get no address when their login is refused`",
        "tests": [
         "src/private-docs.test.ts::a private site's docs::get no address when their login is refused"
@@ -57960,7 +58697,7 @@
        "untested": false
       },
       {
-       "line": 48,
+       "line": 51,
        "text": "Without a reader nothing is deployed: `src/private-docs.test.ts::a private site's docs::are not deployed without a reader, nor is anything else`",
        "tests": [
         "src/private-docs.test.ts::a private site's docs::are not deployed without a reader, nor is anything else"
@@ -57968,7 +58705,7 @@
        "untested": false
       },
       {
-       "line": 49,
+       "line": 52,
        "text": "Nor with an entry that is no address, which the output does not show: `src/private-docs.test.ts::a private site's docs::are not deployed with a reader that is no address, which the output does not show`",
        "tests": [
         "src/private-docs.test.ts::a private site's docs::are not deployed with a reader that is no address, which the output does not show"
@@ -57976,7 +58713,7 @@
        "untested": false
       },
       {
-       "line": 50,
+       "line": 53,
        "text": "A deploy does not show the readers' addresses: `src/private-docs.test.ts::a private site's docs::never show their readers in the output of a deploy`",
        "tests": [
         "src/private-docs.test.ts::a private site's docs::never show their readers in the output of a deploy"
@@ -57984,7 +58721,7 @@
        "untested": false
       },
       {
-       "line": 51,
+       "line": 54,
        "text": "The workflow hides each address by itself as well: `src/sites.test.ts::the Deploy sites workflow::hides each reader's address by itself before it deploys`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::hides each reader's address by itself before it deploys"
@@ -57992,7 +58729,7 @@
        "untested": false
       },
       {
-       "line": 52,
+       "line": 55,
        "text": "Every deploy ends by checking that the docs ask for a login: `src/sites.test.ts::the Deploy sites workflow::fails unless the private docs ask for a login, after every deploy`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::fails unless the private docs ask for a login, after every deploy"
@@ -58000,7 +58737,7 @@
        "untested": false
       },
       {
-       "line": 53,
+       "line": 56,
        "text": "That check does not look up the docs' names, which a runner may not know yet: `src/sites.test.ts::the Deploy sites workflow::checks the logins without looking up the docs' names, which a runner may not know yet`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::checks the logins without looking up the docs' names, which a runner may not know yet"
@@ -58008,7 +58745,7 @@
        "untested": false
       },
       {
-       "line": 54,
+       "line": 57,
        "text": "It fails, and says which, when docs are open: `src/sites.test.ts::the Deploy sites workflow::fails and says which when docs are open`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::fails and says which when docs are open"
@@ -58016,7 +58753,7 @@
        "untested": false
       },
       {
-       "line": 55,
+       "line": 58,
        "text": "Each secret reaches only the step that needs it: `src/sites.test.ts::the Deploy sites workflow::gives each secret only to the step that needs it`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::gives each secret only to the step that needs it"
@@ -58024,7 +58761,7 @@
        "untested": false
       },
       {
-       "line": 56,
+       "line": 59,
        "text": "Take down sites starts by hand only: `src/sites.test.ts::the Take down sites workflow::starts by hand only`",
        "tests": [
         "src/sites.test.ts::the Take down sites workflow::starts by hand only"
@@ -58032,7 +58769,7 @@
        "untested": false
       },
       {
-       "line": 57,
+       "line": 60,
        "text": "It asks for confirmation before anything else: `src/sites.test.ts::the Take down sites workflow::asks for confirmation before anything else`",
        "tests": [
         "src/sites.test.ts::the Take down sites workflow::asks for confirmation before anything else"
@@ -58040,7 +58777,7 @@
        "untested": false
       },
       {
-       "line": 58,
+       "line": 61,
        "text": "It destroys what Deploy sites deploys: `src/sites.test.ts::the Take down sites workflow::destroys the stack and the stage that Deploy sites deploys`",
        "tests": [
         "src/sites.test.ts::the Take down sites workflow::destroys the stack and the stage that Deploy sites deploys"
@@ -58048,7 +58785,7 @@
        "untested": false
       },
       {
-       "line": 59,
+       "line": 62,
        "text": "It needs neither the sites' files nor the readers, and removes each site before its login: `src/private-docs.test.ts::a private site's docs::can be taken down without the sites' files or the readers, each login after its site`",
        "tests": [
         "src/private-docs.test.ts::a private site's docs::can be taken down without the sites' files or the readers, each login after its site"
@@ -58056,7 +58793,7 @@
        "untested": false
       },
       {
-       "line": 60,
+       "line": 63,
        "text": "Every workflow that deploys or destroys gives Alchemy the passphrase that encrypts its state: `src/sites.test.ts::the state::has its passphrase in every workflow that keeps state in the account`",
        "tests": [
         "src/sites.test.ts::the state::has its passphrase in every workflow that keeps state in the account"
@@ -58064,9 +58801,546 @@
        "untested": false
       }
      ]
+    },
+    {
+     "path": "docs/specs/tui.md",
+     "features": [
+      "tui"
+     ],
+     "statements": [
+      {
+       "line": 28,
+       "text": "The screen shows the newest release, each workflow's last run with the step that failed, and each site: `tui/src/App.test.ts::the screen::shows the release, each workflow's last run and each site`",
+       "tests": [
+        "tui/src/App.test.ts::the screen::shows the release, each workflow's last run and each site"
+       ],
+       "untested": false
+      },
+      {
+       "line": 29,
+       "text": "A run is passed only when it is over and succeeded: `tui/src/App.test.ts::the screen::never shows a run as passed unless it is over and succeeded`",
+       "tests": [
+        "tui/src/App.test.ts::the screen::never shows a run as passed unless it is over and succeeded"
+       ],
+       "untested": false
+      },
+      {
+       "line": 30,
+       "text": "A request about a workflow that fails makes that workflow's row unknown, with the reason, and leaves the others. The request for a run newer than the followed one is the exception below: `tui/src/App.test.ts::the screen::shows why one row is unknown and keeps the others`",
+       "tests": [
+        "tui/src/App.test.ts::the screen::shows why one row is unknown and keeps the others"
+       ],
+       "untested": false
+      },
+      {
+       "line": 31,
+       "text": "`o` opens the chosen workflow's run on GitHub: the followed run, or else the run that the row shows: `tui/src/App.test.ts::the screen::opens the chosen workflow's last run`",
+       "tests": [
+        "tui/src/App.test.ts::the screen::opens the chosen workflow's last run"
+       ],
+       "untested": false
+      },
+      {
+       "line": 32,
+       "text": "`r` asks for everything again: `tui/src/App.test.ts::the screen::asks for everything again on r`",
+       "tests": [
+        "tui/src/App.test.ts::the screen::asks for everything again on r"
+       ],
+       "untested": false
+      },
+      {
+       "line": 33,
+       "text": "`r` keeps asking for a run that is followed, and does not show an older run in its place: `tui/src/App.test.ts::the screen::keeps asking for a started run after r, and does not show an older run as passed`",
+       "tests": [
+        "tui/src/App.test.ts::the screen::keeps asking for a started run after r, and does not show an older run as passed"
+       ],
+       "untested": false
+      },
+      {
+       "line": 34,
+       "text": "A request that fails after `r` does not end the following: `tui/src/App.test.ts::the screen::asks for the followed run again after r failed, and again after 5 seconds`",
+       "tests": [
+        "tui/src/App.test.ts::the screen::asks for the followed run again after r failed, and again after 5 seconds"
+       ],
+       "untested": false
+      },
+      {
+       "line": 35,
+       "text": "`o` on an unknown row opens the run that is followed: `tui/src/App.test.ts::the screen::opens the followed run from a row that is unknown`",
+       "tests": [
+        "tui/src/App.test.ts::the screen::opens the followed run from a row that is unknown"
+       ],
+       "untested": false
+      },
+      {
+       "line": 36,
+       "text": "A run that is going is asked for again after 5 seconds, until it is over: `tui/src/App.test.ts::following::asks for a run every 5 seconds while it is going, also after a request that failed, and then stops`",
+       "tests": [
+        "tui/src/App.test.ts::following::asks for a run every 5 seconds while it is going, also after a request that failed, and then stops"
+       ],
+       "untested": false
+      },
+      {
+       "line": 37,
+       "text": "`r` asks at once; however often it is pressed, only one 5-second poll goes on: `tui/src/App.test.ts::the last run and the followed run::asks once every 5 seconds, however often r is pressed`",
+       "tests": [
+        "tui/src/App.test.ts::the last run and the followed run::asks once every 5 seconds, however often r is pressed"
+       ],
+       "untested": false
+      },
+      {
+       "line": 38,
+       "text": "After a start the row shows no earlier run: it is asking until GitHub answers, and `o` opens the started run: `tui/src/App.test.ts::the last run and the followed run::shows no earlier run after a start until GitHub answers, and o opens the started run`",
+       "tests": [
+        "tui/src/App.test.ts::the last run and the followed run::shows no earlier run after a start until GitHub answers, and o opens the started run"
+       ],
+       "untested": false
+      },
+      {
+       "line": 39,
+       "text": "The row shows no earlier run either when GitHub did not name the run, until GitHub answers; then it shows the last run that GitHub gives, which can still be the earlier one: `tui/src/App.test.ts::the last run and the followed run::shows no earlier run after a start that named no run, until GitHub answers`",
+       "tests": [
+        "tui/src/App.test.ts::the last run and the followed run::shows no earlier run after a start that named no run, until GitHub answers"
+       ],
+       "untested": false
+      },
+      {
+       "line": 40,
+       "text": "`r` asks for the last run beside the followed one. A newer run takes its place, whichever answer comes first, and is followed if it is going: `tui/src/App.test.ts::the last run and the followed run::shows a newer run in place of the followed one after r, whichever answer comes first`",
+       "tests": [
+        "tui/src/App.test.ts::the last run and the followed run::shows a newer run in place of the followed one after r, whichever answer comes first"
+       ],
+       "untested": false
+      },
+      {
+       "line": 41,
+       "text": "When a followed run is over, the last run is asked for once more. The request every 5 seconds asks only for the followed run: `tui/src/App.test.ts::the last run and the followed run::looks for a newer run when the followed run is over, and not at each poll`",
+       "tests": [
+        "tui/src/App.test.ts::the last run and the followed run::looks for a newer run when the followed run is over, and not at each poll"
+       ],
+       "untested": false
+      },
+      {
+       "line": 42,
+       "text": "When that request for the last run fails, the row keeps what is known about the followed run: `tui/src/App.test.ts::the last run and the followed run::keeps the followed run when the request for the last run fails, after r and when the run is over`",
+       "tests": [
+        "tui/src/App.test.ts::the last run and the followed run::keeps the followed run when the request for the last run fails, after r and when the run is over"
+       ],
+       "untested": false
+      },
+      {
+       "line": 43,
+       "text": "An answer about the last run that was asked for before a start does not replace the started run: `tui/src/App.test.ts::the last run and the followed run::does not let a late answer about the last run replace a run that was started after it was asked`",
+       "tests": [
+        "tui/src/App.test.ts::the last run and the followed run::does not let a late answer about the last run replace a run that was started after it was asked"
+       ],
+       "untested": false
+      },
+      {
+       "line": 44,
+       "text": "A followed run that the screen has seen and that GitHub no longer has (HTTP 404) is let go: the last run is shown, also when it is older: `tui/src/App.test.ts::the last run and the followed run::lets go of a run that GitHub no longer has, once it has seen it`",
+       "tests": [
+        "tui/src/App.test.ts::the last run and the followed run::lets go of a run that GitHub no longer has, once it has seen it"
+       ],
+       "untested": false
+      },
+      {
+       "line": 45,
+       "text": "A started run that GitHub does not have yet is asked for again: `tui/src/App.test.ts::the last run and the followed run::keeps asking for a started run that GitHub does not have yet`",
+       "tests": [
+        "tui/src/App.test.ts::the last run and the followed run::keeps asking for a started run that GitHub does not have yet"
+       ],
+       "untested": false
+      },
+      {
+       "line": 46,
+       "text": "When GitHub lists only an older run than the one the row showed, that one is asked for by its id: `tui/src/App.test.ts::the last run and the followed run::asks for the shown run itself when GitHub lists only an older one, so that the row is not stuck`",
+       "tests": [
+        "tui/src/App.test.ts::the last run and the followed run::asks for the shown run itself when GitHub lists only an older one, so that the row is not stuck"
+       ],
+       "untested": false
+      },
+      {
+       "line": 47,
+       "text": "A run that was started again on GitHub is followed again after `r`: `tui/src/App.test.ts::the last run and the followed run::follows a run that was started again on GitHub under the same id`",
+       "tests": [
+        "tui/src/App.test.ts::the last run and the followed run::follows a run that was started again on GitHub under the same id"
+       ],
+       "untested": false
+      },
+      {
+       "line": 48,
+       "text": "Nothing else is asked for by itself: `tui/src/App.test.ts::following::asks for nothing by itself when no run is going`",
+       "tests": [
+        "tui/src/App.test.ts::following::asks for nothing by itself when no run is going"
+       ],
+       "untested": false
+      },
+      {
+       "line": 49,
+       "text": "A public site is up only when it answers 200: `tui/src/Sites.test.ts::a site::that is public is up only when it answers 200`",
+       "tests": [
+        "tui/src/Sites.test.ts::a site::that is public is up only when it answers 200"
+       ],
+       "untested": false
+      },
+      {
+       "line": 50,
+       "text": "A public site whose answer is a Cloudflare challenge is unknown: `tui/src/Sites.test.ts::a site::that is public and behind a Cloudflare challenge is unknown`",
+       "tests": [
+        "tui/src/Sites.test.ts::a site::that is public and behind a Cloudflare challenge is unknown"
+       ],
+       "untested": false
+      },
+      {
+       "line": 51,
+       "text": "A redirect is not followed: `tui/src/Sites.test.ts::a site::that is public is not up when it redirects: the redirect is not followed`",
+       "tests": [
+        "tui/src/Sites.test.ts::a site::that is public is not up when it redirects: the redirect is not followed"
+       ],
+       "untested": false
+      },
+      {
+       "line": 52,
+       "text": "A private site is fine only when its page is closed and Cloudflare Access says that it is behind a login: `tui/src/Sites.test.ts::a site::that is private asks for a login when Cloudflare Access says so`",
+       "tests": [
+        "tui/src/Sites.test.ts::a site::that is private asks for a login when Cloudflare Access says so"
+       ],
+       "untested": false
+      },
+      {
+       "line": 53,
+       "text": "Behind a login only 302, 401 and 403 are fine. A 404 or 5xx is bad, and any other answer that is not the page is unknown: `tui/src/Sites.test.ts::a site::that is private and behind a login is fine only when its page answers 302, 401 or 403`",
+       "tests": [
+        "tui/src/Sites.test.ts::a site::that is private and behind a login is fine only when its page answers 302, 401 or 403"
+       ],
+       "untested": false
+      },
+      {
+       "line": 54,
+       "text": "An answer about another site, with a domain that is not Cloudflare Access's, or without protection does not count: `tui/src/Sites.test.ts::a site::that is private is not trusted on an answer about another site, team or without protection`",
+       "tests": [
+        "tui/src/Sites.test.ts::a site::that is private is not trusted on an answer about another site, team or without protection"
+       ],
+       "untested": false
+      },
+      {
+       "line": 55,
+       "text": "A private site that shows its page is open to everyone: `tui/src/Sites.test.ts::a site::that is private and shows its page is open to everyone`",
+       "tests": [
+        "tui/src/Sites.test.ts::a site::that is private and shows its page is open to everyone"
+       ],
+       "untested": false
+      },
+      {
+       "line": 56,
+       "text": "That holds whatever Access says: `tui/src/Sites.test.ts::a site::that is private and shows its page is open to everyone, even when Access confirms the login`",
+       "tests": [
+        "tui/src/Sites.test.ts::a site::that is private and shows its page is open to everyone, even when Access confirms the login"
+       ],
+       "untested": false
+      },
+      {
+       "line": 57,
+       "text": "It holds also when Access does not answer: `tui/src/Sites.test.ts::a site::that is private and whose Access request is cut off is open to everyone when its page answers 200`",
+       "tests": [
+        "tui/src/Sites.test.ts::a site::that is private and whose Access request is cut off is open to everyone when its page answers 200"
+       ],
+       "untested": false
+      },
+      {
+       "line": 58,
+       "text": "An Access request that fails or stalls confirms nothing: `tui/src/Sites.test.ts::a site::that is private and whose Access answer stalls in its body is unknown`, `tui/src/Sites.test.ts::a site::that is private and whose Access request is cut off is unknown when its page answers 302`",
+       "tests": [
+        "tui/src/Sites.test.ts::a site::that is private and whose Access answer stalls in its body is unknown",
+        "tui/src/Sites.test.ts::a site::that is private and whose Access request is cut off is unknown when its page answers 302"
+       ],
+       "untested": false
+      },
+      {
+       "line": 59,
+       "text": "A private site that answers anything else is unknown when Access does not confirm the login: `tui/src/Sites.test.ts::a site::that is private and answers with a challenge or a redirect is unknown, neither open nor fine`, `tui/src/Sites.test.ts::a site::that is private and answers with an error is unknown when Cloudflare Access does not confirm the login`",
+       "tests": [
+        "tui/src/Sites.test.ts::a site::that is private and answers with a challenge or a redirect is unknown, neither open nor fine",
+        "tui/src/Sites.test.ts::a site::that is private and answers with an error is unknown when Cloudflare Access does not confirm the login"
+       ],
+       "untested": false
+      },
+      {
+       "line": 60,
+       "text": "A site that cannot be reached is unknown, and one whose address is not found is bad when another site's address is found: `tui/src/Sites.test.ts::a site::that has no address or does not answer says which`",
+       "tests": [
+        "tui/src/Sites.test.ts::a site::that has no address or does not answer says which"
+       ],
+       "untested": false
+      },
+      {
+       "line": 61,
+       "text": "One other site's address is enough: `tui/src/Sites.test.ts::an address that is not found::is bad when one other site's address is found`",
+       "tests": [
+        "tui/src/Sites.test.ts::an address that is not found::is bad when one other site's address is found"
+       ],
+       "untested": false
+      },
+      {
+       "line": 62,
+       "text": "When none is found, this machine may have no network, so the site is unknown: `tui/src/Sites.test.ts::an address that is not found::is unknown when no other site's address is found either: this machine may have no network`",
+       "tests": [
+        "tui/src/Sites.test.ts::an address that is not found::is unknown when no other site's address is found either: this machine may have no network"
+       ],
+       "untested": false
+      },
+      {
+       "line": 63,
+       "text": "Only the names of the other sites are looked up, and only when an address is not found: `tui/src/Sites.test.ts::an address that is not found::is judged by the names of the other sites only, and by none when a site can be found`",
+       "tests": [
+        "tui/src/Sites.test.ts::an address that is not found::is judged by the names of the other sites only, and by none when a site can be found"
+       ],
+       "untested": false
+      },
+      {
+       "line": 64,
+       "text": "When that lookup does not answer within 10 seconds, the site is unknown too: `tui/src/Sites.test.ts::an address that is not found::is unknown when the other addresses are not found within the same 10 seconds`",
+       "tests": [
+        "tui/src/Sites.test.ts::an address that is not found::is unknown when the other addresses are not found within the same 10 seconds"
+       ],
+       "untested": false
+      },
+      {
+       "line": 65,
+       "text": "A site that does not answer within 10 seconds is unknown, and says so: `tui/src/Sites.test.ts::a site::that is public and never answers says so after 10 seconds`",
+       "tests": [
+        "tui/src/Sites.test.ts::a site::that is public and never answers says so after 10 seconds"
+       ],
+       "untested": false
+      },
+      {
+       "line": 66,
+       "text": "A good site is green, a bad one red and an unknown one yellow: `tui/src/App.test.ts::the screen::draws a good site in green, a bad one in red and one it cannot judge in yellow`",
+       "tests": [
+        "tui/src/App.test.ts::the screen::draws a good site in green, a bad one in red and one it cannot judge in yellow"
+       ],
+       "untested": false
+      },
+      {
+       "line": 67,
+       "text": "The sites on the screen are the ones that infra deploys: `tui/src/Sites.test.ts::the list of sites::is the one that infra deploys`",
+       "tests": [
+        "tui/src/Sites.test.ts::the list of sites::is the one that infra deploys"
+       ],
+       "untested": false
+      },
+      {
+       "line": 68,
+       "text": "`d`, Enter and `y` start Deploy sites from the newest release, and the screen follows that run: `tui/src/App.test.ts::Deploy sites::starts from the newest release after d, Enter and y, and follows that run`",
+       "tests": [
+        "tui/src/App.test.ts::Deploy sites::starts from the newest release after d, Enter and y, and follows that run"
+       ],
+       "untested": false
+      },
+      {
+       "line": 69,
+       "text": "The confirmation says that every site gets its newest release, so one that was rolled back goes forward again: `tui/src/App.test.ts::Deploy sites::starts from the newest release after d, Enter and y, and follows that run`",
+       "tests": [
+        "tui/src/App.test.ts::Deploy sites::starts from the newest release after d, Enter and y, and follows that run"
+       ],
+       "untested": false
+      },
+      {
+       "line": 70,
+       "text": "The confirmation of an older release warns that newer sites are taken offline: `tui/src/App.test.ts::Deploy sites::warns that an older release takes newer sites offline`",
+       "tests": [
+        "tui/src/App.test.ts::Deploy sites::warns that an older release takes newer sites offline"
+       ],
+       "untested": false
+      },
+      {
+       "line": 71,
+       "text": "`d` asks for the releases again, and `y` does nothing until that answer is in: `tui/src/App.test.ts::Deploy sites::waits for the answer about releases before it deploys`",
+       "tests": [
+        "tui/src/App.test.ts::Deploy sites::waits for the answer about releases before it deploys"
+       ],
+       "untested": false
+      },
+      {
+       "line": 72,
+       "text": "When that request fails, the confirmation says that the newest release is not known: `tui/src/App.test.ts::Deploy sites::keeps the release that was chosen when the second request for releases fails`",
+       "tests": [
+        "tui/src/App.test.ts::Deploy sites::keeps the release that was chosen when the second request for releases fails"
+       ],
+       "untested": false
+      },
+      {
+       "line": 73,
+       "text": "The release that was highlighted is the one that is deployed, also when a newer one appears: `tui/src/App.test.ts::Deploy sites::deploys the release that was highlighted when a newer release arrives`",
+       "tests": [
+        "tui/src/App.test.ts::Deploy sites::deploys the release that was highlighted when a newer release arrives"
+       ],
+       "untested": false
+      },
+      {
+       "line": 74,
+       "text": "The whole confirmation fits in 80 by 10: `tui/src/App.test.ts::the real terminal::shows the whole confirmation of an older release in 80 by 10`",
+       "tests": [
+        "tui/src/App.test.ts::the real terminal::shows the whole confirmation of an older release in 80 by 10"
+       ],
+       "untested": false
+      },
+      {
+       "line": 75,
+       "text": "No key but `y`, and only in the confirmation, starts a deploy: `tui/src/App.test.ts::Deploy sites::starts nothing on any key but y in the confirmation`",
+       "tests": [
+        "tui/src/App.test.ts::Deploy sites::starts nothing on any key but y in the confirmation"
+       ],
+       "untested": false
+      },
+      {
+       "line": 76,
+       "text": "It starts once, however often `y` is pressed: `tui/src/App.test.ts::Deploy sites::starts once, however often y is pressed`",
+       "tests": [
+        "tui/src/App.test.ts::Deploy sites::starts once, however often y is pressed"
+       ],
+       "untested": false
+      },
+      {
+       "line": 77,
+       "text": "A start that is not confirmed says why, and is not tried again: `tui/src/App.test.ts::Deploy sites::shows why it did not start, and does not try again`",
+       "tests": [
+        "tui/src/App.test.ts::Deploy sites::shows why it did not start, and does not try again"
+       ],
+       "untested": false
+      },
+      {
+       "line": 78,
+       "text": "While it starts, the screen says that quitting may not stop it: `tui/src/App.test.ts::Deploy sites::says while it starts that it may start all the same after q`",
+       "tests": [
+        "tui/src/App.test.ts::Deploy sites::says while it starts that it may start all the same after q"
+       ],
+       "untested": false
+      },
+      {
+       "line": 79,
+       "text": "Quitting before `gh` answered a start leaves a line in the terminal that it may have started: `tui/src/App.test.ts::Deploy sites::says after it quit that a start without an answer may have started`",
+       "tests": [
+        "tui/src/App.test.ts::Deploy sites::says after it quit that a start without an answer may have started"
+       ],
+       "untested": false
+      },
+      {
+       "line": 80,
+       "text": "A run that GitHub does not name is not guessed: `tui/src/App.test.ts::Deploy sites::says so when GitHub does not name the run, and follows no other`",
+       "tests": [
+        "tui/src/App.test.ts::Deploy sites::says so when GitHub does not name the run, and follows no other"
+       ],
+       "untested": false
+      },
+      {
+       "line": 81,
+       "text": "It also ends the following of an earlier run: `tui/src/App.test.ts::Deploy sites::asks for the last run, not an earlier followed run, after a deploy that named no run`",
+       "tests": [
+        "tui/src/App.test.ts::Deploy sites::asks for the last run, not an earlier followed run, after a deploy that named no run"
+       ],
+       "untested": false
+      },
+      {
+       "line": 82,
+       "text": "Without a known release nothing can be started: `tui/src/App.test.ts::Deploy sites::cannot start without a known release`",
+       "tests": [
+        "tui/src/App.test.ts::Deploy sites::cannot start without a known release"
+       ],
+       "untested": false
+      },
+      {
+       "line": 83,
+       "text": "A missing `gh`, or one that is not logged in, says what to do: `tui/src/Gh.test.ts::gh::says what to do when it is missing or not logged in`",
+       "tests": [
+        "tui/src/Gh.test.ts::gh::says what to do when it is missing or not logged in"
+       ],
+       "untested": false
+      },
+      {
+       "line": 84,
+       "text": "A read that `gh` does not answer in 30 seconds is a failure: `tui/src/Gh.test.ts::gh::gives up on a read that gh does not answer in 30 seconds, and stops gh`",
+       "tests": [
+        "tui/src/Gh.test.ts::gh::gives up on a read that gh does not answer in 30 seconds, and stops gh"
+       ],
+       "untested": false
+      },
+      {
+       "line": 85,
+       "text": "A `gh` that does not stop 2 seconds after it was asked to is killed: `tui/src/Gh.test.ts::gh::kills a gh that does not stop when it is asked to`",
+       "tests": [
+        "tui/src/Gh.test.ts::gh::kills a gh that does not stop when it is asked to"
+       ],
+       "untested": false
+      },
+      {
+       "line": 86,
+       "text": "Control characters in what `gh` says are not drawn: `tui/src/Gh.test.ts::gh::draws no control character of an answer or an error`",
+       "tests": [
+        "tui/src/Gh.test.ts::gh::draws no control character of an answer or an error"
+       ],
+       "untested": false
+      },
+      {
+       "line": 87,
+       "text": "A run that GitHub does not have is told apart from any other failure: `tui/src/Gh.test.ts::gh::tells a run that GitHub does not have from any other failure`",
+       "tests": [
+        "tui/src/Gh.test.ts::gh::tells a run that GitHub does not have from any other failure"
+       ],
+       "untested": false
+      },
+      {
+       "line": 88,
+       "text": "An answer of `gh` that cannot be read is a failure: `tui/src/Gh.test.ts::gh::fails on an answer that cannot be read`",
+       "tests": [
+        "tui/src/Gh.test.ts::gh::fails on an answer that cannot be read"
+       ],
+       "untested": false
+      },
+      {
+       "line": 89,
+       "text": "The real terminal draws it in 80 columns: `tui/src/App.test.ts::the real terminal::draws the screen in 80 columns`",
+       "tests": [
+        "tui/src/App.test.ts::the real terminal::draws the screen in 80 columns"
+       ],
+       "untested": false
+      },
+      {
+       "line": 90,
+       "text": "Release adds this package's dependencies to infra's SBOM: `scripts/merge-sboms.test.ts::Release::adds tui/'s packages for a tag that has them`",
+       "tests": [
+        "scripts/merge-sboms.test.ts::Release::adds tui/'s packages for a tag that has them"
+       ],
+       "untested": false
+      },
+      {
+       "line": 91,
+       "text": "A file that is not a whole CycloneDX SBOM is refused: `scripts/merge-sboms.test.ts::the command::refuses a file that is not a whole CycloneDX SBOM, and names it`",
+       "tests": [
+        "scripts/merge-sboms.test.ts::the command::refuses a file that is not a whole CycloneDX SBOM, and names it"
+       ],
+       "untested": false
+      },
+      {
+       "line": 92,
+       "text": "Each package is in the SBOM once: `scripts/merge-sboms.test.ts::the merged SBOM::has every package of both once, without the other project itself`",
+       "tests": [
+        "scripts/merge-sboms.test.ts::the merged SBOM::has every package of both once, without the other project itself"
+       ],
+       "untested": false
+      }
+     ]
     }
    ],
    "uncited_tests": {
+    "scripts/merge-sboms.test.ts": [
+     "the command::prints the merged SBOM of two files",
+     "the merged SBOM::is refused for another format or version",
+     "the merged SBOM::joins what both say a package depends on",
+     "the merged SBOM::marks a package as development only when both do",
+     "the merged SBOM::marks no package as development only when the root needs it to run"
+    ],
     "scripts/release-metrics.test.ts": [
      "arguments::reads a gate as NAME=EXIT_CODE",
      "arguments::reads an empty count as not measured",
@@ -58082,10 +59356,22 @@
      "typeErrors::refuses a failed run that names no error"
     ],
     "src/sites.test.ts": [
-     "the Deploy sites workflow::the Take down sites workflow::asks for confirmation before anything else",
-     "the Deploy sites workflow::the Take down sites workflow::destroys the stack and the stage that Deploy sites deploys",
-     "the Deploy sites workflow::the Take down sites workflow::starts by hand only",
-     "the Deploy sites workflow::the state::has its passphrase in every workflow that keeps state in the account"
+     "publishes the release that is named"
+    ],
+    "tui/src/App.test.ts": [
+     "the real terminal::takes Enter in the confirmation as no",
+     "the screen::shows a site that is open to everyone as bad and one it cannot judge as unknown"
+    ],
+    "tui/src/Gh.test.ts": [
+     "gh::fails with its own first line, also when it printed an answer",
+     "gh::gives a run that is going no conclusion",
+     "gh::gives a workflow's last run, with the step that failed",
+     "gh::knows a workflow that never ran",
+     "gh::knows only workflows that exist",
+     "gh::lists the published releases, newest first",
+     "gh::opens a run, or a workflow that never ran",
+     "gh::says so when GitHub does not name the run it started",
+     "gh::starts Deploy sites from the given tag and gives the id of the run"
     ]
    },
    "adrs": [
@@ -58096,27 +59382,35 @@
      "date": "2026-12-11",
      "supersedes": [],
      "superseded_by": []
+    },
+    {
+     "path": "docs/adr/0002-terminal-ui-with-effect-ui-on-opentui.md",
+     "title": "ADR-0002: infra's terminal UI is built with Effect UI on OpenTUI, in a package of its own",
+     "status": "Accepted",
+     "date": "2026-12-27",
+     "supersedes": [],
+     "superseded_by": []
     }
    ],
    "metrics": {
-    "features": 5,
-    "features_with_spec": 1,
+    "features": 6,
+    "features_with_spec": 2,
     "features_without_spec": 4,
     "features_first_cut": 0,
-    "specs": 1,
-    "statements": 22,
-    "statements_citing_tests": 22,
+    "specs": 2,
+    "statements": 87,
+    "statements_citing_tests": 87,
     "statements_untested": 0,
-    "tests": 34,
-    "tests_cited": 18,
-    "tests_uncited": 16,
-    "adrs": 1,
+    "tests": 116,
+    "tests_cited": 87,
+    "tests_uncited": 29,
+    "adrs": 2,
     "adrs_by_status": {
-     "Accepted": 1
+     "Accepted": 2
     },
-    "adrs_unnamed": 1,
-    "loc": 439,
-    "loc_files": 8
+    "adrs_unnamed": 2,
+    "loc": 1252,
+    "loc_files": 14
    },
    "changes": {}
   }

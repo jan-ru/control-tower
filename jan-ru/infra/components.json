@@ -1,14 +1,14 @@
 {
   "repo": "jan-ru/infra",
-  "checked_at": "2026-12-27T06:40:11Z",
+  "checked_at": "2026-12-28T06:50:53Z",
   "releases": [
     {
-      "tag": "2026.12.28",
+      "tag": "2026.12.30",
       "graph": true,
       "totals": {
-        "direct": 9,
-        "transitive": 226,
-        "all": 235
+        "direct": 11,
+        "transitive": 238,
+        "all": 249
       },
       "direct": [
         {
@@ -23,7 +23,14 @@
           "version": "2.0.0-beta.88",
           "ecosystem": "npm",
           "scope": "dev",
-          "footprint": 72
+          "footprint": 67
+        },
+        {
+          "name": "@effect/ui-opentui",
+          "version": "4.2.0",
+          "ecosystem": "npm",
+          "scope": "runtime",
+          "footprint": 1
         },
         {
           "name": "@alchemy.run/docker",
@@ -43,14 +50,21 @@
           "name": "@effect/platform-node",
           "version": "4.2.0",
           "ecosystem": "npm",
-          "scope": "dev",
+          "scope": "runtime",
+          "footprint": 0
+        },
+        {
+          "name": "@opentui/core",
+          "version": "0.9.19",
+          "ecosystem": "npm",
+          "scope": "runtime",
           "footprint": 0
         },
         {
           "name": "@types/node",
-          "version": "24.19.4",
+          "version": "26.6.12",
           "ecosystem": "npm",
-          "scope": "dev",
+          "scope": "runtime",
           "footprint": 0
         },
         {
@@ -64,14 +78,14 @@
           "name": "effect",
           "version": "4.2.0",
           "ecosystem": "npm",
-          "scope": "dev",
+          "scope": "runtime",
           "footprint": 0
         },
         {
           "name": "typescript",
           "version": "6.0.3",
           "ecosystem": "npm",
-          "scope": "dev",
+          "scope": "runtime",
           "footprint": 0
         }
       ],
@@ -111,6 +125,7 @@
         "pkg:npm/%40effect/platform-node-shared@4.2.0",
         "pkg:npm/%40effect/platform-node@4.2.0",
         "pkg:npm/%40effect/sql-d1@4.2.1",
+        "pkg:npm/%40effect/ui-opentui@4.2.0",
         "pkg:npm/%40emnapi/runtime@1.11.3",
         "pkg:npm/%40hono/zod-openapi@1.6.4",
         "pkg:npm/%40hono/zod-validator@0.9.1",
@@ -143,6 +158,15 @@
         "pkg:npm/%40img/sharp-win32-x64@0.35.6",
         "pkg:npm/%40jridgewell/sourcemap-codec@1.6.0",
         "pkg:npm/%40opentelemetry/api@1.10.0",
+        "pkg:npm/%40opentui/core-darwin-arm64@0.9.19",
+        "pkg:npm/%40opentui/core-darwin-x64@0.9.19",
+        "pkg:npm/%40opentui/core-linux-arm64-musl@0.9.19",
+        "pkg:npm/%40opentui/core-linux-arm64@0.9.19",
+        "pkg:npm/%40opentui/core-linux-x64-musl@0.9.19",
+        "pkg:npm/%40opentui/core-linux-x64@0.9.19",
+        "pkg:npm/%40opentui/core-win32-arm64@0.9.19",
+        "pkg:npm/%40opentui/core-win32-x64@0.9.19",
+        "pkg:npm/%40opentui/core@0.9.19",
         "pkg:npm/%40oxc-project/types@0.156.0",
         "pkg:npm/%40pinojs/redact@0.4.0",
         "pkg:npm/%40puppeteer/browsers@3.3.2",
@@ -193,7 +217,7 @@
         "pkg:npm/%40rolldown/binding-win32-arm64-msvc@1.2.16",
         "pkg:npm/%40rolldown/binding-win32-x64-msvc@1.2.16",
         "pkg:npm/%40rolldown/pluginutils@1.1.2",
-        "pkg:npm/%40types/node@24.19.4",
+        "pkg:npm/%40types/node@26.6.12",
         "pkg:npm/%40types/retry@0.12.2",
         "pkg:npm/%40types/ws@8.18.2",
         "pkg:npm/abort-controller@3.0.0",
@@ -204,6 +228,7 @@
         "pkg:npm/atomic-sleep@1.0.0",
         "pkg:npm/base64-js@1.5.1",
         "pkg:npm/buffer@6.0.3",
+        "pkg:npm/bun-ffi-structs@0.3.1",
         "pkg:npm/call-bind-apply-helpers@1.0.2",
         "pkg:npm/call-bound@1.0.4",
         "pkg:npm/capnp-es@0.0.17",
@@ -215,6 +240,7 @@
         "pkg:npm/combined-stream@1.0.8",
         "pkg:npm/delayed-stream@1.0.0",
         "pkg:npm/detect-libc@2.1.2",
+        "pkg:npm/diff@9.0.0",
         "pkg:npm/drizzle-orm@0.45.2",
         "pkg:npm/dunder-proto@1.0.1",
         "pkg:npm/effect@4.2.0",
@@ -294,17 +320,19 @@
         "pkg:npm/tr46@0.0.3",
         "pkg:npm/tslib@2.9.1",
         "pkg:npm/typescript@6.0.3",
-        "pkg:npm/undici-types@7.24.6",
+        "pkg:npm/undici-types@8.9.0",
         "pkg:npm/undici@8.14.1",
         "pkg:npm/unenv@2.0.0-rc.25",
         "pkg:npm/url-join@5.2.0",
         "pkg:npm/uuid@12.0.1",
         "pkg:npm/vbare@0.0.4",
+        "pkg:npm/web-tree-sitter@0.25.10",
         "pkg:npm/webidl-conversions@3.0.1",
         "pkg:npm/whatwg-url@5.0.0",
         "pkg:npm/workerd@1.20261117.1",
         "pkg:npm/wrap-ansi@9.0.2",
         "pkg:npm/ws@8.23.1",
+        "pkg:npm/ws@8.23.4",
         "pkg:npm/y18n@5.0.8",
         "pkg:npm/yaml@2.9.1",
         "pkg:npm/yargs-parser@22.0.0",
@@ -315,6 +343,13 @@
     }
   ],
   "totals": [
+    {
+      "tag": "2026.12.30",
+      "published_at": "2026-12-27T12:31:02Z",
+      "direct": 11,
+      "transitive": 238,
+      "all": 249
+    },
     {
       "tag": "2026.12.28",
       "published_at": "2026-12-26T21:05:11Z",

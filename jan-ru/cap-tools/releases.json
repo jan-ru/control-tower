@@ -1,14 +1,14 @@
 {
   "repo": "jan-ru/cap-tools",
   "branch": "main",
-  "checked_at": "2026-12-27T06:40:11Z",
-  "last_change": "2026-12-26T20:11:04Z",
+  "checked_at": "2026-12-28T06:50:53Z",
+  "last_change": "2026-12-27T15:40:28Z",
   "releases": [
     {
-      "tag": "2026.12.26",
-      "published_at": "2026-12-26T17:30:21Z",
-      "url": "https://github.com/jan-ru/cap-tools/releases/tag/2026.12.26",
-      "commits_since": 2,
+      "tag": "2026.12.28",
+      "published_at": "2026-12-27T15:46:59Z",
+      "url": "https://github.com/jan-ru/cap-tools/releases/tag/2026.12.28",
+      "commits_since": 0,
       "counted": "repository"
     }
   ]

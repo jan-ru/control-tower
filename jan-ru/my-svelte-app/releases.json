@@ -1,14 +1,14 @@
 {
   "repo": "jan-ru/my-svelte-app",
   "branch": "main",
-  "checked_at": "2026-12-27T06:40:11Z",
-  "last_change": "2026-12-22T20:31:44Z",
+  "checked_at": "2026-12-28T06:50:53Z",
+  "last_change": "2026-12-27T09:36:32Z",
   "releases": [
     {
       "tag": "2026.12.18",
       "published_at": "2026-12-18T14:39:28Z",
       "url": "https://github.com/jan-ru/my-svelte-app/releases/tag/2026.12.18",
-      "commits_since": 5,
+      "commits_since": 6,
       "counted": "repository"
     }
   ]

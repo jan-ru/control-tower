@@ -1,6 +1,6 @@
 {
   "repo": "jan-ru/cap-tools",
-  "checked_at": "2026-12-27T06:40:11Z",
+  "checked_at": "2026-12-28T06:50:53Z",
   "releases": [
     {
       "tag": "2026.11.22",
@@ -142,6 +142,31 @@
         50.5,
         49.5,
         7.8,
+        0.1
+      ]
+    },
+    {
+      "tag": "2026.12.27",
+      "published_at": "2026-12-27T13:26:53Z",
+      "previous": "2026.12.26",
+      "commits": 4,
+      "counted": "repository",
+      "lead_time_hours": [
+        19.9,
+        17.3,
+        0.3,
+        0.2
+      ]
+    },
+    {
+      "tag": "2026.12.28",
+      "published_at": "2026-12-27T15:46:59Z",
+      "previous": "2026.12.27",
+      "commits": 3,
+      "counted": "repository",
+      "lead_time_hours": [
+        0.3,
+        0.2,
         0.1
       ]
     }

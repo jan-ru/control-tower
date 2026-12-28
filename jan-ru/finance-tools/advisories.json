@@ -1,6 +1,6 @@
 {
   "repo": "jan-ru/finance-tools",
-  "checked_at": "2026-12-27T06:40:11Z",
+  "checked_at": "2026-12-28T06:50:53Z",
   "source": "osv",
   "releases": [
     {
@@ -33,7 +33,7 @@
     },
     {
       "artifact": "finance",
-      "tag": "2026.12.25",
+      "tag": "2026.12.27",
       "components": 327,
       "not_checked": 0,
       "counts": {

@@ -1,11 +1,11 @@
 {
   "repo": "jan-ru/infra",
-  "checked_at": "2026-12-27T06:40:11Z",
+  "checked_at": "2026-12-28T06:50:53Z",
   "source": "osv",
   "releases": [
     {
-      "tag": "2026.12.28",
-      "components": 235,
+      "tag": "2026.12.30",
+      "components": 249,
       "not_checked": 0,
       "counts": {
         "critical": 0,

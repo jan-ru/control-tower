@@ -1,6 +1,6 @@
 {
   "repo": "jan-ru/finance-tools",
-  "checked_at": "2026-12-27T06:40:11Z",
+  "checked_at": "2026-12-28T06:50:53Z",
   "releases": [
     {
       "artifact": "education",
@@ -302,6 +302,27 @@
         2.0,
         1.9,
         0.1
+      ]
+    },
+    {
+      "artifact": "finance",
+      "tag": "2026.12.27",
+      "published_at": "2026-12-27T20:42:25Z",
+      "previous": "2026.12.25",
+      "commits": 11,
+      "counted": "paths",
+      "lead_time_hours": [
+        52.4,
+        52.0,
+        49.6,
+        35.5,
+        23.8,
+        11.1,
+        6.4,
+        5.5,
+        1.5,
+        0.9,
+        0.2
       ]
     }
   ]

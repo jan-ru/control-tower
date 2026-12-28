@@ -1,6 +1,6 @@
 {
   "repo": "jan-ru/finance-tools",
-  "checked_at": "2026-12-27T06:40:11Z",
+  "checked_at": "2026-12-28T06:50:53Z",
   "releases": [
     {
       "artifact": "education",
@@ -288,7 +288,7 @@
     },
     {
       "artifact": "finance",
-      "tag": "2026.12.25",
+      "tag": "2026.12.27",
       "graph": true,
       "totals": {
         "direct": 50,
@@ -599,7 +599,7 @@
         },
         {
           "name": "pyarrow",
-          "version": "26.0.1",
+          "version": "27.0.0",
           "ecosystem": "pypi",
           "scope": "runtime",
           "footprint": 0
@@ -915,7 +915,7 @@
         "pkg:pypi/prometheus-fastapi-instrumentator@8.1.1",
         "pkg:pypi/propcache@0.5.2",
         "pkg:pypi/protobuf@6.33.6",
-        "pkg:pypi/pyarrow@26.0.1",
+        "pkg:pypi/pyarrow@27.0.0",
         "pkg:pypi/pycparser@3.0",
         "pkg:pypi/pydantic-core@2.50.5",
         "pkg:pypi/pydantic-settings@2.16.4",
@@ -979,6 +979,14 @@
     }
   ],
   "totals": [
+    {
+      "artifact": "finance",
+      "tag": "2026.12.27",
+      "published_at": "2026-12-27T20:42:25Z",
+      "direct": 50,
+      "transitive": 277,
+      "all": 327
+    },
     {
       "artifact": "finance",
       "tag": "2026.12.25",

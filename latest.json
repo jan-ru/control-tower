@@ -8,38 +8,38 @@
   },
   {
     "repo": "jan-ru/a-bos-effect",
-    "commit": "fd6db5ea6e6c6a26081ce51f662e97067931c4b3",
+    "commit": "5ee422642ad03344cec5115f7c286c9e490ec600",
     "ref": "refs/heads/main",
-    "measured_at": "2026-12-24T18:52:03Z",
-    "file": "jan-ru/a-bos-effect/_repository/fd6db5ea6e6c6a26081ce51f662e97067931c4b3.json"
+    "measured_at": "2026-12-27T09:36:59Z",
+    "file": "jan-ru/a-bos-effect/_repository/5ee422642ad03344cec5115f7c286c9e490ec600.json"
   },
   {
     "repo": "jan-ru/businessglossary",
-    "commit": "a0f4dc6e62b836e6e889d7906d73693dd527638c",
-    "ref": "refs/tags/v0.1.11",
-    "measured_at": "2026-12-26T08:07:39+00:00",
-    "file": "jan-ru/businessglossary/_repository/a0f4dc6e62b836e6e889d7906d73693dd527638c.json"
+    "commit": "3298c4cb7868cc4d2a87c68be760e729eca8fcea",
+    "ref": "refs/tags/v0.1.13",
+    "measured_at": "2026-12-27T21:02:14+00:00",
+    "file": "jan-ru/businessglossary/_repository/3298c4cb7868cc4d2a87c68be760e729eca8fcea.json"
   },
   {
     "repo": "jan-ru/cap-tools",
-    "commit": "43e92b5d6c305c3ef1ca9113b5e9237b79975f28",
-    "ref": "refs/tags/2026.12.26",
-    "measured_at": "2026-12-26T17:36:32Z",
-    "file": "jan-ru/cap-tools/_repository/43e92b5d6c305c3ef1ca9113b5e9237b79975f28.json"
+    "commit": "063dd646859f8ece22b84b3d5c811310c0f16954",
+    "ref": "refs/tags/2026.12.28",
+    "measured_at": "2026-12-27T15:44:43Z",
+    "file": "jan-ru/cap-tools/_repository/063dd646859f8ece22b84b3d5c811310c0f16954.json"
   },
   {
     "repo": "jan-ru/control-tower",
-    "commit": "280fed691c302ffd92ab83112d29d9d7237a5779",
+    "commit": "6a26462f3a9f9b3841c6ffbf0c5bb3f5ce257b18",
     "ref": "refs/heads/main",
-    "measured_at": "2026-12-26T21:35:46Z",
-    "file": "jan-ru/control-tower/_repository/280fed691c302ffd92ab83112d29d9d7237a5779.json"
+    "measured_at": "2026-12-27T14:17:33Z",
+    "file": "jan-ru/control-tower/_repository/6a26462f3a9f9b3841c6ffbf0c5bb3f5ce257b18.json"
   },
   {
     "repo": "jan-ru/design-tokens",
-    "commit": "cd350a7afed558a4820a67b6d2e05ac3300aa401",
-    "ref": "refs/tags/v0.1.1",
-    "measured_at": "2026-12-17T17:08:00+00:00",
-    "file": "jan-ru/design-tokens/_repository/cd350a7afed558a4820a67b6d2e05ac3300aa401.json"
+    "commit": "77b8c34b78fee5aee7761a897b93acc1ce48f8fe",
+    "ref": "refs/tags/v0.2.0",
+    "measured_at": "2026-12-27T14:58:50+00:00",
+    "file": "jan-ru/design-tokens/_repository/77b8c34b78fee5aee7761a897b93acc1ce48f8fe.json"
   },
   {
     "repo": "jan-ru/finance-tools",
@@ -52,17 +52,17 @@
   {
     "repo": "jan-ru/finance-tools",
     "artifact": "finance",
-    "commit": "6d7fcacb842653e02ac0e929044a090f3d0757ed",
-    "ref": "refs/tags/2026.12.25",
-    "measured_at": "2026-12-25T13:50:54+00:00",
-    "file": "jan-ru/finance-tools/finance/6d7fcacb842653e02ac0e929044a090f3d0757ed.json"
+    "commit": "b9cbd11b970b9d5f5bb5074572fbfcde866e907d",
+    "ref": "refs/tags/2026.12.27",
+    "measured_at": "2026-12-27T20:29:35+00:00",
+    "file": "jan-ru/finance-tools/finance/b9cbd11b970b9d5f5bb5074572fbfcde866e907d.json"
   },
   {
     "repo": "jan-ru/infra",
-    "commit": "5219717625920928094ad43cdc7f2c9177e77e80",
-    "ref": "refs/tags/2026.12.28",
-    "measured_at": "2026-12-26T21:04:42Z",
-    "file": "jan-ru/infra/_repository/5219717625920928094ad43cdc7f2c9177e77e80.json"
+    "commit": "f35157d156b24c8ebf1c3c838e7c036e42885b17",
+    "ref": "refs/tags/2026.12.30",
+    "measured_at": "2026-12-27T12:21:50Z",
+    "file": "jan-ru/infra/_repository/f35157d156b24c8ebf1c3c838e7c036e42885b17.json"
   },
   {
     "repo": "jan-ru/my-svelte-app",
