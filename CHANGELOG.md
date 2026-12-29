@@ -5,6 +5,12 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ## [Unreleased]
 
+### Changed
+
+- **The front door is recorded where it runs**: at `https://jrmuller.nl`, on Cloudflare Workers, open to everyone, deployed
+  by infra since 2026-12-29. It is in the map of where the system runs, the approved third parties (v0.10) and
+  `dependencies.toml`.
+
 ## [2026.12.28] — 2026-12-28
 
 ### Added

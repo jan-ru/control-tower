@@ -1,7 +1,8 @@
 # Front door: one page that links to every app and site
 
 - **Date:** 2026-12-27
-- **Status:** built for each release; jan-ru/infra does not publish it yet
+- **Status:** built for each release. jan-ru/infra publishes it from the release at `https://jrmuller.nl`, open to
+  everyone, since 2026-12-29
 - **Decision records:** [ADR-0048](../adr/0048-one-front-door.md), [ADR-0021](../adr/0021-static-browser.md)
 - **Code:** [`front-door/`](../../front-door/index.html) (`index.html`, `front-door.css`, `figures.js`, `app.js`), the
   release's archive in [`metrics.yml`](../../.github/workflows/metrics.yml); tests in
@@ -10,8 +11,8 @@
 
 ## Goal
 
-One public page that lists every app and site, with each one's latest release and last daily check. jan-ru/infra is to
-publish it at `jrmuller.nl` (ADR-0048); it does not yet.
+One public page that lists every app and site, with each one's latest release and last daily check. jan-ru/infra
+publishes it at `jrmuller.nl`, and `www.jrmuller.nl` redirects to it (ADR-0048).
 
 ## The entries
 
