@@ -1,21 +1,21 @@
 {
  "version": 3,
- "generated_at": "2026-12-28T06:52:37Z",
+ "generated_at": "2026-12-29T06:45:00Z",
  "metrics": {
   "features": 137,
   "features_with_spec": 84,
   "features_without_spec": 4,
   "features_first_cut": 49,
   "specs": 84,
-  "statements": 1812,
-  "statements_citing_tests": 1806,
+  "statements": 1816,
+  "statements_citing_tests": 1810,
   "statements_untested": 6,
-  "tests": 21053,
-  "tests_cited": 3270,
-  "tests_uncited": 17783,
+  "tests": 21064,
+  "tests_cited": 3274,
+  "tests_uncited": 17790,
   "adrs": 244,
   "adrs_unnamed": 212,
-  "loc": 294530,
+  "loc": 294639,
   "loc_files": 2101,
   "adrs_by_status": {
    "": 1,
@@ -26,7 +26,7 @@
  },
  "repos": {
   "jan-ru/cap-tools": {
-   "checked_at": "2026-12-28T06:52:37Z",
+   "checked_at": "2026-12-29T06:45:00Z",
    "branch": "main",
    "commit": "063dd646859f8ece22b84b3d5c811310c0f16954",
    "private": true,
@@ -9285,9 +9285,9 @@
    "changes": {}
   },
   "jan-ru/finance-tools": {
-   "checked_at": "2026-12-28T06:52:37Z",
+   "checked_at": "2026-12-29T06:45:00Z",
    "branch": "main",
-   "commit": "b9cbd11b970b9d5f5bb5074572fbfcde866e907d",
+   "commit": "bc0572916e40a0b52235ef600071281e1a517ca1",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -9458,7 +9458,7 @@
      "name": "caseware",
      "manifest": "pyproject.toml",
      "workspace": "uv",
-     "lines": 22605
+     "lines": 22691
     },
     {
      "path": "ci/js-smoke",
@@ -14145,7 +14145,7 @@
      "features": [
       "caseware"
      ],
-     "lines": 245
+     "lines": 331
     },
     {
      "path": "caseware/src/caseware/persistence/database.py",
@@ -31836,7 +31836,14 @@
      "TestRender::test_the_render_does_not_depend_on_creation_order",
      "TestSplice::test_a_document_without_markers_is_refused",
      "TestSplice::test_only_what_is_between_the_markers_changes",
-     "TestSplice::test_splicing_twice_changes_nothing"
+     "TestSplice::test_splicing_twice_changes_nothing",
+     "TestSplitDiagrams::test_a_diagram_is_drawn_in_the_direction_it_asks_for",
+     "TestSplitDiagrams::test_a_layout_that_does_not_place_every_table_once_is_refused",
+     "TestSplitDiagrams::test_a_parent_from_another_diagram_shows_its_key_columns_only",
+     "TestSplitDiagrams::test_a_table_is_detailed_in_its_own_diagram_only",
+     "TestSplitDiagrams::test_an_edge_is_drawn_with_its_child",
+     "TestSplitDiagrams::test_an_overview_only_table_still_has_its_column_table",
+     "TestSplitDiagrams::test_the_overview_names_every_table_and_edge_without_columns"
     ],
     "caseware/tests/unit/test_database_manager.py": [
      "TestCleanupOldBackups::test_failed_backup_names_a_failed_reconnect",
@@ -42249,9 +42256,9 @@
     "statements": 270,
     "statements_citing_tests": 268,
     "statements_untested": 2,
-    "tests": 15867,
+    "tests": 15874,
     "tests_cited": 508,
-    "tests_uncited": 15359,
+    "tests_uncited": 15366,
     "adrs": 161,
     "adrs_by_status": {
      "": 1,
@@ -42260,7 +42267,7 @@
      "Superseded": 37
     },
     "adrs_unnamed": 161,
-    "loc": 203573,
+    "loc": 203659,
     "loc_files": 1273,
     "baseline_files": 22,
     "baseline_entries": 445,
@@ -42274,7 +42281,7 @@
    }
   },
   "jan-ru/my-svelte-app": {
-   "checked_at": "2026-12-28T06:52:37Z",
+   "checked_at": "2026-12-29T06:45:00Z",
    "branch": "main",
    "commit": "cef8af8dbcbd0be47c55e327987d3caf8276347a",
    "private": false,
@@ -49085,7 +49092,7 @@
    "changes": {}
   },
   "jan-ru/businessglossary": {
-   "checked_at": "2026-12-28T06:52:37Z",
+   "checked_at": "2026-12-29T06:45:00Z",
    "branch": "main",
    "commit": "3298c4cb7868cc4d2a87c68be760e729eca8fcea",
    "private": false,
@@ -50465,7 +50472,7 @@
    "changes": {}
   },
   "jan-ru/design-tokens": {
-   "checked_at": "2026-12-28T06:52:37Z",
+   "checked_at": "2026-12-29T06:45:00Z",
    "branch": "main",
    "commit": "77b8c34b78fee5aee7761a897b93acc1ce48f8fe",
    "private": false,
@@ -51062,9 +51069,9 @@
    "changes": {}
   },
   "jan-ru/control-tower": {
-   "checked_at": "2026-12-28T06:52:37Z",
+   "checked_at": "2026-12-29T06:45:00Z",
    "branch": "main",
-   "commit": "6a26462f3a9f9b3841c6ffbf0c5bb3f5ce257b18",
+   "commit": "304cf47249e6e75ee581807f027c386cb8a4af8b",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -56746,7 +56753,7 @@
    }
   },
   "jan-ru/.github": {
-   "checked_at": "2026-12-28T06:52:37Z",
+   "checked_at": "2026-12-29T06:45:00Z",
    "branch": "main",
    "commit": "e72caa4c11abe79f0cbddf73b568e7c5eb37ff3f",
    "private": false,
@@ -57318,7 +57325,7 @@
    "changes": {}
   },
   "jan-ru/a-bos-effect": {
-   "checked_at": "2026-12-28T06:52:37Z",
+   "checked_at": "2026-12-29T06:45:00Z",
    "branch": "main",
    "commit": "5ee422642ad03344cec5115f7c286c9e490ec600",
    "private": false,
@@ -58406,9 +58413,9 @@
    }
   },
   "jan-ru/infra": {
-   "checked_at": "2026-12-28T06:52:37Z",
+   "checked_at": "2026-12-29T06:45:00Z",
    "branch": "main",
-   "commit": "0db02ec4d28dd017415c48f4f4ef5cc59e4da969",
+   "commit": "37a7e9431c58eb8790dfcf7fd2ef7a067283c368",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -58425,7 +58432,7 @@
      "name": "infra",
      "manifest": "package.json",
      "workspace": "pnpm",
-     "lines": 1252
+     "lines": 1275
     }
    ],
    "modules": [
@@ -58435,7 +58442,7 @@
      "features": [
       "sites"
      ],
-     "lines": 23
+     "lines": 30
     },
     {
      "path": "host.run.ts",
@@ -58491,7 +58498,7 @@
      "features": [
       "sites"
      ],
-     "lines": 95
+     "lines": 110
     },
     {
      "path": "src/state.ts",
@@ -58524,7 +58531,7 @@
      "features": [
       "tui"
      ],
-     "lines": 108
+     "lines": 109
     },
     {
      "path": "tui/src/main.ts",
@@ -58625,7 +58632,7 @@
      ],
      "statements": [
       {
-       "line": 42,
+       "line": 45,
        "text": "Deploy sites starts by hand only: `src/sites.test.ts::the Deploy sites workflow::starts by hand only`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::starts by hand only"
@@ -58633,7 +58640,7 @@
        "untested": false
       },
       {
-       "line": 43,
+       "line": 46,
        "text": "The site's code and its packages run in a job without secrets or the `production` environment: `src/sites.test.ts::the Deploy sites workflow::gives the job that runs the site's code no secret and no environment`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::gives the job that runs the site's code no secret and no environment"
@@ -58641,7 +58648,7 @@
        "untested": false
       },
       {
-       "line": 44,
+       "line": 47,
        "text": "The deploy publishes the files the first job built: `src/sites.test.ts::the Deploy sites workflow::puts the build where the stack reads it`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::puts the build where the stack reads it"
@@ -58649,7 +58656,7 @@
        "untested": false
       },
       {
-       "line": 45,
+       "line": 48,
        "text": "It takes the newest release by the date in its tag, finance or education: `src/sites.test.ts::the Deploy sites workflow::publishes the newest release by the date in its tag, an education release too`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::publishes the newest release by the date in its tag, an education release too"
@@ -58657,7 +58664,7 @@
        "untested": false
       },
       {
-       "line": 46,
+       "line": 49,
        "text": "A release named in an input is published instead: `src/sites.test.ts::the Deploy sites workflow::publishes the release that is named`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::publishes the release that is named"
@@ -58665,15 +58672,47 @@
        "untested": false
       },
       {
-       "line": 47,
-       "text": "A token that cannot read a repository, a draft or a release without docs stops it, with the reason: `src/sites.test.ts::the Deploy sites workflow::stops at a token that cannot read a repository, a draft, or a release without docs, and says which`",
+       "line": 50,
+       "text": "The front door comes from the control-tower release whose docs are published: `src/sites.test.ts::the Deploy sites workflow::takes the front door from the same control-tower release as its docs`",
+       "tests": [
+        "src/sites.test.ts::the Deploy sites workflow::takes the front door from the same control-tower release as its docs"
+       ],
+       "untested": false
+      },
+      {
+       "line": 51,
+       "text": "It is open to everyone at its own address, `www` redirects to that with status 301, and the zone's other redirects stay: `src/private-docs.test.ts::the front door::is open to everyone at its own address, which www redirects to, and touches no other redirect`",
+       "tests": [
+        "src/private-docs.test.ts::the front door::is open to everyone at its own address, which www redirects to, and touches no other redirect"
+       ],
+       "untested": false
+      },
+      {
+       "line": 52,
+       "text": "Taking it down removes its redirect and no other: `src/private-docs.test.ts::the front door::is taken down with its redirect, and no other redirect`",
+       "tests": [
+        "src/private-docs.test.ts::the front door::is taken down with its redirect, and no other redirect"
+       ],
+       "untested": false
+      },
+      {
+       "line": 53,
+       "text": "Its answers forbid other sites to show it inside a page: `src/private-docs.test.ts::the front door::cannot be shown inside another site's page`",
+       "tests": [
+        "src/private-docs.test.ts::the front door::cannot be shown inside another site's page"
+       ],
+       "untested": false
+      },
+      {
+       "line": 54,
+       "text": "A token that cannot read a repository, a draft, or a release without its docs or the front door stops it, with the reason: `src/sites.test.ts::the Deploy sites workflow::stops at a token that cannot read a repository, a draft, or a release without docs, and says which`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::stops at a token that cannot read a repository, a draft, or a release without docs, and says which"
        ],
        "untested": false
       },
       {
-       "line": 48,
+       "line": 55,
        "text": "A login exists before its site's address does, covers that Worker only and admits the listed readers only: `src/private-docs.test.ts::a private site's docs::get a login before their address, for the same listed readers only`",
        "tests": [
         "src/private-docs.test.ts::a private site's docs::get a login before their address, for the same listed readers only"
@@ -58681,7 +58720,7 @@
        "untested": false
       },
       {
-       "line": 49,
+       "line": 56,
        "text": "The docs have no `workers.dev` or preview address: `src/private-docs.test.ts::a private site's docs::have no other address: neither workers.dev nor previews`",
        "tests": [
         "src/private-docs.test.ts::a private site's docs::have no other address: neither workers.dev nor previews"
@@ -58689,7 +58728,7 @@
        "untested": false
       },
       {
-       "line": 50,
+       "line": 57,
        "text": "A refused login leaves its docs without an address: `src/private-docs.test.ts::a private site's docs::get no address when their login is refused`",
        "tests": [
         "src/private-docs.test.ts::a private site's docs::get no address when their login is refused"
@@ -58697,7 +58736,7 @@
        "untested": false
       },
       {
-       "line": 51,
+       "line": 58,
        "text": "Without a reader nothing is deployed: `src/private-docs.test.ts::a private site's docs::are not deployed without a reader, nor is anything else`",
        "tests": [
         "src/private-docs.test.ts::a private site's docs::are not deployed without a reader, nor is anything else"
@@ -58705,7 +58744,7 @@
        "untested": false
       },
       {
-       "line": 52,
+       "line": 59,
        "text": "Nor with an entry that is no address, which the output does not show: `src/private-docs.test.ts::a private site's docs::are not deployed with a reader that is no address, which the output does not show`",
        "tests": [
         "src/private-docs.test.ts::a private site's docs::are not deployed with a reader that is no address, which the output does not show"
@@ -58713,7 +58752,7 @@
        "untested": false
       },
       {
-       "line": 53,
+       "line": 60,
        "text": "A deploy does not show the readers' addresses: `src/private-docs.test.ts::a private site's docs::never show their readers in the output of a deploy`",
        "tests": [
         "src/private-docs.test.ts::a private site's docs::never show their readers in the output of a deploy"
@@ -58721,7 +58760,7 @@
        "untested": false
       },
       {
-       "line": 54,
+       "line": 61,
        "text": "The workflow hides each address by itself as well: `src/sites.test.ts::the Deploy sites workflow::hides each reader's address by itself before it deploys`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::hides each reader's address by itself before it deploys"
@@ -58729,7 +58768,7 @@
        "untested": false
       },
       {
-       "line": 55,
+       "line": 62,
        "text": "Every deploy ends by checking that the docs ask for a login: `src/sites.test.ts::the Deploy sites workflow::fails unless the private docs ask for a login, after every deploy`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::fails unless the private docs ask for a login, after every deploy"
@@ -58737,7 +58776,7 @@
        "untested": false
       },
       {
-       "line": 56,
+       "line": 63,
        "text": "That check does not look up the docs' names, which a runner may not know yet: `src/sites.test.ts::the Deploy sites workflow::checks the logins without looking up the docs' names, which a runner may not know yet`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::checks the logins without looking up the docs' names, which a runner may not know yet"
@@ -58745,7 +58784,7 @@
        "untested": false
       },
       {
-       "line": 57,
+       "line": 64,
        "text": "It fails, and says which, when docs are open: `src/sites.test.ts::the Deploy sites workflow::fails and says which when docs are open`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::fails and says which when docs are open"
@@ -58753,7 +58792,7 @@
        "untested": false
       },
       {
-       "line": 58,
+       "line": 65,
        "text": "Each secret reaches only the step that needs it: `src/sites.test.ts::the Deploy sites workflow::gives each secret only to the step that needs it`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::gives each secret only to the step that needs it"
@@ -58761,7 +58800,7 @@
        "untested": false
       },
       {
-       "line": 59,
+       "line": 66,
        "text": "Take down sites starts by hand only: `src/sites.test.ts::the Take down sites workflow::starts by hand only`",
        "tests": [
         "src/sites.test.ts::the Take down sites workflow::starts by hand only"
@@ -58769,7 +58808,7 @@
        "untested": false
       },
       {
-       "line": 60,
+       "line": 67,
        "text": "It asks for confirmation before anything else: `src/sites.test.ts::the Take down sites workflow::asks for confirmation before anything else`",
        "tests": [
         "src/sites.test.ts::the Take down sites workflow::asks for confirmation before anything else"
@@ -58777,7 +58816,7 @@
        "untested": false
       },
       {
-       "line": 61,
+       "line": 68,
        "text": "It destroys what Deploy sites deploys: `src/sites.test.ts::the Take down sites workflow::destroys the stack and the stage that Deploy sites deploys`",
        "tests": [
         "src/sites.test.ts::the Take down sites workflow::destroys the stack and the stage that Deploy sites deploys"
@@ -58785,7 +58824,7 @@
        "untested": false
       },
       {
-       "line": 62,
+       "line": 69,
        "text": "It needs neither the sites' files nor the readers, and removes each site before its login: `src/private-docs.test.ts::a private site's docs::can be taken down without the sites' files or the readers, each login after its site`",
        "tests": [
         "src/private-docs.test.ts::a private site's docs::can be taken down without the sites' files or the readers, each login after its site"
@@ -58793,7 +58832,7 @@
        "untested": false
       },
       {
-       "line": 63,
+       "line": 70,
        "text": "Every workflow that deploys or destroys gives Alchemy the passphrase that encrypts its state: `src/sites.test.ts::the state::has its passphrase in every workflow that keeps state in the account`",
        "tests": [
         "src/sites.test.ts::the state::has its passphrase in every workflow that keeps state in the account"
@@ -59398,18 +59437,18 @@
     "features_without_spec": 4,
     "features_first_cut": 0,
     "specs": 2,
-    "statements": 87,
-    "statements_citing_tests": 87,
+    "statements": 91,
+    "statements_citing_tests": 91,
     "statements_untested": 0,
-    "tests": 116,
-    "tests_cited": 87,
+    "tests": 120,
+    "tests_cited": 91,
     "tests_uncited": 29,
     "adrs": 2,
     "adrs_by_status": {
      "Accepted": 2
     },
     "adrs_unnamed": 2,
-    "loc": 1252,
+    "loc": 1275,
     "loc_files": 14
    },
    "changes": {}

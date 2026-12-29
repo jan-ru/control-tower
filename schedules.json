@@ -1,8 +1,8 @@
 {
-  "checked_at": "2026-12-28T06:51:36Z",
+  "checked_at": "2026-12-29T06:43:58Z",
   "repos": {
     "jan-ru/cap-tools": {
-      "checked_at": "2026-12-28T06:51:36Z",
+      "checked_at": "2026-12-29T06:43:58Z",
       "jobs": [
         {
           "workflow": "weekly-builds",
@@ -33,9 +33,9 @@
           "cadence": null,
           "interval_hours": null,
           "last_run": {
-            "at": "2026-12-15T05:17:37Z",
+            "at": "2026-12-28T22:36:37Z",
             "conclusion": "failure",
-            "url": "https://github.com/jan-ru/cap-tools/actions/runs/49469817168"
+            "url": "https://github.com/jan-ru/cap-tools/actions/runs/52400529758"
           },
           "last_success": null,
           "state": "failing",
@@ -104,7 +104,7 @@
       ]
     },
     "jan-ru/finance-tools": {
-      "checked_at": "2026-12-28T06:51:36Z",
+      "checked_at": "2026-12-29T06:43:58Z",
       "jobs": [
         {
           "workflow": "backup-freshness",
@@ -115,9 +115,9 @@
           "cadence": "daily at 18:00 UTC",
           "interval_hours": 24.0,
           "last_run": {
-            "at": "2026-12-27T18:10:33Z",
+            "at": "2026-12-28T18:11:15Z",
             "conclusion": "failure",
-            "url": "https://github.com/jan-ru/finance-tools/actions/runs/52150275910"
+            "url": "https://github.com/jan-ru/finance-tools/actions/runs/52355205296"
           },
           "last_success": null,
           "state": "failing",
@@ -286,7 +286,7 @@
       ]
     },
     "jan-ru/my-svelte-app": {
-      "checked_at": "2026-12-28T06:51:36Z",
+      "checked_at": "2026-12-29T06:43:58Z",
       "jobs": [
         {
           "workflow": "check-data",
@@ -350,13 +350,13 @@
           "cadence": "daily at 07:00 UTC",
           "interval_hours": 24.0,
           "last_run": {
-            "at": "2026-12-27T07:07:24Z",
+            "at": "2026-12-28T07:09:44Z",
             "conclusion": "success",
-            "url": "https://github.com/jan-ru/my-svelte-app/actions/runs/52072954378"
+            "url": "https://github.com/jan-ru/my-svelte-app/actions/runs/52245407014"
           },
           "last_success": {
-            "at": "2026-12-27T07:07:24Z",
-            "url": "https://github.com/jan-ru/my-svelte-app/actions/runs/52072954378"
+            "at": "2026-12-28T07:09:44Z",
+            "url": "https://github.com/jan-ru/my-svelte-app/actions/runs/52245407014"
           },
           "state": "ok",
           "kind": "schedule"
@@ -404,7 +404,7 @@
       ]
     },
     "jan-ru/businessglossary": {
-      "checked_at": "2026-12-28T06:51:36Z",
+      "checked_at": "2026-12-29T06:43:58Z",
       "jobs": [
         {
           "workflow": "dependabot github-actions /",
@@ -415,13 +415,13 @@
           "cadence": "weekly on Monday",
           "interval_hours": 168.0,
           "last_run": {
-            "at": "2026-12-25T19:07:31Z",
+            "at": "2026-12-28T14:33:14Z",
             "conclusion": "success",
-            "url": "https://github.com/jan-ru/businessglossary/actions/runs/51833993126"
+            "url": "https://github.com/jan-ru/businessglossary/actions/runs/52316217396"
           },
           "last_success": {
-            "at": "2026-12-25T19:07:31Z",
-            "url": "https://github.com/jan-ru/businessglossary/actions/runs/51833993126"
+            "at": "2026-12-28T14:33:14Z",
+            "url": "https://github.com/jan-ru/businessglossary/actions/runs/52316217396"
           },
           "state": "ok",
           "kind": "dependabot"
@@ -435,13 +435,13 @@
           "cadence": "weekly on Monday",
           "interval_hours": 168.0,
           "last_run": {
-            "at": "2026-12-25T19:07:31Z",
+            "at": "2026-12-28T14:35:34Z",
             "conclusion": "success",
-            "url": "https://github.com/jan-ru/businessglossary/actions/runs/51833992894"
+            "url": "https://github.com/jan-ru/businessglossary/actions/runs/52316642408"
           },
           "last_success": {
-            "at": "2026-12-25T19:07:31Z",
-            "url": "https://github.com/jan-ru/businessglossary/actions/runs/51833992894"
+            "at": "2026-12-28T14:35:34Z",
+            "url": "https://github.com/jan-ru/businessglossary/actions/runs/52316642408"
           },
           "state": "ok",
           "kind": "dependabot"
@@ -469,7 +469,7 @@
       ]
     },
     "jan-ru/design-tokens": {
-      "checked_at": "2026-12-28T06:51:36Z",
+      "checked_at": "2026-12-29T06:43:58Z",
       "jobs": [
         {
           "workflow": "dependabot github-actions /",
@@ -480,13 +480,13 @@
           "cadence": "weekly on Monday",
           "interval_hours": 168.0,
           "last_run": {
-            "at": "2026-12-21T08:45:45Z",
+            "at": "2026-12-28T08:45:33Z",
             "conclusion": "success",
-            "url": "https://github.com/jan-ru/design-tokens/actions/runs/50763066594"
+            "url": "https://github.com/jan-ru/design-tokens/actions/runs/52259470804"
           },
           "last_success": {
-            "at": "2026-12-21T08:45:45Z",
-            "url": "https://github.com/jan-ru/design-tokens/actions/runs/50763066594"
+            "at": "2026-12-28T08:45:33Z",
+            "url": "https://github.com/jan-ru/design-tokens/actions/runs/52259470804"
           },
           "state": "ok",
           "kind": "dependabot"
@@ -500,13 +500,13 @@
           "cadence": "weekly on Monday",
           "interval_hours": 168.0,
           "last_run": {
-            "at": "2026-12-21T08:45:45Z",
+            "at": "2026-12-28T08:45:33Z",
             "conclusion": "success",
-            "url": "https://github.com/jan-ru/design-tokens/actions/runs/50763066753"
+            "url": "https://github.com/jan-ru/design-tokens/actions/runs/52259470812"
           },
           "last_success": {
-            "at": "2026-12-21T08:45:45Z",
-            "url": "https://github.com/jan-ru/design-tokens/actions/runs/50763066753"
+            "at": "2026-12-28T08:45:33Z",
+            "url": "https://github.com/jan-ru/design-tokens/actions/runs/52259470812"
           },
           "state": "ok",
           "kind": "dependabot"
@@ -514,7 +514,7 @@
       ]
     },
     "jan-ru/control-tower": {
-      "checked_at": "2026-12-28T06:51:36Z",
+      "checked_at": "2026-12-29T06:43:58Z",
       "jobs": [
         {
           "workflow": "collect",
@@ -525,13 +525,13 @@
           "cadence": "daily at 06:30 UTC",
           "interval_hours": 24.0,
           "last_run": {
-            "at": "2026-12-27T06:40:00Z",
+            "at": "2026-12-28T06:50:42Z",
             "conclusion": "success",
-            "url": "https://github.com/jan-ru/control-tower/actions/runs/52070145682"
+            "url": "https://github.com/jan-ru/control-tower/actions/runs/52242746881"
           },
           "last_success": {
-            "at": "2026-12-27T06:40:00Z",
-            "url": "https://github.com/jan-ru/control-tower/actions/runs/52070145682"
+            "at": "2026-12-28T06:50:42Z",
+            "url": "https://github.com/jan-ru/control-tower/actions/runs/52242746881"
           },
           "state": "ok",
           "kind": "schedule"
@@ -539,7 +539,7 @@
       ]
     },
     "jan-ru/.github": {
-      "checked_at": "2026-12-28T06:51:36Z",
+      "checked_at": "2026-12-29T06:43:58Z",
       "jobs": [
         {
           "workflow": "dependabot github-actions /",
@@ -584,7 +584,7 @@
       ]
     },
     "jan-ru/a-bos-effect": {
-      "checked_at": "2026-12-28T06:51:36Z",
+      "checked_at": "2026-12-29T06:43:58Z",
       "jobs": [
         {
           "workflow": "dependabot github-actions /",
@@ -595,13 +595,13 @@
           "cadence": "weekly on Monday",
           "interval_hours": 168.0,
           "last_run": {
-            "at": "2026-12-21T08:55:49Z",
+            "at": "2026-12-28T08:55:30Z",
             "conclusion": "success",
-            "url": "https://github.com/jan-ru/a-bos-effect/actions/runs/50764650074"
+            "url": "https://github.com/jan-ru/a-bos-effect/actions/runs/52260977334"
           },
           "last_success": {
-            "at": "2026-12-21T08:55:49Z",
-            "url": "https://github.com/jan-ru/a-bos-effect/actions/runs/50764650074"
+            "at": "2026-12-28T08:55:30Z",
+            "url": "https://github.com/jan-ru/a-bos-effect/actions/runs/52260977334"
           },
           "state": "ok",
           "kind": "dependabot"
@@ -609,7 +609,7 @@
       ]
     },
     "jan-ru/infra": {
-      "checked_at": "2026-12-28T06:51:36Z",
+      "checked_at": "2026-12-29T06:43:58Z",
       "jobs": [
         {
           "workflow": "dependabot github-actions /",
@@ -620,13 +620,13 @@
           "cadence": "weekly on Monday",
           "interval_hours": 168.0,
           "last_run": {
-            "at": "2026-12-21T15:45:55Z",
+            "at": "2026-12-28T15:45:45Z",
             "conclusion": "success",
-            "url": "https://github.com/jan-ru/infra/actions/runs/50837747290"
+            "url": "https://github.com/jan-ru/infra/actions/runs/52329260781"
           },
           "last_success": {
-            "at": "2026-12-21T15:45:55Z",
-            "url": "https://github.com/jan-ru/infra/actions/runs/50837747290"
+            "at": "2026-12-28T15:45:45Z",
+            "url": "https://github.com/jan-ru/infra/actions/runs/52329260781"
           },
           "state": "ok",
           "kind": "dependabot"

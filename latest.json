@@ -29,10 +29,10 @@
   },
   {
     "repo": "jan-ru/control-tower",
-    "commit": "6a26462f3a9f9b3841c6ffbf0c5bb3f5ce257b18",
+    "commit": "304cf47249e6e75ee581807f027c386cb8a4af8b",
     "ref": "refs/heads/main",
-    "measured_at": "2026-12-27T14:17:33Z",
-    "file": "jan-ru/control-tower/_repository/6a26462f3a9f9b3841c6ffbf0c5bb3f5ce257b18.json"
+    "measured_at": "2026-12-28T09:21:11Z",
+    "file": "jan-ru/control-tower/_repository/304cf47249e6e75ee581807f027c386cb8a4af8b.json"
   },
   {
     "repo": "jan-ru/design-tokens",
@@ -59,10 +59,10 @@
   },
   {
     "repo": "jan-ru/infra",
-    "commit": "f35157d156b24c8ebf1c3c838e7c036e42885b17",
-    "ref": "refs/tags/2026.12.30",
-    "measured_at": "2026-12-27T12:21:50Z",
-    "file": "jan-ru/infra/_repository/f35157d156b24c8ebf1c3c838e7c036e42885b17.json"
+    "commit": "37a7e9431c58eb8790dfcf7fd2ef7a067283c368",
+    "ref": "refs/tags/2026.12.31",
+    "measured_at": "2026-12-28T10:10:35Z",
+    "file": "jan-ru/infra/_repository/37a7e9431c58eb8790dfcf7fd2ef7a067283c368.json"
   },
   {
     "repo": "jan-ru/my-svelte-app",
