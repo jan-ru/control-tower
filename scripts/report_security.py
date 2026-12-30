@@ -8,8 +8,8 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from report_advisories import Current, advisories_short, advisories_table, current_short
 from flags import Flag, Value
+from report_advisories import Current, advisories_short, advisories_table, current_short
 from report_text import NM, cell, label, num
 from timestamps import instant
 

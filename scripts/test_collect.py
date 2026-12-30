@@ -415,6 +415,15 @@ class WindowCollection(unittest.TestCase):
         self.assertEqual(status["releases"], [])
         self.assertNotIn("missing_metrics", status)
 
+    def test_an_artifact_source_s_newest_release_is_the_repository_entry_whatever_files_it_has(self):
+        api = Published([("v2", ago(1), "finance"), ("v1", ago(2), None)])
+        report = collect.collect([{"repo": "jan-ru/cap-tools", "kind": "artifact"}], self.history,
+                                 {"artifact": lambda _s: [candidate(measurement())]}, passes, api=api, now=NOW,
+                                 since=NOW - timedelta(days=90))
+        status = report.releases["jan-ru/cap-tools"]
+        self.assertEqual([(e.get("artifact"), e["tag"]) for e in status["releases"]], [(None, "v2")])
+        self.assertNotIn("missing_metrics", status)
+
     def test_where_no_release_has_the_file_the_newest_is_the_repository_entry(self):
         api = Published([("v2", ago(1), None), ("v1", ago(2), None)])
         status = self.collect(api)

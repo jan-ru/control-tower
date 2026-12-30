@@ -123,6 +123,11 @@ class Report:
     advisories: dict[str, dict] = field(default_factory=dict)  # repo -> what was stored in its advisories.json
     deliveries: dict[str, dict] = field(default_factory=dict)  # repo -> what was stored in its deliveries.json
     timings: dict[str, dict[str, float]] = field(default_factory=dict)  # repo -> seconds spent on it, per phase
+    parts: list[str] = field(default_factory=list)  # per entry of errors, the part of a report it costs (repository_report.py)
+
+    def fail(self, part: str, error: str) -> None:
+        self.errors.append(error)
+        self.parts.append(part)
 
     @property
     def failed(self) -> bool:
@@ -292,7 +297,7 @@ def check_source(source: dict, history: Path, api, osv, vulns: dict, now: dateti
         shared: dict[str, Commits] = {}
         status = release_status(source, history, api, now, releases, shared, commits, by_assets)
     except Exception as error:  # noqa: BLE001
-        report.errors.append(f"{repo}: could not read releases: {error}")  # the old releases.json stays
+        report.fail("releases", f"{repo}: could not read releases: {error}")  # the old releases.json stays
         return report
     (history / repo).mkdir(parents=True, exist_ok=True)
     (history / repo / "releases.json").write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
@@ -300,16 +305,17 @@ def check_source(source: dict, history: Path, api, osv, vulns: dict, now: dateti
     try:
         delivered = deliveries_status(source, history, releases, status["branch"], api, now, shared, commits)
     except Exception as error:  # noqa: BLE001
-        report.errors.append(f"{repo}: could not read its delivery history: {error}")  # the old file stays
+        report.fail("delivery", f"{repo}: could not read its delivery history: {error}")  # the old file stays
     else:
         (history / repo / "deliveries.json").write_text(json.dumps(delivered, indent=2) + "\n", encoding="utf-8")
         report.deliveries[repo] = delivered
     try:
         doc, unreadable, trees = advisories_status(source, history, status, releases, api, osv, vulns, now, by_assets)
     except Exception as error:  # noqa: BLE001
-        report.errors.append(f"{repo}: could not check advisories: {error}")
+        report.fail("advisories", f"{repo}: could not check advisories: {error}")
         return report
-    report.errors += unreadable
+    for error in unreadable:
+        report.fail("dependencies" if error.startswith(f"{repo}: components of ") else "advisories", error)
     path = history / repo / "advisories.json"
     tree_path = history / repo / "components.json"
     if doc is None:
@@ -331,7 +337,7 @@ def check_source(source: dict, history: Path, api, osv, vulns: dict, now: dateti
                         raise ValueError("a totals row without a string tag, date or artifact, or a whole count")
             except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
                 previous = None
-                report.errors.append(f"{repo}: components.json could not be read, its totals start again: {error!r}")
+                report.fail("dependencies", f"{repo}: components.json could not be read, its totals start again: {error!r}")
         published = {r["tag_name"]: r["published_at"] for r in releases}
         tree_path.write_text(json.dumps(components.document(repo, entries, previous, published, now), indent=2) + "\n",
                              encoding="utf-8")
@@ -380,7 +386,7 @@ def collect(
             try:
                 candidates = future.result()
             except Exception as error:  # noqa: BLE001 (one unreadable source must not stop the others)
-                report.errors.append(f"{source['repo']}: could not fetch: {error}")
+                report.fail("measurements", f"{source['repo']}: could not fetch: {error}")
                 continue
             if not candidates:
                 report.empty.append(source["repo"])
@@ -427,8 +433,9 @@ def collect(
             done = []
             for i in members:
                 started = clock()
+                # An artifact source's measurements are no release's, so none of its releases lacks a file it should have.
                 part = check_source(sources[i], history, api, prefetching, {}, now, listings, commits,
-                                    by_assets=since is not None)
+                                    by_assets=since is not None and sources[i]["kind"] != "artifact")
                 done.append((i, part, clock() - started))
             return done
         outcomes = sorted((pair for f in [per_source.submit(run_group, m) for m in groups.values()] for pair in f.result()),
@@ -436,6 +443,7 @@ def collect(
     for i, part, took in outcomes:
         report.timings.setdefault(sources[i]["repo"], {})["status"] = round(took, 2)
         report.errors += part.errors
+        report.parts += part.parts
         report.releases.update(part.releases)
         report.deliveries.update(part.deliveries)
         report.advisories.update(part.advisories)

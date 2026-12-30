@@ -70,6 +70,7 @@ from __future__ import annotations
 import json
 import sys
 from collections import Counter
+from collections.abc import Collection, Sequence
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -155,15 +156,18 @@ def silent_sources(listed: list[str], docs: list[dict]) -> list[str]:
     return [r for r in listed if r not in reporting]
 
 
-def all_flags(history: Path, sources: list[dict], now: datetime, overdue_days: int, grace_days: int) -> list[Flag]:
-    """Everything under Needs attention, in the page's order, from what is stored."""
+def all_flags(history: Path, sources: list[dict], now: datetime, overdue_days: int, grace_days: int, *,
+              unread: Collection[str] = ()) -> list[Flag]:
+    """Everything under Needs attention, in the page's order, from what is stored. With "measurements" among the `unread`
+    parts, a source without any is not said to have published none."""
     listed = [s["repo"] for s in sources]
     _, docs = read_measurements(history)
     releases = read_releases(history, listed)
     released = [e for checked in releases.values() for e in (checked[1] if checked else [])]
     without_metrics = [m for checked in releases.values() for m in (checked[2] if checked else [])]
     current, without_sbom = read_advisories(history, listed)
-    flags = attention(docs, silent_sources(listed, docs), now, released, overdue_days, without_metrics, current,
+    silent = [] if "measurements" in unread else silent_sources(listed, docs)
+    flags = attention(docs, silent, now, released, overdue_days, without_metrics, current,
                       without_sbom, grace_days)
     flags += schedule_flags(read_schedules(history))
     flags += availability_flags(read_availability(history, listed), now)
@@ -171,22 +175,31 @@ def all_flags(history: Path, sources: list[dict], now: datetime, overdue_days: i
 
 
 def render(history: Path, sources: list[dict], now: datetime, overdue_days: int = OVERDUE_DAYS, grace_days: int = GRACE_DAYS,
-           window_days: int = WINDOW_DAYS, fix_days: int = FIX_DAYS) -> str:
+           window_days: int = WINDOW_DAYS, fix_days: int = FIX_DAYS, *, single: bool = False, not_read: Sequence[dict] = ()) -> str:
+    """The page. `single`: for one repository's report of itself, without what needs several repositories or days (the
+    run's times, the Total row, the graph, the trends). `not_read` (that report's own list) is named at the top, and a
+    section that would show such a part as empty is left out."""
     entries, docs = read_measurements(history)
     listed = [s["repo"] for s in sources]
     silent = silent_sources(listed, docs)
 
     out = ["# System health", ""]
-    out += [f"Generated {now:%Y-%m-%d %H:%M} UTC · {len(listed) - len(silent)} of {len(listed)} "
-            f"sources reporting · format [v1]({SCHEMA_URL})", ""]
-    out += run_lines(history)
+    unread = {n["part"] for n in not_read}
+    reporting = "" if "measurements" in unread else f"{len(listed) - len(silent)} of {len(listed)} sources reporting · "
+    out += [f"Generated {now:%Y-%m-%d %H:%M} UTC · {reporting}format [v1]({SCHEMA_URL})", ""]
+    if not single:
+        out += run_lines(history)
+    if not_read:
+        out += ["## Not read", "", *dict.fromkeys(f"- {n['part'].replace('_', ' ')}: {n['why']}" for n in not_read), ""]
 
     releases = read_releases(history, listed)
     current, _ = read_advisories(history, listed)
     schedules = read_schedules(history)
     probes = read_availability(history, listed)
-    flags = all_flags(history, sources, now, overdue_days, grace_days)
-    out += ["## Needs attention", "", *([f"- {f.markdown()}" for f in flags] or ["Nothing."]), ""]
+    deliveries = read_deliveries(history, listed)
+    flags = all_flags(history, sources, now, overdue_days, grace_days, unread=unread)
+    nothing = "Nothing in what was read." if not_read else "Nothing."
+    out += ["## Needs attention", "", *([f"- {f.markdown()}" for f in flags] or [nothing]), ""]
 
     index = read_index(history)
     artifacts = Counter(d["repo"] for d in docs)
@@ -208,9 +221,10 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
         out.append(f"| **{label(d)}** | {measured} · `{d['commit'][:7]}` | {gates_text(d.get('gates'))} | "
                    f"{coverage_text(q)} | {tests_text(q)} | {size} | {issues_text(index, d['repo'])} | {advisories} | {scorecard_short(s)} | {lighthouse_short(p)} |")
     for repo in silent:
-        out.append(f"| {repo.split('/')[1]} | _nothing published yet_ | | | | {size_text(index, repo, None)} | {issues_text(index, repo)} | | | |")
+        out.append(f"| {repo.split('/')[1]} | {'_not read_' if 'measurements' in unread else '_nothing published yet_'} | | | | {size_text(index, repo, None)} | {issues_text(index, repo)} | | | |")
     total, total_note = total_lines(docs, listed, index)
-    out.append(total)
+    if not single:
+        out.append(total)
     tag_time = any((d["repo"], d.get("artifact")) not in current and "vulnerabilities" in d.get("security", {}) for d in docs)
     note = []
     if current:
@@ -223,21 +237,27 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
             "Lighthouse: performance score of the measured page, 0 to 1. "
             "Open issues: issues, not pull requests, open on the default branch's repository when the index was last built. "
             "Size: non-blank lines of code without tests, counted on the default branch at the commit shown, not at the "
-            "release like the other columns (docs/adr/0035-size-is-lines-of-code-without-tests.md)." + "".join(f" {n}" for n in note) + "</sub>", "", f"<sub>{total_note}</sub>", ""]
+            "release like the other columns (docs/adr/0035-size-is-lines-of-code-without-tests.md)." + "".join(f" {n}" for n in note) + "</sub>", "",
+            *([] if single else [f"<sub>{total_note}</sub>", ""])]
 
-    out += nonconformance_section(index)
+    if index or "counts" not in unread:
+        out += nonconformance_section(index)
     out += availability_section(probes, now)
 
-    out += dependencies_section(history) + third_party_line(history)
+    if not single:
+        out += dependencies_section(history) + third_party_line(history)
 
     out += releases_section(releases, now)
     out += schedules_section(schedules, now)
-    out += performance_section(read_deliveries(history, listed), docs, now, window_days, fix_days)
-    out += security_section(history, docs, [Path(e["file"]).parent.as_posix() for e in entries], current, now)
+    if deliveries or "delivery" not in unread:
+        out += performance_section(deliveries, docs, now, window_days, fix_days)
+    if docs or "measurements" not in unread:
+        out += security_section(history, docs, [Path(e["file"]).parent.as_posix() for e in entries], current, now)
 
     for d in docs:
         out += section(d, current.get((d["repo"], d.get("artifact"))), now)
-    out += trends(history, [Path(e["file"]).parent.as_posix() for e in entries])
+    if not single:
+        out += trends(history, [Path(e["file"]).parent.as_posix() for e in entries])
     return "\n".join(out).rstrip("\n") + "\n"
 
 

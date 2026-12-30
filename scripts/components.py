@@ -142,6 +142,15 @@ def tree(content: bytes, development_apart: bool = False) -> dict:
             "direct": rows, "components": purls}
 
 
+def several_versions(purls: list[str]) -> dict[tuple[str, str], list[str]]:
+    """(name, ecosystem) -> its versions, sorted, for each package present at more than one; by name."""
+    versions: dict[tuple[str, str], set[str]] = {}
+    for purl in purls:
+        ecosystem, name, version = split_purl(purl)
+        versions.setdefault((name, ecosystem), set()).add(version)
+    return {k: sorted(v) for k, v in sorted(versions.items(), key=lambda kv: kv[0][0].lower()) if len(v) > 1}
+
+
 def document(repo: str, entries: list[dict], previous: dict | None, published: dict[str, str], now: datetime) -> dict:
     """components.json: this run's entries, and one totals row per (artifact, tag) ever read, newest first.
 

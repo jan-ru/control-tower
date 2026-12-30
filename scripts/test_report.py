@@ -427,6 +427,28 @@ class Report(unittest.TestCase):
         self.assertIn("note a \\| b", text)
         self.assertIn("- ✅ x\\|y", text)
 
+    def test_a_single_repository_s_page_has_no_run_lines_total_graph_or_trends(self):
+        self.store(measurement())
+        self.write_run()
+        (self.history / "dependencies.json").write_text(json.dumps({"repos": {}, "collected": [], "declared": []}), encoding="utf-8")
+        (self.history / "jan-ru/cap-tools/components.json").write_text("{}", encoding="utf-8")
+        absent = ("Collected 2026", "| **Total** |", "Total: each repository", "## Dependencies", "DEPENDENCIES.md", "## Trends")
+        whole, single = self.render(), report.render(self.history, SOURCES, NOW, single=True)
+        for text in absent:
+            with self.subTest(text=text):
+                self.assertIn(text, whole)
+                self.assertNotIn(text, single)
+        self.assertIn("## cap-tools\n", single)
+
+    def test_what_was_not_read_is_named_and_not_shown_as_empty(self):
+        parts = ("measurements", "delivery", "counts", "open_issues", "open_issues")
+        text = report.render(self.history, SOURCES[:1], NOW, single=True, not_read=[{"part": p, "why": "HTTP 403"} for p in parts])
+        self.assertIn("## Not read\n\n- measurements: HTTP 403\n- delivery: HTTP 403\n- counts: HTTP 403\n- open issues: HTTP 403\n\n", text)
+        self.assertIn("Nothing in what was read.", self.attention(text))
+        self.assertIn("| cap-tools | _not read_ |", text)
+        for none in ("published yet", "sources reporting", "## Performance", "## Security", "## Non-conformances", "Nothing."):
+            self.assertNotIn(none, text)
+
     def test_a_trend_needs_two_measurements_with_coverage(self):
         self.store(measurement(quality={"coverage_pct": 97.5}))
         text = self.render()
@@ -1121,6 +1143,17 @@ class NeedsAttention(unittest.TestCase):
         self.assertEqual([(f.area, f.markdown()) for f in found], self.LINES)
         self.assertEqual([f"- {f.markdown()}" for f in found], self.listed())
         self.assertEqual({f.area for f in found}, set(flags.AREAS))
+
+    def test_no_flag_s_plain_text_holds_markdown(self):
+        found = report.all_flags(self.history, SOURCES, NOW, report.OVERDUE_DAYS, report.GRACE_DAYS)
+        self.assertEqual(len(found), len(self.LINES))
+        for f in found:
+            with self.subTest(f.plain()):
+                self.assertNotRegex(f.plain(), r"[*`\[\\]")
+
+    def test_without_the_measurements_no_source_is_said_to_have_published_none(self):
+        found = report.all_flags(self.history, SOURCES, NOW, report.OVERDUE_DAYS, report.GRACE_DAYS, unread={"measurements"})
+        self.assertEqual([f.markdown() for f in found], [line for _, line in self.LINES if "nothing published yet" not in line])
 
 
 class ScheduledJobs(unittest.TestCase):
