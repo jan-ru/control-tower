@@ -42,7 +42,8 @@ schema except for `metrics.json`.
    `null` when an SBOM marks no development tools (ADR-0049). Without `artifact`, an entry is about the whole
    repository.
 6. **What could not be read is named** under `not_read`: the part, and the class of the error (`HTTP 403`,
-   `not readable`, `invalid`). The other parts are still reported.
+   `not readable`, `invalid`). The other parts are still reported. A part that is present and also named is incomplete:
+   what it holds was read, and something that belongs to it was not.
 7. **Left out on purpose:** the names of features, statements and tests; source paths, and with them the figures per
    package and the directories of a Dependabot entry; the text of an error; and the explanation beside a "not affected"
    analysis, which names files and tests. Of that analysis the report has the justification, one of CycloneDX's nine

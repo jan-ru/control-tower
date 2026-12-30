@@ -70,7 +70,7 @@ def schedule_flags(schedules: dict | None) -> list[Flag]:
             if j["state"] == "failing":
                 success = j["last_success"]
                 since = f"last succeeded {instant(success['at']):%Y-%m-%d}" if success else "never succeeded"
-                flag("❌", kind, job, f" failed on {instant(run['at']):%Y-%m-%d} (", Link("run", run["url"]), f"), {since}")
+                flag("❌", kind, job, f" failed on {instant(run['at']):%Y-%m-%d}", Link("run", run["url"]), f", {since}")
             elif j["state"] == "late":
                 ran = f"has not run since {instant(run['at']):%Y-%m-%d}" if run else "has never run"
                 flag("⏰", kind, job, f" {ran} (", every, ")")

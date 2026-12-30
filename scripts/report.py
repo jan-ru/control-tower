@@ -75,7 +75,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import sources as sources_toml
-from flags import Code, Flag, Part, Value
+from flags import Code, Flag, Name, Part, Value
 from report_advisories import Current, advisories_short, current_flags, current_short, read_advisories
 from report_availability import availability_flags, availability_section, read_availability
 from report_dependencies import dependencies_section, third_party_line
@@ -120,10 +120,10 @@ def attention(docs: list[dict], silent: list[str], now: datetime, releases: list
 
         v = d.get("security", {}).get("vulnerabilities")
         if v and (v["critical"] or v["high"]) and "counts" not in (current or {}).get((d["repo"], d.get("artifact")), {}):  # osv's count replaces it
-            flag("🔴", "advisories", f"{v['critical']} critical and {v['high']} high advisories (", Value(v["scanner"]), ")")
+            flag("🔴", "advisories", f"{v['critical']} critical and {v['high']} high advisories (", Name(v["scanner"]), ")")
         failed = [g["name"] for g in d.get("gates", []) if not g["passed"]]
         if failed:
-            flag("❌", "quality", f"{'gate' if len(failed) == 1 else 'gates'} failed: ", Value(", ".join(failed)))
+            flag("❌", "quality", f"{'gate' if len(failed) == 1 else 'gates'} failed: ", Name(", ".join(failed)))
         t = d.get("quality", {}).get("tests")
         if t and t["failed"]:
             flag("❌", "quality", f"{num(t['failed'])} {'test' if t['failed'] == 1 else 'tests'} failed")
@@ -157,9 +157,9 @@ def silent_sources(listed: list[str], docs: list[dict]) -> list[str]:
 
 
 def all_flags(history: Path, sources: list[dict], now: datetime, overdue_days: int, grace_days: int, *,
-              unread: Collection[str] = ()) -> list[Flag]:
+              unread: Collection[str] = (), schedules: dict | None = None) -> list[Flag]:
     """Everything under Needs attention, in the page's order, from what is stored. With "measurements" among the `unread`
-    parts, a source without any is not said to have published none."""
+    parts, a source without any is not said to have published none. `schedules` replaces the stored schedules.json."""
     listed = [s["repo"] for s in sources]
     _, docs = read_measurements(history)
     releases = read_releases(history, listed)
@@ -169,9 +169,13 @@ def all_flags(history: Path, sources: list[dict], now: datetime, overdue_days: i
     silent = [] if "measurements" in unread else silent_sources(listed, docs)
     flags = attention(docs, silent, now, released, overdue_days, without_metrics, current,
                       without_sbom, grace_days)
-    flags += schedule_flags(read_schedules(history))
+    flags += schedule_flags(schedules or read_schedules(history))
     flags += availability_flags(read_availability(history, listed), now)
     return flags
+
+
+def not_read_lines(not_read: Sequence[dict]) -> list[str]:
+    return list(dict.fromkeys(f"- {n['part'].replace('_', ' ')}: {n['why']}" for n in not_read))
 
 
 def render(history: Path, sources: list[dict], now: datetime, overdue_days: int = OVERDUE_DAYS, grace_days: int = GRACE_DAYS,
@@ -190,7 +194,7 @@ def render(history: Path, sources: list[dict], now: datetime, overdue_days: int 
     if not single:
         out += run_lines(history)
     if not_read:
-        out += ["## Not read", "", *dict.fromkeys(f"- {n['part'].replace('_', ' ')}: {n['why']}" for n in not_read), ""]
+        out += ["## Not read", "", *not_read_lines(not_read), ""]
 
     releases = read_releases(history, listed)
     current, _ = read_advisories(history, listed)

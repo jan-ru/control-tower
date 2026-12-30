@@ -166,6 +166,13 @@ class Build(unittest.TestCase):
                           ("jan-ru/my-svelte-app", "Vercel", True)])
         self.assertEqual(data["deploys"][2]["url"], "https://github.com/jan-ru/my-svelte-app/blob/HEAD/.github/workflows/r.yml")
 
+    def test_a_file_that_does_not_parse_is_told_to_who_asks_and_costs_no_other(self):
+        files = {"a/package.json": "{", "b/package.json": "[]", "c/pyproject.toml": "=", "requirements.txt": "git+https://github.com/jan-ru/b"}
+        unparsed = []
+        edges = dep.found_edges("jan-ru/a", files, KNOWN, OWNERS, unparsed=unparsed)
+        self.assertEqual([e.target for e in edges], ["jan-ru/b"])
+        self.assertEqual(unparsed, ["a/package.json", "b/package.json", "c/pyproject.toml"])
+
     def test_an_unreadable_repository_keeps_its_last_workflows_for_the_deploy_check(self):
         self.config["deploy"] = [{"repo": "jan-ru/my-svelte-app", "target": "Vercel", "what": "the app",
                                   "workflow": ".github/workflows/r.yml"}]

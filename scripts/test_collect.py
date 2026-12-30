@@ -415,6 +415,34 @@ class WindowCollection(unittest.TestCase):
         self.assertEqual(status["releases"], [])
         self.assertNotIn("missing_metrics", status)
 
+    def windowed(self, api, **over):
+        return collect.collect([{"repo": "jan-ru/cap-tools", "kind": "release"}], self.history, None, passes, api=api, now=NOW,
+                               since=NOW - timedelta(days=90), **over)
+
+    def test_a_file_that_cannot_be_downloaded_costs_only_itself_and_the_daily_collection_all(self):
+        api = Published([("v3", ago(1), "finance"), ("v2", ago(2), "finance"), ("v1", ago(3), "finance")])
+        del api.assets[2]
+        report = self.windowed(api)
+        self.assertEqual((len(report.stored), report.parts), (2, ["measurements"]))
+        self.assertEqual([(x.release["tag_name"], x.may_be_latest, x.misattributed) for x in report.lost], [("v2", False, False)])
+        daily = collect.collect([{"repo": "jan-ru/cap-tools", "kind": "release"}], self.history / "daily", None, passes, api=api, now=NOW)
+        self.assertEqual((daily.stored, len(daily.errors), daily.lost), ([], 1, []))
+
+    def test_a_lost_file_may_be_the_latest_when_no_newer_one_of_its_kind_of_tag_was_read(self):
+        api = Published([("v3", ago(1), "finance"), ("edu-2", ago(2), "education"), ("edu-1", ago(3), "education")])
+        for lost, latest in ((1, True), (2, True), (3, False)):
+            with self.subTest(lost=lost):
+                held = api.assets.pop(lost)
+                self.assertEqual([x.may_be_latest for x in self.windowed(api).lost], [latest])
+                api.assets[lost] = held
+
+    def test_a_file_about_another_ref_than_its_release_s_is_lost_for_the_release(self):
+        api = Published([("v2", ago(1), "finance"), ("v1", ago(2), "finance")])
+        api.assets[1] = api.assets[1].replace(b"refs/tags/v2", b"refs/heads/main")
+        report = self.windowed(api)
+        self.assertEqual((len(report.stored), report.errors, report.invalid), (2, [], []))
+        self.assertEqual([(x.release["tag_name"], x.may_be_latest, x.misattributed) for x in report.lost], [("v2", True, True)])
+
     def test_an_artifact_source_s_newest_release_is_the_repository_entry_whatever_files_it_has(self):
         api = Published([("v2", ago(1), "finance"), ("v1", ago(2), None)])
         report = collect.collect([{"repo": "jan-ru/cap-tools", "kind": "artifact"}], self.history,

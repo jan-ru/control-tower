@@ -1150,6 +1150,7 @@ class NeedsAttention(unittest.TestCase):
         for f in found:
             with self.subTest(f.plain()):
                 self.assertNotRegex(f.plain(), r"[*`\[\\]")
+        self.assertIn("scheduled job a|b failed on 2026-11-19, never succeeded", [f.plain() for f in found])
 
     def test_without_the_measurements_no_source_is_said_to_have_published_none(self):
         found = report.all_flags(self.history, SOURCES, NOW, report.OVERDUE_DAYS, report.GRACE_DAYS, unread={"measurements"})

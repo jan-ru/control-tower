@@ -5,6 +5,7 @@ a link.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from report_text import cell, label
@@ -18,12 +19,19 @@ class Value:
 
 
 @dataclass(frozen=True)
+class Name(Value):
+    """A name of the repository's own choosing, a gate's or a scanner's: it can hold a path, which may not leave."""
+
+
+@dataclass(frozen=True)
 class Code:
     text: str
 
 
 @dataclass(frozen=True)
 class Link:
+    """In Markdown a link in brackets behind the words; not in plain text, where the flag's `url` is the link."""
+
     text: str
     url: str
 
@@ -37,8 +45,16 @@ LEVELS = {"🔴": "critical", "❌": "failed", "🟠": "high", "⏰": "late", "�
 AREAS = ("advisories", "secrets", "quality", "measurement", "releases", "jobs", "production")
 
 
-def _plain(part: Part) -> str:
-    return part if isinstance(part, str) else part.text
+def _plain(part: Part, names: Callable[[str], str]) -> str:
+    match part:
+        case Name(text):
+            return names(text)
+        case Link():
+            return ""
+        case Value(text) | Code(text):
+            return text
+        case _:
+            return part
 
 
 def _markdown(part: Part) -> str:
@@ -48,7 +64,7 @@ def _markdown(part: Part) -> str:
         case Code(text):
             return f"`{text}`"
         case Link(text, url):
-            return f"[{text}]({url})"
+            return f" ([{text}]({url}))"
         case _:
             return part
 
@@ -75,9 +91,9 @@ class Flag:
     def url(self) -> str | None:
         return next((p.url for p in self.parts if isinstance(p, Link)), None)
 
-    def plain(self) -> str:
-        """The parts only: no mark, no subject, no Markdown."""
-        return "".join(map(_plain, self.parts))
+    def plain(self, names: Callable[[str], str] = str) -> str:
+        """The parts only: no mark, no subject, no Markdown, no link. `names` changes the text of each Name."""
+        return "".join(_plain(p, names) for p in self.parts)
 
     def markdown(self) -> str:
         """The page's line, without its leading "- "."""

@@ -18,7 +18,7 @@ import collect
 import report
 import report_document
 import repository_report
-from flags import Flag, Value
+from flags import Flag, Name, Value
 from github import GhError
 from report_document import document, why
 
@@ -97,6 +97,7 @@ class Api:
 
     def __init__(self, checkout: Path, sha: str, refused=(), metrics=None, sbom=SBOM, probe=None):
         self.checkout, self.sha, self.refused = checkout, sha, refused
+        self.files, self.probes = dict(FILES), 1
         self.assets = {"11": metrics or measurement("v1"), "12": metrics or measurement("v2", commit="b" * 40, measured_at="2026-12-29T10:00:00Z"),
                        "21": sbom, "22": sbom}
         self.probe = probe or {"schema": 1, "started_at": "2026-12-29T06:00:00Z", "outcome": "incident", "pages": [
@@ -133,16 +134,17 @@ class Api:
             case ["search", "issues"]:
                 return {"total_count": 4, "incomplete_results": False}
             case ["git", "trees", _]:
-                return {"tree": [{"type": "blob", "path": p} for p in FILES]}
+                return {"tree": [{"type": "blob", "path": p} for p in self.files]}
             case ["contents", *parts]:
-                return FILES["/".join(parts)].encode()
+                return self.files["/".join(parts)].encode()
             case ["actions", "workflows"]:
                 return {"workflows": [{"id": i, "path": f".github/workflows/{n}.yml", "state": "active",
                                        "created_at": "2026-11-01T00:00:00Z"} for i, n in enumerate(("nightly", "docs"))]}
             case ["actions", "workflows", _, "runs"]:
                 return {"workflow_runs": [run] if "status=success" not in rest else []}
             case ["actions", "artifacts"]:
-                return {"artifacts": [{"id": 1, "name": "probe-1-1", "created_at": "2026-12-29T06:01:00Z"}]}
+                return {"artifacts": [{"id": i, "name": f"probe-{i}-1", "created_at": "2026-12-29T06:01:00Z"}
+                                      for i in range(1, self.probes + 1)]}
             case ["actions", "artifacts", _, "zip"]:
                 return archive("probe-result.json", self.probe)
         raise AssertionError(f"unexpected call {rest}")
@@ -226,7 +228,7 @@ class Program(unittest.TestCase):
     def test_a_part_that_is_refused_costs_no_other_and_no_error_text_gets_out(self):
         _, whole, _, _ = self.run_main()
         for refused, unread in {
-            "/releases/assets/12": COLLECTED,  # a metrics.json: what is made of the releases needs it
+            "/releases/assets/1": COLLECTED,  # every metrics.json: what is made of the releases needs them
             "/branches/": COLLECTED[1:],
             "/releases/assets/22": COLLECTED[3:],
             "/actions/workflows": ["jobs"], "/actions/artifacts": ["production"], "/tarball/": ["counts"],
@@ -235,7 +237,7 @@ class Program(unittest.TestCase):
             with self.subTest(refused=refused):
                 code, doc, page, printed = self.run_main(Api(self.checkout, self.sha, [refused]))
                 self.assertEqual(code, 1)
-                self.assertEqual(self.not_read(doc), [(p, "HTTP 403") for p in unread])
+                self.assertEqual(list(dict.fromkeys(self.not_read(doc))), [(p, "HTTP 403") for p in unread])
                 for part in whole.keys() - {"flags", "not_read", "counts"}:
                     self.assertEqual(part in doc, part not in unread, part)
                 self.assertEqual(doc["repository"], whole["repository"])
@@ -298,7 +300,89 @@ class Program(unittest.TestCase):
 
         code, doc, _, _ = self.run_main(schemas=refuses)
         self.assertEqual((code, self.not_read(doc)), (1, [(p, "invalid") for p in COLLECTED]))
-        self.assertEqual([r["tag"] for r in doc["releases"]["latest"]], ["v1"])  # v2 may be newer: `releases` is named
+        self.assertFalse(set(COLLECTED[1:]) & doc.keys())  # v1 would read as the latest release
+        self.assertEqual([m["ref"] for m in doc["measurements"]], ["refs/tags/v1"])
+
+    def test_a_metrics_json_that_cannot_be_downloaded_costs_the_releases_only_when_it_is_the_newest(self):
+        for asset, unread, left_out in (("12", COLLECTED, COLLECTED[1:]), ("11", ["measurements", "delivery"], [])):
+            with self.subTest(asset=asset):
+                code, doc, page, printed = self.run_main(Api(self.checkout, self.sha, [f"/releases/assets/{asset}"]))
+                self.assertEqual((code, self.not_read(doc)), (1, [(p, "HTTP 403") for p in unread]))
+                self.assertEqual(len(doc["measurements"]), 1)
+                self.assertEqual([p for p in COLLECTED if p not in doc], left_out)
+                self.assertNotIn("CANARY", json.dumps(doc) + page + printed)
+
+    def test_a_measurement_about_another_ref_than_its_release_is_not_no_release(self):
+        odd = measurement("x", ref="refs/heads/main")
+        only_newest = Api(self.checkout, self.sha)
+        only_newest.assets["12"] = {**only_newest.assets["12"], "ref": "refs/heads/main"}
+        for api in (Api(self.checkout, self.sha, metrics=odd), only_newest):
+            code, doc, page, _ = self.run_main(api)
+            self.assertEqual((code, self.not_read(doc)), (1, [(p, "invalid") for p in COLLECTED[1:]]))
+            self.assertFalse(set(COLLECTED[1:]) & doc.keys())
+            self.assertEqual(len(doc["measurements"]), 1)
+            self.assertNotIn("_no release_", page)
+
+    def test_an_older_measurement_about_another_ref_leaves_the_latest_release_and_names_the_parts(self):
+        api = Api(self.checkout, self.sha)
+        api.assets["11"] = {**api.assets["11"], "ref": "refs/heads/main"}
+        code, doc, _, _ = self.run_main(api)
+        self.assertEqual((code, self.not_read(doc)), (1, [(p, "invalid") for p in COLLECTED[1:]]))
+        self.assertEqual([r["tag"] for r in doc["releases"]["latest"]], ["v2"])
+
+    def commit(self, **files):
+        """What is in the checkout now, with more files, on the remote main."""
+        for name, content in files.items():
+            path = self.checkout / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content, encoding="utf-8")
+        git(self.checkout, "add", "-A")
+        git(self.checkout, "commit", "-q", "-m", "change")
+        self.sha = git(self.checkout, "rev-parse", "HEAD").decode().strip()
+        git(self.checkout, "update-ref", "refs/remotes/origin/main", self.sha)
+
+    def test_a_registry_that_does_not_parse_or_is_not_there_gives_no_figures_of_it(self):
+        for broken, not_read in ((True, [("counts", "invalid")]), (False, [])):
+            with self.subTest(broken=broken):
+                if broken:
+                    self.commit(**{"features.toml": "[[feature\nCANARY"})
+                else:
+                    (self.checkout / "features.toml").unlink()
+                    self.commit()
+                code, doc, page, printed = self.run_main()
+                self.assertEqual((code, self.not_read(doc)), (1 if broken else 0, not_read))
+                self.assertEqual({k: v for k, v in doc["counts"].items() if k != "loc_per_artifact"},
+                                 {"tests": 1, "adrs": 0, "loc": 3, "open_issues": 4})
+                self.assertIn("| example | _not measured_ | _not measured_ | _not measured_ |", page)
+                self.assertNotIn("CANARY", json.dumps(doc) + page + printed)
+
+    def test_a_manifest_that_does_not_parse_leaves_the_links_that_were_read_and_is_named(self):
+        api = Api(self.checkout, self.sha)
+        for broken in ("tests/package.json", "a/__fixtures__/b/pyproject.toml"):  # may be broken on purpose
+            api.files[broken] = "{CANARY"
+        self.assertEqual(self.run_main(api)[0], 0)
+        api.files["hidden_package/package.json"] = "{CANARY"
+        code, doc, page, printed = self.run_main(api)
+        self.assertEqual((code, self.not_read(doc)), (1, [("links", "invalid")]))
+        self.assertEqual(doc["links"], [{"target": "made/other", "kind": "npm"}])
+        self.assertNotIn("CANARY", json.dumps(doc) + page + printed)
+        self.assertNotIn("hidden_package/package.json", page + printed)
+
+    def test_a_production_result_that_cannot_be_downloaded_costs_only_itself(self):
+        api = Api(self.checkout, self.sha, ["/artifacts/2/zip"])
+        api.probes = 2
+        code, doc, page, printed = self.run_main(api)
+        self.assertEqual((code, self.not_read(doc)), (1, [("production", "HTTP 403")]))
+        self.assertEqual(len(doc["production"]), 1)
+        self.assertNotIn("CANARY", json.dumps(doc) + page + printed)
+
+    def test_when_the_flags_cannot_be_told_there_is_a_page_and_no_document(self):
+        with mock.patch.object(report, "all_flags", side_effect=KeyError("CANARY")):
+            code, doc, page, printed = self.run_main(Api(self.checkout, self.sha, ["/git/trees/"]))
+        self.assertEqual((code, doc), (1, None))
+        self.assertIn("could not be made", page)
+        self.assertIn("- links: HTTP 403", page)
+        self.assertNotIn("CANARY", page + printed)
 
     def test_an_artifact_source_keeps_its_releases_which_no_measurement_names(self):
         self.source = {"repo": REPO, "kind": "artifact", "name": "metrics", "branch": "main"}
@@ -378,8 +462,12 @@ class Program(unittest.TestCase):
             self.assertEqual(repository_report.main([REPO]), 2)
 
     def test_without_the_repository_itself_there_is_no_document(self):
-        code, doc, _, printed = self.run_main(Api(self.checkout, self.sha, ["repos/"]))
+        self.out.mkdir()
+        (self.out / "REPORT.md").write_text("an earlier run's", encoding="utf-8")
+        code, doc, page, printed = self.run_main(Api(self.checkout, self.sha, ["repos/"]))
         self.assertEqual((code, doc), (1, None))
+        self.assertIn("## Not read\n\n- measurements: HTTP 403\n", page)
+        self.assertNotIn("an earlier run's", page)
         self.assertIn("HTTP 403", printed)
         self.assertNotIn("CANARY", printed)
 
@@ -449,10 +537,10 @@ class Document(unittest.TestCase):
         self.assertEqual(len(made["text"]), 2000)
 
     def test_a_path_in_a_gate_s_name_is_left_out_of_the_gate_and_the_flag(self):
-        flag = Flag("❌", "quality", REPO, None, ("gates failed: ", Value("ruff src/hidden, lint")))
+        flag = Flag("❌", "quality", REPO, None, ("gates failed: ", Name("ruff src/hidden, lint"), " at ", Value("edu/v1")))
         self.measured(gates=[{"name": "ruff src/hidden", "passed": False}])
         doc = self.make(flags=[flag])
-        self.assertEqual(doc["flags"][0]["text"], "gates failed: ruff …, lint")
+        self.assertEqual(doc["flags"][0]["text"], "gates failed: ruff …, lint at edu/v1")
         self.assertEqual(doc["measurements"][0]["gates"], [{"name": "ruff …", "passed": False}])
 
     def test_extra_keeps_finite_numbers_and_booleans(self):
@@ -464,6 +552,17 @@ class Document(unittest.TestCase):
         self.measured(extra={"t": "text"}, quality={"coverage_pct": float("nan")})
         [m] = self.make()["measurements"]
         self.assertFalse({"extra", "quality"} & m.keys())
+
+    def test_a_path_in_a_scanner_s_name_is_left_out_of_the_measurement_and_the_flag(self):
+        self.measured(security={"vulnerabilities": {"scanner": "npm in src/hidden", "critical": 1, "high": 0}}, gates=[])
+        flags = report.all_flags(self.history, [{"repo": REPO}], NOW, 28, 14)
+        doc = self.make(flags=flags)
+        self.assertEqual(doc["measurements"][0]["security"]["vulnerabilities"]["scanner"], "npm in …")
+        self.assertEqual([f["text"] for f in doc["flags"]], ["1 critical and 0 high advisories (npm in …)"])
+
+    def test_of_more_than_50_extra_numbers_the_first_50_by_name_stay(self):
+        self.measured(extra={"note": "text", **{f"n{i:02}": i for i in range(60, 0, -1)}})
+        self.assertEqual(list(self.make()["measurements"][0]["extra"]), [f"n{i:02}" for i in range(1, 51)])
 
     def test_a_scorecard_with_an_odd_version_is_left_out(self):
         self.measured(security={"secrets_found": 0, "scorecard": {"version": "an odd one", "score": 7}})
@@ -486,7 +585,8 @@ class Document(unittest.TestCase):
         self.store(f"{REPO}/components.json", {"releases": [{
             "tag": "v1", "graph": True, "totals": {"direct": 5, "transitive": 0, "all": 5},
             "direct": [direct("a", ""), direct("@s/b", "1"), direct("c", "file:../src"), direct("./src", "1"), direct("d", None)],
-            "components": ["pkg:npm/a@1", "pkg:npm/a@2%2Bx", "pkg:npm/a@file%3A..%2Fsrc", "pkg:npm/b@1", "pkg:npm/b@workspace%3Asrc"]}]})
+            "components": ["pkg:npm/a@1", "pkg:npm/a@2%2Bx", "pkg:npm/a@file%3A..%2Fsrc", "pkg:npm/b@1", "pkg:npm/b@workspace%3Asrc",
+                           "pkg:NPM/c@1", "pkg:NPM/c@2"]}]})
         [made] = self.make()["dependencies"]
         self.assertEqual([(d["name"], d.get("version")) for d in made["direct"]], [("a", None), ("@s/b", "1"), ("d", None)])
         self.assertEqual(made["several_versions"], [{"name": "npm/a", "versions": ["1", "2+x"]}])

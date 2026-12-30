@@ -110,6 +110,18 @@ class Candidate:
 
     origin: str  # where it came from, for the report (an artifact or release asset URL)
     content: bytes
+    release: dict | None = None  # in a windowed collection, the release it is an asset of
+    error: Exception | None = None  # why it could not be downloaded, there too
+
+
+@dataclass
+class Lost:
+    """A release of a windowed collection whose metrics.json tells nothing about it, so its artifact is unknown."""
+
+    release: dict
+    error: Exception | None  # None: its content is not right
+    misattributed: bool = False  # a valid file about another ref than the release's tag
+    may_be_latest: bool = False  # no release of its kind of tag that could be told apart is newer (as in in_window)
 
 
 @dataclass
@@ -123,6 +135,7 @@ class Report:
     advisories: dict[str, dict] = field(default_factory=dict)  # repo -> what was stored in its advisories.json
     deliveries: dict[str, dict] = field(default_factory=dict)  # repo -> what was stored in its deliveries.json
     timings: dict[str, dict[str, float]] = field(default_factory=dict)  # repo -> seconds spent on it, per phase
+    lost: list[Lost] = field(default_factory=list)
     parts: list[str] = field(default_factory=list)  # per entry of errors, the part of a report it costs (repository_report.py)
 
     def fail(self, part: str, error: str) -> None:
@@ -176,6 +189,18 @@ class Listings:
         return future.result()
 
 
+def tag_kind(release: dict) -> str:
+    """The text of its tag before the first digit, such as `edu-`."""
+    return re.split(r"\d", release["tag_name"], maxsplit=1)[0]
+
+
+def mark_latest(lost: list[Lost], told: list[dict]) -> None:
+    """`told`: the releases whose file names their artifact."""
+    for x in lost:
+        x.may_be_latest = not any(tag_kind(r) == tag_kind(x.release) and instant(r["published_at"]) > instant(x.release["published_at"])
+                                  for r in told)
+
+
 def in_window(releases: list[dict], since: datetime, floor: int) -> list[dict]:
     """By published_at, newest first: every release since *since*; for each kind of tag (the text before its first digit)
     the newest one before that and the newest one before that with a metrics.json; and never fewer than the newest
@@ -186,7 +211,7 @@ def in_window(releases: list[dict], since: datetime, floor: int) -> list[dict]:
     for i, release in enumerate(ordered):
         covers = set()
         if instant(release["published_at"]) < since:
-            kind = re.split(r"\d", release["tag_name"], maxsplit=1)[0]
+            kind = tag_kind(release)
             covers = {(kind, False), (kind, True)} if publishes_metrics(release) else {(kind, False)}
         if instant(release["published_at"]) >= since or i < floor or covers - covered:
             kept.append(release)
@@ -197,15 +222,20 @@ def in_window(releases: list[dict], since: datetime, floor: int) -> list[dict]:
 def fetch_releases(source: dict, api: Callable[..., bytes], listings: Listings, pool: ThreadPoolExecutor,
                    since: datetime | None = None) -> list[Candidate]:
     """The metrics.json assets of the newest `releases` releases, or with `since` of those in_window chooses (never fewer
-    than WINDOW_FLOOR), from the shared listing, downloaded side by side."""
+    than WINDOW_FLOOR), from the shared listing, downloaded side by side. With `since`, one that cannot be downloaded costs
+    no other."""
     repo = source["repo"]
     if since is None:
         releases = listings.get(repo)[: int(source.get("releases", 10))]
     else:
         releases = in_window(listings.get(repo), since, WINDOW_FLOOR)
-    assets = [a for r in releases for a in r.get("assets", []) if a["name"] == "metrics.json"]
+    of_release = [(r, a) for r in releases for a in r.get("assets", []) if a["name"] == "metrics.json"]
+    assets = [a for _, a in of_release]
     futures = [pool.submit(api, "-H", "Accept: application/octet-stream", f"repos/{repo}/releases/assets/{a['id']}") for a in assets]
-    return [Candidate(a["browser_download_url"], f.result()) for a, f in zip(assets, futures)]
+    if since is None:
+        return [Candidate(a["browser_download_url"], f.result()) for a, f in zip(assets, futures)]
+    return [Candidate(a["browser_download_url"], b"" if (error := f.exception()) else f.result(), r, error)
+            for (r, a), f in zip(of_release, futures)]
 
 
 # --- validation ---------------------------------------------------------------------------------------------------
@@ -314,8 +344,8 @@ def check_source(source: dict, history: Path, api, osv, vulns: dict, now: dateti
     except Exception as error:  # noqa: BLE001
         report.fail("advisories", f"{repo}: could not check advisories: {error}")
         return report
-    for error in unreadable:
-        report.fail("dependencies" if error.startswith(f"{repo}: components of ") else "advisories", error)
+    for part, error in unreadable:
+        report.fail(part, error)
     path = history / repo / "advisories.json"
     tree_path = history / repo / "components.json"
     if doc is None:
@@ -391,6 +421,10 @@ def collect(
             if not candidates:
                 report.empty.append(source["repo"])
             for candidate in candidates:
+                if candidate.error is not None:
+                    report.fail("measurements", f"{source['repo']}: could not fetch {candidate.origin}: {candidate.error}")
+                    report.lost.append(Lost(candidate.release, candidate.error))
+                    continue
                 try:
                     parsed.append((source["repo"], candidate, json.loads(candidate.content)))
                 except ValueError as error:
@@ -398,14 +432,19 @@ def collect(
         validating = clock()
         objects = [data for _, _, data in parsed if isinstance(data, dict)]
         verdicts = dict(zip(map(id, objects), schemas(objects)))
+        told = []
         for repo, candidate, data in parsed:
-            if isinstance(data, ValueError):
-                report.invalid.append(f"{candidate.origin}: {data}")
-                continue
-            found = problems(data, repo, lambda d: verdicts[id(d)])
+            found = [str(data)] if isinstance(data, ValueError) else problems(data, repo, lambda d: verdicts[id(d)])
             if found:
                 report.invalid.append(f"{candidate.origin}: " + "; ".join(found))
+                if candidate.release:
+                    report.lost.append(Lost(candidate.release, None))
                 continue
+            if candidate.release:
+                if data["ref"] == f"refs/tags/{candidate.release['tag_name']}":
+                    told.append(candidate.release)
+                else:
+                    report.lost.append(Lost(candidate.release, None, misattributed=True))
             path = target(history, data)
             label = path.relative_to(history).as_posix()
             if path.exists():
@@ -414,6 +453,7 @@ def collect(
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
             report.stored.append(label)
+        mark_latest(report.lost, told)
         # A source's metrics time: its own fetch, beside the others, and its share of the one schema check and storing.
         shared = (clock() - validating) / max(1, len(sources))
         for source in sources:

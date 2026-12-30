@@ -11,7 +11,8 @@ collection collects, for this one repository and from an empty directory, and wr
 
 Five parts are read side by side, and each fails on its own: what fails is named in `not_read` with the class of its error.
 The text of an error goes nowhere, not to the output either: it could hold anything (Information Protection Policy, §5).
-A document the schema refuses loses the parts that fail; when it fails elsewhere, it is not written.
+A part that is present and also named is incomplete. A document the schema refuses loses the parts that fail; when it
+fails elsewhere, it is not written, and the page still is.
 
 The environment: GITHUB_TOKEN; PROGRAM_SHA, the commit of this program (without it, its checkout's); GITHUB_REPOSITORY_ID,
 GITHUB_RUN_ID and GITHUB_RUN_ATTEMPT, 0 without them. Exits 0 when everything was read, 1 when something was not or no
@@ -34,7 +35,7 @@ import tempfile
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import availability
 import collect
@@ -46,7 +47,7 @@ import sources as sources_toml
 from advisories import osv_api
 from git_commits import GitCommits
 from github import GitHub
-from report_document import FORMAT, SCHEMA, document, public_jobs, why
+from report_document import FORMAT, OF_THE_REGISTRY, SCHEMA, document, public_jobs, why
 
 ROOT = Path(__file__).resolve().parent.parent
 PRODUCTION_DAYS = 35  # the calendar month and the page's 30 days
@@ -59,6 +60,7 @@ NEEDED_BY = {"measurements": ("releases", "delivery", "advisories", "dependencie
              "releases": ("delivery", "advisories", "dependencies"),
              "advisories": ("dependencies",)}
 FILES = {"releases": "releases.json", "delivery": "deliveries.json", "advisories": "advisories.json", "dependencies": "components.json"}
+TEST_DIRECTORIES = frozenset({"test", "tests", "fixtures", "__fixtures__", "testdata"})  # a file there may be broken on purpose
 
 Api = Callable[..., bytes]
 Failures = list[tuple[str, str]]  # (part, why)
@@ -110,13 +112,18 @@ def read_collection(repo: str, sources: list[dict], checkout: Path, history: Pat
     unmeasured: Failures = [(p, why(e)) for p, e in zip(result.parts, result.errors, strict=True) if p == "measurements"]
     unmeasured += [("measurements", "invalid")] * len(result.invalid)
     others = [(p, why(e)) for p, e in zip(result.parts, result.errors, strict=True) if p != "measurements"]
-    if unmeasured and any(s["kind"] == "release" for s in sources):
-        if not result.stored:  # no release's artifact is known, so what is made of the releases would say there are none
+    if any(s["kind"] == "release" for s in sources):
+        nothing = bool(unmeasured) and not result.stored
+        told = dict(with_dependents(unmeasured)[len(unmeasured):]) if nothing else {}
+        for lost in result.lost:  # an older one is missing from the delivery figures only
+            for part in NEEDED_BY["measurements"] if lost.may_be_latest or lost.misattributed else ("delivery",):
+                told.setdefault(part, why(lost.error) if lost.error else "invalid")
+        if nothing or any(lost.may_be_latest for lost in result.lost):
+            # What is made of the releases would say there is none, or that an older one is the latest.
             for name in FILES.values():
                 (history / repo / name).unlink(missing_ok=True)
-            return with_dependents(unmeasured)
-        others = unmeasured + others  # the newest release of an artifact may be the one whose file was not read
-        unmeasured = []
+            return unmeasured + list(told.items())
+        unmeasured += told.items()
     path = history / repo / FILES["advisories"]
     if path.exists():
         read = json.loads(path.read_text(encoding="utf-8"))
@@ -130,21 +137,26 @@ def read_jobs(repo: str, watch: list[str], history: Path, api: Api, now: datetim
 
 
 def read_production(repo: str, history: Path, api: Api, now: datetime) -> tuple[dict | None, Failures]:
-    downloaded = []
+    downloaded, refused = [], []
 
-    def counting(*args: str) -> bytes:
-        answer = api(*args)
-        if args[-1].endswith("/zip"):
-            downloaded.append(args[-1])
+    def noting(*args: str) -> bytes:
+        """A result that cannot be downloaded costs no other: availability.py skips an empty one."""
+        if not args[-1].endswith("/zip"):
+            return api(*args)
+        try:
+            answer = api(*args)
+        except Exception as error:  # noqa: BLE001
+            refused.append(error)
+            return b""
+        downloaded.append(args[-1])
         return answer
 
-    read, errors = availability.collect([repo], history, counting, now, since=now - timedelta(days=PRODUCTION_DAYS))
+    read, errors = availability.collect([repo], history, noting, now, since=now - timedelta(days=PRODUCTION_DAYS))
     if errors:
         return None, [("production", why(errors[0]))]
     runs = read[repo]["runs"]
-    if len(downloaded) == len(runs):
-        return read[repo], []
-    return read[repo] if runs else None, [("production", "invalid")]  # else a day would read as one without a run
+    failures = [("production", why(e)) for e in refused] + [("production", "invalid")] * (len(downloaded) - len(runs))
+    return read[repo] if runs or not failures else None, failures  # unsaid, its day would read as a day without a run
 
 
 def read_index(repo: str, api: Api, now: datetime) -> tuple[dict | None, Failures]:
@@ -161,13 +173,21 @@ def read_index(repo: str, api: Api, now: datetime) -> tuple[dict | None, Failure
     entry = index.scan([repo], noting, {}, now)[repo]
     if "error" in entry:
         return None, [("counts", why(entry["error"]))]
-    counted = "open_issues" in entry["metrics"]
-    return entry, [] if counted else [("open_issues", why(refused[-1] if refused else ""))]
+    failures = [] if "open_issues" in entry["metrics"] else [("open_issues", why(refused[-1] if refused else ""))]
+    unparsed = entry["registry"] and entry["check_errors"] and not entry["features"]
+    if unparsed or not entry["registry"]:  # index.py writes 0 for what it could not count
+        measured = {k: v for k, v in entry["metrics"].items() if k not in OF_THE_REGISTRY}
+        entry = {**entry, "registry": False, "metrics": measured}
+    return entry, [("counts", "invalid")] * bool(unparsed) + failures
 
 
 def read_links(repo: str, api: Api, now: datetime) -> tuple[list[dict] | None, Failures]:
-    read = dependencies.scan([repo], api, {}, now)[repo]
-    return (None, [("links", why(read["error"]))]) if "error" in read else (read["edges"], [])
+    unparsed: list[str] = []
+    read = dependencies.scan([repo], api, {}, now, unparsed)[repo]
+    if "error" in read:
+        return None, [("links", why(read["error"]))]
+    broken = any(not TEST_DIRECTORIES & set(PurePosixPath(path).parts[:-1]) for path in unparsed)
+    return read["edges"], [("links", "invalid")] if broken else []
 
 
 def about(repo: str, checkout: Path, api: Api) -> dict:
@@ -262,11 +282,17 @@ def check_checkout(checkout: Path) -> None:
         raise UsageError("CHECKOUT is shallow: it must have its full history (fetch-depth: 0)")
 
 
+def bare_page(not_read: list[dict]) -> str:
+    return "\n".join(["# System health", "", "The page could not be made.", "",
+                      *(["## Not read", "", *report.not_read_lines(not_read), ""] if not_read else [])])
+
+
 def make(repo: str, checkout: Path, out: Path, api: Api, env: Mapping[str, str], now: datetime, *,
          schemas: Callable = collect.check_schemas, osv: Callable = osv_api) -> tuple[dict, str, bool]:
     """(the document, the page, whether everything was read), both written to *out*. Without a document the page is still
     written, and NoDocument says why."""
-    (out / "report.json").unlink(missing_ok=True)  # one of an earlier run must not be sent for this one
+    for name in ("report.json", "REPORT.md"):  # those of an earlier run must not be sent or read for this one's
+        (out / name).unlink(missing_ok=True)
     config = sources_toml.load(ROOT)
     sources = [s for s in config["source"] if s["repo"] == repo]
     if not sources:
@@ -300,38 +326,40 @@ def make(repo: str, checkout: Path, out: Path, api: Api, env: Mapping[str, str],
         not_read = [{"part": part, "why": reason} for part, reason in sorted(failures, key=lambda f: PARTS.index(f[0]))]
         unread = {n["part"] for n in not_read}
 
-        entry = read["counts"] or about(repo, checkout, api)
         if read["counts"]:
-            write(history / "index.json", {"repos": {repo: entry}})
+            write(history / "index.json", {"repos": {repo: read["counts"]}})
         if read.get("production"):
             write(history / repo / availability.OUTPUT, read["production"])
-        jobs = read["jobs"]
-        if jobs:  # the flags and the document take the names that may leave, the page the full ones
-            write(history / schedules.OUTPUT, {**jobs, "repos": {repo: {"jobs": public_jobs(jobs["repos"][repo]["jobs"])}}})
-        flags = report.all_flags(history, sources, now, overdue, grace, unread=unread)
-        doc = document(repo, history, entry, read["links"], flags, not_read, run_of(repo, env), now, window_days=window, fix_days=fix)
-        if jobs:
+        public = None
+        if jobs := read["jobs"]:  # the page takes the full names, the flags of the document those that may leave
             write(history / schedules.OUTPUT, jobs)
+            public = {**jobs, "repos": {repo: {"jobs": public_jobs(jobs["repos"][repo]["jobs"])}}}
 
         out.mkdir(parents=True, exist_ok=True)
-        refusal = None
+        doc, refusal = None, None
         try:
+            entry = read["counts"] or about(repo, checkout, api)
+            flags = report.all_flags(history, sources, now, overdue, grace, unread=unread, schedules=public)
+            doc = document(repo, history, entry, read["links"], flags, not_read, run_of(repo, env), now, window_days=window, fix_days=fix)
             doc = checked(doc, schemas)
             (out / "report.json").write_bytes(serialised(doc))
         except NoDocument as error:
             refusal = error
+        except Exception as error:  # noqa: BLE001 (without a document there is still a page)
+            refusal = NoDocument(f"{type(error).__name__}, {why(error)}")
+        not_read = doc["not_read"] if doc else not_read
         made = True
         try:
-            page = report.render(history, sources, now, overdue, grace, window, fix, single=True, not_read=doc["not_read"])
-        except Exception:  # noqa: BLE001 (the document is made)
-            page, made = "# System health\n\nThe page could not be made.\n", False
+            page = report.render(history, sources, now, overdue, grace, window, fix, single=True, not_read=not_read)
+        except Exception:  # noqa: BLE001 (nor may the page cost the document)
+            page, made = bare_page(not_read), False
     (out / "REPORT.md").write_text(page, encoding="utf-8", errors="replace")
     if env.get("GITHUB_STEP_SUMMARY"):
         with open(env["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8", errors="replace") as f:
             f.write(page)
     if refusal:
         raise refusal
-    return doc, page, made and not doc["not_read"]
+    return doc, page, made and not not_read
 
 
 def main(argv: Sequence[str] | None = None) -> int:

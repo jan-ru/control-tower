@@ -29,6 +29,8 @@ from timestamps import instant
 SCHEMA = Path(__file__).resolve().parent.parent / "schema" / "report.v1.schema.json"
 FORMAT = json.loads(SCHEMA.read_text(encoding="utf-8"))
 DEFS = FORMAT["$defs"]
+EXTRA = FORMAT["properties"]["measurements"]["items"]["properties"]["extra"]
+SEVERAL = FORMAT["properties"]["dependencies"]["items"]["properties"]["several_versions"]["items"]["properties"]["name"]
 SCHEDULE = FORMAT["properties"]["jobs"]["items"]["properties"]["schedule"]["items"]
 
 # What the schema's `text` refuses, and lone surrogates, which are no text at all.
@@ -68,7 +70,10 @@ def present(**fields: object) -> dict:
 
 def fits(name: str, value: object) -> str | None:
     """*value* when it is a text as the schema's `$defs` entry *name* describes it."""
-    rule = DEFS[name]
+    return matches(DEFS[name], value)
+
+
+def matches(rule: dict, value: object) -> str | None:
     good = isinstance(value, str) and len(value) <= rule["maxLength"] and not HIDDEN.search(value)
     return value if good and re.fullmatch(rule["pattern"], value) else None
 
@@ -80,7 +85,7 @@ def line(value: object, limit: int) -> str | None:
 
 
 def without_paths(text: str) -> str:
-    """A gate has a name of the repository's own choosing: a word in it that holds a slash is taken for a source path."""
+    """For a gate's and a scanner's name, which the repository chooses: a word that holds a slash is taken for a source path."""
     return re.sub(r"[^\s,]*/[^\s,]*", "…", text)
 
 
@@ -123,13 +128,14 @@ def measurement(d: dict) -> dict:
         scorecard = None  # a score is only comparable with its version
     extra = {k: v if isinstance(v, bool) else number(v) for k, v in (d.get("extra") or {}).items()
              if re.fullmatch(r"[A-Za-z0-9_-]{1,64}", k)}
+    extra = dict(sorted(present(**extra).items())[: EXTRA["maxProperties"]])
     return present(
         artifact=d.get("artifact"), commit=d["commit"], ref=d["ref"], measured_at=time(d["measured_at"]),
         gates=[{"name": label(without_paths(g["name"])) or "…", "passed": g["passed"]} for g in d.get("gates") or []] or None,
         quality=present(**numbers(quality, "coverage_pct", "lint_errors", "type_errors"),
                         tests=numbers(quality.get("tests"), "passed", "failed", "skipped") or None) or None,
         security=present(
-            vulnerabilities=scanned and present(scanner=label(scanned["scanner"]),
+            vulnerabilities=scanned and present(scanner=label(without_paths(scanned["scanner"])),
                                                 **numbers(scanned, "critical", "high", "medium", "low")),
             secrets_found=number(security.get("secrets_found")),
             scorecard=scorecard and present(version=scorecard["version"], **numbers(scorecard, "score"),
@@ -137,7 +143,7 @@ def measurement(d: dict) -> dict:
         ) or None,
         performance=present(lighthouse=numbers(performance.get("lighthouse"), "performance", "accessibility", "best_practices",
                                                "seo") or None) or None,
-        extra=present(**extra) or None)
+        extra=extra or None)
 
 
 def measurements(history: Path) -> list[dict]:
@@ -226,7 +232,7 @@ def dependencies(read: dict | None) -> list[dict] | None:
     def several(purls: list[str]) -> list[dict]:
         rows = [(f"{ecosystem}/{name}", [v for v in dict.fromkeys(map(unquote, versions)) if fits("package_version", v)])
                 for (name, ecosystem), versions in several_versions(purls).items() if fits("package_name", name)]
-        return [{"name": name, "versions": versions} for name, versions in rows if len(versions) > 1]
+        return [{"name": name, "versions": versions} for name, versions in rows if len(versions) > 1 and matches(SEVERAL, name)]
 
     return [present(**head(r), totals=numbers(r["totals"], "direct", "transitive", "all"),
                     direct=[dependency(d) for d in r["direct"] if fits("package_name", d["name"]) and not is_local(d.get("version"))]
@@ -299,7 +305,7 @@ def links_of(edges: list[dict] | None) -> list[dict] | None:
 
 
 def flag(f: Flag) -> dict | None:
-    text = line(without_paths(f.plain()) if f.area == "quality" else f.plain(), DEFS["text"]["maxLength"])
+    text = line(f.plain(names=without_paths), DEFS["text"]["maxLength"])
     return text and present(level=f.level, area=f.area, artifact=f.artifact, text=text, url=fits("run_url", f.url))
 
 

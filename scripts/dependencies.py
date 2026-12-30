@@ -158,17 +158,23 @@ def parser_for(path: str) -> Callable[[str], Iterator[tuple[str, str]]] | None:
     return None
 
 
-def found_edges(repo: str, files: dict[str, str], known: dict[str, str], owners: set[str], url: str = "") -> list[Edge]:
+def found_edges(repo: str, files: dict[str, str], known: dict[str, str], owners: set[str], url: str = "",
+                unparsed: list[str] | None = None) -> list[Edge]:
     """The edges a repository's files state, to the maintainer's other repositories, one per target, kind and file.
 
-    known maps lower-cased names to the spelling in the config; owners are lower-cased."""
+    known maps lower-cased names to the spelling in the config; owners are lower-cased. `unparsed` is given the path of each file
+    that cannot be parsed; without it such a file goes by without a word."""
     edges: set[Edge] = set()
     for path, text in files.items():
         parse = parser_for(path)
         try:
             pairs = list(parse(text)) if parse else []
-        except (ValueError, tomllib.TOMLDecodeError):  # an unparsable manifest states nothing we can trust
+        except Exception as error:  # an unparsable manifest states nothing we can trust
+            if unparsed is None and not isinstance(error, ValueError):
+                raise
             pairs = []
+            if unparsed is not None:
+                unparsed.append(path)
         for target, kind in pairs:
             target = known.get(target.lower(), target)
             if target.split("/")[0].lower() in owners and target.lower() != repo.lower():
@@ -217,8 +223,9 @@ def read_files(api: Callable[..., bytes], repo: str) -> tuple[str, dict[str, str
                     .decode("utf-8", errors="replace") for p in paths}
 
 
-def scan(repos: list[str], api: Callable[..., bytes], previous: dict, now: datetime) -> dict[str, dict]:
-    """Per repository: when it was read, its edges and, for one that could not be read, the error."""
+def scan(repos: list[str], api: Callable[..., bytes], previous: dict, now: datetime,
+         unparsed: list[str] | None = None) -> dict[str, dict]:
+    """Per repository: when it was read, its edges and, for one that could not be read, the error. `unparsed`: found_edges."""
     known = {r.lower(): r for r in repos}
     owners = {r.split("/")[0].lower() for r in repos}
     result = {}
@@ -233,7 +240,7 @@ def scan(repos: list[str], api: Callable[..., bytes], previous: dict, now: datet
             continue
         url = f"https://github.com/{repo}/blob/{urllib.parse.quote(branch, safe='')}"
         result[repo] = {"checked_at": f"{now:%Y-%m-%dT%H:%M:%SZ}",
-                        "edges": [asdict(e) for e in found_edges(repo, files, known, owners, url)],
+                        "edges": [asdict(e) for e in found_edges(repo, files, known, owners, url, unparsed)],
                         "workflows": sorted(p for p in files if is_workflow(p))}
     return result
 
