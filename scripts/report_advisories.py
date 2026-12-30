@@ -87,7 +87,9 @@ def current_long(c: Current, now: datetime) -> str:
     if "error" in c:
         return f"❌ {cell(c['error'])}{frozen}"
     unchecked = f", {num(c['not_checked'])} not checked" if c["not_checked"] else ""
-    release = f"release {cell(c['tag'])}, {num(c['components'])} components{unchecked}"
+    # `components` covers the whole SBOM, the counts beside it the product only (docs/adr/0049-development-tools-apart.md).
+    tools = f", {num(c['development']['components'])} of them development tools" if c.get("development") else ""
+    release = f"release {cell(c['tag'])}, {num(c['components'])} components{tools}{unchecked}"
     return f"{counts_long(c['counts'])} <sub>osv, {release}</sub>{frozen}{tools_long(c)}"
 
 

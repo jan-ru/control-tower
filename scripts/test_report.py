@@ -1006,6 +1006,17 @@ class Report(unittest.TestCase):
         self.store_advisories("jan-ru/finance-tools", self.with_tools(self.advisory("GHSA-t")))
         self.assertIn("<br>🔧 development tools: 0 critical · 1 high · 0 medium · 0 low · 0 unscored |", self.render())
 
+    def test_the_repository_section_says_how_many_components_are_development_tools(self):
+        self.store(self.finance())
+        for entry, text in (
+            (self.with_tools(), "release 2026.11.29, 243 components, 120 of them development tools</sub>"),
+            ({**self.current(), "development": None}, "release 2026.11.29, 243 components</sub>"),
+            (self.current(), "release 2026.11.29, 243 components</sub>"),
+        ):
+            with self.subTest(text):
+                self.store_advisories("jan-ru/finance-tools", entry)
+                self.assertIn(text, self.render())
+
     def test_the_real_examples_render(self):
         for path in sorted((collect.ROOT / "examples" / "valid").glob("*.json")):
             data = json.loads(path.read_text(encoding="utf-8"))

@@ -104,6 +104,18 @@ class Page(unittest.TestCase):
         self.assertIn("shown, never flagged", self.page())
         self.assertIn("A footprint of 0 means another direct dependency also brings it in.", self.page())
 
+    def test_the_page_names_the_repositories_whose_development_tools_are_left_out(self):
+        self.fill()
+        self.assertNotIn("left out", self.page())
+        apart = [{**s, "development_apart": s["repo"] != "jan-ru/businessglossary"} for s in SOURCES]
+        self.assertIn("Development tools are left out for my-svelte-app, finance-tools (docs/adr/0049-development-tools-apart.md).",
+                      third_party.render(self.history, apart, NOW))
+
+    def test_a_repository_with_nothing_stored_is_not_named_as_leaving_tools_out(self):
+        self.fill()
+        apart = [*SOURCES, {"repo": "jan-ru/cap-tools", "development_apart": True}]
+        self.assertNotIn("left out", third_party.render(self.history, apart, NOW))
+
 
 class ReportLink(unittest.TestCase):
     def setUp(self):
