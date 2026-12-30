@@ -26,9 +26,10 @@ public place describes repositories with different readers.
 The owner wants the report as an app behind a login, for themselves and a few people they invite. The question is
 where the data comes from and where it stays.
 
-Each repository can already do most of the work: it measures itself in a shared format (ADR-0003), and its own token
-can read everything the collection needs from it. ADR-0002 ruled out pushing because every repository would need a
-write token for control-tower, and their pushes would race. Neither holds when the receiver is a service: GitHub signs
+Each repository can already do most of the work: it measures itself in a shared format (ADR-0003), and what the
+collection reads from it should be within reach of its own token (#226 checks this per figure before the trial).
+ADR-0002 ruled out pushing because every repository would need a write token for control-tower, and their pushes would
+race. Neither holds when the receiver is a service: GitHub signs
 a short-lived token that proves which repository is calling, so there is no key to store, and each repository has a
 place of its own.
 
@@ -69,6 +70,7 @@ place of its own.
 - Bad: what changes and changes back within a week is not seen, except for what the weekly record keeps by date:
   failed jobs, missing reports, new critical advisories and failed production checks.
 - Bad: the weekly records exist nowhere else and cannot be rebuilt. The second copy is with the same provider.
+- Bad: the comparison with a year earlier has nothing to compare with until the records are a year old.
 - Bad: the features browser has no public data any more, and there is none in the app at first.
 - Neutral: the Information Protection Policy, the approved third parties and the System Control Policy change before
   the first private report is sent. The epic lists the changes.

@@ -15,9 +15,9 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Changed
 
-- **Decided: each repository reports for itself** (#226, ADR-0050): every repository makes its own daily report and sends it
-  to an app behind a login, which keeps 53 weekly records. It replaces ADR-0002 and ADR-0036. Nothing is built yet, and
-  the daily collection runs as before.
+- **Decided: each repository reports for itself** (#226, ADR-0050): every repository makes its own daily report and
+  sends it to an app behind a login, which keeps 53 weekly records. It replaces ADR-0002 and ADR-0036. Nothing is built
+  yet, and the daily collection runs as before.
 - **The report says which components are development tools** (#224): the repository section names how many of a release's
   components they are, and `DEPENDENCIES.md` names the repositories whose development tools it leaves out.
 - **The front door is recorded where it runs**: at `https://jrmuller.nl`, on Cloudflare Workers, open to everyone, deployed
