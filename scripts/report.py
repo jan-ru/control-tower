@@ -74,6 +74,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import sources as sources_toml
+from flags import Code, Flag, Part, Value
 from report_advisories import Current, advisories_short, current_flags, current_short, read_advisories
 from report_availability import availability_flags, availability_section, read_availability
 from report_dependencies import dependencies_section, third_party_line
@@ -83,7 +84,7 @@ from report_releases import read_releases, releases_section
 from report_repos import issues_text, read_index, section, size_text, total_lines
 from report_schedules import read_schedules, schedule_flags, schedules_section
 from report_security import scorecard_short, secrets_flags, security_section
-from report_text import cell, coverage_text, gates_text, label, lighthouse_short, num, tests_text
+from report_text import coverage_text, gates_text, label, lighthouse_short, num, tests_text
 from report_trends import run_lines, trends
 from timestamps import instant
 
@@ -110,59 +111,82 @@ FIX_DAYS = 2  # the default of `fix_release_days` in sources.toml
 
 def attention(docs: list[dict], silent: list[str], now: datetime, releases: list[dict] | None = None, overdue_days: int = OVERDUE_DAYS,
               without_metrics: list[dict] | None = None, current: dict[tuple[str, str | None], Current] | None = None,
-              without_sbom: list[dict] | None = None, grace_days: int = GRACE_DAYS) -> list[str]:
+              without_sbom: list[dict] | None = None, grace_days: int = GRACE_DAYS) -> list[Flag]:
     flags = current_flags(current or {}, now, grace_days) + secrets_flags(docs)
     for d in docs:
-        name = label(d)
+        def flag(mark: str, area: str, *parts: Part) -> None:
+            flags.append(Flag(mark, area, d["repo"], d.get("artifact"), parts))
+
         v = d.get("security", {}).get("vulnerabilities")
         if v and (v["critical"] or v["high"]) and "counts" not in (current or {}).get((d["repo"], d.get("artifact")), {}):  # osv's count replaces it
-            flags.append(f"🔴 **{name}**: {v['critical']} critical and {v['high']} high advisories ({cell(v['scanner'])})")
-        failed = [cell(g["name"]) for g in d.get("gates", []) if not g["passed"]]
+            flag("🔴", "advisories", f"{v['critical']} critical and {v['high']} high advisories (", Value(v["scanner"]), ")")
+        failed = [g["name"] for g in d.get("gates", []) if not g["passed"]]
         if failed:
-            flags.append(f"❌ **{name}**: {'gate' if len(failed) == 1 else 'gates'} failed: {', '.join(failed)}")
+            flag("❌", "quality", f"{'gate' if len(failed) == 1 else 'gates'} failed: ", Value(", ".join(failed)))
         t = d.get("quality", {}).get("tests")
         if t and t["failed"]:
-            flags.append(f"❌ **{name}**: {num(t['failed'])} {'test' if t['failed'] == 1 else 'tests'} failed")
+            flag("❌", "quality", f"{num(t['failed'])} {'test' if t['failed'] == 1 else 'tests'} failed")
         age = (now - instant(d["measured_at"])).days
         if age > STALE_DAYS:
-            flags.append(f"⏳ **{name}**: last measured {age} days ago")
+            flag("⏳", "measurement", f"last measured {age} days ago")
     for r in releases or []:
         age = (now - instant(r["published_at"])).days
         if age > overdue_days:
-            flags.append(f"⏰ **{label(r)}**: last release {cell(r['tag'])} was {age} days ago, {num(r['commits_since'])} commits since")
+            flags.append(Flag("⏰", "releases", r["repo"], r.get("artifact"), (
+                "last release ", Value(r["tag"]), f" was {age} days ago, {num(r['commits_since'])} commits since")))
     for m in without_metrics or []:
-        flags.append(f"⚪ **{m['repo'].split('/')[1]}**: release {cell(m['tag'])} published no metrics.json")
+        flags.append(Flag("⚪", "releases", m["repo"], None, ("release ", Value(m["tag"]), " published no metrics.json")))
     for m in without_sbom or []:
-        flags.append(f"⚪ **{m['repo'].split('/')[1]}**: release {cell(m['tag'])} published no sbom.cdx.json")
+        flags.append(Flag("⚪", "releases", m["repo"], None, ("release ", Value(m["tag"]), " published no sbom.cdx.json")))
     for repo in silent:
-        flags.append(f"⚪ **{repo.split('/')[1]}**: listed in `sources.toml`, nothing published yet")
+        flags.append(Flag("⚪", "measurement", repo, None, ("listed in ", Code("sources.toml"), ", nothing published yet")))
+    return flags
+
+
+def read_measurements(history: Path) -> tuple[list[dict], list[dict]]:
+    """(latest.json's entries in file order, the measurement each names)."""
+    latest = json.loads((history / "latest.json").read_text(encoding="utf-8")) if (history / "latest.json").exists() else []
+    entries = sorted(latest, key=lambda e: e["file"])
+    return entries, [json.loads((history / e["file"]).read_text(encoding="utf-8")) for e in entries]
+
+
+def silent_sources(listed: list[str], docs: list[dict]) -> list[str]:
+    reporting = {d["repo"] for d in docs}
+    return [r for r in listed if r not in reporting]
+
+
+def all_flags(history: Path, sources: list[dict], now: datetime, overdue_days: int, grace_days: int) -> list[Flag]:
+    """Everything under Needs attention, in the page's order, from what is stored."""
+    listed = [s["repo"] for s in sources]
+    _, docs = read_measurements(history)
+    releases = read_releases(history, listed)
+    released = [e for checked in releases.values() for e in (checked[1] if checked else [])]
+    without_metrics = [m for checked in releases.values() for m in (checked[2] if checked else [])]
+    current, without_sbom = read_advisories(history, listed)
+    flags = attention(docs, silent_sources(listed, docs), now, released, overdue_days, without_metrics, current,
+                      without_sbom, grace_days)
+    flags += schedule_flags(read_schedules(history))
+    flags += availability_flags(read_availability(history, listed), now)
     return flags
 
 
 def render(history: Path, sources: list[dict], now: datetime, overdue_days: int = OVERDUE_DAYS, grace_days: int = GRACE_DAYS,
            window_days: int = WINDOW_DAYS, fix_days: int = FIX_DAYS) -> str:
-    latest = json.loads((history / "latest.json").read_text(encoding="utf-8")) if (history / "latest.json").exists() else []
-    entries = sorted(latest, key=lambda e: e["file"])
-    docs = [json.loads((history / e["file"]).read_text(encoding="utf-8")) for e in entries]
+    entries, docs = read_measurements(history)
     listed = [s["repo"] for s in sources]
-    reporting = {d["repo"] for d in docs}
-    silent = [r for r in listed if r not in reporting]
+    silent = silent_sources(listed, docs)
 
     out = ["# System health", ""]
-    out += [f"Generated {now:%Y-%m-%d %H:%M} UTC · {len([r for r in listed if r in reporting])} of {len(listed)} "
+    out += [f"Generated {now:%Y-%m-%d %H:%M} UTC · {len(listed) - len(silent)} of {len(listed)} "
             f"sources reporting · format [v1]({SCHEMA_URL})", ""]
     out += run_lines(history)
 
     releases = read_releases(history, listed)
-    released = [e for checked in releases.values() for e in (checked[1] if checked else [])]
-    without_metrics = [m for checked in releases.values() for m in (checked[2] if checked else [])]
-    current, without_sbom = read_advisories(history, listed)
+    current, _ = read_advisories(history, listed)
     schedules = read_schedules(history)
-    flags = attention(docs, silent, now, released, overdue_days, without_metrics, current, without_sbom, grace_days)
-    flags += schedule_flags(schedules)
     probes = read_availability(history, listed)
-    flags += availability_flags(probes, now)
-    out += ["## Needs attention", "", *([f"- {f}" for f in flags] or ["Nothing."]), ""]
+    flags = all_flags(history, sources, now, overdue_days, grace_days)
+    out += ["## Needs attention", "", *([f"- {f.markdown()}" for f in flags] or ["Nothing."]), ""]
 
     index = read_index(history)
     artifacts = Counter(d["repo"] for d in docs)

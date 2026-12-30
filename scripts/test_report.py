@@ -11,6 +11,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import collect
+import flags
 import report
 import report_text
 import report_trends
@@ -1027,6 +1028,99 @@ class Report(unittest.TestCase):
                 target.write_text(json.dumps(data), encoding="utf-8")
                 collect.write_latest(history)
                 self.assertIn(f"## {report_text.label(data)}", report.render(history, SOURCES, NOW))
+
+
+class NeedsAttention(unittest.TestCase):
+    """Every kind of flag at once, as data and as the lines of the page."""
+
+    LINES = [
+        ("advisories", "🔴 **finance-tools · finance**: 1 critical advisory against v\\|1 (osv)"),
+        ("advisories", "🔴 **finance-tools · finance**: 1 critical advisory in development tools against v\\|1 (osv)"),
+        ("advisories", "🟠 **finance-tools · finance**: 1 high advisory against v\\|1 published more than 14 days ago (osv)"),
+        ("advisories", "⚪ **finance-tools · finance**: 1 not-affected analysis in the SBOM of v\\|1 applied to no advisory: "
+                       "malformed, or naming none found (ADR-0013)"),
+        ("advisories", "❌ **finance-tools · education**: the SBOM of e\\|1 could not be read, so its advisories are not checked"),
+        ("secrets", "🔴 **cap-tools**: 1 secret found in the files at s\\|1 (gitleaks)"),
+        ("advisories", "🔴 **cap-tools**: 1 critical and 0 high advisories (npm\\|audit)"),
+        ("quality", "❌ **cap-tools**: gates failed: lint\\|a, types"),
+        ("quality", "❌ **cap-tools**: 2 tests failed"),
+        ("measurement", "⏳ **cap-tools**: last measured 10 days ago"),
+        ("releases", "⏰ **finance-tools · finance**: last release r\\|1 was 50 days ago, 3 commits since"),
+        ("releases", "⚪ **finance-tools**: release m\\|1 published no metrics.json"),
+        ("releases", "⚪ **finance-tools**: release b\\|1 published no sbom.cdx.json"),
+        ("measurement", "⚪ **my-svelte-app**: listed in `sources.toml`, nothing published yet"),
+        ("jobs", "❌ **cap-tools**: scheduled job a\\|b failed on 2026-11-19 ([run](https://example.com/2)), never succeeded"),
+        ("jobs", "⏰ **cap-tools**: scheduled job late has never run (weekly\\|ish)"),
+        ("jobs", "⚪ **cap-tools**: scheduled job off is disabled in GitHub Actions"),
+        ("jobs", "❓ **cap-tools**: scheduled job gone is not in GitHub Actions (`watch` in sources.toml)"),
+        ("jobs", "❓ **cap-tools**: Dependabot run titles not recognised, so its 1 entry cannot be matched to their runs "
+                 "(`RUN_TITLE` in scripts/schedules.py)"),
+        ("production", "🔴 **finance-tools**: failed its daily production check on 3 days of 2026-11 (03, 04, 09); "
+                       "the Service Level Policy allows 2"),
+    ]
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.history = Path(self.tmp.name)
+        for data in (
+            measurement(measured_at="2026-11-10T10:05:00Z", ref="refs/tags/s|1",
+                        security={"secrets_found": 1, "vulnerabilities": {"scanner": "npm|audit", "critical": 1, "high": 0}},
+                        gates=[{"name": "lint|a", "passed": False}, {"name": "types", "passed": False}],
+                        quality={"tests": {"passed": 1, "failed": 2}}),
+            measurement("jan-ru/finance-tools", artifact="finance"),
+        ):
+            path = collect.target(self.history, data)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(data), encoding="utf-8")
+        collect.write_latest(self.history)
+
+        checked = "2026-11-20T06:30:00Z"
+        advisory = {"id": "GHSA-xxxx", "aliases": [], "purl": "pkg:pypi/example@1.0.0", "severity": "high", "score": 7.5,
+                    "published": "2026-10-01T00:00:00Z"}
+        counts = dict.fromkeys(report_text.SEVERITIES, 0)
+        self.write("jan-ru/finance-tools/advisories.json", {
+            "checked_at": checked,
+            "releases": [{"artifact": "finance", "tag": "v|1", "components": 1, "not_checked": 0, "ignored_analyses": 1,
+                          "counts": {**counts, "critical": 1, "high": 1}, "advisories": [advisory],
+                          "development": {"components": 1, "counts": {**counts, "critical": 1}, "advisories": []}},
+                         {"artifact": "education", "tag": "e|1", "error": "made up"}],
+            "missing_sbom": [{"tag": "b|1", "published_at": checked}]})
+        self.write("jan-ru/finance-tools/releases.json", {
+            "checked_at": checked,
+            "releases": [{"artifact": "finance", "tag": "r|1", "published_at": "2026-10-01T10:00:00Z", "commits_since": 3,
+                          "counted": "repository", "url": "https://example.com/r"}],
+            "missing_metrics": [{"tag": "m|1", "published_at": checked, "url": "https://example.com/m"}]})
+
+        def job(workflow, state, last_run=None):
+            return {"workflow": workflow, "schedule": ["0 9 * * 6"], "cadence": "weekly|ish", "kind": "schedule",
+                    "state": state, "last_run": last_run, "last_success": None}
+
+        failed = {"at": "2026-11-19T18:00:00Z", "conclusion": "failure", "url": "https://example.com/2"}
+        self.write("schedules.json", {"checked_at": checked, "repos": {"jan-ru/cap-tools": {"checked_at": checked, "jobs": [
+            job("a|b", "failing", failed), job("late", "late"), job("off", "disabled"), job("gone", "missing"),
+            job("dependabot", "unrecognised")]}}})
+        self.write("jan-ru/finance-tools/probe.json", {"runs": [
+            {"at": f"2026-11-{day}T07:00:00Z", "outcome": "incident", "url": "https://example.com/p", "pages": []}
+            for day in ("03", "04", "09")]})
+
+    def write(self, name, data):
+        path = self.history / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data), encoding="utf-8")
+
+    def listed(self):
+        page = report.render(self.history, SOURCES, NOW)
+        return page.split("## Needs attention\n\n")[1].split("\n\n## ")[0].splitlines()
+
+    def test_the_page_lists_every_kind_of_flag_in_order(self):
+        self.assertEqual(self.listed(), [f"- {line}" for _, line in self.LINES])
+
+    def test_all_flags_are_the_lines_of_the_page_each_with_its_area(self):
+        found = report.all_flags(self.history, SOURCES, NOW, report.OVERDUE_DAYS, report.GRACE_DAYS)
+        self.assertEqual([(f.area, f.markdown()) for f in found], self.LINES)
+        self.assertEqual([f"- {f.markdown()}" for f in found], self.listed())
+        self.assertEqual({f.area for f in found}, set(flags.AREAS))
 
 
 class ScheduledJobs(unittest.TestCase):

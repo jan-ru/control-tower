@@ -8,6 +8,7 @@ import json
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from flags import Flag
 from report_text import cell, num
 from timestamps import instant
 
@@ -89,7 +90,7 @@ def availability_section(probes: dict[str, dict], now: datetime) -> list[str]:
     return [*out, ""]
 
 
-def availability_flags(probes: dict[str, dict], now: datetime) -> list[str]:
+def availability_flags(probes: dict[str, dict], now: datetime) -> list[Flag]:
     """A line under Needs attention for each repository that failed more days of this calendar month than the policy
     allows. Fewer failed days raise nothing: the section shows them."""
     month = f"{now:%Y-%m}"
@@ -97,6 +98,7 @@ def availability_flags(probes: dict[str, dict], now: datetime) -> list[str]:
     for repo, entry in probes.items():
         failed = failed_days(entry, month)
         if len(failed) > ALLOWANCE:
-            flags.append(f"🔴 **{repo.split('/')[1]}**: failed its daily production check on {len(failed)} days of {month} "
-                         f"({', '.join(d[8:] for d in failed)}); the Service Level Policy allows {ALLOWANCE}")
+            flags.append(Flag("🔴", "production", repo, None, (
+                f"failed its daily production check on {len(failed)} days of {month} "
+                f"({', '.join(d[8:] for d in failed)}); the Service Level Policy allows {ALLOWANCE}",)))
     return flags
