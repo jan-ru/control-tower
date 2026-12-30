@@ -54,7 +54,9 @@ read and each release in `missing_sbom`; the tag-time advisory flag is not raise
 (docs/adr/0013-recorded-not-affected-analyses.md) is counted as "not affected" and listed with its justification and
 detail, and raises no flag; a release whose VEX has analyses that applied to nothing gets a ⚪. Advisories the collector
 left out because they fall outside GitHub's stated range (`outside_stated_range`, docs/adr/0014-github-stated-range.md)
-are named under the list, not counted.
+are named under the list, not counted. Advisories against development tools that the collector counted apart
+(`development`, docs/adr/0049-development-tools-apart.md) stand beside the product's count, which alone sets the mark,
+and in a list of their own; only a critical one is flagged.
 
 This module assembles the page and its Needs attention list; each section is its own module (#186): report_repos
 (overview sizes, the section per repository), report_security, report_advisories, report_releases, report_schedules,

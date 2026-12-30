@@ -127,3 +127,10 @@ The repository records what a release contains; the collector looks up, on every
   - an advisory with only a CVSS v4 vector, or none, is `unscored`, so a real critical can sit in that count;
   - OSV's version matching is trusted as it is: a component whose ecosystem OSV does not know is reported by OSV as
     unaffected.
+
+## Amended, 2026-12-30: development tools are counted apart ([ADR-0049](0049-development-tools-apart.md))
+
+Point 1: an SBOM may also list the development tools that are not part of the artifact, each marked as a development
+dependency. Point 6: for a source with `development_apart = true`, the page shows the advisories against those tools
+beside the product's count and in a list of their own, and flags only a critical one. The file of point 5 gains a field
+`development` for them, and its `counts` are the product's. The rest of this ADR is unchanged.

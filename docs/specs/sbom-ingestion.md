@@ -1,14 +1,15 @@
 # SBOM ingestion: how each release's SBOM reaches control-tower
 
 - **Date:** 2026-12-08
-- **Status:** implemented for finance-tools (both trains), my-svelte-app, businessglossary and cap-tools (its release
-  of 2026.12.08 carries an SBOM of 491 components)
+- **Status:** implemented for finance-tools (both trains), my-svelte-app, businessglossary and cap-tools
 - **Decision records:** [ADR-0008](../adr/0008-current-advisories.md) (an SBOM per release),
   [ADR-0013](../adr/0013-recorded-not-affected-analyses.md) (VEX inside it),
-  [ADR-0037](../adr/0037-direct-dependencies-from-the-sboms-graph.md) (the dependency graph in it), ADR-0001 of jan-ru/.github (releases
+  [ADR-0037](../adr/0037-direct-dependencies-from-the-sboms-graph.md) (the dependency graph in it),
+  [ADR-0049](../adr/0049-development-tools-apart.md) (the development tools in it), ADR-0001 of jan-ru/.github (releases
   from tags)
-- **Code:** `sbom_asset`, `sbom_purls`, `sbom_analyses` and `advisories_status` in
-  [`scripts/advisories.py`](../../scripts/advisories.py); each repository's release workflow (below)
+- **Code:** `sbom_asset`, `sbom_purls`, `sbom_tools`, `sbom_analyses` and `advisories_status` in
+  [`scripts/advisories.py`](../../scripts/advisories.py); `development_tools` in
+  [`scripts/components.py`](../../scripts/components.py); each repository's release workflow (below)
 - **Related:** [advisory checks](advisory-checks.md) (what is done with it), [the collector](collector.md)
 
 ## Goal
@@ -39,7 +40,7 @@ its advisories current without checking out code or deciding per repository whic
 | finance-tools (`finance`, `education`) | its own release workflow (not read for this spec) | CycloneDX with both PyPI and npm purls, per train. ADR-0013 plans `release_sbom.py` writing VEX from `docs/quality/audit-ignore.txt`; no release carries VEX yet (no `not_affected` on 2026.12.06) | that train's artifact; 331 and 88 components on 2026.12.06. No dependency graph: `release_sbom.py` drops `bom-ref` and the graph, so it is shown by its total |
 | my-svelte-app | `release-assets.yml`, step `sbom.cdx.json` in `build` | `pnpm dlx pnpm@12.26.0 sbom --sbom-format cyclonedx --lockfile-only` from a checkout of the tag; `jq` checks `bomFormat` and at least one component; handed to jan-ru/.github's shared release workflow, which attaches it (`--clobber`) | every dependency, dev ones included (svelte, kit and vite are dev dependencies whose code ships), the set `pnpm audit` counts; 488 components on 2026.12.07. Carries the dependency graph. `continue-on-error`: a failure leaves it out |
 | businessglossary | `release-assets.yml`, job `sbom`, on `release: published` or by hand for a tag | `uv export --frozen --format cyclonedx1.5 --no-dev --all-extras` from the tag's `uv.lock`, nothing installed; a Python check of `bomFormat`; `gh release upload --clobber` | runtime dependencies including the `pdf` extra; the project itself is `metadata.component`; 9 components on v0.1.3. Carries the dependency graph |
-| cap-tools | jan-ru/.github's shared release workflow (ADR-0008: "follows") | `pnpm sbom`, as my-svelte-app | every dependency of the workspace, one root for all its packages; 491 components on 2026.12.08. Carries the dependency graph |
+| cap-tools | its own `code-quality.yml`, step `sbom.cdx.json` in `metrics`, at a tag; jan-ru/.github's shared release workflow attaches it | `pnpm dlx pnpm@12.26.0 sbom --sbom-format cyclonedx --prod --lockfile-only`; `jq` checks `bomFormat` and at least one component; `scripts/vex.mjs` adds its accepted advisories as VEX | the production dependencies of the workspace only, one root for all its packages. Its development tools are to follow in a pull request there; until a release lists them, the report shows them as not measured (ADR-0049). Carries the dependency graph. `continue-on-error`: a failure leaves it out |
 | infra | `release-assets.yml`, job `sbom`, on `release: published` or by hand for a tag | `pnpm dlx pnpm@12.26.0 sbom --sbom-format cyclonedx --lockfile-only` from the tag's `pnpm-lock.yaml`, as my-svelte-app; `jq` checks `bomFormat`; `gh release upload --clobber`. A tag without a lockfile gets a CycloneDX file with no components | every dependency, dev ones included (the Alchemy and Effect packages that run on deploy are devDependencies) |
 | control-tower | — | does not release | — |
 
@@ -54,13 +55,28 @@ its split point.
 2. **Accepted** when it is JSON and `bomFormat` is `CycloneDX`. The spec version is not checked. A component that is
    not a JSON object, or `vulnerabilities` that is not a list, makes it unreadable.
 3. **Used:** `components[].purl`, nested `components` included, deduplicated, with qualifiers and subpath cut;
-   `components[].bom-ref` to resolve VEX `affects`; and `vulnerabilities[]` entries in state `not_affected`. Nothing
-   else in the file is read for the advisories, and only the purls are sent on, to OSV. For `components.json`:
+   `components[].bom-ref` to resolve VEX `affects`; `vulnerabilities[]` entries in state `not_affected`; and, for a
+   source with `development_apart`, `components[].properties` ([development tools](#development-tools)). Nothing else in
+   the file is read for the advisories, and only the purls are sent on, to OSV. For `components.json`:
    `metadata.component["bom-ref"]`, `dependencies[].ref` and `dependsOn`, and each component's `group`, `name`,
    `version` and `properties` (`cdx:npm:package:development`)
    ([third-party dependencies](third-party-dependencies.md)).
 4. **Counted:** `components` (every component, nested ones included) and `not_checked` (no purl, or a purl without a
    version), both stored per release in `advisories.json`.
+
+### Development tools
+
+The CycloneDX property `cdx:npm:package:development` = `true` marks a component as a development dependency. pnpm writes
+it when nothing in production needs the package. What it decides depends on the source (ADR-0049):
+
+- **With `development_apart = true`** in `sources.toml` (cap-tools), a marked component is a development tool. Its
+  advisories are counted apart ([advisory checks](advisory-checks.md)), and `components.json` leaves it out
+  ([third-party dependencies](third-party-dependencies.md)).
+- **Without it**, a marked component counts as product. That is right for my-svelte-app and infra, whose development
+  dependencies ship or run on a deploy. The mark then only gives the `dev` scope in `DEPENDENCIES.md`.
+
+A version listed both with and without the mark counts as product, and so does a component whose `properties` is not a
+list.
 
 ## Gaps the report shows
 
@@ -109,6 +125,14 @@ The producing side is tested in each repository, not here.
   `scripts/test_collect.py::Advisories::test_without_any_sbom_no_file_is_written_and_an_old_one_goes`
 - A repository's releases are listed once, for both `releases.json` and `advisories.json`.
   `scripts/test_collect.py::Advisories::test_the_releases_are_listed_once_for_both_files`
+- A component marked with `cdx:npm:package:development` is a development tool for a source with `development_apart`, and
+  product for any other.
+  `scripts/test_collect.py::Advisories::test_development_tools_are_counted_apart_from_the_product`
+  `scripts/test_collect.py::Advisories::test_without_the_setting_development_tools_count_as_product`
+- A version listed both with and without the mark is not a development tool.
+  `scripts/test_components.py::Tree::test_a_version_listed_with_and_without_the_mark_is_part_of_the_product`
+- A component whose `properties` is not a list counts as product.
+  `scripts/test_collect.py::Advisories::test_properties_that_are_no_list_count_as_product`
 
 ## Out of scope
 

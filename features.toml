@@ -46,7 +46,7 @@ id = "advisory-checks"
 name = "Each latest release's advisories, looked up in OSV"
 spec = "docs/specs/advisory-checks.md"
 adrs = ["docs/adr/0008-current-advisories.md", "docs/adr/0013-recorded-not-affected-analyses.md",
-        "docs/adr/0014-github-stated-range.md"]
+        "docs/adr/0014-github-stated-range.md", "docs/adr/0049-development-tools-apart.md"]
 code = ["scripts/advisories.py", "scripts/collect.py", "scripts/test_collect.py", "scripts/report.py",
         "scripts/report_advisories.py", "scripts/report_security.py", "scripts/test_report.py"]
 
@@ -54,14 +54,15 @@ code = ["scripts/advisories.py", "scripts/collect.py", "scripts/test_collect.py"
 id = "sbom-ingestion"
 name = "How each release's SBOM reaches control-tower"
 spec = "docs/specs/sbom-ingestion.md"
-adrs = ["docs/adr/0008-current-advisories.md", "docs/adr/0013-recorded-not-affected-analyses.md"]
+adrs = ["docs/adr/0008-current-advisories.md", "docs/adr/0013-recorded-not-affected-analyses.md",
+        "docs/adr/0049-development-tools-apart.md"]
 code = ["scripts/advisories.py", "scripts/collect.py", "scripts/test_collect.py"]
 
 [[feature]]
 id = "third-party-dependencies"
 name = "DEPENDENCIES.md: direct dependencies, their footprint and version drift"
 spec = "docs/specs/third-party-dependencies.md"
-adrs = ["docs/adr/0037-direct-dependencies-from-the-sboms-graph.md"]
+adrs = ["docs/adr/0037-direct-dependencies-from-the-sboms-graph.md", "docs/adr/0049-development-tools-apart.md"]
 code = ["scripts/components.py", "scripts/test_components.py", "scripts/third_party.py", "scripts/test_third_party.py",
         "scripts/collect.py", "scripts/advisories.py", "scripts/test_collect.py", "scripts/report.py",
         "scripts/report_dependencies.py", ".github/workflows/collect.yml",

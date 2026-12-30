@@ -58,8 +58,11 @@ the version, is not counted but listed in `outside_stated_range` (docs/adr/0014-
 an advisory without a v3 vector is `unscored`. Releases with a stored file but no SBOM, from the first release that
 carried one, are listed in `missing_sbom`. A source none of whose releases carries an SBOM gets no file (an old one is
 removed). When GitHub or OSV fails for a source its old file stays; an unreadable SBOM is an error for that release only.
+For a source with `development_apart` (docs/adr/0049-development-tools-apart.md) the advisories against the components
+that the SBOM marks as development dependencies are counted apart, in `development`, and `counts` is the product's.
 From the same downloads it stores history/<owner>/<name>/components.json: each latest release's direct dependencies,
-their footprint and its components, and one totals row per tag ever read (docs/adr/0037-direct-dependencies-from-the-sboms-graph.md).
+their footprint and its components, and one totals row per tag ever read
+(docs/adr/0037-direct-dependencies-from-the-sboms-graph.md), without the development tools of such a source.
 The SBOM's VEX (docs/adr/0013-recorded-not-affected-analyses.md): a `not_affected` entry with a justification from
 CycloneDX's list and a detail is stored as `analysis` beside each advisory it names (by id or alias) on the components its
 `affects` names (by bom-ref). Such an advisory leaves the severity counts for `not_affected`; an analysis that applies to

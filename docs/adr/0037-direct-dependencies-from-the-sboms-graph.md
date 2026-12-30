@@ -68,3 +68,9 @@ control-tower's `history` branch is public, and cap-tools and finance-tools are 
 - finance-tools shows no footprint until `release_sbom.py` keeps the graph (a follow-up issue there).
 - A repository that joins publishes a graph-carrying SBOM to appear in full; one without shows its total only.
 - No new token scope and no new download: the collector already fetches each latest SBOM for its advisories.
+
+## Amended, 2026-12-30: the stored list leaves development tools out ([ADR-0049](0049-development-tools-apart.md))
+
+Point 4: for a source with `development_apart = true`, the totals, the direct dependencies and the versioned purls in
+`components.json` leave out the components that ADR-0049 counts as development tools, so the list describes the product.
+For every other source it still holds every component. The rest of this ADR is unchanged.

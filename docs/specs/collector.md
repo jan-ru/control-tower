@@ -56,6 +56,7 @@ key is an error, not a setting that silently does nothing.
 | `releases` | `release` | how many of the newest releases (pre-releases included) to read `metrics.json` from; 10 by default |
 | `name`, `branch` | `artifact` | the newest unexpired workflow artifact called `name` from a run on `branch` |
 | `probe` | both | optional, `true`: the repository runs a scheduled production probe, whose results `scripts/availability.py` reads from its `probe-*` artifacts ([availability](availability.md), #91) |
+| `development_apart` | both | optional, `true`: the components that its SBOM marks as development dependencies are development tools, counted apart from the product ([advisory checks](advisory-checks.md), ADR-0049); left out, every component counts as product |
 | `watch` | both | optional: workflow files (a name, or a path under `.github/workflows/`) without a schedule to show under Scheduled jobs (#176) |
 
 Today: cap-tools, finance-tools, my-svelte-app and businessglossary by release, control-tower itself by artifact
@@ -424,6 +425,9 @@ completed scheduled run and the latest successful one are asked for. No YAML par
   `scripts/test_sources.py::Check::test_one_repository_may_be_several_sources`
   `scripts/test_sources.py::Check::test_every_problem_is_reported_at_once_in_the_error_text`
   `scripts/test_sources.py::Load::test_the_repository_s_own_sources_toml_is_valid`
+- A source may say `development_apart = true`; a value that is not true or false is refused.
+  `scripts/test_sources.py::Check::test_a_source_may_count_its_development_tools_apart`
+  `scripts/test_sources.py::Check::test_values_have_their_type`
 - Timestamps are read by one `instant()` (`scripts/timestamps.py`): `Z` or an offset becomes UTC; one without an
   offset is taken as UTC.
   `scripts/test_sources.py::Instant::test_a_timestamp_reads_in_utc_whatever_its_offset`
