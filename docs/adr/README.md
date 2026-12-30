@@ -9,7 +9,7 @@ its file.
 | ADR | Title | Status | File |
 |---|---|---|---|
 | ADR-0001 | Observe centrally, gate in each repository | Accepted | [0001-observe-centrally-gate-locally.md](0001-observe-centrally-gate-locally.md) |
-| ADR-0002 | Collect the metrics by pulling them; repositories do not push | Accepted | [0002-pull-metrics-do-not-push.md](0002-pull-metrics-do-not-push.md) |
+| ADR-0002 | Collect the metrics by pulling them; repositories do not push | Superseded by ADR-0050 | [0002-pull-metrics-do-not-push.md](0002-pull-metrics-do-not-push.md) |
 | ADR-0003 | One metrics format, version 1: what is omitted was not measured | Accepted | [0003-metrics-format-v1.md](0003-metrics-format-v1.md) |
 | ADR-0004 | A measurement names what it covers: the repository, one artifact, and its packages | Accepted | [0004-artifact-and-packages.md](0004-artifact-and-packages.md) |
 | ADR-0005 | Record how each repository is run: OpenSSF Scorecard results in `security.scorecard` | Accepted | [0005-openssf-scorecard.md](0005-openssf-scorecard.md) |
@@ -43,7 +43,7 @@ its file.
 | ADR-0033 | A Service Level Policy sets measured targets for a catalogue of three services, within what one owner can keep | Accepted | [0033-a-service-level-policy-with-a-catalogue-of-three-services.md](0033-a-service-level-policy-with-a-catalogue-of-three-services.md) |
 | ADR-0034 | The off-site backup reads its secrets from the owner's macOS login Keychain, and runs weekly or daily as its config sets | Accepted | [0034-the-offsite-backups-secrets-and-frequency.md](0034-the-offsite-backups-secrets-and-frequency.md) |
 | ADR-0035 | The index counts each repository's size as non-blank lines of code without tests | Accepted | [0035-size-is-lines-of-code-without-tests.md](0035-size-is-lines-of-code-without-tests.md) |
-| ADR-0036 | The history branch keeps at least a year, not exactly a year | Accepted | [0036-history-kept-at-least-a-year.md](0036-history-kept-at-least-a-year.md) |
+| ADR-0036 | The history branch keeps at least a year, not exactly a year | Superseded by ADR-0050 | [0036-history-kept-at-least-a-year.md](0036-history-kept-at-least-a-year.md) |
 | ADR-0037 | The direct dependencies and their footprint come from each release SBOM's dependency graph, and a list of its components is stored | Accepted | [0037-direct-dependencies-from-the-sboms-graph.md](0037-direct-dependencies-from-the-sboms-graph.md) |
 | ADR-0038 | Every repository runs one released checker for the feature registry, a composite action tagged by date, with a ratchet on untested statements | Accepted | [0038-one-released-checker.md](0038-one-released-checker.md) |
 | ADR-0039 | Where each repository deploys is declared in dependencies.toml with the workflow that does it, and drawn in the report's dependency graph | Proposed | [0039-deploy-targets.md](0039-deploy-targets.md) |
@@ -57,3 +57,4 @@ its file.
 | ADR-0047 | The documents are published as a site, built with Great Docs for each release and deployed by infra | Accepted | [0047-the-documents-as-a-site.md](0047-the-documents-as-a-site.md) |
 | ADR-0048 | One public front door at jrmuller.nl links to every app and shows its latest release and last daily check | Accepted | [0048-one-front-door.md](0048-one-front-door.md) |
 | ADR-0049 | Advisories against development tools are counted apart from the product's, where a source says so | Accepted | [0049-development-tools-apart.md](0049-development-tools-apart.md) |
+| ADR-0050 | Each repository reports for itself, and one app behind a login brings the reports together | Proposed | [0050-each-repository-reports-for-itself.md](0050-each-repository-reports-for-itself.md) |

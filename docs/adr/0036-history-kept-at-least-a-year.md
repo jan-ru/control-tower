@@ -1,5 +1,5 @@
 ---
-status: Accepted
+status: Superseded by ADR-0050
 date: 2026-12-15
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
@@ -7,6 +7,8 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 
 - **Proposed:** 2026-12-15, in control-tower#77.
 - **Accepted:** 2026-12-15, by the owner's merge of control-tower#137.
+- **Superseded by:** [ADR-0050](0050-each-repository-reports-for-itself.md) on 2026-12-30: 53 weekly records are kept,
+  and the `history` branch goes when the new report has taken over. Until then it keeps what this decision says.
 - **Component:** the [System Control Policy](../policies/system-control.md) (§3, Observable), the
   [Information Protection Policy](../policies/information-protection.md) (§8, Retention) and the
   [repository procedure](../procedures/repository.md) (a repository leaving)

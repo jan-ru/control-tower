@@ -1,11 +1,14 @@
 ---
-status: Accepted
+status: Superseded by ADR-0050
 date: 2026-11-19
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0002: Collect the metrics by pulling them; repositories do not push
 
 - **Accepted:** 2026-11-19, in #1.
+- **Superseded by:** [ADR-0050](0050-each-repository-reports-for-itself.md) on 2026-12-30: each repository makes its
+  own report and sends it, and nothing reads all of them with one token. Until that is built, the collection works as
+  decided here.
 - **Component:** the collector (not yet built), each repository's metrics step
 
 ## Context
