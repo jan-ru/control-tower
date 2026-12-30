@@ -88,3 +88,9 @@ that a number got worse, so a regression between two looks goes unseen until the
 
 - Whether each repository's gate adopts a "may not get worse" rule, and for which numbers.
 - Whether the issue also names the pull requests that made the numbers worse.
+
+## Amended, 2026-12-30: the weekly summary reports what got worse ([ADR-0050](0050-each-repository-reports-for-itself.md))
+
+Point 3: the app's weekly summary lists what got worse, instead of a daily issue in control-tower. Point 4 stands,
+with the previous summary in the place of the previous index. This takes effect when #226 removes the branch. The rest
+of this ADR is unchanged.

@@ -90,3 +90,9 @@ is not live: the collector runs just before the day's check, so the newest resul
   its own.
 - One searchable library of every repository's documents, and a page for the report's figures.
 - Daily checks for the other sites.
+
+## Amended, 2026-12-30: the figures come from the app ([ADR-0050](0050-each-repository-reports-for-itself.md))
+
+Point 6: the page reads one small public file that the app's receiver publishes, instead of `releases.json` and
+`probe.json` on the `history` branch. It shows the same figures. This takes effect when #226 removes the branch. The
+rest of this ADR is unchanged.

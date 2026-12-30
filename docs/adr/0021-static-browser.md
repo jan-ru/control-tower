@@ -47,3 +47,8 @@ ruled out earlier, and Pyodide (running `ct.py` itself in the page) is WASM.
 - Bad: two copies of the views. The parity test fails when one changes without the other.
 - Neutral: hosting is open. The page works opened from a checkout; GitHub Pages from `main` would need a workflow and
   the repository's Pages setting, decided separately.
+
+## Amended, 2026-12-30: the page reads a local index ([ADR-0050](0050-each-repository-reports-for-itself.md))
+
+Point 3: the page works on an index file chosen in it, or given by `?index=`, as there is none on the `history` branch
+any more. This takes effect when #226 removes the branch. The rest of this ADR is unchanged.

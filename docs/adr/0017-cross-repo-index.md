@@ -57,3 +57,8 @@ without a spec, or tests no spec cites, across all of them.
 - Bad: the root-level workspace manifests only; a nested workspace (its own lockfile) is not seen.
 - Neutral: a test is found by file name (`test_*.py`, `*_test.py`, `*.test.*`, `*.spec.*`); a test elsewhere is not
   listed, as pytest's and Vitest's defaults would not collect it either.
+
+## Amended, 2026-12-30: the index is no longer published ([ADR-0050](0050-each-repository-reports-for-itself.md))
+
+Point 1: `index.json` is built on the machine of whoever needs it, and no longer stored on the `history` branch. The
+reports carry its counts only. This takes effect when #226 removes the branch. The rest of this ADR is unchanged.

@@ -47,3 +47,8 @@ its upkeep.
 - Good: the answers do not depend on whether the index lists every test or only the uncited ones (#42's open size
   question): `ct` takes the cited tests from the spec statements.
 - Bad: a second copy of `index.normalize` (four lines), to keep `ct.py` free of the collector's imports.
+
+## Amended, 2026-12-30: `ct` reads a local index ([ADR-0050](0050-each-repository-reports-for-itself.md))
+
+Point 2: by default `ct` reads an index built on the owner's machine, as there is none on the `history` branch any
+more. This takes effect when #226 removes the branch. The rest of this ADR is unchanged.

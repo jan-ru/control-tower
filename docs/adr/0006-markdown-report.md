@@ -72,3 +72,9 @@ is opened on the branch, with the repository's own access control.
   for a per-check comparison, which would be its own table.
 - If the report outgrows one page, the stored files and `latest.json` stay the same, so a different renderer can
   replace this one.
+
+## Amended, 2026-12-30: the report is made per repository ([ADR-0050](0050-each-repository-reports-for-itself.md))
+
+The report is rendered in each repository's own run and shown in that run's summary. The view over all repositories is
+an app, not a page on the `history` branch. The rules for what is flagged, and _not measured_, stand. This takes
+effect when #226 removes the branch. The rest of this ADR is unchanged.
