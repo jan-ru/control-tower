@@ -15,6 +15,8 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Changed
 
+- **The report says which components are development tools** (#224): the repository section names how many of a release's
+  components they are, and `DEPENDENCIES.md` names the repositories whose development tools it leaves out.
 - **The front door is recorded where it runs**: at `https://jrmuller.nl`, on Cloudflare Workers, open to everyone, deployed
   by infra since 2026-12-29. It is in the map of where the system runs, the approved third parties (v0.10) and
   `dependencies.toml`.

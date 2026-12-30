@@ -109,11 +109,15 @@ def _totals(stored: list[tuple[str, dict]]) -> list[str]:
 
 def render(history: Path, sources: list[dict], now: datetime) -> str:
     stored = _stored(history, sources)
+    apart = {s["repo"] for s in sources if s.get("development_apart")}
+    left_out = ", ".join(_label(repo, None) for repo, _ in stored if repo in apart)
+    tools = f"Development tools are left out for {left_out} (docs/adr/0049-development-tools-apart.md). " if left_out else ""
     out = ["# Third-party dependencies", "", f"Generated {now:%Y-%m-%d %H:%M} UTC", "",
            "<sub>Read from each latest release's `sbom.cdx.json` and its dependency graph "
            "(docs/adr/0037-direct-dependencies-from-the-sboms-graph.md). Footprint: the components a direct dependency "
            "alone brings in, itself included, which leave the artifact with it. "
            "A footprint of 0 means another direct dependency also brings it in. "
+           f"{tools}"
            "This page is shown, never flagged: drift and size are input for decisions, not failures.</sub>", ""]
     releases = [(_label(repo, r.get("artifact")), r) for repo, doc in stored for r in doc.get("releases", [])]
     if not stored:

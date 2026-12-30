@@ -94,7 +94,8 @@ every run, except that a source whose releases cannot be listed, or whose GitHub
 
 Written by `scripts/third_party.py` on the `history` branch, in `collect.yml` after `report.py`. It reads only the
 `components.json` files and `sources.toml` (for the order of the repositories, and for which repositories are shown: only those it lists) and fetches nothing. A note at the top says
-what footprint is (a footprint of 0 means another direct dependency also brings it in) and that the page is shown, never flagged.
+what footprint is (a footprint of 0 means another direct dependency also brings it in) and that the page is shown, never flagged. It also
+names the shown repositories with `development_apart`, whose development tools are left out.
 
 1. **Direct dependencies.** Per repository and artifact, a heading `repo · artifact @ tag` and a table of Package,
    Version, Ecosystem, Scope and Footprint, in the order `tree` stored them (largest footprint first, then name). A release without a graph has one line: "No dependency
@@ -200,6 +201,9 @@ the real `pnpm sbom` and `uv export` output.
   `scripts/test_third_party.py::Page::test_nothing_stored_says_so`
 - The page says it is shown, never flagged, and that a footprint of 0 means another direct dependency also brings it in.
   `scripts/test_third_party.py::Page::test_shown_never_flagged`
+- The page names the repositories whose development tools are left out, and only those it shows.
+  `scripts/test_third_party.py::Page::test_the_page_names_the_repositories_whose_development_tools_are_left_out`,
+  `scripts/test_third_party.py::Page::test_a_repository_with_nothing_stored_is_not_named_as_leaving_tools_out`
 - `REPORT.md` links the page only when a `components.json` exists.
   `scripts/test_third_party.py::ReportLink::test_report_links_the_page_only_when_a_components_file_exists`
 

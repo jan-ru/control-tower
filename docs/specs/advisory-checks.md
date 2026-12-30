@@ -151,7 +151,8 @@ by severity, then score (high first), id, purl. Rewritten every run; not a measu
   artifact and named with it; those against development tools in a second collapsed list, "advisories in development
   tools"; the advisories outside GitHub's stated range named under the tables.
 - **Repository section:** the current count, with the tag-time count from `metrics.json` beside it as history,
-  and the development tools' count per severity on a line of its own.
+  and the development tools' count per severity on a line of its own. The release's number of components covers the
+  whole SBOM, and says how many of them are development tools.
 - **Needs attention:**
   - 🔴 a critical advisory without an analysis, with a line of its own for those in development tools;
   - 🟠 a high advisory without an analysis and not against a development tool, `published` in OSV more than
@@ -301,6 +302,8 @@ Each statement cites the tests that prove it (ADR-0016). They run with no networ
   `scripts/test_report.py::Report::test_the_development_tools_have_a_list_of_their_own`
 - The repository section counts the development tools' advisories per severity.
   `scripts/test_report.py::Report::test_the_repository_section_counts_the_development_tools_per_severity`
+- The repository section says how many of the release's components are development tools, when the SBOM marks any.
+  `scripts/test_report.py::Report::test_the_repository_section_says_how_many_components_are_development_tools`
 
 ## Out of scope
 
