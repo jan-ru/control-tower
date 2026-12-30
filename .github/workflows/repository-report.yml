@@ -18,12 +18,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      # The calling repository, at its default branch whatever started the run; on a pull request at the change, so that
-      # the run shows what it does. The whole history: releases and commits are read from git, which in a shallow checkout
-      # counts too few without a word.
+      # The calling repository, at its default branch whatever started the run: the program reads only that branch and the
+      # tags from it, so a pull request's own commit would show nothing. The whole history: releases and commits are read
+      # from git, which in a shallow checkout counts too few without a word.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.sha || github.event.repository.default_branch }}
+          ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
           path: repository
           persist-credentials: false
