@@ -1154,7 +1154,8 @@ class NeedsAttention(unittest.TestCase):
 
     def test_without_the_measurements_no_source_is_said_to_have_published_none(self):
         found = report.all_flags(self.history, SOURCES, NOW, report.OVERDUE_DAYS, report.GRACE_DAYS, unread={"measurements"})
-        self.assertEqual([f.markdown() for f in found], [line for _, line in self.LINES if "nothing published yet" not in line])
+        gone = ("nothing published yet", "last measured")  # both would be false of a measurement that was not read
+        self.assertEqual([f.markdown() for f in found], [line for _, line in self.LINES if not any(g in line for g in gone)])
 
 
 class ScheduledJobs(unittest.TestCase):

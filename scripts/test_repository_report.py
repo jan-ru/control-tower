@@ -312,6 +312,14 @@ class Program(unittest.TestCase):
                 self.assertEqual([p for p in COLLECTED if p not in doc], left_out)
                 self.assertNotIn("CANARY", json.dumps(doc) + page + printed)
 
+    def test_an_older_measurement_has_no_age_when_the_newest_could_not_be_read(self):
+        api = Api(self.checkout, self.sha, ["/releases/assets/12"])
+        api.assets["11"] = measurement("v1", measured_at="2026-11-20T10:00:00Z")
+        code, doc, page, _ = self.run_main(api)
+        self.assertEqual((code, self.not_read(doc)[0]), (1, ("measurements", "HTTP 403")))
+        self.assertNotIn("last measured", json.dumps(doc) + page)
+        self.assertIn("lint", "".join(f["text"] for f in doc["flags"]))  # what the older one says still stands
+
     def test_a_measurement_about_another_ref_than_its_release_is_not_no_release(self):
         odd = measurement("x", ref="refs/heads/main")
         only_newest = Api(self.checkout, self.sha)

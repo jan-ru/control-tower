@@ -112,7 +112,7 @@ FIX_DAYS = 2  # the default of `fix_release_days` in sources.toml
 
 def attention(docs: list[dict], silent: list[str], now: datetime, releases: list[dict] | None = None, overdue_days: int = OVERDUE_DAYS,
               without_metrics: list[dict] | None = None, current: dict[tuple[str, str | None], Current] | None = None,
-              without_sbom: list[dict] | None = None, grace_days: int = GRACE_DAYS) -> list[Flag]:
+              without_sbom: list[dict] | None = None, grace_days: int = GRACE_DAYS, unread: Collection[str] = ()) -> list[Flag]:
     flags = current_flags(current or {}, now, grace_days) + secrets_flags(docs)
     for d in docs:
         def flag(mark: str, area: str, *parts: Part) -> None:
@@ -128,7 +128,7 @@ def attention(docs: list[dict], silent: list[str], now: datetime, releases: list
         if t and t["failed"]:
             flag("❌", "quality", f"{num(t['failed'])} {'test' if t['failed'] == 1 else 'tests'} failed")
         age = (now - instant(d["measured_at"])).days
-        if age > STALE_DAYS:
+        if age > STALE_DAYS and "measurements" not in unread:  # a newer one may be among what was not read
             flag("⏳", "measurement", f"last measured {age} days ago")
     for r in releases or []:
         age = (now - instant(r["published_at"])).days
@@ -159,7 +159,8 @@ def silent_sources(listed: list[str], docs: list[dict]) -> list[str]:
 def all_flags(history: Path, sources: list[dict], now: datetime, overdue_days: int, grace_days: int, *,
               unread: Collection[str] = (), schedules: dict | None = None) -> list[Flag]:
     """Everything under Needs attention, in the page's order, from what is stored. With "measurements" among the `unread`
-    parts, a source without any is not said to have published none. `schedules` replaces the stored schedules.json."""
+    parts, a source without any is not said to have published none, and no measurement is said to be the last.
+    `schedules` replaces the stored schedules.json."""
     listed = [s["repo"] for s in sources]
     _, docs = read_measurements(history)
     releases = read_releases(history, listed)
@@ -168,7 +169,7 @@ def all_flags(history: Path, sources: list[dict], now: datetime, overdue_days: i
     current, without_sbom = read_advisories(history, listed)
     silent = [] if "measurements" in unread else silent_sources(listed, docs)
     flags = attention(docs, silent, now, released, overdue_days, without_metrics, current,
-                      without_sbom, grace_days)
+                      without_sbom, grace_days, unread)
     flags += schedule_flags(schedules or read_schedules(history))
     flags += availability_flags(read_availability(history, listed), now)
     return flags
