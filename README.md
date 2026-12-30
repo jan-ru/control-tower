@@ -92,7 +92,7 @@ python3 scripts/collect.py                       # a collection into ./history (
 python3 scripts/dependencies.py                  # ./history/dependencies.json, with your gh login
 python3 scripts/index.py history                 # ./history/index.json, the cross-repo index, with your gh login
 python3 scripts/report.py                        # ./history/REPORT.md from that collection
-python3 scripts/ct.py gaps                       # read index.json (from history, or --index ./history/index.json)
+python3 scripts/ct.py gaps                       # read the index (the one `ct index` built, else history's; or --index <file>)
 python3 -m http.server -d browser                # the browser at localhost:8000 (?index=<url> for another index)
 python3 -m http.server -d front-door             # the front door at localhost:8000
 ```

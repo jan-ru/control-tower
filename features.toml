@@ -135,7 +135,8 @@ code = ["scripts/index.py", "scripts/test_index.py", "scripts/features.py", ".gi
 id = "ct"
 name = "ct: the index from the command line"   # #42
 spec = "docs/specs/ct.md"
-adrs = ["docs/adr/0018-ct-cli.md", "docs/adr/0022-decisions-in-the-index.md", "docs/adr/0024-first-cut-features.md"]
+adrs = ["docs/adr/0018-ct-cli.md", "docs/adr/0022-decisions-in-the-index.md", "docs/adr/0024-first-cut-features.md",
+        "docs/adr/0050-each-repository-reports-for-itself.md"]
 code = ["scripts/ct.py", "scripts/test_ct.py"]
 
 [[feature]]
