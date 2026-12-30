@@ -1,11 +1,11 @@
 {
   "repo": "jan-ru/finance-tools",
-  "checked_at": "2026-12-29T06:43:13Z",
+  "checked_at": "2026-12-30T06:43:30Z",
   "source": "osv",
   "releases": [
     {
       "artifact": "education",
-      "tag": "edu-2026.12.16",
+      "tag": "edu-2026.12.29",
       "components": 88,
       "not_checked": 0,
       "counts": {
@@ -13,8 +13,8 @@
         "high": 0,
         "medium": 0,
         "low": 0,
-        "unscored": 1,
-        "not_affected": 0
+        "unscored": 0,
+        "not_affected": 1
       },
       "ignored_analyses": 0,
       "advisories": [
@@ -27,7 +27,12 @@
           "severity": "unscored",
           "score": null,
           "published": "2026-12-22T00:26:04Z",
-          "unscored": "cvss_v4_only"
+          "unscored": "cvss_v4_only",
+          "analysis": {
+            "state": "not_affected",
+            "justification": "code_not_reachable",
+            "detail": "pillow 13.0.0 ImageMath integer divide/modulo of INT32_MIN by -1 crashes (GHSA-rr9w-vmjp-9cg9); fixed upstream in Pillow PR #10641, not yet released. No code here, ours or any installed dependency (fpdf2, python-pptx, pdfplumber, great-docs, reportlab), uses ImageMath. (jan-ru/finance-tools#2285)"
+          }
         }
       ]
     },

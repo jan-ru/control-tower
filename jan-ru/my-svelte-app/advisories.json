@@ -1,22 +1,42 @@
 {
   "repo": "jan-ru/my-svelte-app",
-  "checked_at": "2026-12-29T06:43:13Z",
+  "checked_at": "2026-12-30T06:43:30Z",
   "source": "osv",
   "releases": [
     {
-      "tag": "2026.12.18",
+      "tag": "2026.12.29",
       "components": 566,
       "not_checked": 0,
       "counts": {
         "critical": 0,
-        "high": 0,
-        "medium": 2,
-        "low": 1,
-        "unscored": 1,
+        "high": 2,
+        "medium": 3,
+        "low": 2,
+        "unscored": 5,
         "not_affected": 0
       },
       "ignored_analyses": 0,
       "advisories": [
+        {
+          "id": "GHSA-qxp6-2fh7-hvwj",
+          "aliases": [
+            "CVE-2026-162048"
+          ],
+          "purl": "pkg:npm/tar@8.1.2",
+          "severity": "high",
+          "score": 7.5,
+          "published": "2026-12-29T20:14:48Z"
+        },
+        {
+          "id": "GHSA-q6pp-gp3x-fc7h",
+          "aliases": [
+            "CVE-2026-162092"
+          ],
+          "purl": "pkg:npm/tar@8.1.2",
+          "severity": "high",
+          "score": 7.1,
+          "published": "2026-12-29T20:03:27Z"
+        },
         {
           "id": "GHSA-rfgr-cjwv-66j6",
           "aliases": [
@@ -26,6 +46,16 @@
           "severity": "medium",
           "score": 6.2,
           "published": "2026-12-15T21:16:58Z"
+        },
+        {
+          "id": "GHSA-p9q2-3w37-w9wr",
+          "aliases": [
+            "CVE-2026-162207"
+          ],
+          "purl": "pkg:npm/minimatch@11.0.10",
+          "severity": "medium",
+          "score": 5.9,
+          "published": "2026-12-30T00:40:10Z"
         },
         {
           "id": "GHSA-c859-jr93-m5j4",
@@ -46,6 +76,60 @@
           "severity": "low",
           "score": 3.7,
           "published": "2026-12-22T18:47:27Z"
+        },
+        {
+          "id": "GHSA-q375-c72j-q2hj",
+          "aliases": [
+            "CVE-2026-161970"
+          ],
+          "purl": "pkg:npm/tar@8.1.2",
+          "severity": "low",
+          "score": 2.5,
+          "published": "2026-12-30T00:37:53Z"
+        },
+        {
+          "id": "GHSA-2h56-6pjq-xv8m",
+          "aliases": [
+            "CVE-2026-162021"
+          ],
+          "purl": "pkg:npm/tar@8.1.2",
+          "severity": "unscored",
+          "score": null,
+          "published": "2026-12-29T20:11:29Z",
+          "unscored": "cvss_v4_only"
+        },
+        {
+          "id": "GHSA-4fq2-59rh-c7cw",
+          "aliases": [
+            "CVE-2026-162009"
+          ],
+          "purl": "pkg:npm/tar@8.1.2",
+          "severity": "unscored",
+          "score": null,
+          "published": "2026-12-29T23:48:59Z",
+          "unscored": "cvss_v4_only"
+        },
+        {
+          "id": "GHSA-5vw7-xqq4-x9hg",
+          "aliases": [
+            "CVE-2026-162093"
+          ],
+          "purl": "pkg:npm/tar@8.1.2",
+          "severity": "unscored",
+          "score": null,
+          "published": "2026-12-29T20:03:51Z",
+          "unscored": "cvss_v4_only"
+        },
+        {
+          "id": "GHSA-9pfw-68pj-348w",
+          "aliases": [
+            "CVE-2026-162094"
+          ],
+          "purl": "pkg:npm/tar@8.1.2",
+          "severity": "unscored",
+          "score": null,
+          "published": "2026-12-29T18:48:51Z",
+          "unscored": "cvss_v4_only"
         },
         {
           "id": "GHSA-g3hv-75wg-m249",

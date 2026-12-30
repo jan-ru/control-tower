@@ -1,9 +1,9 @@
 {
   "repo": "jan-ru/my-svelte-app",
-  "checked_at": "2026-12-29T06:43:13Z",
+  "checked_at": "2026-12-30T06:43:30Z",
   "releases": [
     {
-      "tag": "2026.12.18",
+      "tag": "2026.12.29",
       "graph": true,
       "totals": {
         "direct": 34,
@@ -202,7 +202,7 @@
         },
         {
           "name": "@types/node",
-          "version": "24.19.2",
+          "version": "26.6.12",
           "ecosystem": "npm",
           "scope": "dev",
           "footprint": 0
@@ -426,7 +426,7 @@
         "pkg:npm/%40types/geojson@7946.0.16",
         "pkg:npm/%40types/hast@3.0.5",
         "pkg:npm/%40types/json-schema@7.0.15",
-        "pkg:npm/%40types/node@24.19.2",
+        "pkg:npm/%40types/node@26.6.12",
         "pkg:npm/%40types/trusted-types@2.0.7",
         "pkg:npm/%40types/unist@3.0.3",
         "pkg:npm/%40typescript-eslint/eslint-plugin@8.73.0",
@@ -792,7 +792,7 @@
         "pkg:npm/typescript@6.0.3",
         "pkg:npm/uc.micro@2.1.0",
         "pkg:npm/unbash@6.0.6",
-        "pkg:npm/undici-types@7.24.6",
+        "pkg:npm/undici-types@8.9.0",
         "pkg:npm/unpdf@2.2.3",
         "pkg:npm/unpipe@1.0.0",
         "pkg:npm/uri-js@4.4.1",
@@ -821,6 +821,13 @@
     }
   ],
   "totals": [
+    {
+      "tag": "2026.12.29",
+      "published_at": "2026-12-29T15:26:38Z",
+      "direct": 34,
+      "transitive": 532,
+      "all": 566
+    },
     {
       "tag": "2026.12.18",
       "published_at": "2026-12-18T14:39:28Z",

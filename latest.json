@@ -29,10 +29,10 @@
   },
   {
     "repo": "jan-ru/control-tower",
-    "commit": "304cf47249e6e75ee581807f027c386cb8a4af8b",
+    "commit": "ec8045a5186023f2c840958af975a0f95ecf0341",
     "ref": "refs/heads/main",
-    "measured_at": "2026-12-28T09:21:11Z",
-    "file": "jan-ru/control-tower/_repository/304cf47249e6e75ee581807f027c386cb8a4af8b.json"
+    "measured_at": "2026-12-29T20:46:33Z",
+    "file": "jan-ru/control-tower/_repository/ec8045a5186023f2c840958af975a0f95ecf0341.json"
   },
   {
     "repo": "jan-ru/design-tokens",
@@ -44,10 +44,10 @@
   {
     "repo": "jan-ru/finance-tools",
     "artifact": "education",
-    "commit": "dd086f5c0178b60a9c2cc059a8021bd6499a572d",
-    "ref": "refs/tags/edu-2026.12.16",
-    "measured_at": "2026-12-16T11:27:47+00:00",
-    "file": "jan-ru/finance-tools/education/dd086f5c0178b60a9c2cc059a8021bd6499a572d.json"
+    "commit": "52abb318e613dd2fa06e37c8fd0ff14e084224c0",
+    "ref": "refs/tags/edu-2026.12.29",
+    "measured_at": "2026-12-29T16:19:30+00:00",
+    "file": "jan-ru/finance-tools/education/52abb318e613dd2fa06e37c8fd0ff14e084224c0.json"
   },
   {
     "repo": "jan-ru/finance-tools",
@@ -66,9 +66,9 @@
   },
   {
     "repo": "jan-ru/my-svelte-app",
-    "commit": "bd6ed43c83a5d783b535a3d9d002770c8b2755db",
-    "ref": "refs/tags/2026.12.18",
-    "measured_at": "2026-12-18T14:38:33Z",
-    "file": "jan-ru/my-svelte-app/_repository/bd6ed43c83a5d783b535a3d9d002770c8b2755db.json"
+    "commit": "77ddfffa5005c844bfc831c9b5d5ed071c30b5ef",
+    "ref": "refs/tags/2026.12.29",
+    "measured_at": "2026-12-29T15:25:42Z",
+    "file": "jan-ru/my-svelte-app/_repository/77ddfffa5005c844bfc831c9b5d5ed071c30b5ef.json"
   }
 ]

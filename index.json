@@ -1,22 +1,22 @@
 {
  "version": 3,
- "generated_at": "2026-12-29T06:45:00Z",
+ "generated_at": "2026-12-30T06:45:21Z",
  "metrics": {
   "features": 137,
   "features_with_spec": 84,
   "features_without_spec": 4,
   "features_first_cut": 49,
   "specs": 84,
-  "statements": 1816,
-  "statements_citing_tests": 1810,
+  "statements": 1820,
+  "statements_citing_tests": 1814,
   "statements_untested": 6,
-  "tests": 21064,
-  "tests_cited": 3274,
-  "tests_uncited": 17790,
+  "tests": 21078,
+  "tests_cited": 3278,
+  "tests_uncited": 17800,
   "adrs": 244,
   "adrs_unnamed": 212,
-  "loc": 294639,
-  "loc_files": 2101,
+  "loc": 294727,
+  "loc_files": 2102,
   "adrs_by_status": {
    "": 1,
    "Accepted": 183,
@@ -26,9 +26,9 @@
  },
  "repos": {
   "jan-ru/cap-tools": {
-   "checked_at": "2026-12-29T06:45:00Z",
+   "checked_at": "2026-12-30T06:45:21Z",
    "branch": "main",
-   "commit": "063dd646859f8ece22b84b3d5c811310c0f16954",
+   "commit": "f1144b68d4b315fafe9622101233a234b1b36f7b",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -88,7 +88,7 @@
      "name": "sap-tools",
      "manifest": "package.json",
      "workspace": "pnpm",
-     "lines": 2066
+     "lines": 2140
     },
     {
      "path": "analytics-dashboard",
@@ -3305,13 +3305,13 @@
      "path": "docs/quality/maintainability-index.mjs",
      "package": ".",
      "features": [],
-     "lines": 289
+     "lines": 357
     },
     {
      "path": "docs/quality/quality-docs.mjs",
      "package": ".",
      "features": [],
-     "lines": 428
+     "lines": 434
     },
     {
      "path": "duck_ui5/report_engine/engine.ts",
@@ -9034,6 +9034,17 @@
      "Integration Tests - Setup",
      "Integration Tests - Teardown"
     ],
+    "docs/quality/maintainability-index.test.mjs": [
+     "a catch block is a decision, a promise.catch() call is not",
+     "a division is not read as a regex",
+     "a quote or backtick in a regex does not hide the code after it",
+     "branches, logical operators and ternaries are decisions",
+     "code inside a template expression counts, nested templates and braces too",
+     "comments and strings hold no decisions",
+     "optional markers and optional chaining are not decisions",
+     "source and tests are scored apart, each weighted by size",
+     "test code is recognised by file name and by directory"
+    ],
     "docs/quality/quality-docs.test.mjs": [
      "a report close to the measurement is fine, one far from it drifts",
      "blocks are read and replaced, and a missing block is an error",
@@ -9042,7 +9053,8 @@
      "licenceAttention flags what needs reading and lets permissive ones through",
      "maintainability-index.mjs --json prints its report when run directly, on every platform",
      "renderNpmPackages lists what needs a look and is deterministic",
-     "the headline table survives a render and a parse"
+     "the headline table survives a render and a parse",
+     "the package table shows source and tests apart, and a dash for a part with no files"
     ],
     "duck_ui5/src/utils/formatters.test.ts": [
      "buildReportFormatters::creates formatters for columns without metadata",
@@ -9271,23 +9283,23 @@
     "statements": 309,
     "statements_citing_tests": 307,
     "statements_untested": 2,
-    "tests": 2216,
+    "tests": 2226,
     "tests_cited": 560,
-    "tests_uncited": 1656,
+    "tests_uncited": 1666,
     "adrs": 10,
     "adrs_by_status": {
      "Accepted": 10
     },
     "adrs_unnamed": 10,
-    "loc": 56060,
+    "loc": 56134,
     "loc_files": 462
    },
    "changes": {}
   },
   "jan-ru/finance-tools": {
-   "checked_at": "2026-12-29T06:45:00Z",
+   "checked_at": "2026-12-30T06:45:21Z",
    "branch": "main",
-   "commit": "bc0572916e40a0b52235ef600071281e1a517ca1",
+   "commit": "52abb318e613dd2fa06e37c8fd0ff14e084224c0",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -42281,9 +42293,9 @@
    }
   },
   "jan-ru/my-svelte-app": {
-   "checked_at": "2026-12-29T06:45:00Z",
+   "checked_at": "2026-12-30T06:45:21Z",
    "branch": "main",
-   "commit": "cef8af8dbcbd0be47c55e327987d3caf8276347a",
+   "commit": "77ddfffa5005c844bfc831c9b5d5ed071c30b5ef",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -49092,7 +49104,7 @@
    "changes": {}
   },
   "jan-ru/businessglossary": {
-   "checked_at": "2026-12-29T06:45:00Z",
+   "checked_at": "2026-12-30T06:45:21Z",
    "branch": "main",
    "commit": "3298c4cb7868cc4d2a87c68be760e729eca8fcea",
    "private": false,
@@ -50472,7 +50484,7 @@
    "changes": {}
   },
   "jan-ru/design-tokens": {
-   "checked_at": "2026-12-29T06:45:00Z",
+   "checked_at": "2026-12-30T06:45:21Z",
    "branch": "main",
    "commit": "77b8c34b78fee5aee7761a897b93acc1ce48f8fe",
    "private": false,
@@ -51069,9 +51081,9 @@
    "changes": {}
   },
   "jan-ru/control-tower": {
-   "checked_at": "2026-12-29T06:45:00Z",
+   "checked_at": "2026-12-30T06:45:21Z",
    "branch": "main",
-   "commit": "304cf47249e6e75ee581807f027c386cb8a4af8b",
+   "commit": "ec8045a5186023f2c840958af975a0f95ecf0341",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -53761,7 +53773,7 @@
      ],
      "statements": [
       {
-       "line": 40,
+       "line": 41,
        "text": "An entry shows its latest release with the release's date, and reads \"Daily check: not measured\" without a daily check. `scripts/test_front_door.py::Figures::test_an_entry_shows_its_latest_release_and_that_it_has_no_daily_check`",
        "tests": [
         "scripts/test_front_door.py::Figures::test_an_entry_shows_its_latest_release_and_that_it_has_no_daily_check"
@@ -53769,7 +53781,7 @@
        "untested": false
       },
       {
-       "line": 43,
+       "line": 44,
        "text": "Of several releases, the one published last is shown. `scripts/test_front_door.py::Figures::test_of_several_releases_the_one_published_last_is_shown`",
        "tests": [
         "scripts/test_front_door.py::Figures::test_of_several_releases_the_one_published_last_is_shown"
@@ -53777,7 +53789,7 @@
        "untested": false
       },
       {
-       "line": 45,
+       "line": 46,
        "text": "That holds for a release without a `metrics.json` too, which the collector lists apart. `scripts/test_front_door.py::Figures::test_a_newer_release_without_a_metrics_json_is_the_latest`",
        "tests": [
         "scripts/test_front_door.py::Figures::test_a_newer_release_without_a_metrics_json_is_the_latest"
@@ -53785,7 +53797,7 @@
        "untested": false
       },
       {
-       "line": 47,
+       "line": 48,
        "text": "A repository without a release reads \"No release yet\". `scripts/test_front_door.py::Figures::test_a_repository_without_a_release_says_so`",
        "tests": [
         "scripts/test_front_door.py::Figures::test_a_repository_without_a_release_says_so"
@@ -53793,7 +53805,7 @@
        "untested": false
       },
       {
-       "line": 49,
+       "line": 50,
        "text": "The newest check reads \"Up on\" or \"Problem found on\", with its date. `scripts/test_front_door.py::Figures::test_the_newest_check_says_up_or_problem_found_with_its_day`",
        "tests": [
         "scripts/test_front_door.py::Figures::test_the_newest_check_says_up_or_problem_found_with_its_day"
@@ -53801,7 +53813,7 @@
        "untested": false
       },
       {
-       "line": 51,
+       "line": 52,
        "text": "A check more than 3 days old reads \"Last checked on <date>, out of date\", whatever its outcome. `scripts/test_front_door.py::Figures::test_a_check_more_than_three_days_old_is_out_of_date_and_neither_up_nor_down`",
        "tests": [
         "scripts/test_front_door.py::Figures::test_a_check_more_than_three_days_old_is_out_of_date_and_neither_up_nor_down"
@@ -53809,7 +53821,7 @@
        "untested": false
       },
       {
-       "line": 53,
+       "line": 54,
        "text": "An app that is checked but has no result yet reads \"Daily check: not measured\". `scripts/test_front_door.py::Figures::test_an_app_that_is_checked_but_has_no_result_yet_reads_not_measured`",
        "tests": [
         "scripts/test_front_door.py::Figures::test_an_app_that_is_checked_but_has_no_result_yet_reads_not_measured"
@@ -53817,7 +53829,7 @@
        "untested": false
       },
       {
-       "line": 55,
+       "line": 56,
        "text": "Dates are days in UTC, whatever the visitor's time zone. `scripts/test_front_door.py::Figures::test_days_are_utc`",
        "tests": [
         "scripts/test_front_door.py::Figures::test_days_are_utc"
@@ -53825,7 +53837,7 @@
        "untested": false
       },
       {
-       "line": 57,
+       "line": 58,
        "text": "A releases file that does not load or is not as expected makes only its own entries read \"Figures not available\". `scripts/test_front_door.py::Page::test_a_file_that_does_not_load_or_is_not_as_expected_affects_only_its_own_entries`",
        "tests": [
         "scripts/test_front_door.py::Page::test_a_file_that_does_not_load_or_is_not_as_expected_affects_only_its_own_entries"
@@ -53833,7 +53845,7 @@
        "untested": false
       },
       {
-       "line": 59,
+       "line": 60,
        "text": "A daily check's file that does not load makes the entry read \"Figures not available\", and so does an unknown outcome of at most 3 days old. `scripts/test_front_door.py::Page::test_a_check_that_does_not_load_or_has_an_unknown_outcome_makes_the_entry_unavailable`",
        "tests": [
         "scripts/test_front_door.py::Page::test_a_check_that_does_not_load_or_has_an_unknown_outcome_makes_the_entry_unavailable"
@@ -53841,7 +53853,7 @@
        "untested": false
       },
       {
-       "line": 62,
+       "line": 63,
        "text": "A file that two entries need is asked for once. `scripts/test_front_door.py::Page::test_a_file_two_entries_need_is_asked_for_once`",
        "tests": [
         "scripts/test_front_door.py::Page::test_a_file_two_entries_need_is_asked_for_once"
@@ -53849,7 +53861,7 @@
        "untested": false
       },
       {
-       "line": 64,
+       "line": 65,
        "text": "The page says \"Figures collected on <date>.\" with the oldest collection among the files of the entries that show figures. `scripts/test_front_door.py::Page::test_the_figures_date_is_the_oldest_collection_among_the_files_read`",
        "tests": [
         "scripts/test_front_door.py::Page::test_the_figures_date_is_the_oldest_collection_among_the_files_read"
@@ -53857,7 +53869,7 @@
        "untested": false
       },
       {
-       "line": 67,
+       "line": 68,
        "text": "That date counts the daily check's file too. `scripts/test_front_door.py::Page::test_the_figures_date_counts_the_daily_checks_file`",
        "tests": [
         "scripts/test_front_door.py::Page::test_the_figures_date_counts_the_daily_checks_file"
@@ -53865,7 +53877,7 @@
        "untested": false
       },
       {
-       "line": 69,
+       "line": 70,
        "text": "It leaves out the files of an entry whose figures are not available. `scripts/test_front_door.py::Page::test_the_figures_date_leaves_out_the_files_of_an_entry_without_figures`",
        "tests": [
         "scripts/test_front_door.py::Page::test_the_figures_date_leaves_out_the_files_of_an_entry_without_figures"
@@ -53873,7 +53885,7 @@
        "untested": false
       },
       {
-       "line": 71,
+       "line": 72,
        "text": "The page reads the files as the collector writes them. `scripts/test_front_door.py::Collector::test_the_page_reads_what_the_collector_writes`",
        "tests": [
         "scripts/test_front_door.py::Collector::test_the_page_reads_what_the_collector_writes"
@@ -53881,7 +53893,7 @@
        "untested": false
       },
       {
-       "line": 73,
+       "line": 74,
        "text": "A request is given up after 10 seconds. `scripts/test_front_door.py::Requests::test_a_request_is_given_up_after_10_seconds`",
        "tests": [
         "scripts/test_front_door.py::Requests::test_a_request_is_given_up_after_10_seconds"
@@ -53889,7 +53901,7 @@
        "untested": false
       },
       {
-       "line": 75,
+       "line": 76,
        "text": "A request sends no credentials and no referrer. `scripts/test_front_door.py::Requests::test_a_request_sends_no_credentials_and_no_referrer`",
        "tests": [
         "scripts/test_front_door.py::Requests::test_a_request_sends_no_credentials_and_no_referrer"
@@ -53897,7 +53909,7 @@
        "untested": false
       },
       {
-       "line": 77,
+       "line": 78,
        "text": "`figures.js` runs before `app.js`, and the collection date has one place in the page. `scripts/test_front_door.py::Html::test_figures_js_runs_before_app_js_and_the_collection_date_has_one_place`",
        "tests": [
         "scripts/test_front_door.py::Html::test_figures_js_runs_before_app_js_and_the_collection_date_has_one_place"
@@ -53905,7 +53917,7 @@
        "untested": false
       },
       {
-       "line": 79,
+       "line": 80,
        "text": "Without a file read, the page shows no such date. `scripts/test_front_door.py::Page::test_no_date_is_shown_when_no_file_was_read`",
        "tests": [
         "scripts/test_front_door.py::Page::test_no_date_is_shown_when_no_file_was_read"
@@ -53913,7 +53925,7 @@
        "untested": false
       },
       {
-       "line": 81,
+       "line": 82,
        "text": "Text from the data goes into the page as text, never as HTML. `scripts/test_front_door.py::Page::test_text_from_the_data_is_put_in_as_text`",
        "tests": [
         "scripts/test_front_door.py::Page::test_text_from_the_data_is_put_in_as_text"
@@ -53921,7 +53933,7 @@
        "untested": false
       },
       {
-       "line": 83,
+       "line": 84,
        "text": "Without JavaScript the page lists the six apps and sites with their links and access, the business glossary first. `scripts/test_front_door.py::Html::test_the_entries_are_the_six_apps_and_sites_with_the_glossary_first`",
        "tests": [
         "scripts/test_front_door.py::Html::test_the_entries_are_the_six_apps_and_sites_with_the_glossary_first"
@@ -53929,7 +53941,7 @@
        "untested": false
       },
       {
-       "line": 85,
+       "line": 86,
        "text": "Every entry says what it is for. `scripts/test_front_door.py::Html::test_every_entry_says_what_it_is_for`",
        "tests": [
         "scripts/test_front_door.py::Html::test_every_entry_says_what_it_is_for"
@@ -53937,7 +53949,7 @@
        "untested": false
       },
       {
-       "line": 87,
+       "line": 88,
        "text": "Every entry's repository is a source in `sources.toml`, and the repositories with an entry that shows a daily check are the sources that probe. `scripts/test_front_door.py::Html::test_every_repository_is_a_source_and_the_ones_with_a_daily_check_are_those_that_probe`",
        "tests": [
         "scripts/test_front_door.py::Html::test_every_repository_is_a_source_and_the_ones_with_a_daily_check_are_those_that_probe"
@@ -53945,7 +53957,7 @@
        "untested": false
       },
       {
-       "line": 90,
+       "line": 91,
        "text": "The page's Content Security Policy allows its own scripts and style, and connections to `raw.githubusercontent.com` only; nothing is inline. `scripts/test_front_door.py::Html::test_the_policy_allows_the_pages_own_files_and_the_history_branchs_host_only`",
        "tests": [
         "scripts/test_front_door.py::Html::test_the_policy_allows_the_pages_own_files_and_the_history_branchs_host_only"
@@ -53953,7 +53965,7 @@
        "untested": false
       },
       {
-       "line": 93,
+       "line": 94,
        "text": "`front-door/` holds `index.html` and the files it loads, and nothing more. `scripts/test_front_door.py::Html::test_the_directory_holds_the_page_and_the_files_it_loads_and_nothing_more`",
        "tests": [
         "scripts/test_front_door.py::Html::test_the_directory_holds_the_page_and_the_files_it_loads_and_nothing_more"
@@ -53961,7 +53973,7 @@
        "untested": false
       },
       {
-       "line": 95,
+       "line": 96,
        "text": "A release packs those four files at the root of `front-door.tar.gz`. `scripts/test_front_door.py::Release::test_a_release_packs_the_four_files_at_the_root_of_the_archive`",
        "tests": [
         "scripts/test_front_door.py::Release::test_a_release_packs_the_four_files_at_the_root_of_the_archive"
@@ -56753,7 +56765,7 @@
    }
   },
   "jan-ru/.github": {
-   "checked_at": "2026-12-29T06:45:00Z",
+   "checked_at": "2026-12-30T06:45:21Z",
    "branch": "main",
    "commit": "e72caa4c11abe79f0cbddf73b568e7c5eb37ff3f",
    "private": false,
@@ -57325,7 +57337,7 @@
    "changes": {}
   },
   "jan-ru/a-bos-effect": {
-   "checked_at": "2026-12-29T06:45:00Z",
+   "checked_at": "2026-12-30T06:45:21Z",
    "branch": "main",
    "commit": "5ee422642ad03344cec5115f7c286c9e490ec600",
    "private": false,
@@ -58413,9 +58425,9 @@
    }
   },
   "jan-ru/infra": {
-   "checked_at": "2026-12-29T06:45:00Z",
+   "checked_at": "2026-12-30T06:45:21Z",
    "branch": "main",
-   "commit": "37a7e9431c58eb8790dfcf7fd2ef7a067283c368",
+   "commit": "f74178c7717e060f9fe733a7ab839421dd1df173",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -58432,7 +58444,7 @@
      "name": "infra",
      "manifest": "package.json",
      "workspace": "pnpm",
-     "lines": 1275
+     "lines": 1289
     }
    ],
    "modules": [
@@ -58442,7 +58454,15 @@
      "features": [
       "sites"
      ],
-     "lines": 30
+     "lines": 22
+    },
+    {
+     "path": "docs.run.ts",
+     "package": ".",
+     "features": [
+      "sites"
+     ],
+     "lines": 21
     },
     {
      "path": "host.run.ts",
@@ -58515,7 +58535,7 @@
      "features": [
       "tui"
      ],
-     "lines": 436
+     "lines": 437
     },
     {
      "path": "tui/src/Gh.ts",
@@ -58593,7 +58613,7 @@
      "spec": "docs/specs/sites.md",
      "first_cut": false,
      "adrs": [],
-     "files": 8,
+     "files": 9,
      "home": {
       "kind": "repo",
       "path": "."
@@ -58632,7 +58652,7 @@
      ],
      "statements": [
       {
-       "line": 45,
+       "line": 46,
        "text": "Deploy sites starts by hand only: `src/sites.test.ts::the Deploy sites workflow::starts by hand only`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::starts by hand only"
@@ -58640,7 +58660,7 @@
        "untested": false
       },
       {
-       "line": 46,
+       "line": 47,
        "text": "The site's code and its packages run in a job without secrets or the `production` environment: `src/sites.test.ts::the Deploy sites workflow::gives the job that runs the site's code no secret and no environment`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::gives the job that runs the site's code no secret and no environment"
@@ -58648,7 +58668,7 @@
        "untested": false
       },
       {
-       "line": 47,
+       "line": 48,
        "text": "The deploy publishes the files the first job built: `src/sites.test.ts::the Deploy sites workflow::puts the build where the stack reads it`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::puts the build where the stack reads it"
@@ -58656,7 +58676,7 @@
        "untested": false
       },
       {
-       "line": 48,
+       "line": 49,
        "text": "It takes the newest release by the date in its tag, finance or education: `src/sites.test.ts::the Deploy sites workflow::publishes the newest release by the date in its tag, an education release too`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::publishes the newest release by the date in its tag, an education release too"
@@ -58664,7 +58684,23 @@
        "untested": false
       },
       {
-       "line": 49,
+       "line": 50,
+       "text": "It deploys the open sites before the docs, and leaves the docs as they are when `docs` is unticked: `src/sites.test.ts::the Deploy sites workflow::deploys the open sites first, then the docs, and leaves the docs as they are when they are not chosen`",
+       "tests": [
+        "src/sites.test.ts::the Deploy sites workflow::deploys the open sites first, then the docs, and leaves the docs as they are when they are not chosen"
+       ],
+       "untested": false
+      },
+      {
+       "line": 51,
+       "text": "It then fetches no docs, only the front door: `src/sites.test.ts::the Deploy sites workflow::fetches the front door only when the docs are not chosen`",
+       "tests": [
+        "src/sites.test.ts::the Deploy sites workflow::fetches the front door only when the docs are not chosen"
+       ],
+       "untested": false
+      },
+      {
+       "line": 52,
        "text": "A release named in an input is published instead: `src/sites.test.ts::the Deploy sites workflow::publishes the release that is named`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::publishes the release that is named"
@@ -58672,7 +58708,7 @@
        "untested": false
       },
       {
-       "line": 50,
+       "line": 53,
        "text": "The front door comes from the control-tower release whose docs are published: `src/sites.test.ts::the Deploy sites workflow::takes the front door from the same control-tower release as its docs`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::takes the front door from the same control-tower release as its docs"
@@ -58680,7 +58716,7 @@
        "untested": false
       },
       {
-       "line": 51,
+       "line": 54,
        "text": "It is open to everyone at its own address, `www` redirects to that with status 301, and the zone's other redirects stay: `src/private-docs.test.ts::the front door::is open to everyone at its own address, which www redirects to, and touches no other redirect`",
        "tests": [
         "src/private-docs.test.ts::the front door::is open to everyone at its own address, which www redirects to, and touches no other redirect"
@@ -58688,7 +58724,7 @@
        "untested": false
       },
       {
-       "line": 52,
+       "line": 55,
        "text": "Taking it down removes its redirect and no other: `src/private-docs.test.ts::the front door::is taken down with its redirect, and no other redirect`",
        "tests": [
         "src/private-docs.test.ts::the front door::is taken down with its redirect, and no other redirect"
@@ -58696,7 +58732,7 @@
        "untested": false
       },
       {
-       "line": 53,
+       "line": 56,
        "text": "Its answers forbid other sites to show it inside a page: `src/private-docs.test.ts::the front door::cannot be shown inside another site's page`",
        "tests": [
         "src/private-docs.test.ts::the front door::cannot be shown inside another site's page"
@@ -58704,7 +58740,7 @@
        "untested": false
       },
       {
-       "line": 54,
+       "line": 57,
        "text": "A token that cannot read a repository, a draft, or a release without its docs or the front door stops it, with the reason: `src/sites.test.ts::the Deploy sites workflow::stops at a token that cannot read a repository, a draft, or a release without docs, and says which`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::stops at a token that cannot read a repository, a draft, or a release without docs, and says which"
@@ -58712,7 +58748,7 @@
        "untested": false
       },
       {
-       "line": 55,
+       "line": 58,
        "text": "A login exists before its site's address does, covers that Worker only and admits the listed readers only: `src/private-docs.test.ts::a private site's docs::get a login before their address, for the same listed readers only`",
        "tests": [
         "src/private-docs.test.ts::a private site's docs::get a login before their address, for the same listed readers only"
@@ -58720,7 +58756,7 @@
        "untested": false
       },
       {
-       "line": 56,
+       "line": 59,
        "text": "The docs have no `workers.dev` or preview address: `src/private-docs.test.ts::a private site's docs::have no other address: neither workers.dev nor previews`",
        "tests": [
         "src/private-docs.test.ts::a private site's docs::have no other address: neither workers.dev nor previews"
@@ -58728,7 +58764,7 @@
        "untested": false
       },
       {
-       "line": 57,
+       "line": 60,
        "text": "A refused login leaves its docs without an address: `src/private-docs.test.ts::a private site's docs::get no address when their login is refused`",
        "tests": [
         "src/private-docs.test.ts::a private site's docs::get no address when their login is refused"
@@ -58736,15 +58772,15 @@
        "untested": false
       },
       {
-       "line": 58,
-       "text": "Without a reader nothing is deployed: `src/private-docs.test.ts::a private site's docs::are not deployed without a reader, nor is anything else`",
+       "line": 61,
+       "text": "Without a reader no docs are deployed: `src/private-docs.test.ts::a private site's docs::are not deployed without a reader`",
        "tests": [
-        "src/private-docs.test.ts::a private site's docs::are not deployed without a reader, nor is anything else"
+        "src/private-docs.test.ts::a private site's docs::are not deployed without a reader"
        ],
        "untested": false
       },
       {
-       "line": 59,
+       "line": 62,
        "text": "Nor with an entry that is no address, which the output does not show: `src/private-docs.test.ts::a private site's docs::are not deployed with a reader that is no address, which the output does not show`",
        "tests": [
         "src/private-docs.test.ts::a private site's docs::are not deployed with a reader that is no address, which the output does not show"
@@ -58752,7 +58788,7 @@
        "untested": false
       },
       {
-       "line": 60,
+       "line": 63,
        "text": "A deploy does not show the readers' addresses: `src/private-docs.test.ts::a private site's docs::never show their readers in the output of a deploy`",
        "tests": [
         "src/private-docs.test.ts::a private site's docs::never show their readers in the output of a deploy"
@@ -58760,7 +58796,7 @@
        "untested": false
       },
       {
-       "line": 61,
+       "line": 64,
        "text": "The workflow hides each address by itself as well: `src/sites.test.ts::the Deploy sites workflow::hides each reader's address by itself before it deploys`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::hides each reader's address by itself before it deploys"
@@ -58768,7 +58804,7 @@
        "untested": false
       },
       {
-       "line": 62,
+       "line": 65,
        "text": "Every deploy ends by checking that the docs ask for a login: `src/sites.test.ts::the Deploy sites workflow::fails unless the private docs ask for a login, after every deploy`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::fails unless the private docs ask for a login, after every deploy"
@@ -58776,7 +58812,7 @@
        "untested": false
       },
       {
-       "line": 63,
+       "line": 66,
        "text": "That check does not look up the docs' names, which a runner may not know yet: `src/sites.test.ts::the Deploy sites workflow::checks the logins without looking up the docs' names, which a runner may not know yet`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::checks the logins without looking up the docs' names, which a runner may not know yet"
@@ -58784,7 +58820,7 @@
        "untested": false
       },
       {
-       "line": 64,
+       "line": 67,
        "text": "It fails, and says which, when docs are open: `src/sites.test.ts::the Deploy sites workflow::fails and says which when docs are open`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::fails and says which when docs are open"
@@ -58792,7 +58828,7 @@
        "untested": false
       },
       {
-       "line": 65,
+       "line": 68,
        "text": "Each secret reaches only the step that needs it: `src/sites.test.ts::the Deploy sites workflow::gives each secret only to the step that needs it`",
        "tests": [
         "src/sites.test.ts::the Deploy sites workflow::gives each secret only to the step that needs it"
@@ -58800,7 +58836,7 @@
        "untested": false
       },
       {
-       "line": 66,
+       "line": 69,
        "text": "Take down sites starts by hand only: `src/sites.test.ts::the Take down sites workflow::starts by hand only`",
        "tests": [
         "src/sites.test.ts::the Take down sites workflow::starts by hand only"
@@ -58808,7 +58844,7 @@
        "untested": false
       },
       {
-       "line": 67,
+       "line": 70,
        "text": "It asks for confirmation before anything else: `src/sites.test.ts::the Take down sites workflow::asks for confirmation before anything else`",
        "tests": [
         "src/sites.test.ts::the Take down sites workflow::asks for confirmation before anything else"
@@ -58816,15 +58852,31 @@
        "untested": false
       },
       {
-       "line": 68,
-       "text": "It destroys what Deploy sites deploys: `src/sites.test.ts::the Take down sites workflow::destroys the stack and the stage that Deploy sites deploys`",
+       "line": 71,
+       "text": "It takes down the docs only, or all sites, as chosen, from the stage that Deploy sites deploys: `src/sites.test.ts::the Take down sites workflow::takes down the docs only, or all sites, and nothing on any other word`",
        "tests": [
-        "src/sites.test.ts::the Take down sites workflow::destroys the stack and the stage that Deploy sites deploys"
+        "src/sites.test.ts::the Take down sites workflow::takes down the docs only, or all sites, and nothing on any other word"
        ],
        "untested": false
       },
       {
-       "line": 69,
+       "line": 72,
+       "text": "Of all sites, the open ones go down too when the docs fail, and the run fails: `src/sites.test.ts::the Take down sites workflow::takes down the open sites too when the docs fail, and fails`",
+       "tests": [
+        "src/sites.test.ts::the Take down sites workflow::takes down the open sites too when the docs fail, and fails"
+       ],
+       "untested": false
+      },
+      {
+       "line": 73,
+       "text": "Taking down the docs changes nothing of the open sites, and can be done twice: `src/private-docs.test.ts::a private site's docs::leave the open sites as they are when they are taken down, and can be taken down twice`",
+       "tests": [
+        "src/private-docs.test.ts::a private site's docs::leave the open sites as they are when they are taken down, and can be taken down twice"
+       ],
+       "untested": false
+      },
+      {
+       "line": 74,
        "text": "It needs neither the sites' files nor the readers, and removes each site before its login: `src/private-docs.test.ts::a private site's docs::can be taken down without the sites' files or the readers, each login after its site`",
        "tests": [
         "src/private-docs.test.ts::a private site's docs::can be taken down without the sites' files or the readers, each login after its site"
@@ -58832,7 +58884,7 @@
        "untested": false
       },
       {
-       "line": 70,
+       "line": 75,
        "text": "Every workflow that deploys or destroys gives Alchemy the passphrase that encrypts its state: `src/sites.test.ts::the state::has its passphrase in every workflow that keeps state in the account`",
        "tests": [
         "src/sites.test.ts::the state::has its passphrase in every workflow that keeps state in the account"
@@ -59179,7 +59231,7 @@
       },
       {
        "line": 69,
-       "text": "The confirmation says that every site gets its newest release, so one that was rolled back goes forward again: `tui/src/App.test.ts::Deploy sites::starts from the newest release after d, Enter and y, and follows that run`",
+       "text": "The confirmation says that every site gets its newest release, so one that was rolled back goes forward again and docs that were taken down come back: `tui/src/App.test.ts::Deploy sites::starts from the newest release after d, Enter and y, and follows that run`",
        "tests": [
         "tui/src/App.test.ts::Deploy sites::starts from the newest release after d, Enter and y, and follows that run"
        ],
@@ -59437,19 +59489,19 @@
     "features_without_spec": 4,
     "features_first_cut": 0,
     "specs": 2,
-    "statements": 91,
-    "statements_citing_tests": 91,
+    "statements": 95,
+    "statements_citing_tests": 95,
     "statements_untested": 0,
-    "tests": 120,
-    "tests_cited": 91,
+    "tests": 124,
+    "tests_cited": 95,
     "tests_uncited": 29,
     "adrs": 2,
     "adrs_by_status": {
      "Accepted": 2
     },
     "adrs_unnamed": 2,
-    "loc": 1275,
-    "loc_files": 14
+    "loc": 1289,
+    "loc_files": 15
    },
    "changes": {}
   }

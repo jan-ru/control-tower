@@ -1,6 +1,6 @@
 # Third-party dependencies
 
-Generated 2026-12-29 06:45 UTC
+Generated 2026-12-30 06:46 UTC
 
 <sub>Read from each latest release's `sbom.cdx.json` and its dependency graph (docs/adr/0037-direct-dependencies-from-the-sboms-graph.md). Footprint: the components a direct dependency alone brings in, itself included, which leave the artifact with it. A footprint of 0 means another direct dependency also brings it in. This page is shown, never flagged: drift and size are input for decisions, not failures.</sub>
 
@@ -43,30 +43,30 @@ Generated 2026-12-29 06:45 UTC
 | reflect-metadata | 0.2.2 | npm | runtime | 0 |
 | winston | 3.19.0 | npm | runtime | 0 |
 
-### finance-tools · education @ edu-2026.12.16
+### finance-tools · education @ edu-2026.12.29
 
 26 direct, 62 transitive, 88 in all.
 
 | Package | Version | Ecosystem | Scope | Footprint |
 |---|---|---|---|---|
-| yfinance | 1.8.0 | pypi | runtime | 9 |
+| yfinance | 1.9.0 | pypi | runtime | 9 |
 | great-tables | 0.21.0 | pypi | runtime | 8 |
-| anthropic | 2.20.0 | pypi | runtime | 3 |
-| cyclopts | 5.7.5 | pypi | runtime | 3 |
-| fastapi | 0.168.0 | pypi | runtime | 3 |
+| anthropic | 2.24.0 | pypi | runtime | 3 |
+| cyclopts | 5.8.1 | pypi | runtime | 3 |
+| fastapi | 0.168.4 | pypi | runtime | 3 |
 | pytest | 9.2.0 | pypi | runtime | 3 |
-| hypothesis | 6.173.2 | pypi | runtime | 2 |
+| hypothesis | 6.177.3 | pypi | runtime | 2 |
 | pdfplumber | 0.11.11 | pypi | runtime | 2 |
-| playwright | 1.66.0 | pypi | runtime | 2 |
+| playwright | 1.66.1 | pypi | runtime | 2 |
 | polars | 2.2.0 | pypi | runtime | 2 |
 | pydantic-settings | 2.16.4 | pypi | runtime | 2 |
 | python-pptx | 1.0.2 | pypi | runtime | 2 |
 | textual | 8.2.8 | pypi | runtime | 2 |
-| uvicorn | 0.56.0 | pypi | runtime | 2 |
-| css-inline | 0.27.0 | pypi | runtime | 1 |
+| uvicorn | 0.58.0 | pypi | runtime | 2 |
+| css-inline | 1.0.0 | pypi | runtime | 1 |
 | defusedxml | 0.7.1 | pypi | runtime | 1 |
 | duckdb | 2.0.1 | pypi | runtime | 1 |
-| pyarrow | 26.0.1 | pypi | runtime | 1 |
+| pyarrow | 27.0.0 | pypi | runtime | 1 |
 | structlog | 26.1.0 | pypi | runtime | 1 |
 | tomli-w | 1.2.0 | pypi | runtime | 1 |
 | beautifulsoup4 | 4.15.0 | pypi | runtime | 0 |
@@ -133,7 +133,7 @@ Generated 2026-12-29 06:45 UTC
 | uvicorn | 0.58.0 | pypi | runtime | 0 |
 | websockets | 17.4 | pypi | runtime | 0 |
 
-### my-svelte-app @ 2026.12.18
+### my-svelte-app @ 2026.12.29
 
 34 direct, 532 transitive, 566 in all.
 
@@ -166,7 +166,7 @@ Generated 2026-12-29 06:45 UTC
 | xlsx | 0.20.3 | npm | runtime | 1 |
 | @sveltejs/kit | 3.5.0 | npm | dev | 0 |
 | @sveltejs/vite-plugin-svelte | 7.3.1 | npm | dev | 0 |
-| @types/node | 24.19.2 | npm | dev | 0 |
+| @types/node | 26.6.12 | npm | dev | 0 |
 | @vitest/coverage-v8 | 5.0.5 | npm | dev | 0 |
 | eslint | 10.15.0 | npm | dev | 0 |
 | svelte | 5.60.0 | npm | dev | 0 |
@@ -213,22 +213,20 @@ Generated 2026-12-29 06:45 UTC
 
 | | Package | cap-tools | finance-tools · education | finance-tools · finance | my-svelte-app | businessglossary | design-tokens | infra |
 |---|---|---|---|---|---|---|---|---|
-| ⚠ | @types/node (npm) | | | | 24.19.2 | | | 26.6.12 |
-| ⚠ | cyclopts (pypi) | | 5.7.5 | 5.8.1 | | | | |
 | ⚠ | effect (npm) | | | | 4.1.5 | | | 4.2.0 |
-| ⚠ | fastapi (pypi) | | 0.168.0 | 0.168.4 | | | | |
-| ⚠ | hypothesis (pypi) | | 6.173.2 | 6.177.3 | | | | |
-| ⚠ | pyarrow (pypi) | | 26.0.1 | 27.0.0 | | | | |
-| ⚠ | uvicorn (pypi) | | 0.56.0 | 0.58.0 | | | | |
-| ⚠ | yfinance (pypi) | | 1.8.0 | 1.9.0 | | | | |
 | | @duckdb/duckdb-wasm (npm) | 1.32.0 | | 1.32.0 | | | | |
+| | @types/node (npm) | | | | 26.6.12 | | | 26.6.12 |
+| | cyclopts (pypi) | | 5.8.1 | 5.8.1 | | | | |
 | | defusedxml (pypi) | | 0.7.1 | 0.7.1 | | | | |
 | | duckdb (pypi) | | 2.0.1 | 2.0.1 | | | | |
+| | fastapi (pypi) | | 0.168.4 | 0.168.4 | | | | |
 | | great-tables (pypi) | | 0.21.0 | 0.21.0 | | | | |
 | | httpx2 (pypi) | | 2.18.1 | 2.18.1 | | | | |
+| | hypothesis (pypi) | | 6.177.3 | 6.177.3 | | | | |
 | | pandas (pypi) | | 3.1.2 | 3.1.2 | | | | |
 | | pdfplumber (pypi) | | 0.11.11 | 0.11.11 | | | | |
 | | polars (pypi) | | 2.2.0 | 2.2.0 | | | | |
+| | pyarrow (pypi) | | 27.0.0 | 27.0.0 | | | | |
 | | pydantic (pypi) | | 2.14.4 | 2.14.4 | | 2.14.4 | | |
 | | pydantic-settings (pypi) | | 2.16.4 | 2.16.4 | | | | |
 | | pytest (pypi) | | 9.2.0 | 9.2.0 | | | | |
@@ -237,6 +235,8 @@ Generated 2026-12-29 06:45 UTC
 | | structlog (pypi) | | 26.1.0 | 26.1.0 | | | | |
 | | textual (pypi) | | 8.2.8 | 8.2.8 | | | | |
 | | typescript (npm) | | | | 6.0.3 | | | 6.0.3 |
+| | uvicorn (pypi) | | 0.58.0 | 0.58.0 | | | | |
+| | yfinance (pypi) | | 1.9.0 | 1.9.0 | | | | |
 
 ### Several versions in one artifact
 
@@ -256,6 +256,14 @@ Generated 2026-12-29 06:45 UTC
 | 2026.12.18 | 2026-12-18 | 30 | 277 | 307 |
 | 2026.12.08 | 2026-12-09 | 33 | 458 | 491 |
 
+### finance-tools · education
+
+| Tag | Published | Direct | Transitive | All |
+|---|---|---|---|---|
+| edu-2026.12.29 | 2026-12-29 | 26 | 62 | 88 |
+| edu-2026.12.16 | 2026-12-16 | 26 | 62 | 88 |
+| edu-2026.12.06 | 2026-12-06 | _not measured_ | _not measured_ | 88 |
+
 ### finance-tools · finance
 
 | Tag | Published | Direct | Transitive | All |
@@ -264,17 +272,11 @@ Generated 2026-12-29 06:45 UTC
 | 2026.12.25 | 2026-12-25 | 50 | 277 | 327 |
 | 2026.12.14 | 2026-12-14 | _not measured_ | _not measured_ | 336 |
 
-### finance-tools · education
-
-| Tag | Published | Direct | Transitive | All |
-|---|---|---|---|---|
-| edu-2026.12.16 | 2026-12-16 | 26 | 62 | 88 |
-| edu-2026.12.06 | 2026-12-06 | _not measured_ | _not measured_ | 88 |
-
 ### my-svelte-app
 
 | Tag | Published | Direct | Transitive | All |
 |---|---|---|---|---|
+| 2026.12.29 | 2026-12-29 | 34 | 532 | 566 |
 | 2026.12.18 | 2026-12-18 | 34 | 532 | 566 |
 | 2026.12.09 | 2026-12-09 | 33 | 460 | 493 |
 

@@ -1,6 +1,6 @@
 {
   "repo": "jan-ru/my-svelte-app",
-  "checked_at": "2026-12-29T06:43:13Z",
+  "checked_at": "2026-12-30T06:43:30Z",
   "releases": [
     {
       "tag": "2026.11.23",
@@ -177,6 +177,22 @@
         19.7,
         16.9,
         0.2,
+        0.1
+      ]
+    },
+    {
+      "tag": "2026.12.29",
+      "published_at": "2026-12-29T15:26:38Z",
+      "previous": "2026.12.18",
+      "commits": 7,
+      "counted": "repository",
+      "lead_time_hours": [
+        261.1,
+        213.9,
+        211.0,
+        169.4,
+        162.9,
+        53.8,
         0.1
       ]
     }
