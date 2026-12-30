@@ -58,3 +58,4 @@ its file.
 | ADR-0048 | One public front door at jrmuller.nl links to every app and shows its latest release and last daily check | Accepted | [0048-one-front-door.md](0048-one-front-door.md) |
 | ADR-0049 | Advisories against development tools are counted apart from the product's, where a source says so | Accepted | [0049-development-tools-apart.md](0049-development-tools-apart.md) |
 | ADR-0050 | Each repository reports for itself, and one app behind a login brings the reports together | Accepted | [0050-each-repository-reports-for-itself.md](0050-each-repository-reports-for-itself.md) |
+| ADR-0051 | The report format, version 1: one closed file per repository per day, built field by field | Proposed | [0051-the-report-format-version-1.md](0051-the-report-format-version-1.md) |

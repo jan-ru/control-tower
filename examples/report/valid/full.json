@@ -1,0 +1,209 @@
+{
+  "format": 1,
+  "made_at": "2027-01-04T05:17:00Z",
+  "repository": {
+    "name": "jan-ru/example",
+    "id": 1,
+    "private": true,
+    "default_branch": "main",
+    "commit": "0123456789abcdef0123456789abcdef01234567"
+  },
+  "run": {
+    "id": 10,
+    "attempt": 1,
+    "url": "https://github.com/jan-ru/example/actions/runs/10",
+    "program": "89abcdef0123456789abcdef0123456789abcdef"
+  },
+  "measurements": [
+    {
+      "artifact": "finance",
+      "commit": "0123456789abcdef0123456789abcdef01234567",
+      "ref": "refs/tags/2027.01.01",
+      "measured_at": "2027-01-01T10:00:00Z",
+      "gates": [
+        {
+          "name": "lint",
+          "passed": true
+        }
+      ],
+      "quality": {
+        "coverage_pct": 91.5,
+        "tests": {
+          "passed": 120,
+          "failed": 0
+        }
+      },
+      "security": {
+        "secrets_found": 0,
+        "scorecard": {
+          "version": "v5.3.0",
+          "score": 7.1
+        }
+      },
+      "performance": {
+        "lighthouse": {
+          "performance": 0.98
+        }
+      },
+      "extra": {
+        "pages": 12
+      }
+    }
+  ],
+  "releases": {
+    "last_change": "2027-01-03T09:00:00Z",
+    "latest": [
+      {
+        "artifact": "finance",
+        "tag": "2027.01.01",
+        "published_at": "2027-01-01T10:05:00Z",
+        "url": "https://github.com/jan-ru/example/releases/tag/2027.01.01",
+        "commits_since": 3,
+        "counted": "paths",
+        "unmatched": 0
+      }
+    ],
+    "without_metrics": [],
+    "without_sbom": [
+      {
+        "tag": "edu-2026.12.20",
+        "published_at": "2026-12-20T10:00:00Z"
+      }
+    ]
+  },
+  "delivery": [
+    {
+      "artifact": "finance",
+      "since": "2026-10-06T05:17:00Z",
+      "full": true,
+      "releases": 6,
+      "settled": 5,
+      "fix_releases": 1,
+      "commits": 80,
+      "lead_time_hours": 41.5
+    }
+  ],
+  "advisories": {
+    "source": "osv",
+    "releases": [
+      {
+        "artifact": "finance",
+        "tag": "2027.01.01",
+        "sbom": "read",
+        "components": 307,
+        "not_checked": 0,
+        "ignored_analyses": 0,
+        "counts": {
+          "critical": 0,
+          "high": 1,
+          "medium": 0,
+          "low": 0,
+          "unscored": 0,
+          "not_affected": 0
+        },
+        "development": null,
+        "found": [
+          {
+            "id": "GHSA-aaaa-bbbb-cccc",
+            "purl": "pkg:npm/example@1.0.0",
+            "severity": "high",
+            "score": 7.5,
+            "published": "2026-12-28T00:00:00Z"
+          }
+        ]
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "artifact": "finance",
+      "tag": "2027.01.01",
+      "totals": {
+        "direct": 1,
+        "transitive": 306,
+        "all": 307
+      },
+      "direct": [
+        {
+          "name": "example",
+          "version": "1.0.0",
+          "ecosystem": "npm",
+          "scope": "runtime",
+          "footprint": 4
+        }
+      ],
+      "several_versions": [
+        {
+          "name": "npm/other",
+          "versions": [
+            "1.0.0",
+            "2.0.0"
+          ]
+        }
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "name": "weekly-builds",
+      "kind": "schedule",
+      "state": "ok",
+      "schedule": [
+        "0 9 * * 6"
+      ],
+      "last_run": {
+        "at": "2027-01-02T09:00:00Z",
+        "conclusion": "success",
+        "url": "https://github.com/jan-ru/example/actions/runs/9"
+      },
+      "last_success": {
+        "at": "2027-01-02T09:00:00Z",
+        "url": "https://github.com/jan-ru/example/actions/runs/9"
+      }
+    }
+  ],
+  "production": [
+    {
+      "day": "2027-01-03",
+      "passed": false,
+      "failed_pages": [
+        "/financials"
+      ],
+      "pages": 2
+    }
+  ],
+  "counts": {
+    "features": 18,
+    "features_without_spec": 0,
+    "statements": 200,
+    "statements_untested": 0,
+    "check_errors": 0,
+    "tests": 640,
+    "adrs": 51,
+    "loc": 48210,
+    "loc_per_artifact": {
+      "finance": 30100
+    },
+    "open_issues": 7
+  },
+  "links": [
+    {
+      "target": "jan-ru/other",
+      "kind": "workflow"
+    }
+  ],
+  "flags": [
+    {
+      "level": "late",
+      "area": "releases",
+      "artifact": "finance",
+      "text": "last release 2027.01.01 was 30 days ago, 3 commits since"
+    }
+  ],
+  "not_read": [
+    {
+      "part": "production",
+      "why": "HTTP 403"
+    }
+  ]
+}

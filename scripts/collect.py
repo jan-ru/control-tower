@@ -206,7 +206,7 @@ def fetch_releases(source: dict, api: Callable[..., bytes], listings: Listings, 
 # --- validation ---------------------------------------------------------------------------------------------------
 
 
-def check_schemas(datas: list[dict]) -> list[str | None]:
+def check_schemas(datas: list[dict], schema: Path = SCHEMA) -> list[str | None]:
     """Per file: None when it passes the schema, else its errors. One check-jsonschema process for all of them."""
     if not datas:
         return []
@@ -217,7 +217,7 @@ def check_schemas(datas: list[dict]) -> list[str | None]:
             path = Path(tmp) / f"{i}.json"
             path.write_text(json.dumps(data), encoding="utf-8")
             files.append(str(path))
-        result = subprocess.run([*command, "--schemafile", str(SCHEMA), *files], capture_output=True, text=True)
+        result = subprocess.run([*command, "--schemafile", str(schema), *files], capture_output=True, text=True)
     if result.returncode == 0:
         return [None] * len(datas)
     output = (result.stdout + result.stderr).strip()

@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "made_at": "2027-01-04T05:17:00Z",
+  "repository": {
+    "name": "jan-ru/example",
+    "id": 0,
+    "private": false,
+    "default_branch": "main",
+    "commit": "0123456789abcdef0123456789abcdef01234567"
+  },
+  "run": {
+    "id": 0,
+    "attempt": 0,
+    "program": "89abcdef0123456789abcdef0123456789abcdef"
+  },
+  "flags": [],
+  "not_read": [],
+  "repo": "jan-ru/example"
+}
