@@ -234,6 +234,11 @@ def main(argv=None) -> int             # REPO CHECKOUT OUT; 0 complete, 1 someth
   `delivery`, `advisories`, `dependencies`) and `why`; `invalid` for a file the schema refused. Open issues that GitHub did
   not count give a `not_read` for `open_issues`.
 - `links` are the distinct (target, kind) of the edges; the file and the address are left out.
+- A Dependabot job's name holds its directories, which are source paths. Before the flags and the document are made, it
+  becomes `dependabot <ecosystem>`, with ` 2`, ` 3` in file order when an ecosystem has several entries. The page of the
+  repository itself keeps the full name in its table of jobs.
+- A flag's text becomes one line in the document: a run of whitespace is one space. A test checks, for every flag
+  `all_flags` makes over a history with each kind, that `plain()` holds no `*`, backtick, `[` or backslash.
 - `loc_per_artifact` is `report_repos.lines_in` over the artifact's packages, for an artifact whose packages all hold a
   module; otherwise the artifact is left out.
 - `extra` keeps numbers and booleans, not texts.
