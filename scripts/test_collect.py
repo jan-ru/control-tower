@@ -1279,6 +1279,64 @@ class Deliveries(unittest.TestCase):
         self.assertIn("HTTP 502", report.errors[0])
 
 
+class CommitsOfARepository(unittest.TestCase):
+    """Where the commits come from (scripts/releases.py): GitHub's API by default, or what the caller gives."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.history = Path(tmp.name) / "history"
+
+    def collect(self, api, **over):
+        stored = [measurement(ref=f"refs/tags/v{n}", commit=sha(900 + n), artifact="a", packages=[{"name": "edu"}]) for n in (1, 2)]
+        report = collect.collect([{"repo": "jan-ru/cap-tools", "kind": "fake"}], self.history,
+                                 {"fake": lambda _s: [candidate(m) for m in stored]}, passes, api=api, now=NOW,
+                                 osv=lambda *_a: {"results": []}, **over)
+        self.assertEqual(report.errors, [])
+        return report
+
+    def test_without_one_the_api_is_asked_as_before_in_the_same_order(self):
+        api = FakeGh(releases=[release("v2", "2026-11-18T12:00:00Z"), release("v1", "2026-11-10T12:00:00Z")],
+                     unreleased={"v2": [sha(3)]}, between={("v1", "v2"): [(sha(1), "2026-11-17T12:00:00Z")]},
+                     paths={"edu"}, files={sha(1): ["edu/a"], sha(3): ["edu/b"]})
+        self.collect(api)
+        base = "repos/jan-ru/cap-tools"
+        self.assertEqual([c for c in api.calls if "/releases" not in c], [
+            base, f"{base}/branches/main",
+            f"{base}/compare/v2...main?per_page=100&page=1", f"{base}/contents/edu?ref=main", f"{base}/commits/{sha(3)}",
+            f"{base}/compare/v1...v2?per_page=100&page=1", f"{base}/commits/{sha(1)}",
+        ])
+
+    def test_the_callers_is_made_once_per_branch_and_asked_instead_of_the_api(self):
+        made, asked = [], []
+
+        class Fixed:
+            def unreleased(self, tag, *, listing):
+                return 2, [sha(3), sha(4)]
+
+            def released(self, base, head):
+                return 1, [(sha(1), "2026-11-17T12:00:00Z")]
+
+            def is_path(self, name, tag=None):
+                asked.append((name, tag))
+                return True
+
+            def touches(self, commit, names):
+                return commit != sha(4)
+
+        def commits(repo, branch):
+            made.append((repo, branch))
+            return Fixed()
+
+        api = FakeGh(releases=[release("v2", "2026-11-18T12:00:00Z"), release("v1", "2026-11-10T12:00:00Z")])
+        report = self.collect(api, commits=commits)
+        self.assertEqual(made, [("jan-ru/cap-tools", "main")])
+        self.assertEqual(asked, [("edu", None), ("edu", "v2")])
+        self.assertEqual(report.releases["jan-ru/cap-tools"]["releases"][0]["commits_since"], 1)
+        self.assertEqual(report.deliveries["jan-ru/cap-tools"]["releases"][1]["lead_time_hours"], [24.0])
+        self.assertEqual([c for c in api.calls if "/compare/" in c or "/commits/" in c or "/contents/" in c], [])
+
+
 class Fetchers(unittest.TestCase):
     @staticmethod
     def zipped(files: dict) -> bytes:

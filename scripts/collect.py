@@ -94,7 +94,7 @@ import components
 import sources as sources_toml
 from advisories import SBOM_ASSET, SEVERITIES, PrefetchingOsv, advisories_status, osv_api
 from github import GitHub, all_releases, gh
-from releases import WHOLE_REPOSITORY, Lookups, deliveries_status, release_status
+from releases import WHOLE_REPOSITORY, Commits, deliveries_status, release_status
 from timestamps import instant
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -257,14 +257,15 @@ def write_latest(history: Path) -> None:
 IO_WORKERS = 16  # leaf calls only (downloads, advisories), so a task never waits on another in the same pool
 
 
-def check_source(source: dict, history: Path, api, osv, vulns: dict, now: datetime, listings: Listings) -> Report:
+def check_source(source: dict, history: Path, api, osv, vulns: dict, now: datetime, listings: Listings,
+                 commits: Callable[[str, str], Commits] | None = None) -> Report:
     """Write one source's releases.json, deliveries.json, advisories.json and components.json."""
     report = Report()
     repo = source["repo"]
     try:
         releases = [r for r in listings.get(repo) if not r.get("draft")]
-        shared: dict[str, Lookups] = {}
-        status = release_status(source, history, api, now, releases, shared)
+        shared: dict[str, Commits] = {}
+        status = release_status(source, history, api, now, releases, shared, commits)
     except Exception as error:  # noqa: BLE001
         report.errors.append(f"{repo}: could not read releases: {error}")  # the old releases.json stays
         return report
@@ -272,7 +273,7 @@ def check_source(source: dict, history: Path, api, osv, vulns: dict, now: dateti
     (history / repo / "releases.json").write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
     report.releases[repo] = status
     try:
-        delivered = deliveries_status(source, history, releases, status["branch"], api, now, shared)
+        delivered = deliveries_status(source, history, releases, status["branch"], api, now, shared, commits)
     except Exception as error:  # noqa: BLE001
         report.errors.append(f"{repo}: could not read its delivery history: {error}")  # the old file stays
     else:
@@ -323,8 +324,10 @@ def collect(
     clock: Callable[[], float] = time.monotonic,
     *,
     schemas: Callable[[list[dict]], list[str | None]] = check_schemas,
+    commits: Callable[[str, str], Commits] | None = None,
 ) -> Report:
-    """One collection. `fetchers` (by kind) and `schema` (per file) replace the fetching and the schema check, for tests."""
+    """One collection. `fetchers` (by kind) and `schema` (per file) replace the fetching and the schema check, for tests.
+    `commits` (repo, branch) replaces asking the API about commits."""
     report = Report()
     now = now or datetime.now(timezone.utc)
     api = api or GitHub()
@@ -397,7 +400,7 @@ def collect(
             done = []
             for i in members:
                 started = clock()
-                part = check_source(sources[i], history, api, prefetching, {}, now, listings)
+                part = check_source(sources[i], history, api, prefetching, {}, now, listings, commits)
                 done.append((i, part, clock() - started))
             return done
         outcomes = sorted((pair for f in [per_source.submit(run_group, m) for m in groups.values()] for pair in f.result()),
