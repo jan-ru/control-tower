@@ -23,11 +23,12 @@ daily collection had stored that morning (2026-12-30, six repositories).
   because they were computed when the release was new.
 - **It is slow for finance-tools:** about two minutes and 255 requests, nearly all of them one request per commit to
   see which files it touched. The other five took 4 to 15 seconds.
-- **Git answers both.** Read from a clone, at the release's own tag, the number of commits agreed with the stored figure
-  for all 38 releases compared, in seconds.
-
-Not tried yet: the scheduled jobs, the production checks and the feature index from an empty directory, and any of it
-with a workflow's own `GITHUB_TOKEN`.
+- **Git answers both.** Read from a clone, at the release's own tag, the number of commits, the way they were counted and
+  every lead time were the same as the stored ones for all 38 releases compared, in at most five seconds. A merge commit
+  counts the files that differ from its first parent, as GitHub does.
+- **Reading only the last ten releases raises a false flag.** An older release whose `metrics.json` was not fetched looks
+  like one that never had any. The report must decide that from the release's list of files.
+- **my-svelte-app's production checks** can be read from an empty directory: 22 runs in 21 seconds.
 
 ## Approach
 
@@ -75,17 +76,24 @@ jobs:
 - **Commits and paths come from git** when there is a checkout. `releases.py` gets them through a small interface with two
   implementations: the API, for the old collection, and git, for the report. With git, a release's packages are looked up
   at that release's tag.
-- **Releases by time, not by number:** every release of the last 90 days (`dora_window_days`) and the one before it, per
-  artifact. That removes the edge at the tenth release. The setting `releases` stays for the old collection.
-- **Production checks:** the results of the last 35 days, enough for the calendar month and the 30-day window.
-- **A flag becomes data.** The functions that write "Needs attention" return a level, a subject and a text; the page puts
-  them together as it does now, so today's page does not change by a character.
+- **Releases by time, not by number:** sorted by publication, every release of the last 90 days (`dora_window_days`), and
+  for each artifact the newest one before that; and never fewer than the last ten. So an artifact that was last released
+  long ago is still found, and still flagged. The setting `releases` stays for the old collection.
+- **"Published no metrics.json" and "no SBOM"** are decided from the release's list of files, not from what was fetched.
+- **Commits since the latest release** keep looking a package up on the default branch, so that a package that moved is
+  still reported as not matched. Only delivery figures look at the tag.
+- **Production checks:** the results of the last 35 days, enough for the calendar month and the 30-day window. Older
+  artifacts are not downloaded.
+- **A flag becomes data.** The functions that write "Needs attention" return a level, a subject, a plain text and, for some,
+  a link. Escaping and Markdown are added when the page is made. Today's page does not change by a character: it is made
+  before and after the change from the same stored data and the same time, and the two are compared.
 - **The page for one repository** is today's page without what needs several repositories or several days: the total row,
   the version differences between repositories, the dependency graph and the trend charts.
 
 ### `ct` and the browser
 
-`ct index` builds the index on the owner's machine with their own login and keeps it in `~/.cache/ct/`. `ct` uses it when it
+`ct index` builds the index on the owner's machine with their own login and keeps it in `~/.cache/ct/`, in a file of its own
+beside the downloaded copy. `ct` uses it when it
 is there, says how old it is, and otherwise reads the public one until #235. The browser page can open the same file already.
 
 ## The format, version 1
@@ -100,25 +108,30 @@ defines.
 | `repository` | name, GitHub's id, private or public, default branch, commit | the run |
 | `run` | id, attempt, link, version of the program | the run |
 | `made_at` | when | |
-| `measurements` | the newest `metrics.json` per artifact, as it is | `collect.py` |
-| `releases` | latest release per artifact, commits since, releases without metrics or SBOM | `releases.py` |
+| `measurements` | per artifact, from the newest `metrics.json`: gates, quality, security, performance and the numbers in `extra`; not its `packages` | `collect.py` |
+| `releases` | latest release per artifact, commits since, how many packages were not matched, releases without metrics or SBOM | `releases.py` |
 | `delivery` | per artifact: releases, median lead time, fix releases, over 90 days | `report_performance.py` |
-| `advisories` | per latest release, as stored today | `advisories.py` |
+| `advisories` | per latest release: counts and each advisory, for the product and for development tools; whether the SBOM could be read | `advisories.py` |
 | `dependencies` | per artifact: direct dependencies with version and footprint, totals, packages present at several versions | `components.py` |
 | `jobs` | the scheduled jobs with their state | `schedules.py` |
 | `production` | per day: passed or failed, and the pages that failed | `availability.py` |
-| `counts` | features, statements, untested, check errors, tests, decisions, non-conformances, lines of code, open issues | `index.py` |
+| `counts` | features, statements, untested, check errors, tests, decisions, non-conformances, lines of code in total and per artifact, open issues | `index.py` |
 | `links` | the other repositories of the system that this one uses | `dependencies.py` |
 | `flags` | level, area, artifact, text | the rules |
 | `not_read` | the part, and the class of the error | |
 
 - **Left out on purpose:** names of features, statements and tests, and source paths; the text of an error, which could
-  carry anything (Information Protection Policy, §5).
+  carry anything (Information Protection Policy, §5). Package names are source paths too, so the figures per package stay
+  in the repository's own `metrics.json`; the report has the figures per artifact.
+- **Built field by field.** Nothing that was read is copied whole, so a new field in a source never slips into a report.
 - **Texts are plain text,** without Markdown or HTML. Who shows them escapes them.
 - **Size:** the parts measured so far come to 2 to 120 KB per repository, ten measurements included, where the report
   carries only the newest. The schema puts a limit on every list, and a report over 1 MB is refused before it is sent.
 - **A new version** is needed when a field changes its meaning or goes. A new optional field is not a new version, but the
   app must have it in its schema before a repository sends it.
+
+The examples get a directory of their own, `examples/report/`, because `examples/valid/` and `examples/invalid/` belong to
+the metrics format.
 
 The format is an interface between repositories, so it gets a decision record of its own: ADR-0051, "The report format,
 version 1".
