@@ -77,8 +77,8 @@ jobs:
   implementations: the API, for the old collection, and git, for the report. With git, a release's packages are looked up
   at that release's tag.
 - **Releases by time, not by number:** sorted by publication, every release of the last 90 days (`dora_window_days`), and
-  for each kind of tag (the text before its first digit, such as `edu-`) the newest one before that; and never fewer than
-  the last ten. So an artifact that was last released
+  for each kind of tag (the text before its first digit, such as `edu-`) the newest one before that, and the newest one
+  before that with a `metrics.json`; and never fewer than the last ten. So an artifact that was last released
   long ago is still found, and still flagged. The setting `releases` stays for the old collection.
 - **"Published no metrics.json" and "no SBOM"** are decided from the release's list of files, not from what was fetched.
 - **Commits since the latest release** keep looking a package up on the default branch, so that a package that moved is

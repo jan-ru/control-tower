@@ -134,7 +134,7 @@ given to `instant` as they are.
 # collect.py
 def in_window(releases: list[dict], since: datetime, floor: int) -> list[dict]:
     """By published_at, newest first: every release since *since*; for each kind of tag (the text before its first digit)
-    the newest one before that; and never fewer than the newest *floor*."""
+    the newest one before that and the newest one before that with a metrics.json; and never fewer than the newest *floor*."""
 def collect(..., since: datetime | None = None)          # None: today's newest `releases`
 # releases.py
 def release_status(..., by_assets: bool = False)         # True: "published no metrics.json" from the list of files
@@ -143,7 +143,10 @@ def collect(repos, history, api, now, since: datetime | None = None)   # an arti
 ```
 
 - Drafts are never in the window. `collect(since=…)` passes `by_assets=True` on.
-- With `by_assets`, a release that has a `metrics.json` in its `assets` is never in `missing_metrics`.
+- With `by_assets`, a release that has a `metrics.json` in its `assets` is never in `missing_metrics`. `advisories_status` gets
+  the same parameter: with it, a release that carries a `metrics.json` counts as measured for `missing_sbom`, fetched or not.
+- Two artifacts that share a kind of tag cannot be told apart from the list of files. The older one is then found only in
+  the window or among the last ten; no repository has that today.
 - `listing(…, since)` stops paging at a page that holds an artifact created before `since`: they are listed newest first.
 
 - [ ] Write the tests: 12 releases in the window are all fetched; an `edu-` release of 200 days ago is fetched beside ten
