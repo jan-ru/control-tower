@@ -30,7 +30,7 @@
       "properties": {
         "id": { "description": "0 for a report made outside GitHub Actions.", "$ref": "#/$defs/id" },
         "attempt": { "description": "0 for a report made outside GitHub Actions.", "$ref": "#/$defs/count" },
-        "url": { "description": "Left out for a report made outside GitHub Actions.", "$ref": "#/$defs/url" },
+        "url": { "description": "Left out for a report made outside GitHub Actions.", "$ref": "#/$defs/run_url" },
         "program": { "description": "The commit of control-tower whose program made the report.", "$ref": "#/$defs/commit" }
       }
     },
@@ -47,9 +47,9 @@
           "commit": { "$ref": "#/$defs/commit" },
           "ref": {
             "description": "The fully qualified ref that was measured, such as refs/heads/main.",
-            "type": "string",
+            "$ref": "#/$defs/text",
             "maxLength": 270,
-            "pattern": "^refs/(heads|tags)/[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u202a-\\u202e\\u2066-\\u2069]+$"
+            "pattern": "^refs/(heads|tags)/\\S+$"
           },
           "measured_at": { "$ref": "#/$defs/time" },
           "gates": {
@@ -99,7 +99,7 @@
               "artifact": { "$ref": "#/$defs/artifact" },
               "tag": { "$ref": "#/$defs/git_name" },
               "published_at": { "$ref": "#/$defs/time" },
-              "url": { "$ref": "#/$defs/url" },
+              "url": { "$ref": "#/$defs/release_url" },
               "commits_since": { "description": "The commits on the default branch after this release.", "$ref": "#/$defs/count" },
               "counted": { "description": "Whether those are the commits that touch the artifact's packages, or all of the repository's.", "enum": ["paths", "repository"] },
               "unmatched": { "description": "How many of the artifact's packages are no path on the default branch.", "$ref": "#/$defs/count" }
@@ -233,7 +233,7 @@
               "additionalProperties": false,
               "required": ["name", "versions"],
               "properties": {
-                "name": { "$ref": "#/$defs/package_name" },
+                "name": { "$ref": "#/$defs/text", "maxLength": 300, "pattern": "^[a-z0-9.+-]+/(?![./]|(file|link|workspace|portal):)\\S+$" },
                 "versions": { "type": "array", "minItems": 2, "maxItems": 50, "items": { "$ref": "#/$defs/package_version" } }
               }
             }
@@ -252,13 +252,23 @@
         "properties": {
           "name": {
             "description": "Never with a `/`: the directories of a Dependabot entry are source paths.",
-            "type": "string",
+            "$ref": "#/$defs/text",
             "maxLength": 100,
-            "pattern": "^[^/\\u0000-\\u001f\\u007f-\\u009f\\u2028-\\u202e\\u2066-\\u2069]+$"
+            "pattern": "^[^/]+$"
           },
           "kind": { "enum": ["schedule", "dependabot", "watched"] },
           "state": { "enum": ["ok", "late", "failing", "disabled", "missing", "unrecognised"] },
-          "schedule": { "description": "Cron lines, Dependabot's interval, or the events of a watched workflow.", "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/label" } },
+          "schedule": {
+            "description": "Cron lines, Dependabot's interval, or the events of a watched workflow.",
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "description": "One lowercase word, or the five fields of a cron line; nothing that could be a path.",
+              "type": "string",
+              "maxLength": 200,
+              "pattern": "^([a-z_]+|(\\*|[0-9]{1,2}|[A-Za-z]{3})(-([0-9]{1,2}|[A-Za-z]{3}))?(/[0-9]{1,2})?(,(\\*|[0-9]{1,2}|[A-Za-z]{3})(-([0-9]{1,2}|[A-Za-z]{3}))?(/[0-9]{1,2})?)*( +(\\*|[0-9]{1,2}|[A-Za-z]{3})(-([0-9]{1,2}|[A-Za-z]{3}))?(/[0-9]{1,2})?(,(\\*|[0-9]{1,2}|[A-Za-z]{3})(-([0-9]{1,2}|[A-Za-z]{3}))?(/[0-9]{1,2})?)*){4})$"
+            }
+          },
           "last_run": {
             "description": "Left out when there is none.",
             "type": "object",
@@ -267,7 +277,7 @@
             "properties": {
               "at": { "$ref": "#/$defs/time" },
               "conclusion": { "description": "GitHub's word for it, such as success or timed_out.", "type": "string", "maxLength": 32, "pattern": "^[a-z_]+$" },
-              "url": { "$ref": "#/$defs/url" }
+              "url": { "$ref": "#/$defs/run_url" }
             }
           },
           "last_success": {
@@ -277,7 +287,7 @@
             "required": ["at", "url"],
             "properties": {
               "at": { "$ref": "#/$defs/time" },
-              "url": { "$ref": "#/$defs/url" }
+              "url": { "$ref": "#/$defs/run_url" }
             }
           }
         }
@@ -298,7 +308,7 @@
             "description": "The paths on the site, not in the source, of the pages that failed.",
             "type": "array",
             "maxItems": 100,
-            "items": { "type": "string", "maxLength": 200, "pattern": "^/[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u202a-\\u202e\\u2066-\\u2069]*$" }
+            "items": { "$ref": "#/$defs/text", "maxLength": 200, "pattern": "^/\\S*$" }
           },
           "pages": { "description": "How many pages were checked.", "$ref": "#/$defs/count" }
         }
@@ -361,8 +371,8 @@
           "level": { "enum": ["critical", "failed", "high", "late", "stale", "note", "unknown"] },
           "area": { "enum": ["advisories", "secrets", "quality", "measurement", "releases", "jobs", "production"] },
           "artifact": { "$ref": "#/$defs/artifact" },
-          "text": { "$ref": "#/$defs/sentence" },
-          "url": { "$ref": "#/$defs/url" }
+          "text": { "$ref": "#/$defs/text" },
+          "url": { "$ref": "#/$defs/run_url" }
         }
       }
     },
@@ -393,16 +403,28 @@
       "format": "date-time",
       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
     },
-    "url": { "type": "string", "maxLength": 1000, "pattern": "^https://[A-Za-z0-9._~:/?#@!$&()*+,;=%\\[\\]-]+$" },
+    "run_url": { "description": "A workflow run on GitHub.", "type": "string", "maxLength": 300, "pattern": "^https://github\\.com/[A-Za-z0-9-]+/(?!\\.{1,2}/)[A-Za-z0-9._-]+/actions/runs/[0-9]+$" },
+    "release_url": { "description": "A release on GitHub, its tag as GitHub writes it: a slash as it is, most other marks percent-encoded.", "type": "string", "maxLength": 1000, "pattern": "^https://github\\.com/[A-Za-z0-9-]+/(?!\\.{1,2}/)[A-Za-z0-9._-]+/releases/tag/(?!.*(\\.\\.|%2[Ee]))([A-Za-z0-9._~!$&()+,;=@/-]|%[0-9A-Fa-f]{2})+$" },
     "repository_name": { "description": "owner/name.", "type": "string", "maxLength": 140, "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$" },
     "artifact": { "description": "The artifact's name in metrics.json; an entry without one is about the whole repository.", "type": "string", "maxLength": 64, "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
-    "git_name": { "description": "A branch or a tag.", "type": "string", "maxLength": 255, "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u202a-\\u202e\\u2066-\\u2069]+$" },
-    "package_name": { "type": "string", "maxLength": 250, "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u202a-\\u202e\\u2066-\\u2069]+$" },
-    "package_version": { "type": "string", "maxLength": 128, "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u202a-\\u202e\\u2066-\\u2069]+$" },
-    "purl": { "description": "A package URL with its version, without qualifiers or subpath.", "type": "string", "maxLength": 500, "pattern": "^pkg:[^\\s?#\\u0000-\\u001f\\u007f-\\u009f\\u202a-\\u202e\\u2066-\\u2069]+@[^\\s?#\\u0000-\\u001f\\u007f-\\u009f\\u202a-\\u202e\\u2066-\\u2069]+$" },
+    "text": {
+      "description": "A text for people: plain, on one line, without control characters or marks that hide in it or turn its direction. Every other free text here is one of these, with a pattern of its own.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b\\u200e\\u200f\\u2028-\\u202e\\u2066-\\u2069]+$"
+    },
+    "label": { "description": "A short text.", "$ref": "#/$defs/text", "maxLength": 200 },
+    "git_name": { "description": "A branch or a tag.", "$ref": "#/$defs/text", "maxLength": 255, "pattern": "^\\S+$" },
+    "package_name": { "description": "Never a reference to a place on the machine, which is a source path.", "$ref": "#/$defs/text", "maxLength": 250, "pattern": "^(?![./]|(file|link|workspace|portal):)\\S+$" },
+    "package_version": { "description": "Never a reference to a place on the machine, as `package_name`.", "$ref": "#/$defs/text", "maxLength": 128, "pattern": "^(?![./]|(file|link|workspace|portal):)\\S+$" },
+    "purl": {
+      "description": "A package URL with its version, without qualifiers or subpath; its name and version as `package_name` and `package_version`.",
+      "$ref": "#/$defs/text",
+      "maxLength": 500,
+      "pattern": "^pkg:[A-Za-z0-9.+-]+/(?![./]|%2[EeFf]|(file|link|workspace|portal)(:|%3[Aa]))[^\\s?#]+@(?![./]|%2[EeFf]|(file|link|workspace|portal)(:|%3[Aa]))[^\\s?#@/]+$"
+    },
     "advisory_id": { "type": "string", "maxLength": 64, "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]*$" },
-    "label": { "description": "A short text for people: plain, on one line, without control characters or marks that turn the direction of the text.", "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028-\\u202e\\u2066-\\u2069]+$" },
-    "sentence": { "description": "As `label`, longer.", "type": "string", "minLength": 1, "maxLength": 2000, "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028-\\u202e\\u2066-\\u2069]+$" },
     "bare_releases": {
       "type": "array",
       "maxItems": 200,
@@ -521,10 +543,10 @@
         "unscored": { "description": "Why there is no score.", "enum": ["no_cvss", "cvss_v4_only"] },
         "development": { "description": "Only on an advisory against a development tool that is counted apart.", "const": true },
         "analysis": {
-          "description": "The repository's own recorded reason why it is not affected.",
+          "description": "The repository's own recorded reason why it is not affected; its explanation is left out, as it names source paths.",
           "type": "object",
           "additionalProperties": false,
-          "required": ["justification", "detail"],
+          "required": ["justification"],
           "properties": {
             "justification": {
               "enum": [
@@ -538,8 +560,7 @@
                 "protected_at_perimeter",
                 "protected_by_mitigating_control"
               ]
-            },
-            "detail": { "$ref": "#/$defs/sentence" }
+            }
           }
         }
       }

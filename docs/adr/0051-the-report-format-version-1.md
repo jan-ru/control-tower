@@ -44,10 +44,11 @@ schema except for `metrics.json`.
 6. **What could not be read is named** under `not_read`: the part, and the class of the error (`HTTP 403`,
    `not readable`, `invalid`). The other parts are still reported.
 7. **Left out on purpose:** the names of features, statements and tests; source paths, and with them the figures per
-   package and the directories of a Dependabot entry; and the text of an error. The report has counts, and figures per
-   artifact.
-8. **Texts are plain and on one line,** without Markdown or HTML. Who shows them escapes them. An address starts with
-   `https://`.
+   package and the directories of a Dependabot entry; the text of an error; and the explanation beside a "not affected"
+   analysis, which names files and tests. Of that analysis the report has the justification, one of CycloneDX's nine
+   words. For the rest it has counts, and figures per artifact.
+8. **Texts are plain and on one line,** without Markdown or HTML. Who shows them escapes them. A link leads to a
+   workflow run or a release on GitHub, and a package is never a reference to a place on the machine.
 9. **A new version is needed when a field changes its meaning or goes,** or when a report that was valid no longer is.
    It is a new schema file with the next number in `format`. A new optional field is not a new version, but the app
    must have it in its schema before a repository sends it, because the schema is closed.
@@ -63,8 +64,10 @@ schema except for `metrics.json`.
   refused for that reason and no other.
 - Bad: a new field takes three steps: the schema, the app, the program.
 - Bad: one value beyond a limit refuses the whole report. The limits are well above today's sizes for that reason.
-- Bad: the schema cannot tell a source path from another text everywhere. A gate's name, a flag and the reason of a
-  "not affected" analysis are written by people; the program decides what goes into them.
+- Bad: the app shows that an advisory does not affect a repository and in which of nine ways, but not the explanation.
+  That stays in the release's SBOM.
+- Bad: the schema cannot tell a source path from another text in a gate's name or a flag. The program decides what goes
+  into them.
 - Neutral: the values of levels, areas, kinds and states are in the schema and in the scripts. Tests compare the two.
 
 ## Alternatives considered
