@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-30
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0050: Each repository reports for itself, and one app behind a login brings the reports together
 
 - **Proposed:** 2026-12-30, for #226.
+- **Accepted:** 2026-12-30, by the owner's merge of #227.
 - **Component:** the collection (`collect.yml` and the scripts it runs), the `history` branch, a new shared workflow,
   a receiver and an app on Cloudflare
 - **Supersedes:** [ADR-0002](0002-pull-metrics-do-not-push.md) (pull, do not push) and

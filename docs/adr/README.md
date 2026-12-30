@@ -57,4 +57,4 @@ its file.
 | ADR-0047 | The documents are published as a site, built with Great Docs for each release and deployed by infra | Accepted | [0047-the-documents-as-a-site.md](0047-the-documents-as-a-site.md) |
 | ADR-0048 | One public front door at jrmuller.nl links to every app and shows its latest release and last daily check | Accepted | [0048-one-front-door.md](0048-one-front-door.md) |
 | ADR-0049 | Advisories against development tools are counted apart from the product's, where a source says so | Accepted | [0049-development-tools-apart.md](0049-development-tools-apart.md) |
-| ADR-0050 | Each repository reports for itself, and one app behind a login brings the reports together | Proposed | [0050-each-repository-reports-for-itself.md](0050-each-repository-reports-for-itself.md) |
+| ADR-0050 | Each repository reports for itself, and one app behind a login brings the reports together | Accepted | [0050-each-repository-reports-for-itself.md](0050-each-repository-reports-for-itself.md) |
