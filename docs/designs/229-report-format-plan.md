@@ -233,6 +233,8 @@ def main(argv=None) -> int             # REPO CHECKOUT OUT; 0 complete, 1 someth
 - Each entry of `Report.errors` and `Report.invalid` becomes one `not_read` with its part (`measurements`, `releases`,
   `delivery`, `advisories`, `dependencies`) and `why`; `invalid` for a file the schema refused. Open issues that GitHub did
   not count give a `not_read` for `open_issues`.
+- A shallow checkout would count too few commits without a word: `make` refuses one
+  (`git rev-parse --is-shallow-repository`), and `main` returns 2.
 - `links` are the distinct (target, kind) of the edges; the file and the address are left out.
 - A Dependabot job's name holds its directories, which are source paths. Before the flags and the document are made, it
   becomes `dependabot <ecosystem>`, with ` 2`, ` 3` in file order when an ecosystem has several entries. The page of the
