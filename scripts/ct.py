@@ -21,9 +21,10 @@ The index (docs/adr/0017-cross-repo-index.md) is read from `--index` (a path or 
 one `ct index` built (docs/adr/0050-each-repository-reports-for-itself.md), else `index.json` on the `history` branch; a
 downloaded copy is kept in the user cache for an hour. `--refresh` fetches that one, past the local one.
 
-Only `ct index` writes, and only the local index. Standard library only, Python 3.14+. Exit codes: 0 found, 1 nothing
-matches the reference or `index` could not read a repository, 2 usage (a local index, or an earlier one for `changes`,
-that cannot be read included).
+It writes only in its own cache directory: `ct index` the local index, and a command that fetches the `history` branch's
+index the downloaded copy. Standard library only, Python 3.14+. Exit codes: 0 found, 1 nothing matches the reference or
+`index` could not read a repository, 2 usage (a local index, or an earlier one for `changes`, that cannot be read
+included).
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import sys
 import tempfile
 import time
@@ -42,6 +44,7 @@ from pathlib import Path
 INDEX_URL = "https://raw.githubusercontent.com/jan-ru/control-tower/history/index.json"
 CACHE_SECONDS = 3600
 LOCAL_INDEX = "local-index.json"  # beside the downloaded copy, which it never replaces
+SCRATCH_PREFIX = "local-index-build-"  # of the directory `ct index` builds in, beside the local index
 DAY_SECONDS = 86400
 DEFAULT_LIMIT = 100
 
@@ -64,7 +67,7 @@ class LocalUnreadable(Exception):
 def settings(environ: Mapping[str, str]) -> dict:
     """The environment this tool reads, in one place: `CT_INDEX` and the cache directory."""
     cache = environ.get("XDG_CACHE_HOME") or str(Path(environ.get("HOME", ".")) / ".cache")
-    return {"index": environ.get("CT_INDEX"), "cache": Path(cache) / "ct" / "index.json"}
+    return {"index": environ.get("CT_INDEX") or None, "cache": Path(cache) / "ct" / "index.json"}
 
 
 def _download(url: str) -> bytes:
@@ -111,23 +114,41 @@ def load(source: str | None, cache: Path, *, refresh: bool = False, now: float |
     return json.loads(data)
 
 
-def build_local(local: Path, api: Callable[..., bytes], now: datetime) -> dict:
+def _remove_leftovers(directory: Path, now: float) -> None:
+    """An interrupted build leaves its directory behind, with private names in it. One younger than a day may belong to
+    a build that is still running."""
+    for path in directory.glob(f"{SCRATCH_PREFIX}*"):
+        if path.is_dir() and not path.is_symlink() and now - path.stat().st_mtime > DAY_SECONDS:
+            shutil.rmtree(path, ignore_errors=True)
+
+
+def build_local(local: Path, api: Callable[..., bytes], now: datetime) -> tuple[dict, bool]:
     """Builds the index of every repository into *local*, readable by its owner only: it names private repositories'
-    features and tests. The one before it gives each repository's `changes`, and its entry where one cannot be read."""
+    features and tests. The one before it gives each repository's `changes`, and its entry where one cannot be read.
+    Returns the index and whether it was written: one without any repository read would only hide a better one."""
     import index as collector  # only this command needs the collector's modules
 
     local.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=local.parent) as scratch:  # beside it, so the rename replaces it whole
+    _remove_leftovers(local.parent, now.timestamp())
+    # Beside the local index, so that the rename replaces it whole.
+    with tempfile.TemporaryDirectory(prefix=SCRATCH_PREFIX, dir=local.parent) as scratch:
         work = Path(scratch) / collector.OUTPUT  # where `build` looks for the index before
+        lost = None
         try:
             work.write_text(json.dumps(_read_local(local)), encoding="utf-8")
-        except (OSError, ValueError):
-            pass  # there is none, or nothing to carry over from it
+        except FileNotFoundError:
+            pass
+        except (OSError, ValueError) as unreadable:
+            lost = unreadable
         data = collector.build(collector.repositories(collector.ROOT), work.parent, api, now)
+        if all("error" in entry for entry in data["repos"].values()):
+            return data, False
+        if lost:
+            print(f"ct: the earlier local index cannot be read ({lost}); its `changes` are lost", file=sys.stderr)
         work.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
         work.chmod(0o600)
         os.replace(work, local)
-    return data
+    return data, True
 
 
 # --- reading an entry ------------------------------------------------------------------------------------------------
@@ -717,14 +738,21 @@ def _change_lines(row: Mapping) -> list[str]:
 
 
 def parser() -> argparse.ArgumentParser:
-    common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--json", action="store_true", help="print JSON, for agents and scripts")
-    common.add_argument("--index", help="index.json as a path or URL (default: CT_INDEX, else the local index, else the history branch)")
-    common.add_argument("--refresh", action="store_true", help="fetch the history branch's index, past the local one and a fresh cached copy")
-    top = argparse.ArgumentParser(prog="ct", description=__doc__.split("\n\n")[0], parents=[common])
+    def shared(default: str | None = None) -> argparse.ArgumentParser:
+        flags = argparse.ArgumentParser(add_help=False, argument_default=default)
+        flags.add_argument("--json", action="store_true", help="print JSON, for agents and scripts")
+        flags.add_argument("--index", help="index.json as a path or URL (default: CT_INDEX, else the local index, else "
+                           "the history branch)")
+        flags.add_argument("--refresh", action="store_true", help="without --index and CT_INDEX: fetch the history "
+                           "branch's index, past the local one and a fresh cached copy")
+        return flags
+
+    top = argparse.ArgumentParser(prog="ct", description=__doc__.split("\n\n")[0], parents=[shared()])
+    common = shared(argparse.SUPPRESS)  # after the subcommand: absent there, it must not undo one given before it
     sub = top.add_subparsers(dest="command", required=True)
     build = sub.add_parser("index", help="build the local index of every repository, with your own GitHub login")
-    build.add_argument("--json", action="store_true", help="print JSON, for agents and scripts")
+    build.add_argument("--json", action="store_true", default=argparse.SUPPRESS,
+                       help="print JSON, for agents and scripts")
     sub.add_parser("repos", parents=[common], help="every repository, its metrics and any read error")
     show = sub.add_parser("show", parents=[common], help="a repository, package, directory, module, feature, spec "
                           "or test, e.g. finance-tools/fintran or finance-tools#camt053-reader")
@@ -790,11 +818,15 @@ def _report(as_json: bool, message: str, candidates: Sequence[str] = ()) -> None
 
 
 def _index_command(local: Path, as_json: bool, api: Callable[..., bytes]) -> int:
-    data = build_local(local, api, datetime.now(timezone.utc))
+    data, written = build_local(local, api, datetime.now(timezone.utc))
     unread = {repo: entry for repo, entry in data["repos"].items() if "error" in entry}
     if as_json:
-        print(json.dumps({"kind": "index", "path": str(local), "repositories": len(data["repos"]),
+        print(json.dumps({"kind": "index", "path": str(local), "written": written, "repositories": len(data["repos"]),
                           "unread": {repo: entry["error"] for repo, entry in unread.items()}}, indent=1))
+    elif not written:
+        for repo, entry in unread.items():
+            print(f"ct: {repo}: not read: {entry['error']}", file=sys.stderr)
+        print(f"ct: no repository could be read; nothing was written to {local}", file=sys.stderr)
     else:
         print(f"Wrote {local}: {len(data['repos'])} repositories")
         for repo, entry in unread.items():

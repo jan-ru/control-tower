@@ -500,7 +500,7 @@ class Load(unittest.TestCase):
         self.assertIsNone(ct.settings({})["index"])
 
 
-def github(broken: tuple[str, ...] = ()):
+def github(broken: tuple[str, ...] = (), files: dict[str, str] | None = None):
     """A made-up GitHub for `ct index`: every repository holds one Python file; those in *broken* cannot be read."""
     def call(*args: str) -> bytes:
         endpoint = args[-1]
@@ -509,7 +509,7 @@ def github(broken: tuple[str, ...] = ()):
         if endpoint.startswith("search/"):
             return b'{"total_count": 1}'
         if endpoint.endswith(f"/tarball/{SHA}"):
-            return tarball({"app.py": "x = 1\n"})
+            return tarball(files or {"app.py": "x = 1\n"})
         if endpoint.endswith("/commits/main"):
             return SHA.encode()
         return b'{"default_branch": "main", "private": true}'
@@ -566,8 +566,93 @@ class Local(unittest.TestCase):
         kept = json.loads(self.local.read_text("utf-8"))["repos"]["made/b"]
         self.assertEqual((kept["commit"], kept["error"]), (SHA, "HTTP 403"))
         code, out, _ = self.ct("index", "--json", api=github(broken=("made/b",)))
-        self.assertEqual((code, json.loads(out)), (1, {"kind": "index", "path": str(self.local), "repositories": 2,
-                                                       "unread": {"made/b": "HTTP 403"}}))
+        self.assertEqual((code, json.loads(out)), (1, {"kind": "index", "path": str(self.local), "written": True,
+                                                       "repositories": 2, "unread": {"made/b": "HTTP 403"}}))
+
+    def test_a_first_run_that_reads_no_repository_writes_nothing_and_ct_reads_the_public_index(self):
+        code, out, err = self.ct("index", api=github(broken=("made/a", "made/b")))
+        self.assertEqual((code, out), (1, ""))
+        self.assertEqual(err, "ct: made/a: not read: HTTP 403\nct: made/b: not read: HTTP 403\n"
+                              f"ct: no repository could be read; nothing was written to {self.local}\n")
+        self.assertEqual(list(self.directory.iterdir()), [])
+        self.put(self.downloaded, made_up("downloaded"))
+        self.assertEqual(json.loads(self.ct("repos", "--json")[1])["generated_at"], "downloaded")
+
+    def test_a_later_run_that_reads_no_repository_leaves_the_local_index_untouched(self):
+        for before in (made_up("before"), '{"repos": {'):
+            with self.subTest(before=before):
+                self.put(self.local, before, hours_old=30)
+                then = self.local.stat().st_mtime
+                code, out, err = self.ct("index", "--json", api=github(broken=("made/a", "made/b")))
+                self.assertEqual((code, json.loads(out), err), (1, {
+                    "kind": "index", "path": str(self.local), "written": False, "repositories": 2,
+                    "unread": {"made/a": "HTTP 403", "made/b": "HTTP 403"}}, ""))
+                self.assertEqual((self.local.read_text("utf-8"), self.local.stat().st_mtime), (before, then))
+
+    def test_a_count_that_moved_since_the_local_index_before_is_carried_over(self):
+        def failures(*tests: str):
+            return github(files={"app.py": "x = 1\n", "docs/known-test-failures.tsv": "".join(
+                f"pkg\t{t}\t#1\twhy\n" for t in tests)})
+
+        def entry() -> dict:
+            return json.loads(self.local.read_text("utf-8"))["repos"]["made/a"]
+
+        self.ct("index", api=failures("test_a"))
+        self.assertEqual(entry()["changes"], {})
+        self.ct("index", api=failures("test_a", "test_b"))
+        moved = {"known_test_failures": {"from": 1, "on": entry()["checked_at"][:10]}}
+        self.assertEqual(entry()["changes"], moved)
+        self.ct("index", api=failures("test_a", "test_b"))
+        self.assertEqual(entry()["changes"], moved)
+
+    def test_temporary_directories_an_interrupted_run_left_are_removed_after_a_day(self):
+        def left(path: Path, hours_old: float) -> Path:
+            self.put(path / "index.json", "half")
+            then = time.time() - hours_old * 3600
+            os.utime(path, (then, then))
+            return path
+
+        old = left(self.directory / f"{ct.SCRATCH_PREFIX}old", 25)
+        kept = [left(self.directory / f"{ct.SCRATCH_PREFIX}young", 23), left(self.directory / "tmp-other", 25),
+                left(self.directory / "tmp-other" / f"{ct.SCRATCH_PREFIX}deeper", 25),
+                self.put(self.directory / f"{ct.SCRATCH_PREFIX}file", "not a directory", hours_old=25)]
+        os.utime(self.directory / "tmp-other", (0, 0))
+        link = self.directory / f"{ct.SCRATCH_PREFIX}link"
+        link.symlink_to(self.directory / "tmp-other", target_is_directory=True)
+        self.assertEqual(self.ct("index")[0], 0)
+        self.assertFalse(old.exists())
+        self.assertEqual([p.exists() for p in [*kept, link]], [True] * 5)
+
+    def test_a_build_works_in_a_directory_with_that_prefix(self):
+        seen = []
+
+        def watching(*args: str) -> bytes:
+            seen.extend(p.name for p in self.directory.iterdir())
+            return github()(*args)
+
+        self.ct("index", api=watching)
+        self.assertTrue(seen)
+        self.assertEqual([name for name in seen if not name.startswith(ct.SCRATCH_PREFIX)], [])
+
+    def test_an_empty_ct_index_counts_as_not_set(self):
+        self.put(self.local, made_up("local"))
+        code, out, _ = self.ct("repos", "--json", environ={**self.environ, "CT_INDEX": ""})
+        self.assertEqual((code, json.loads(out)["generated_at"]), (0, "local"))
+
+    def test_a_shared_flag_works_before_the_subcommand_and_after_it(self):
+        named = self.put(self.directory / "named.json", made_up("named"))
+        self.put(self.local, made_up("local"))
+        for argv in (["--json", "--index", str(named), "repos"], ["repos", "--json", "--index", str(named)],
+                     ["--index", str(named), "repos", "--json"]):
+            with self.subTest(argv=argv):
+                self.assertEqual(json.loads(self.ct(*argv)[1])["generated_at"], "named")
+        for argv in (["--refresh", "repos", "--json"], ["repos", "--refresh", "--json"]):
+            with self.subTest(argv=argv), mock.patch.object(ct.urllib.request, "urlopen",
+                                                            lambda *_, **__: io.BytesIO(made_up("public").encode())):
+                self.assertEqual(json.loads(self.ct(*argv)[1])["generated_at"], "public")
+        for argv in (["--json", "index"], ["index", "--json"]):
+            with self.subTest(argv=argv):
+                self.assertEqual(json.loads(self.ct(*argv)[1])["kind"], "index")
 
     def test_a_write_that_fails_leaves_the_local_index_as_it_was(self):
         self.put(self.local, made_up("before"))
@@ -620,9 +705,13 @@ class Local(unittest.TestCase):
                     self.assertIn(f"ct: cannot read {self.local}: ", err)
                     self.assertIn("; run `ct index`", err)
 
-    def test_index_replaces_a_local_index_that_cannot_be_read(self):
+    def test_index_replaces_a_local_index_that_cannot_be_read_and_says_its_changes_are_lost(self):
+        self.assertEqual(self.ct("index")[2], "")  # there was none
+        self.assertEqual(self.ct("index")[2], "")
         self.put(self.local, '{"repos": {')
-        self.assertEqual(self.ct("index")[0], 0)
+        code, _, err = self.ct("index")
+        self.assertEqual(code, 0)
+        self.assertRegex(err, r"^ct: the earlier local index cannot be read \(.+\); its `changes` are lost\n$")
         self.assertEqual(self.ct("repos")[0], 0)
 
 
