@@ -945,6 +945,67 @@ class Report(unittest.TestCase):
         self.assertIn("<sub>finance-tools · finance: not counted, outside the range GitHub states although OSV lists them: "
                       "GHSA-4r6h-8v6p-xvw6", self.security_part(self.render()))
 
+    def with_tools(self, *tools, advisories=(), **over) -> dict:
+        """An entry whose development tools have these advisories, beside the product's `advisories`."""
+        counts = {s: sum(1 for a in tools if a["severity"] == s and "analysis" not in a) for s in report_text.SEVERITIES}
+        counts["not_affected"] = sum(1 for a in tools if "analysis" in a)
+        entry = self.current(advisories=advisories, **over)
+        return {**entry, "advisories": [*advisories, *({**a, "development": True} for a in tools)],
+                "development": {"components": 120, "counts": counts}}
+
+    def test_development_tools_stand_beside_the_product_and_leave_its_mark_alone(self):
+        self.store(self.finance())
+        for tools, text in (
+            ([self.advisory("GHSA-t")], "✅ 0 critical, 0 high · 🔧 development tools: 1 high <sub>osv · 2026.11.29</sub>"),
+            ([self.advisory("GHSA-c", "critical", 9.8), self.advisory("GHSA-t")],
+             "✅ 0 critical, 0 high · 🔧 development tools: 1 critical, 1 high <sub>osv · 2026.11.29</sub>"),
+            ([], "✅ 0 critical, 0 high · 🔧 development tools: 0 high <sub>osv · 2026.11.29</sub>"),
+        ):
+            with self.subTest(text):
+                self.store_advisories("jan-ru/finance-tools", self.with_tools(*tools))
+                page = self.render()
+                self.assertIn(text, self.overview(page))
+                self.assertIn(text, page.split("### Exposure")[1])
+
+    def test_development_tools_that_the_sbom_does_not_mark_are_not_measured(self):
+        self.store(self.finance())
+        self.store_advisories("jan-ru/finance-tools", {**self.current(), "development": None})
+        page = self.render()
+        self.assertIn("✅ 0 critical, 0 high · 🔧 development tools: _not measured_ <sub>osv", self.overview(page))
+        self.assertIn("<br>🔧 development tools: _not measured_ |", page)
+
+    def test_only_a_critical_in_the_development_tools_is_flagged(self):
+        self.store(self.finance())
+        self.store_advisories("jan-ru/finance-tools", self.with_tools(
+            self.advisory("GHSA-c", "critical", 9.8), self.advisory("GHSA-old", published="2026-01-01T00:00:00Z")))
+        flags = self.attention(self.render())
+        self.assertIn("🔴 **finance-tools · finance**: 1 critical advisory in development tools against 2026.11.29 (osv)", flags)
+        self.assertNotIn("1 critical advisory against", flags)
+        self.assertNotIn("published more than", flags)
+
+    def test_a_not_affected_critical_in_the_development_tools_is_not_flagged(self):
+        analysis = {"state": "not_affected", "justification": "code_not_reachable", "detail": "never called"}
+        self.store(self.finance())
+        self.store_advisories("jan-ru/finance-tools", self.with_tools(self.advisory("GHSA-c", "critical", 9.8, analysis=analysis)))
+        page = self.render()
+        self.assertNotIn("development tools", self.attention(page))
+        self.assertIn("🔧 development tools: 0 high, 1 not affected <sub>", self.overview(page))
+
+    def test_the_development_tools_have_a_list_of_their_own(self):
+        self.store(self.finance())
+        self.store_advisories("jan-ru/finance-tools", self.with_tools(self.advisory("GHSA-t"), advisories=[self.advisory("GHSA-p")]))
+        text = self.render()
+        product, tools = text.split("advisories against 2026.11.29: 1</summary>")[1].split(
+            "advisories in development tools against 2026.11.29: 1</summary>")
+        self.assertIn("GHSA-p", product)
+        self.assertNotIn("GHSA-t", product)
+        self.assertIn("GHSA-t", tools.split("</details>")[0])
+
+    def test_the_repository_section_counts_the_development_tools_per_severity(self):
+        self.store(self.finance())
+        self.store_advisories("jan-ru/finance-tools", self.with_tools(self.advisory("GHSA-t")))
+        self.assertIn("<br>🔧 development tools: 0 critical · 1 high · 0 medium · 0 low · 0 unscored |", self.render())
+
     def test_the_real_examples_render(self):
         for path in sorted((collect.ROOT / "examples" / "valid").glob("*.json")):
             data = json.loads(path.read_text(encoding="utf-8"))
