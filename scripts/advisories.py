@@ -105,6 +105,18 @@ def sbom_purls(content: bytes) -> tuple[int, list[str], int]:
     return len(found), sorted(purls), sum(1 for c in found if checkable(c.get("purl")) is None)
 
 
+def sbom_tools(content: bytes) -> tuple[int, set[str]]:
+    """(the components that are development tools, their purls to check); docs/adr/0049-development-tools-apart.md."""
+    tools = components.development_tools(components.all_components(components.bom(content)))
+    return len(tools), {p for c in tools if (p := checkable(c.get("purl")))}
+
+
+def severity_counts(found: list[dict]) -> dict[str, int]:
+    """The advisories per severity, those with an analysis apart as `not_affected` (ADR-0013)."""
+    counts = {s: sum(1 for a in found if a["severity"] == s and "analysis" not in a) for s in SEVERITIES}
+    return {**counts, "not_affected": sum(1 for a in found if "analysis" in a)}
+
+
 # CycloneDX's `analysis.justification` values (docs/adr/0013-recorded-not-affected-analyses.md).
 JUSTIFICATIONS = frozenset({
     "code_not_present", "code_not_reachable", "requires_configuration", "requires_dependency", "requires_environment",
@@ -331,20 +343,23 @@ def advisories_status(
         if at_tags.get(r["tag_name"]) and not sbom_asset(r) and instant(r["published_at"]) >= split_at
     ]
     by_tag = {r["tag_name"]: r for r in releases}
+    apart = source.get("development_apart", False)
     trees: dict[str, dict] = {}
     unreadable: list[str] = []
-    read: dict[str, tuple[int, list[str], int, list[dict]] | str] = {}  # tag -> what its SBOM holds, or why it could not be read
+    # tag -> what its SBOM holds, or why it could not be read
+    read: dict[str, tuple[int, list[str], int, list[dict], tuple[int, set[str]]] | str] = {}
     for entry in status["releases"]:
         asset = sbom_asset(by_tag.get(entry["tag"], {}))
         if asset and entry["tag"] not in read:
             content = api("-H", "Accept: application/octet-stream", f"repos/{repo}/releases/assets/{asset['id']}")
             try:
-                read[entry["tag"]] = (*sbom_purls(content), sbom_analyses(content))
+                read[entry["tag"]] = (*sbom_purls(content), sbom_analyses(content),
+                                      sbom_tools(content) if apart else (0, set()))
             except ValueError as error:
                 read[entry["tag"]] = str(error)
             else:
                 try:
-                    trees[entry["tag"]] = components.tree(content)
+                    trees[entry["tag"]] = components.tree(content, development_apart=apart)
                 except Exception as error:  # noqa: BLE001 - the advisories of this release stand
                     unreadable.append(f"{repo}: components of {entry['tag']}: {error}")
     purls = sorted({p for r in read.values() if not isinstance(r, str) for p in r[1]})
@@ -361,12 +376,17 @@ def advisories_status(
             entries.append({**head, "error": f"{SBOM_ASSET} could not be read: {held}"})
             unreadable.append(f"{repo}: {SBOM_ASSET} of {entry['tag']}: {held}")
             continue
-        n_components, release_purls, not_checked, analyses = held
+        n_components, release_purls, not_checked, analyses, (n_tools, tool_purls) = held
         found, excluded = release_advisories(release_purls, ids, vulns)
         ignored = apply_analyses(found, analyses)
-        counts = {s: sum(1 for a in found if a["severity"] == s and "analysis" not in a) for s in SEVERITIES}
-        counts["not_affected"] = sum(1 for a in found if "analysis" in a)
-        entries.append({**head, "components": n_components, "not_checked": not_checked, "counts": counts,
+        for a in found:
+            if a["purl"] in tool_purls:
+                a["development"] = True
+        product = severity_counts([a for a in found if "development" not in a])
+        tools = ({"components": n_tools, "counts": severity_counts([a for a in found if "development" in a])}
+                 if n_tools else None)
+        entries.append({**head, "components": n_components, "not_checked": not_checked, "counts": product,
+                        **({"development": tools} if apart else {}),
                         "ignored_analyses": ignored, "advisories": found,
                         **({"outside_stated_range": excluded} if excluded else {})})
     doc = {"repo": repo, "checked_at": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "source": "osv", "releases": entries}

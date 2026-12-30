@@ -46,6 +46,32 @@ def read_advisories(history: Path, listed: list[str]) -> tuple[dict[tuple[str, s
     return current, without_sbom
 
 
+TOOLS = "🔧 development tools: "  # docs/adr/0049-development-tools-apart.md
+
+
+def tools_short(c: Current) -> str:
+    """The development tools' part of the short cell; nothing for a source that does not count them apart."""
+    if "development" not in c:
+        return ""
+    if c["development"] is None:
+        return f" · {TOOLS}{NM}"
+    n = c["development"]["counts"]
+    critical = f"{n['critical']} critical, " if n["critical"] else ""
+    excused = f", {n['not_affected']} not affected" if n.get("not_affected") else ""
+    return f" · {TOOLS}{critical}{n['high']} high{excused}"
+
+
+def counts_long(counts: dict) -> str:
+    text = " · ".join(f"{counts[s]} {s}" for s in SEVERITIES)
+    return text + (f" · {counts['not_affected']} not affected" if counts.get("not_affected") else "")
+
+
+def tools_long(c: Current) -> str:
+    if "development" not in c:
+        return ""
+    return f"<br>{TOOLS}{counts_long(c['development']['counts']) if c['development'] else NM}"
+
+
 def current_short(c: Current, now: datetime) -> str:
     frozen = frozen_text(instant(c["checked_at"]), now)
     if "error" in c:
@@ -53,7 +79,7 @@ def current_short(c: Current, now: datetime) -> str:
     n = c["counts"]
     mark = "🔴" if n["critical"] else "🟠" if n["high"] else "✅"
     excused = f", {n['not_affected']} not affected" if n.get("not_affected") else ""
-    return f"{mark} {n['critical']} critical, {n['high']} high{excused} <sub>osv · {cell(c['tag'])}</sub>{frozen}"
+    return f"{mark} {n['critical']} critical, {n['high']} high{excused}{tools_short(c)} <sub>osv · {cell(c['tag'])}</sub>{frozen}"
 
 
 def current_long(c: Current, now: datetime) -> str:
@@ -61,10 +87,8 @@ def current_long(c: Current, now: datetime) -> str:
     if "error" in c:
         return f"❌ {cell(c['error'])}{frozen}"
     unchecked = f", {num(c['not_checked'])} not checked" if c["not_checked"] else ""
-    counts = " · ".join(f"{c['counts'][s]} {s}" for s in SEVERITIES)
-    if c["counts"].get("not_affected"):
-        counts += f" · {c['counts']['not_affected']} not affected"
-    return f"{counts} <sub>osv, release {cell(c['tag'])}, {num(c['components'])} components{unchecked}</sub>{frozen}"
+    release = f"release {cell(c['tag'])}, {num(c['components'])} components{unchecked}"
+    return f"{counts_long(c['counts'])} <sub>osv, {release}</sub>{frozen}{tools_long(c)}"
 
 
 def package_of(purl: str) -> str:
@@ -85,12 +109,11 @@ def outside_range_lines(c: Current, name: str | None = None) -> list[str]:
             "(docs/adr/0014-github-stated-range.md)</sub>", ""]
 
 
-def advisories_table(c: Current, now: datetime, name: str | None = None) -> list[str]:
-    found = c.get("advisories") or []
+def details(found: list[dict], unscored: int, title: str, c: Current, now: datetime) -> list[str]:
+    """One collapsed list of a release's advisories, `unscored` of them counted so; nothing for none."""
     if not found:
-        return outside_range_lines(c, name)
+        return []
     analysed = any("analysis" in a for a in found)
-    title = f"{name}: advisories" if name else "Advisories"
     out = [f"<details><summary>{title} against {cell(c['tag'])}: {len(found)}</summary>", "",
            "| Severity | Advisory | Package | Published |" + (" Not affected |" if analysed else ""),
            "|---|---|---|---|" + ("---|" if analysed else "")]
@@ -107,15 +130,27 @@ def advisories_table(c: Current, now: datetime, name: str | None = None) -> list
     # Over the counted advisories only: `counts` leaves out those with an analysis (docs/adr/0013).
     v4 = sum(1 for a in found if a.get("unscored") == "cvss_v4_only" and "analysis" not in a)
     notes = ["An advisory counts once per affected package version."]
-    if c["counts"]["unscored"]:
-        notes.append(f"Unscored: no CVSS v3 vector to score; {v4} of {c['counts']['unscored']} have only a CVSS v4 one.")
+    if unscored:
+        notes.append(f"Unscored: no CVSS v3 vector to score; {v4} of {unscored} have only a CVSS v4 one.")
     if any(a["severity"] == "none" for a in found):
         notes.append("Severity none: a CVSS score of 0.0, listed but not counted.")
     if analysed:
         notes.append("Not affected: the repository's own analysis, from the VEX in its SBOM; counted apart and not flagged "
                      "(docs/adr/0013-recorded-not-affected-analyses.md).")
     out += ["", f"<sub>{' '.join(notes)} (docs/adr/0008-current-advisories.md)</sub>"]
-    return [*out, "", "</details>", "", *outside_range_lines(c, name)]
+    return [*out, "", "</details>", ""]
+
+
+def advisories_table(c: Current, now: datetime, name: str | None = None) -> list[str]:
+    """The product's advisories, then those against development tools counted apart, each a collapsed list."""
+    found = c.get("advisories") or []
+    title = f"{name}: advisories" if name else "Advisories"
+    product = [a for a in found if not a.get("development")]
+    out = details(product, (c.get("counts") or {}).get("unscored", 0), title, c, now)
+    if c.get("development"):
+        out += details([a for a in found if a.get("development")], c["development"]["counts"]["unscored"],
+                       f"{title} in development tools", c, now)
+    return [*out, *outside_range_lines(c, name)]
 
 
 def current_flags(current: dict[tuple[str, str | None], Current], now: datetime, grace_days: int) -> list[str]:
@@ -128,8 +163,12 @@ def current_flags(current: dict[tuple[str, str | None], Current], now: datetime,
         if c["counts"]["critical"]:
             flags.append(f"🔴 **{name}**: {c['counts']['critical']} critical {'advisory' if c['counts']['critical'] == 1 else 'advisories'} "
                          f"against {cell(c['tag'])} (osv)")
+        tools = (c.get("development") or {}).get("counts", {}).get("critical", 0)
+        if tools:
+            noun = "advisory" if tools == 1 else "advisories"
+            flags.append(f"🔴 **{name}**: {tools} critical {noun} in development tools against {cell(c['tag'])} (osv)")
         late = [a for a in c["advisories"] if a["severity"] == "high" and "analysis" not in a and a.get("published")
-                and (now - instant(a["published"])).days > grace_days]
+                and not a.get("development") and (now - instant(a["published"])).days > grace_days]
         if late:
             flags.append(f"🟠 **{name}**: {len(late)} high {'advisory' if len(late) == 1 else 'advisories'} against {cell(c['tag'])} "
                          f"published more than {days_text(grace_days)} ago (osv)")

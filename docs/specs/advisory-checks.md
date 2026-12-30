@@ -2,12 +2,15 @@
 
 - **Date:** 2026-12-08
 - **Status:** implemented. Lookup and CVSS scoring in #17 (ADR-0008, accepted); VEX analyses in #33 (ADR-0013,
-  accepted); GitHub's stated range in #31 (ADR-0014, accepted)
+  accepted); GitHub's stated range in #31 (ADR-0014, accepted); development tools counted apart in #222 (ADR-0049,
+  accepted)
 - **Decision records:** [ADR-0008](../adr/0008-current-advisories.md),
-  [ADR-0013](../adr/0013-recorded-not-affected-analyses.md), [ADR-0014](../adr/0014-github-stated-range.md)
+  [ADR-0013](../adr/0013-recorded-not-affected-analyses.md), [ADR-0014](../adr/0014-github-stated-range.md),
+  [ADR-0049](../adr/0049-development-tools-apart.md)
 - **Code:** `advisories_status` and the functions above it in [`scripts/advisories.py`](../../scripts/advisories.py);
   `current_*` and `advisories_table` in [`scripts/report_advisories.py`](../../scripts/report_advisories.py); tests in
-  [`scripts/test_collect.py`](../../scripts/test_collect.py) (`Cvss`, `Sbom`, `StatedRange`, `Advisories`)
+  [`scripts/test_collect.py`](../../scripts/test_collect.py) (`Cvss`, `Sbom`, `StatedRange`, `Advisories`) and
+  [`scripts/test_report.py`](../../scripts/test_report.py)
 - **Related:** [SBOM ingestion](sbom-ingestion.md) (where the SBOMs come from), [the collector](collector.md)
 
 ## Goal
@@ -28,6 +31,10 @@ keeps it current from outside, and shows what a repository has judged not to app
 - **A false positive is answered at its source, not suppressed here.** No suppression list in this repository. A
   repository records its judgment as VEX in the release's SBOM (ADR-0013); the advisory stays listed with the
   judgment beside it.
+- **Development tools do not count as risk in the product** (ADR-0049). For a source with `development_apart = true` in
+  `sources.toml`, the advisories against the components its SBOM marks as development dependencies are counted, listed
+  and flagged apart ([which components those are](sbom-ingestion.md#development-tools)). For every other source, every
+  component counts as product.
 - **Failures keep the last answer.** GitHub or OSV failing for a source keeps its old `advisories.json` and fails the
   run.
 
@@ -115,6 +122,19 @@ against the component would be seen.
 ```
 
 An advisory a VEX entry covers gains `"analysis": {"state": "not_affected", "justification": "…", "detail": "…"}`.
+
+For a source with `development_apart = true`, a release also has `development`, after `counts`:
+
+```json
+"development": {"components": 12,
+                "counts": {"critical": 0, "high": 1, "medium": 0, "low": 0, "unscored": 0, "not_affected": 0}}
+```
+
+`components` is the number of development tools in the SBOM. `development` is `null` when there are none. Each advisory
+against a tool has `"development": true`. The release's own `counts` then leaves the tools out, while its `components`,
+`not_checked` and `ignored_analyses` still cover the whole SBOM. `outside_stated_range` does not say which entries are
+against a tool.
+
 `artifact` appears per release when the stored file names one. `analysis`, `unscored`, `outside_stated_range` and
 `missing_sbom` appear only when they apply. Severity counts leave out advisories with an `analysis`. A release whose
 SBOM could not be read has `{"tag", "error"}` instead, and is a run error for that release only. Advisories are sorted
@@ -123,13 +143,20 @@ by severity, then score (high first), id, purl. Rewritten every run; not a measu
 ## Report
 
 - **Overview:** the Advisories cell shows the current count labelled `osv`, with "N not affected" beside it.
+- **Development tools**, for a release that has `development`: the Overview and Exposure cells add
+  `🔧 development tools: 1 high` behind the product's count, with the critical ones in front when there are any and the
+  "not affected" ones behind. The mark (✅, 🟠, 🔴) is the product's only. When `development` is `null`, the cells say
+  `🔧 development tools: _not measured_`.
 - **Security section, Exposure** (#13): every advisory with id, package, severity, age and analysis, collapsed per
-  artifact and named with it; the advisories outside GitHub's stated range named under the table.
-- **Repository section:** the current count, with the tag-time count from `metrics.json` beside it as history.
+  artifact and named with it; those against development tools in a second collapsed list, "advisories in development
+  tools"; the advisories outside GitHub's stated range named under the tables.
+- **Repository section:** the current count, with the tag-time count from `metrics.json` beside it as history,
+  and the development tools' count per severity on a line of its own.
 - **Needs attention:**
-  - 🔴 a critical advisory without an analysis;
-  - 🟠 a high advisory without an analysis, `published` in OSV more than `advisory_grace_days` ago (`sources.toml`,
-    14 by default; counted from publication, so a release cut with a known high gets no fresh grace period);
+  - 🔴 a critical advisory without an analysis, with a line of its own for those in development tools;
+  - 🟠 a high advisory without an analysis and not against a development tool, `published` in OSV more than
+    `advisory_grace_days` ago (`sources.toml`, 14 by default; counted from publication, so a release cut with a known
+    high gets no fresh grace period);
   - ❌ an SBOM that could not be read;
   - ⚪ a release in `missing_sbom`, and a release with `ignored_analyses`.
 
@@ -196,6 +223,20 @@ Each statement cites the tests that prove it (ADR-0016). They run with no networ
 - The run summary lists the counts.
   `scripts/test_collect.py::Advisories::test_the_summary_lists_the_counts`
 
+### Development tools (ADR-0049)
+
+- For a source with `development_apart`, the advisories against development tools are counted in `development`, not in
+  `counts`, and each carries `"development": true`; `components` still counts the whole SBOM.
+  `scripts/test_collect.py::Advisories::test_development_tools_are_counted_apart_from_the_product`
+- Without the setting they count as product, and nothing in the file mentions development.
+  `scripts/test_collect.py::Advisories::test_without_the_setting_development_tools_count_as_product`
+- When the SBOM marks no component, `development` is `null`.
+  `scripts/test_collect.py::Advisories::test_an_sbom_that_marks_no_development_tool_says_so`
+- A `not_affected` analysis applies to a development tool, and counts in the tools' `not_affected`.
+  `scripts/test_collect.py::Advisories::test_a_not_affected_analysis_applies_to_a_development_tool`
+- The run summary names the development tools' counts behind the product's.
+  `scripts/test_collect.py::Advisories::test_the_summary_names_the_development_tools_counts`
+
 ### VEX (ADR-0013)
 
 - A `not_affected` analysis is stored beside its advisory and counted apart from the severities.
@@ -246,6 +287,20 @@ Each statement cites the tests that prove it (ADR-0016). They run with no networ
   `scripts/test_report.py::Report::test_a_detail_cannot_break_the_table`
 - A check older than a day says so.
   `scripts/test_report.py::Report::test_a_check_older_than_a_day_says_so`
+- The development tools' count stands behind the product's in the Overview and Exposure and leaves its mark alone; the
+  critical ones are named only when there are any.
+  `scripts/test_report.py::Report::test_development_tools_stand_beside_the_product_and_leave_its_mark_alone`
+- When `development` is `null`, the Overview and the repository section say the development tools are not measured.
+  `scripts/test_report.py::Report::test_development_tools_that_the_sbom_does_not_mark_are_not_measured`
+- A critical advisory in the development tools is flagged 🔴 on a line of its own; a high one is not flagged, also past
+  the grace period.
+  `scripts/test_report.py::Report::test_only_a_critical_in_the_development_tools_is_flagged`
+- A `not_affected` critical in the development tools is not flagged and is counted apart.
+  `scripts/test_report.py::Report::test_a_not_affected_critical_in_the_development_tools_is_not_flagged`
+- The advisories against development tools have a list of their own, after the product's.
+  `scripts/test_report.py::Report::test_the_development_tools_have_a_list_of_their_own`
+- The repository section counts the development tools' advisories per severity.
+  `scripts/test_report.py::Report::test_the_repository_section_counts_the_development_tools_per_severity`
 
 ## Out of scope
 

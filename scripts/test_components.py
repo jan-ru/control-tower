@@ -66,6 +66,20 @@ class Tree(unittest.TestCase):
             {"name": "pydantic", "version": "2.0", "ecosystem": "pypi", "scope": "runtime", "footprint": 1},
         ])
 
+    def test_development_tools_are_left_out_when_they_count_apart(self):
+        # b is a tool the root names; y is needed by both, so it is part of the product.
+        content = bom({"app": [A, B], A: [Y], B: [X, Y]}, [comp(A), comp(B, dev=True), comp(X, dev=True), comp(Y)])
+        got = components.tree(content, development_apart=True)
+        self.assertEqual(got["totals"], {"direct": 1, "transitive": 1, "all": 2})
+        self.assertEqual([(d["name"], d["footprint"]) for d in got["direct"]], [("a", 2)])
+        self.assertEqual(got["components"], [A, Y])
+        self.assertEqual(components.tree(content)["totals"], {"direct": 2, "transitive": 2, "all": 4})
+
+    def test_a_version_listed_with_and_without_the_mark_is_part_of_the_product(self):
+        marked, plain = comp(A, dev=True), comp(A)
+        marked["bom-ref"] = "a-as-a-tool"
+        self.assertEqual(components.development_tools([marked, plain, comp(B, dev=True)]), [comp(B, dev=True)])
+
     def test_a_dangling_ref_is_skipped(self):
         got = components.tree(bom({"app": [A, "ghost"]}, [comp(A)]))
         self.assertEqual([d["name"] for d in got["direct"]], ["a"])

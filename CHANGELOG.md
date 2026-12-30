@@ -5,6 +5,14 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ## [Unreleased]
 
+### Added
+
+- **Advisories against development tools, beside the product's** (#222, ADR-0049): for a source with
+  `development_apart = true` in `sources.toml` (cap-tools), the report shows them behind the product's count and in a
+  list of their own, and flags only a critical one. The product's count and mark leave them out. `DEPENDENCIES.md`
+  leaves the development tools out. The report says "not measured" until a cap-tools release lists its development tools
+  in its SBOM.
+
 ### Changed
 
 - **The front door is recorded where it runs**: at `https://jrmuller.nl`, on Cloudflare Workers, open to everyone, deployed

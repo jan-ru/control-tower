@@ -1,8 +1,9 @@
 # Third-party dependencies: DEPENDENCIES.md
 
 - **Date:** 2026-12-15
-- **Status:** implemented in #141
-- **Decision record:** [ADR-0037](../adr/0037-direct-dependencies-from-the-sboms-graph.md)
+- **Status:** implemented in #141; development tools left out in #222
+- **Decision records:** [ADR-0037](../adr/0037-direct-dependencies-from-the-sboms-graph.md),
+  [ADR-0049](../adr/0049-development-tools-apart.md)
 - **Code:** [`scripts/components.py`](../../scripts/components.py), [`scripts/third_party.py`](../../scripts/third_party.py),
   `advisories_status` (the trees) in [`scripts/advisories.py`](../../scripts/advisories.py) and `check_source` (writes
   `components.json`) in [`scripts/collect.py`](../../scripts/collect.py), `third_party_line` in
@@ -27,6 +28,10 @@ repositories.
   root for the whole workspace).
 - **Private repositories are included.** The Information Protection Policy §4 classes code and release assets as Public,
   so the dependency lists may stand on the public `history` branch (ADR-0037).
+- **The page describes the product** (ADR-0049). For a source with `development_apart = true` in `sources.toml`, the
+  development tools ([which components those are](sbom-ingestion.md#development-tools)) are left out of everything
+  below: the direct dependencies, the footprints, the totals and the stored purls. For every other source, development
+  dependencies stay in, with the scope `dev`.
 - **Drift covers direct dependencies across artifacts**; the several-versions list covers every component of one
   artifact.
 - **Shown, never flagged.** Nothing goes into Needs attention; drift and size are input for decisions, not failures.
@@ -46,7 +51,8 @@ The `sbom.cdx.json` of each latest release per artifact ([SBOM ingestion](sbom-i
 - **Scope** is `dev` when the component has the property `cdx:npm:package:development` = `true`, else `runtime`.
 - **Ecosystem** is the purl type (`npm`, `pypi`, ...), `unknown` without a purl.
 - **Name** is `group/name` when there is a group (`@sveltejs/kit`), else `name`.
-- **Totals:** `direct` is the direct count, `all` every component (nested ones included), `transitive` is `all - direct`.
+- **Totals:** `direct` is the direct count, `all` every component (nested ones included, development tools left out as
+  above), `transitive` is `all - direct`.
 - **No graph** when `dependencies` is not a list, has no entry for the root, or the root is not readable. Then only
   `all` is counted. A malformed graph is treated the same, or its bad entry skipped; it is never an error.
 
@@ -71,7 +77,8 @@ every run, except that a source whose releases cannot be listed, or whose GitHub
 
 - `artifact` is added to a release entry and a totals row where the release has one (finance-tools' trains).
 - `direct` is sorted by footprint, largest first, then by name; it is absent when `graph` is false.
-- `components` holds every versioned purl, qualifiers and subpath cut, deduplicated and sorted. The SBOM itself is not
+- `components` holds every versioned purl, qualifiers and subpath cut, deduplicated and sorted, without those of the
+  development tools for a source with `development_apart`. The SBOM itself is not
   stored.
 - `totals` has one row per artifact and tag ever read, carried over from the previous file and extended, newest first,
   so the trend survives the next release. A release without a graph has `direct` and `transitive` absent, not 0
@@ -124,6 +131,9 @@ the real `pnpm sbom` and `uv export` output.
 - A component with the pnpm development property is `dev`, its ecosystem is its purl type, and a group is part of its
   name.
   `scripts/test_components.py::Tree::test_dev_scope_ecosystem_and_group_in_the_name`
+- With `development_apart`, the development tools are left out of the direct dependencies, the footprints, the totals
+  and the purls; without it they stay in.
+  `scripts/test_components.py::Tree::test_development_tools_are_left_out_when_they_count_apart`
 - A `dependsOn` ref that names no component is skipped and counted nowhere.
   `scripts/test_components.py::Tree::test_a_dangling_ref_is_skipped`
 - An SBOM without a graph keeps its total only.
@@ -151,6 +161,8 @@ the real `pnpm sbom` and `uv export` output.
 - `components.json` is written for the latest release of each artifact from the download the advisories already make,
   one download per asset.
   `scripts/test_collect.py::Advisories::test_components_json_is_written_from_the_same_download`
+- For a source with `development_apart`, `components.json` leaves out the development tools.
+  `scripts/test_collect.py::Advisories::test_components_json_leaves_out_development_tools_counted_apart`
 - The totals of a release stay in the file when a later release is collected.
   `scripts/test_collect.py::Advisories::test_components_totals_are_carried_to_the_next_release`
 - When no release carries an SBOM, no `components.json` is written and an old one is deleted.
