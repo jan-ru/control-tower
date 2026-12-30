@@ -1,10 +1,11 @@
 # Information Protection Policy
 
-- **Status:** Approved, version 1.2, 2026-12-15
+- **Status:** Approved, version 1.3, 2026-12-30
 - **Owner:** the owner (see the [System Control Policy](system-control.md))
 - **Approved:** 2026-12-12, by the owner ([ADR-0032](../adr/0032-information-protection-policy-approved.md)); version 1.1
   with [ADR-0034](../adr/0034-the-offsite-backups-secrets-and-frequency.md); version 1.2 with
-  [ADR-0036](../adr/0036-history-kept-at-least-a-year.md)
+  [ADR-0036](../adr/0036-history-kept-at-least-a-year.md); version 1.3 with
+  [ADR-0050](../adr/0050-each-repository-reports-for-itself.md)
 - **Related:** [Vision](../vision.md), [System Control Policy](system-control.md), [Approved third parties](third-parties.md),
   [Delegation schedule](delegations.md), [ADR-0029](../adr/0029-company-data-is-confidential-and-lives-in-a-store-per-company.md)
   (company data)
@@ -33,17 +34,22 @@ be trusted with clients' and students' data; this policy says how.
 
 | Class | What | Examples |
 |---|---|---|
-| **Public** | May be published | Code, tests, docs, specs, release assets, the weekly view and its history, public reference data (NYU, World Bank) |
-| **Internal** | Not published, but harmless if seen | Application logs without personal data |
+| **Public** | May be published | Code, tests, docs, specs, release assets, a public repository's own report, public reference data (NYU, World Bank) |
+| **Internal** | Not published, but harmless if seen | Application logs without personal data; a private repository's own report; the report app's combined view and weekly records (ADR-0050) |
 | **Confidential** | Harm, or a legal or contractual duty, if seen by the wrong party | Company data, of every company the system runs: a client's, or one of the owner's own, the demo company included (its figures, documents, policies, risks, appetite and control results); students' data (results, feedback, submissions); other personal data, such as email addresses |
 | **Secret** | Grants access | API keys, tokens, session secrets, the infrastructure state and its store's credentials |
 
 When in doubt, use the higher class.
 
+The view that control-tower collects on its `history` branch was made under version 1.2 and stays public until
+control-tower#235 removes it. That is a known exception (§10).
+
 ## 5. Where information may be
 
 - **Repositories hold Public information only.** Nothing Confidential or Secret is committed, not even to a branch, a
   pull request description or a test fixture. A test uses made-up data.
+- **Internal information** is shown only where its readers are. A private repository's report may be in the summary and
+  the log of that repository's own workflow runs, and in the report app's store. It is not committed to a repository.
 - **Confidential information lives outside every repository**, in the place the application that uses it defines:
   - in the browser of the person who opened it;
   - in a client's own file;
@@ -70,6 +76,10 @@ When in doubt, use the higher class.
   needs it.
 - **People.** Sign-in to a private application is by an approved identity provider, against an explicit allow-list
   that is checked again on every request. Admin rights are a separate, shorter list.
+
+  For an application that shows Internal information and nothing higher, a one-time code sent to an address on the
+  allow-list is accepted too. The application checks the sign-in on every request, and a sign-in lasts at most
+  24 hours, so a person taken off the list has no access after that.
 - **Agents** use the owner's tools and accounts only through the access the owner granted to the session. They never
   widen their own permissions.
 - **Review.** Every six months the owner reviews the allow-lists, the admin lists and the tokens, and removes any
@@ -92,7 +102,9 @@ When in doubt, use the higher class.
 | Client data | The end of the engagement, plus three months |
 | The owner's own companies' data, the demo company's included | Ten years after the end of the financial year it belongs to |
 | Application logs | The hosting provider's default retention |
-| The weekly view | At least one year |
+| The report app's weekly records, and their second copy | 53 weeks |
+| A repository's daily report in the report app | The next report replaces it |
+| The view on control-tower's `history` branch | control-tower#235 removes it |
 
 At the end of its period the information is deleted. Its backups are deleted within 30 days after that
 ([Service Continuity Policy](service-continuity.md), §5).
