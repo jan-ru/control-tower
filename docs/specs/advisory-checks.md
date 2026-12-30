@@ -3,7 +3,7 @@
 - **Date:** 2026-12-08
 - **Status:** implemented. Lookup and CVSS scoring in #17 (ADR-0008, accepted); VEX analyses in #33 (ADR-0013,
   accepted); GitHub's stated range in #31 (ADR-0014, accepted); development tools counted apart in #222 (ADR-0049,
-  proposed)
+  accepted)
 - **Decision records:** [ADR-0008](../adr/0008-current-advisories.md),
   [ADR-0013](../adr/0013-recorded-not-affected-analyses.md), [ADR-0014](../adr/0014-github-stated-range.md),
   [ADR-0049](../adr/0049-development-tools-apart.md)

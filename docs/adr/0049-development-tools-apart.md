@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-30
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0049: Advisories against development tools are counted apart from the product's, where a source says so
 
 - **Proposed:** 2026-12-30, for #222.
+- **Accepted:** 2026-12-30, by the owner's merge of #223.
 - **Component:** [`scripts/components.py`](../../scripts/components.py),
   [`scripts/advisories.py`](../../scripts/advisories.py),
   [`scripts/report_advisories.py`](../../scripts/report_advisories.py), the key `development_apart` in
