@@ -1110,6 +1110,15 @@ class Advisories(unittest.TestCase):
         self.assertEqual({a["id"]: a.get("development") for a in entry["advisories"]}, {"GHSA-t": True, "GHSA-a": None})
         self.assertEqual(entry["components"], 2)
 
+    def test_properties_that_are_no_list_count_as_product(self):
+        odd = {"type": "library", "name": "o", "purl": "pkg:npm/o@1.0", "properties": 1}
+        content = sbom(extra=[odd, tool("pkg:npm/t@1.0")])
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: content})
+        osv = FakeOsv({"pkg:npm/o@1.0": [vuln("GHSA-o", vector=HIGH)], "pkg:npm/t@1.0": [vuln("GHSA-t", vector=CRITICAL)]})
+        self.collect(api, osv, self.at_tag("v1"), sources=self.APART)
+        self.assertEqual(self.entry()["counts"], {**self.NONE, "high": 1})
+        self.assertEqual(self.entry()["development"], {"components": 1, "counts": {**self.NONE, "critical": 1}})
+
     def test_without_the_setting_development_tools_count_as_product(self):
         api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom("pkg:npm/a@1.0", extra=[tool("pkg:npm/t@1.0")])})
         self.collect(api, FakeOsv({"pkg:npm/t@1.0": [vuln("GHSA-t", vector=CRITICAL)]}), self.at_tag("v1"))

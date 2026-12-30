@@ -70,8 +70,10 @@ def _name(component: dict) -> str:
 
 
 def _marked(component: dict) -> bool:
-    return any(isinstance(p, dict) and p.get("name") == DEV_PROPERTY and p.get("value") == "true"
-               for p in component.get("properties") or [])
+    """A `properties` that is no list marks nothing."""
+    properties = component.get("properties")
+    return isinstance(properties, list) and any(
+        isinstance(p, dict) and p.get("name") == DEV_PROPERTY and p.get("value") == "true" for p in properties)
 
 
 def _scope(component: dict) -> str:

@@ -383,7 +383,8 @@ def advisories_status(
             if a["purl"] in tool_purls:
                 a["development"] = True
         product = severity_counts([a for a in found if "development" not in a])
-        tools = {"components": n_tools, "counts": severity_counts([a for a in found if "development" in a])} if n_tools else None
+        tools = ({"components": n_tools, "counts": severity_counts([a for a in found if "development" in a])}
+                 if n_tools else None)
         entries.append({**head, "components": n_components, "not_checked": not_checked, "counts": product,
                         **({"development": tools} if apart else {}),
                         "ignored_analyses": ignored, "advisories": found,
