@@ -112,7 +112,7 @@ defines.
 | `measurements` | per artifact, from the newest `metrics.json`: gates, quality, security, performance and the numbers in `extra`; not its `packages` | `collect.py` |
 | `releases` | latest release per artifact, commits since, how many packages were not matched, releases without metrics or SBOM | `releases.py` |
 | `delivery` | per artifact: releases, median lead time, fix releases, over 90 days | `report_performance.py` |
-| `advisories` | per latest release: counts and each advisory, for the product and for development tools; whether the SBOM could be read | `advisories.py` |
+| `advisories` | per latest release: counts and each advisory, for the product and for development tools; the standard reason of a not-affected analysis, not its explanation; whether the SBOM could be read | `advisories.py` |
 | `dependencies` | per artifact: direct dependencies with version and footprint, totals, packages present at several versions | `components.py` |
 | `jobs` | the scheduled jobs with their state | `schedules.py` |
 | `production` | per day: passed or failed, and the pages that failed | `availability.py` |

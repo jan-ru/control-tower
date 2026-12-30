@@ -246,7 +246,16 @@ def main(argv=None) -> int             # REPO CHECKOUT OUT; 0 complete, 1 someth
   `all_flags` makes over a history with each kind, that `plain()` holds no `*`, backtick, `[` or backslash.
 - `loc_per_artifact` is `report_repos.lines_in` over the artifact's packages, for an artifact whose packages all hold a
   module; otherwise the artifact is left out.
-- `extra` keeps numbers and booleans, not texts.
+- `extra` keeps numbers and booleans, not texts, and only keys the schema takes.
+- One odd value never costs the whole report. A flag's text is cut at the schema's limit with an ellipsis; an empty version,
+  a schedule in a form the schema refuses, a `null` that was read and a dependency with a local reference are left out. A
+  watched workflow's `schedule` keeps only GitHub's own event names, from a closed set in the program: `on:` is read
+  loosely, and a word in it may be a directory. An advisory's analysis keeps its `justification` only. A test gives each of
+  these to `document` and checks the result against the schema.
+- The document is written with `json.dumps(..., allow_nan=False)`.
+- Without `PROGRAM_SHA`, `run.program` is the HEAD of the program's own checkout.
+- When the measurements could not be fetched, `releases.json`, `deliveries.json`, `advisories.json` and `components.json` are
+  dropped before the page and the document are made: the page must not say "no release" for "not read".
 - The document is checked against the schema and is at most 1 MB; a document that fails is not written, and `main`
   returns 1 with the names of the failing fields only.
 - The page goes to `GITHUB_STEP_SUMMARY` when set, and to `OUT/REPORT.md`; the document to `OUT/report.json`.
