@@ -376,6 +376,28 @@ class Program(unittest.TestCase):
         self.assertNotIn("CANARY", json.dumps(doc) + page + printed)
         self.assertNotIn("hidden_package/package.json", page + printed)
 
+    def test_the_releases_are_those_of_the_delivery_window_and_the_production_results_those_of_35_days(self):
+        api, asked = Api(self.checkout, self.sha), []
+
+        def two_ages(*args):
+            asked.append(args[-1])
+            if "/actions/artifacts?" in args[-1]:
+                return json.dumps({"artifacts": [{"id": i, "name": f"probe-{i}-1", "created_at": at} for i, at in (
+                    (1, "2026-11-26T05:17:00Z"), (2, "2026-11-24T05:17:00Z"))]}).encode()  # 34 and 36 days ago
+            return api(*args)
+
+        with mock.patch.object(collect, "collect", wraps=collect.collect) as called:
+            self.assertEqual(self.run_main(two_ages)[0], 0)
+        self.assertEqual(called.call_args.kwargs["since"], datetime(2026, 10, 1, 5, 17, tzinfo=timezone.utc))
+        self.assertEqual([a for a in asked if a.endswith("/zip")], [f"repos/{REPO}/actions/artifacts/1/zip"])
+
+    def test_more_failures_than_the_format_takes_are_named_once_each(self):
+        api = Api(self.checkout, self.sha, probe={"schema": 2})
+        api.probes = 3
+        self.assertEqual(self.not_read(self.run_main(api)[1]), [("production", "invalid")] * 3)
+        with mock.patch.object(repository_report, "MOST_NOT_READ", 2):
+            self.assertEqual(self.not_read(self.run_main(api)[1]), [("production", "invalid")])
+
     def test_a_production_result_that_cannot_be_downloaded_costs_only_itself(self):
         api = Api(self.checkout, self.sha, ["/artifacts/2/zip"])
         api.probes = 2

@@ -84,13 +84,15 @@ name = "REPORT.md, rendered from what is stored"
 spec = "docs/specs/report.md"
 adrs = ["docs/adr/0005-openssf-scorecard.md", "docs/adr/0006-markdown-report.md", "docs/adr/0007-release-status.md",
         "docs/adr/0008-current-advisories.md", "docs/adr/0010-delivery-performance.md",
-        "docs/adr/0011-secret-scanning.md", "docs/adr/0035-size-is-lines-of-code-without-tests.md"]
+        "docs/adr/0011-secret-scanning.md", "docs/adr/0035-size-is-lines-of-code-without-tests.md",
+        "docs/adr/0051-the-report-format-version-1.md"]
 code = ["scripts/report.py", "scripts/report_*.py", "scripts/test_report.py",
         "scripts/flags.py", "scripts/test_flags.py"]
 
 [[feature]]
 id = "repository-report"
-name = "The report each repository makes of itself: the program, its format, version 1, and the shared workflow"   # no spec yet: #229
+name = "The report each repository makes of itself: the program, its format, version 1, and the shared workflow"   # #229
+spec = "docs/specs/repository-report.md"
 adrs = ["docs/adr/0051-the-report-format-version-1.md", "docs/adr/0050-each-repository-reports-for-itself.md"]
 code = ["schema/report.v1.schema.json", "examples/report/**", "scripts/validate.sh", "scripts/test_validate.py",
         "scripts/repository_report.py", "scripts/report_document.py", "scripts/test_repository_report.py",

@@ -1,9 +1,10 @@
 name: Validate the metrics schema
 
-# Runs scripts/validate.sh: the schema is a valid JSON Schema, examples/valid/ validates and every file in
-# examples/invalid/ is rejected (docs/adr/0003-metrics-format-v1.md), and on a pull request that its commits hold no
-# secrets (docs/adr/0011-secret-scanning.md). `validate` and `Secrets (gitleaks)` are what the ruleset on main requires
-# (github-config/src/Repos.ts).
+# Runs scripts/validate.sh over both formats, the metrics format (docs/adr/0003-metrics-format-v1.md, examples/) and the
+# report format (docs/adr/0051-the-report-format-version-1.md, examples/report/): each schema is a valid JSON Schema,
+# every file in its valid/ validates and every file in its invalid/ is rejected. On a pull request also that its commits
+# hold no secrets (docs/adr/0011-secret-scanning.md). `validate` and `Secrets (gitleaks)` are what the ruleset on main
+# requires (github-config/src/Repos.ts).
 on:
   pull_request:
   push:

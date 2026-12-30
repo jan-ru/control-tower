@@ -174,11 +174,13 @@ def read_index(repo: str, api: Api, now: datetime) -> tuple[dict | None, Failure
     if "error" in entry:
         return None, [("counts", why(entry["error"]))]
     failures = [] if "open_issues" in entry["metrics"] else [("open_issues", why(refused[-1] if refused else ""))]
-    unparsed = entry["registry"] and entry["check_errors"] and not entry["features"]
-    if unparsed or not entry["registry"]:  # index.py writes 0 for what it could not count
+    # Of a features.toml that does not parse index.py keeps the errors only. One that parses but names no feature, with
+    # errors, looks the same, and its zeros say as little.
+    unusable = entry["registry"] and entry["check_errors"] and not entry["features"]
+    if unusable or not entry["registry"]:  # index.py writes 0 for what it could not count
         measured = {k: v for k, v in entry["metrics"].items() if k not in OF_THE_REGISTRY}
         entry = {**entry, "registry": False, "metrics": measured}
-    return entry, [("counts", "invalid")] * bool(unparsed) + failures
+    return entry, [("counts", "invalid")] * bool(unusable) + failures
 
 
 def read_links(repo: str, api: Api, now: datetime) -> tuple[list[dict] | None, Failures]:

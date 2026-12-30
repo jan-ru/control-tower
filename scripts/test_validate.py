@@ -232,6 +232,10 @@ def several(name: str) -> dict:
     return {"dependencies": [{"tag": "1.0.0", "totals": {"all": 2}, "several_versions": [row]}]}
 
 
+def measured(**fields: object) -> dict:
+    return {"measurements": [{"commit": "0" * 40, "ref": "refs/tags/a", "measured_at": "2027-01-03T10:00:00Z", **fields}]}
+
+
 def flag(**fields: str) -> dict:
     return {"flags": [{"level": "note", "area": "jobs", "text": "a", **fields}]}
 
@@ -253,13 +257,13 @@ class ReportTexts(unittest.TestCase):
         self.assertEqual([p for p, e in zip(refused, found[len(accepted):], strict=True) if not e], [])
 
     def test_a_text_has_no_control_characters_or_marks_that_hide_or_turn_it(self):
-        self.check([flag(text="naïve ✓ 日本 | * `x` [y]"), job(name="dependabot npm 2")],
+        self.check([flag(text="naïve ✓ 日本 | * `x` [y]"), job(name="dependabot npm 2"),
+                    measured(gates=[{"name": "a", "passed": True}])],
                    [part for text in SPLIT for part in (
                        flag(text=text), job(name=text), direct(name=text), direct(version=text), several(f"npm/{text}"),
                        latest(text, f"{GITHUB}/releases/tag/a"), advisory(f"pkg:npm/{text}@1.0.0"),
                        {"production": [{"day": "2027-01-03", "passed": False, "failed_pages": [f"/{text}"], "pages": 1}]},
-                       {"measurements": [{"commit": "0" * 40, "ref": f"refs/tags/{text}", "measured_at": "2027-01-03T10:00:00Z",
-                                          "gates": [{"name": text, "passed": True}]}]})])
+                       measured(ref=f"refs/tags/{text}"), measured(gates=[{"name": text, "passed": True}]))])
 
     def test_a_schedule_is_a_cron_line_an_interval_or_an_event(self):
         made = schedules.cron_lines("on:\n  schedule:\n" + "".join(f"    - cron: '{line}'\n" for line in (

@@ -5,14 +5,16 @@
 - **Decision records:** [ADR-0006](../adr/0006-markdown-report.md) (the report),
   [ADR-0007](../adr/0007-release-status.md) (Releases, overdue and missing metrics),
   [ADR-0010](../adr/0010-delivery-performance.md) (Performance), [ADR-0005](../adr/0005-openssf-scorecard.md),
-  [ADR-0008](../adr/0008-current-advisories.md) and [ADR-0011](../adr/0011-secret-scanning.md) (Security), [ADR-0035](../adr/0035-size-is-lines-of-code-without-tests.md) (Size)
+  [ADR-0008](../adr/0008-current-advisories.md) and [ADR-0011](../adr/0011-secret-scanning.md) (Security), [ADR-0035](../adr/0035-size-is-lines-of-code-without-tests.md) (Size),
+  [ADR-0051](../adr/0051-the-report-format-version-1.md) (the flags as plain text)
 - **Code:** [`scripts/report.py`](../../scripts/report.py), which assembles the page from one module per section
   (#186): `report_repos.py` (overview sizes, the section per repository), `report_security.py`, `report_advisories.py`,
   `report_releases.py`, `report_schedules.py`, `report_performance.py`, `report_trends.py` (trends, run timings) and
-  `report_dependencies.py`, with the shared cells in `report_text.py`; tests in [`scripts/test_report.py`](../../scripts/test_report.py)
+  `report_dependencies.py`, with the shared cells in `report_text.py` and the flags as data in `flags.py`; tests in
+  [`scripts/test_report.py`](../../scripts/test_report.py) and [`scripts/test_flags.py`](../../scripts/test_flags.py)
 - **Related:** [collector](collector.md) (writes what this reads), [metrics format](metrics-format.md),
   [advisory checks](advisory-checks.md) (the advisory cells and flags), [dependency graph](dependency-graph.md) (the
-  Dependencies section)
+  Dependencies section), [repository report](repository-report.md) (the same page and flags, for one repository)
 
 ## Goal
 
@@ -28,6 +30,8 @@ one's latest figures, releases, delivery and trends, from nothing but what the c
 - **Rewritten every run**, so day-dependent flags (stale, overdue, frozen) stay true.
 - **Shown, never ranked:** Scorecard's overall scores (ADR-0005) and the delivery figures (ADR-0010) are not compared
   as scores; nothing in Performance or Dependencies is flagged.
+- **A flag is data** (`Flag` in `flags.py`): a level, an area, a subject and its text in parts. The page adds the escaping
+  and the Markdown, and a repository's own report takes the plain text, so both follow one set of rules.
 - **Standard library only, Python 3.14+.**
 
 ## Usage
@@ -206,6 +210,34 @@ The advisory cells and flags are in [advisory checks](advisory-checks.md), the D
   `scripts/test_report.py::Report::test_the_newest_count_stands_for_the_repository`
 - With nothing to flag the section says "Nothing.".
   `scripts/test_report.py::Report::test_nothing_to_flag_says_so`
+- `all_flags` gives every flag as data, in the page's order, each with one of the seven areas of `flags.py`.
+  `scripts/test_report.py::NeedsAttention::test_the_page_lists_every_kind_of_flag_in_order`
+  `scripts/test_report.py::NeedsAttention::test_all_flags_are_the_lines_of_the_page_each_with_its_area`
+- A flag's mark gives its level, and an unknown mark or area is refused. Its link is the first one in it.
+  `scripts/test_flags.py::Flags::test_the_level_follows_the_mark`
+  `scripts/test_flags.py::Flags::test_an_unknown_mark_or_area_is_refused`
+  `scripts/test_flags.py::Flags::test_the_url_is_the_first_link_s_and_none_without_one`
+- In Markdown a flag names its repository and artifact, and escapes what was read. Its plain text has no mark, subject,
+  Markdown or link, and a name the repository chose (a gate's, a scanner's) can be changed in it.
+  `scripts/test_flags.py::Flags::test_the_subject_names_the_artifact_when_there_is_one`
+  `scripts/test_flags.py::Flags::test_markdown_escapes_data_and_keeps_code_and_links`
+  `scripts/test_flags.py::Flags::test_plain_text_is_the_parts_without_mark_subject_or_markdown`
+  `scripts/test_flags.py::Flags::test_a_name_is_a_value_that_can_be_changed_in_the_plain_text`
+  `scripts/test_report.py::NeedsAttention::test_no_flag_s_plain_text_holds_markdown`
+
+### One repository's page
+
+`render` makes the page of a [repository's own report](repository-report.md) with `single` and `not_read`. The daily page
+uses neither.
+
+- With `single` the page has no collection time, Total row, dependency graph, link to `DEPENDENCIES.md` or trends: those
+  need several repositories or several days.
+  `scripts/test_report.py::Report::test_a_single_repository_s_page_has_no_run_lines_total_graph_or_trends`
+- The parts in `not_read` are listed at the top, each with its class of error, once. A section that would show such a part as
+  empty is left out, and without flags the page says "Nothing in what was read.".
+  `scripts/test_report.py::Report::test_what_was_not_read_is_named_and_not_shown_as_empty`
+- When the measurements were not all read, no source is said to have published nothing and no measurement to be the last.
+  `scripts/test_report.py::NeedsAttention::test_without_the_measurements_no_source_is_said_to_have_published_none`
 
 ### Releases (ADR-0007)
 

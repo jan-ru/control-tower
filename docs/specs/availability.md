@@ -8,7 +8,8 @@
   [`scripts/report_availability.py`](../../scripts/report_availability.py) (the section and its flag); tests in
   [`scripts/test_availability.py`](../../scripts/test_availability.py) and
   [`scripts/test_report.py`](../../scripts/test_report.py)
-- **Related:** [collector](collector.md) (the run it is part of, and `sources.toml`), [report](report.md)
+- **Related:** [collector](collector.md) (the run it is part of, and `sources.toml`), [report](report.md),
+  [repository report](repository-report.md) (reads the results of the last 35 days, from an empty directory)
 
 ## Goal
 
@@ -50,6 +51,10 @@ The [front door](front-door.md) reads `probe.json` too, so a change to its shape
   and listing stops at the first page whose probe artifacts are all stored.
   `scripts/test_availability.py::Collect::test_each_probe_artifact_becomes_a_run_in_time_order_and_other_artifacts_are_ignored`
   `scripts/test_availability.py::Collect::test_listing_pages_until_a_page_holds_only_artifacts_already_stored`
+- With `since`, an artifact created before then is not downloaded, and listing stops at the first page that holds one, of
+  any name. A repository's own report uses it; the daily collection does not, and reads what it has not stored yet.
+  `scripts/test_availability.py::Collect::test_an_artifact_created_before_since_is_not_downloaded`
+  `scripts/test_availability.py::Collect::test_listing_stops_at_a_page_that_holds_any_artifact_created_before_since`
 - A stored run is kept as it was and not downloaded again.
   `scripts/test_availability.py::Collect::test_a_stored_run_is_kept_and_not_downloaded_again`
 - An artifact that is not a result is skipped, counted on stderr and never stored.

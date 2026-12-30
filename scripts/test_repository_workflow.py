@@ -86,6 +86,11 @@ class Workflows(unittest.TestCase):
         self.assertIn("fetch-depth: 0\n", caller)
         self.assertIn("ref: ${{ github.event.repository.default_branch }}\n", caller)
 
+    def test_control_tower_reports_on_itself_daily_and_by_hand(self):
+        self.assertRegex(read(CALLER), r'(?m)^  schedule:\n    - cron: "\d+ \d+ \* \* \*" *$')
+        self.assertRegex(read(CALLER), r"(?m)^  workflow_dispatch:$")
+        self.assertIn(f"uses: ./{SHARED}", read(CALLER))
+
     def test_a_pull_request_runs_when_what_the_report_is_made_from_changes(self):
         paths = re.search(r"(?m)^    paths:\n((?:      - .*\n)+)", read(CALLER))[1].split()[1::2]
         self.assertEqual(paths, [CALLER, SHARED, "scripts/*.py", "schema/report.v1.schema.json", "sources.toml"])
