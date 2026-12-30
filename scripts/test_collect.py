@@ -293,6 +293,19 @@ class Window(unittest.TestCase):
                     release("edu-2", ago(200)), release("2026.02.01", ago(280)), release("v1", ago(400))]
         self.assertEqual(self.kept(releases), ["2026.11.01", "edu-2", "2026.02.01", "v1"])
 
+    def test_a_kind_also_keeps_its_newest_release_before_the_window_that_has_a_metrics_json(self):
+        file = {"assets": [{"name": "metrics.json"}]}
+        releases = [release("edu-3", ago(100)), release("edu-2", ago(200), **file), release("edu-1", ago(300), **file)]
+        self.assertEqual(self.kept(releases), ["edu-3", "edu-2"])
+
+    def test_a_release_published_exactly_then_is_in_the_window(self):
+        # one kind: were they before the window, only one of them would be kept
+        self.assertEqual(self.kept([release("v2", ago(90)), release("v1", ago(90))]), ["v2", "v1"])
+
+    def test_a_tag_without_a_digit_is_its_own_kind(self):
+        releases = [release("nightly", ago(100)), release("latest", ago(200))]
+        self.assertEqual(self.kept(releases), ["nightly", "latest"])
+
     def test_never_fewer_than_the_newest_floor(self):
         releases = [release(f"v{n}", ago(100 + n)) for n in range(1, 6)]
         self.assertEqual(self.kept(releases, floor=3), ["v1", "v2", "v3"])
@@ -375,6 +388,26 @@ class WindowCollection(unittest.TestCase):
         api = Published([("v3", ago(1), "finance"), ("v2", ago(2), None), ("v1", ago(3), "finance")])
         status = self.collect(api, fetchers=self.stored(("v3", "finance")))
         self.assertEqual([m["tag"] for m in status["missing_metrics"]], ["v2"])
+
+    def test_an_artifact_whose_newest_release_published_no_file_is_still_in_the_status(self):
+        api = Published([(f"v{n}", ago(n), "finance") for n in range(1, 11)]
+                        + [("edu-2", ago(200), None), ("edu-1", ago(300), "education")])
+        status = self.collect(api)
+        self.assertEqual({e["artifact"]: e["tag"] for e in status["releases"]}, {"education": "edu-1", "finance": "v1"})
+        self.assertEqual([m["tag"] for m in status["missing_metrics"]], ["edu-2"])
+
+    def test_an_unfetched_release_with_a_metrics_json_and_no_sbom_is_missing_one(self):
+        files, bom = [{"id": 1, "name": "metrics.json"}], {"id": 7, "name": "sbom.cdx.json"}
+        releases = [release("v3", ago(1), assets=[*files, bom]), release("v2", ago(2), assets=files),
+                    release("v1b", ago(3)), release("v1", ago(4), assets=[*files, bom])]
+        for since, missing in ((NOW - timedelta(days=90), ["v2"]), (None, [])):  # without since, only what was fetched
+            with self.subTest(since=since):
+                api = GhWithSboms(sboms={7: graph_sbom("pkg:npm/a@1.0.0")}, releases=releases)
+                report = collect.collect([{"repo": "jan-ru/cap-tools", "kind": "release"}], self.history,
+                                         self.stored(("v3", "finance")), passes, api=api, now=NOW, osv=FakeOsv(), since=since)
+                self.assertEqual(report.errors, [])
+                doc = report.advisories["jan-ru/cap-tools"]
+                self.assertEqual([m["tag"] for m in doc.get("missing_sbom", [])], missing)
 
     def test_with_the_file_published_but_nothing_fetched_no_release_is_the_repository_entry(self):
         api = Published([("v2", ago(1), "finance"), ("v1", ago(2), "finance")])

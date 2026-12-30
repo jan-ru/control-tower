@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Callable
 
 import components
-from releases import stored_at_tags
+from releases import publishes_metrics, stored_at_tags
 from timestamps import instant
 
 
@@ -322,7 +322,7 @@ def sbom_asset(release: dict) -> dict | None:
 
 def advisories_status(
     source: dict, history: Path, status: dict, releases: list[dict], api: Callable[..., bytes], osv: Callable[..., dict],
-    vulns: dict[str, dict], now: datetime,
+    vulns: dict[str, dict], now: datetime, by_assets: bool = False,
 ) -> tuple[dict | None, list[str], dict[str, dict]]:
     """(advisories.json for the source, or None when none of its releases carries an SBOM; the SBOMs it could not read;
     the tree of each SBOM read, by tag (docs/adr/0037-direct-dependencies-from-the-sboms-graph.md)).
@@ -330,17 +330,24 @@ def advisories_status(
     The latest release per artifact is the one in `status` (releases.json), so the SBOM comes from the release whose
     metrics.json names the artifact. `vulns` caches each advisory fetched in this run, across sources. An error from
     GitHub or OSV is raised, so the caller keeps the old file.
+
+    `by_assets`: a release with a metrics.json in its list of files counts as measured for `missing_sbom` too, for a
+    history that does not hold the file of every release.
     """
     repo = source["repo"]
     at_tags = stored_at_tags(history, repo)
-    stamped = [instant(r["published_at"]) for r in releases if at_tags.get(r["tag_name"]) and sbom_asset(r)]
+
+    def measured(release: dict) -> bool:
+        return release["tag_name"] in at_tags or (by_assets and publishes_metrics(release))
+
+    stamped = [instant(r["published_at"]) for r in releases if measured(r) and sbom_asset(r)]
     if not stamped:
         return None, [], {}
     split_at = min(stamped)
     without_sbom = [
         {"tag": r["tag_name"], "published_at": r["published_at"], "url": r["html_url"]}
         for r in releases
-        if at_tags.get(r["tag_name"]) and not sbom_asset(r) and instant(r["published_at"]) >= split_at
+        if measured(r) and not sbom_asset(r) and instant(r["published_at"]) >= split_at
     ]
     by_tag = {r["tag_name"]: r for r in releases}
     apart = source.get("development_apart", False)

@@ -95,7 +95,7 @@ import components
 import sources as sources_toml
 from advisories import SBOM_ASSET, SEVERITIES, PrefetchingOsv, advisories_status, osv_api
 from github import GitHub, all_releases, gh
-from releases import WHOLE_REPOSITORY, Commits, deliveries_status, release_status
+from releases import WHOLE_REPOSITORY, Commits, deliveries_status, publishes_metrics, release_status
 from timestamps import instant
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -173,17 +173,19 @@ class Listings:
 
 def in_window(releases: list[dict], since: datetime, floor: int) -> list[dict]:
     """By published_at, newest first: every release since *since*; for each kind of tag (the text before its first digit)
-    the newest one before that; and never fewer than the newest *floor*. So an artifact last released long ago is still
-    found. Drafts are left out."""
+    the newest one before that and the newest one before that with a metrics.json; and never fewer than the newest
+    *floor*. So an artifact last released long ago is still found, unless it shares its kind of tag with another: the
+    list of files does not tell artifacts apart. Drafts are left out."""
     ordered = sorted((r for r in releases if not r.get("draft")), key=lambda r: instant(r["published_at"]), reverse=True)
-    kept, older_kinds = [], set()
+    kept, covered = [], set()  # covered: (kind, with a metrics.json) of the releases before the window seen so far
     for i, release in enumerate(ordered):
-        recent = instant(release["published_at"]) >= since
-        kind = re.split(r"\d", release["tag_name"], maxsplit=1)[0]
-        if recent or i < floor or kind not in older_kinds:
+        covers = set()
+        if instant(release["published_at"]) < since:
+            kind = re.split(r"\d", release["tag_name"], maxsplit=1)[0]
+            covers = {(kind, False), (kind, True)} if publishes_metrics(release) else {(kind, False)}
+        if instant(release["published_at"]) >= since or i < floor or covers - covered:
             kept.append(release)
-        if not recent:
-            older_kinds.add(kind)
+        covered |= covers
     return kept
 
 
@@ -303,7 +305,7 @@ def check_source(source: dict, history: Path, api, osv, vulns: dict, now: dateti
         (history / repo / "deliveries.json").write_text(json.dumps(delivered, indent=2) + "\n", encoding="utf-8")
         report.deliveries[repo] = delivered
     try:
-        doc, unreadable, trees = advisories_status(source, history, status, releases, api, osv, vulns, now)
+        doc, unreadable, trees = advisories_status(source, history, status, releases, api, osv, vulns, now, by_assets)
     except Exception as error:  # noqa: BLE001
         report.errors.append(f"{repo}: could not check advisories: {error}")
         return report

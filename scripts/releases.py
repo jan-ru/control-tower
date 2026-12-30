@@ -35,6 +35,11 @@ def stored_at_tags(history: Path, repo: str) -> dict[str, list[tuple[str | None,
     return {tag: [(artifact, names) for artifact, (_, names) in by_artifact.items()] for tag, by_artifact in found.items()}
 
 
+def publishes_metrics(release: dict) -> bool:
+    """By its list of files, whether or not the file was fetched."""
+    return any(a["name"] == "metrics.json" for a in release.get("assets", []))
+
+
 def unreleased_commits(api: Callable[..., bytes], repo: str, tag: str, branch: str, *, listing: bool) -> tuple[int, list[str]]:
     """(ahead_by, the SHAs of the commits after the tag). The SHAs are paged only when `listing`: a count needs one call.
 
@@ -128,8 +133,9 @@ def release_status(source: dict, history: Path, api: Callable[..., bytes], now: 
     releases = published_releases(api, repo) if releases is None else releases
     at_tags = stored_at_tags(history, repo)
     newest: dict[str, tuple[dict, list[str] | None]] = {}  # key -> (release, package names)
-    def carries(release: dict) -> bool:  # published the file, whether or not it was fetched
-        return by_assets and any(a["name"] == "metrics.json" for a in release.get("assets", []))
+
+    def carries(release: dict) -> bool:
+        return by_assets and publishes_metrics(release)
 
     # From the first release that carried a metrics.json onwards, every release must carry one. Before it there is no
     # artifact to attribute a release to, and the newest release is the repository's single entry.
