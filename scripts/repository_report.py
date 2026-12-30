@@ -110,12 +110,13 @@ def read_collection(repo: str, sources: list[dict], checkout: Path, history: Pat
     unmeasured: Failures = [(p, why(e)) for p, e in zip(result.parts, result.errors, strict=True) if p == "measurements"]
     unmeasured += [("measurements", "invalid")] * len(result.invalid)
     others = [(p, why(e)) for p, e in zip(result.parts, result.errors, strict=True) if p != "measurements"]
-    measured = result.stored or result.already
-    if unmeasured and not measured and any(s["kind"] == "release" for s in sources):
-        # Their files name no artifact now, so what is made of the releases would say there are none.
-        for name in FILES.values():
-            (history / repo / name).unlink(missing_ok=True)
-        return with_dependents(unmeasured)
+    if unmeasured and any(s["kind"] == "release" for s in sources):
+        if not result.stored:  # no release's artifact is known, so what is made of the releases would say there are none
+            for name in FILES.values():
+                (history / repo / name).unlink(missing_ok=True)
+            return with_dependents(unmeasured)
+        others = unmeasured + others  # the newest release of an artifact may be the one whose file was not read
+        unmeasured = []
     path = history / repo / FILES["advisories"]
     if path.exists():
         read = json.loads(path.read_text(encoding="utf-8"))
@@ -140,8 +141,10 @@ def read_production(repo: str, history: Path, api: Api, now: datetime) -> tuple[
     read, errors = availability.collect([repo], history, counting, now, since=now - timedelta(days=PRODUCTION_DAYS))
     if errors:
         return None, [("production", why(errors[0]))]
-    skipped = len(downloaded) > len(read[repo]["runs"])  # else its day would read as a day without a run
-    return read[repo], [("production", "invalid")] if skipped else []
+    runs = read[repo]["runs"]
+    if len(downloaded) == len(runs):
+        return read[repo], []
+    return read[repo] if runs else None, [("production", "invalid")]  # else a day would read as one without a run
 
 
 def read_index(repo: str, api: Api, now: datetime) -> tuple[dict | None, Failures]:

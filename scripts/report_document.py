@@ -140,9 +140,8 @@ def measurement(d: dict) -> dict:
         extra=present(**extra) or None)
 
 
-def measurements(history: Path, unread: bool) -> list[dict] | None:
-    docs = read_measurements(history)[1]
-    return [measurement(d) for d in docs] if docs or not unread else None
+def measurements(history: Path) -> list[dict]:
+    return [measurement(d) for d in read_measurements(history)[1]]
 
 
 def bare(releases: list[dict]) -> list[dict]:
@@ -314,7 +313,7 @@ def document(repo: str, history: Path, entry: dict, links: list[dict] | None, fl
     base = history / repo
     unread = {n["part"] for n in not_read}
     parts: dict[str, Callable[[], object]] = {
-        "measurements": lambda: measurements(history, "measurements" in unread),
+        "measurements": lambda: measurements(history),
         "releases": lambda: releases(stored(base / "releases.json"), stored(base / "advisories.json")),
         "delivery": lambda: deliveries(stored(base / "deliveries.json"), now, window_days, fix_days),
         "advisories": lambda: advisories(stored(base / "advisories.json")),
@@ -327,7 +326,8 @@ def document(repo: str, history: Path, entry: dict, links: list[dict] | None, fl
     made, failed = {}, []
     for part, make in parts.items():
         try:
-            made[part] = make()
+            value = make()
+            made[part] = None if value == [] and part in unread else value  # an empty list says it was read
         except Exception as error:  # noqa: BLE001 (one part must not cost the others)
             failed.append({"part": part, "why": why(error)})
     return {

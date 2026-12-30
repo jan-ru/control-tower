@@ -271,6 +271,7 @@ class Program(unittest.TestCase):
         code, doc, page, printed = self.run_main(Api(self.checkout, self.sha, sbom={"CANARY": 1}))
         self.assertEqual((code, self.not_read(doc)), (1, [("advisories", "not readable"), ("dependencies", "not readable")]))
         self.assertEqual(doc["advisories"]["releases"], [{"artifact": "app", "tag": "v2", "sbom": "unreadable"}])
+        self.assertNotIn("dependencies", doc)  # an empty list would say it was read
         self.assertIn("❌ not readable", page)
         self.assertNotIn("CycloneDX", json.dumps(doc) + page + printed)
 
@@ -286,8 +287,18 @@ class Program(unittest.TestCase):
             self.assertNotIn(text, json.dumps(doc) + page + printed)
 
     def test_a_probe_result_that_cannot_be_read_is_not_a_day_without_a_run(self):
-        code, doc, _, _ = self.run_main(Api(self.checkout, self.sha, probe={"schema": 2}))
+        code, doc, page, _ = self.run_main(Api(self.checkout, self.sha, probe={"schema": 2}))
         self.assertEqual((code, self.not_read(doc)), (1, [("production", "invalid")]))
+        self.assertNotIn("production", doc)
+        self.assertNotIn("_no result yet_", page)
+
+    def test_an_invalid_measurement_beside_a_valid_one_also_names_what_is_told_from_it(self):
+        def refuses(datas, schema=None):
+            return ["odd" if d.get("ref") == "refs/tags/v2" else None for d in datas]
+
+        code, doc, _, _ = self.run_main(schemas=refuses)
+        self.assertEqual((code, self.not_read(doc)), (1, [(p, "invalid") for p in COLLECTED]))
+        self.assertEqual([r["tag"] for r in doc["releases"]["latest"]], ["v1"])  # v2 may be newer: `releases` is named
 
     def test_an_artifact_source_keeps_its_releases_which_no_measurement_names(self):
         self.source = {"repo": REPO, "kind": "artifact", "name": "metrics", "branch": "main"}
