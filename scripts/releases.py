@@ -115,8 +115,12 @@ def published_releases(api: Callable[..., bytes], repo: str) -> list[dict]:
 
 
 def release_status(source: dict, history: Path, api: Callable[..., bytes], now: datetime, releases: list[dict] | None = None,
-                   shared: dict[str, Commits] | None = None, commits: Callable[[str, str], Commits] | None = None) -> dict:
-    """`releases`: the repository's published releases, newest first, when the caller has listed them already."""
+                   shared: dict[str, Commits] | None = None, commits: Callable[[str, str], Commits] | None = None,
+                   by_assets: bool = False) -> dict:
+    """`releases`: the repository's published releases, newest first, when the caller has listed them already.
+
+    `by_assets`: whether a release published a metrics.json is read from its list of files, for a history that does not
+    hold the file of every release."""
     repo = source["repo"]
     branch = json.loads(api(f"repos/{repo}"))["default_branch"]
     head = json.loads(api(f"repos/{repo}/branches/{urllib.parse.quote(branch, safe='')}"))
@@ -124,17 +128,20 @@ def release_status(source: dict, history: Path, api: Callable[..., bytes], now: 
     releases = published_releases(api, repo) if releases is None else releases
     at_tags = stored_at_tags(history, repo)
     newest: dict[str, tuple[dict, list[str] | None]] = {}  # key -> (release, package names)
+    def carries(release: dict) -> bool:  # published the file, whether or not it was fetched
+        return by_assets and any(a["name"] == "metrics.json" for a in release.get("assets", []))
+
     # From the first release that carried a metrics.json onwards, every release must carry one. Before it there is no
     # artifact to attribute a release to, and the newest release is the repository's single entry.
-    stamped = [instant(r["published_at"]) for r in releases if at_tags.get(r["tag_name"])]
+    stamped = [instant(r["published_at"]) for r in releases if at_tags.get(r["tag_name"]) or carries(r)]
     split_at = min(stamped) if stamped else None
     without_metrics = []
     for release in releases:
         found = at_tags.get(release["tag_name"])
         if not found and split_at is not None:
-            if instant(release["published_at"]) >= split_at:
+            if instant(release["published_at"]) >= split_at and not carries(release):
                 without_metrics.append({"tag": release["tag_name"], "published_at": release["published_at"], "url": release["html_url"]})
-            continue  # older than the split: pre-metrics history
+            continue  # older than the split (pre-metrics history), without the file, or with one whose artifact is unknown
         for artifact, names in found or [(None, None)]:
             key = artifact or WHOLE_REPOSITORY
             if key not in newest or instant(release["published_at"]) > instant(newest[key][0]["published_at"]):

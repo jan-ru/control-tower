@@ -77,6 +77,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -100,6 +101,7 @@ from timestamps import instant
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = ROOT / "schema" / "metrics.v1.schema.json"
 RUN_FILE = "run.json"  # when the last collection ran and how long it took, per source; report.py reads it
+WINDOW_FLOOR = 10  # releases a windowed collection reads at least; a source's `releases` is the daily collection's
 
 
 @dataclass
@@ -169,10 +171,31 @@ class Listings:
         return future.result()
 
 
-def fetch_releases(source: dict, api: Callable[..., bytes], listings: Listings, pool: ThreadPoolExecutor) -> list[Candidate]:
-    """The newest `releases` releases' metrics.json assets, from the shared listing, downloaded side by side."""
+def in_window(releases: list[dict], since: datetime, floor: int) -> list[dict]:
+    """By published_at, newest first: every release since *since*; for each kind of tag (the text before its first digit)
+    the newest one before that; and never fewer than the newest *floor*. So an artifact last released long ago is still
+    found. Drafts are left out."""
+    ordered = sorted((r for r in releases if not r.get("draft")), key=lambda r: instant(r["published_at"]), reverse=True)
+    kept, older_kinds = [], set()
+    for i, release in enumerate(ordered):
+        recent = instant(release["published_at"]) >= since
+        kind = re.split(r"\d", release["tag_name"], maxsplit=1)[0]
+        if recent or i < floor or kind not in older_kinds:
+            kept.append(release)
+        if not recent:
+            older_kinds.add(kind)
+    return kept
+
+
+def fetch_releases(source: dict, api: Callable[..., bytes], listings: Listings, pool: ThreadPoolExecutor,
+                   since: datetime | None = None) -> list[Candidate]:
+    """The metrics.json assets of the newest `releases` releases, or with `since` of those in_window chooses (never fewer
+    than WINDOW_FLOOR), from the shared listing, downloaded side by side."""
     repo = source["repo"]
-    releases = listings.get(repo)[: int(source.get("releases", 10))]
+    if since is None:
+        releases = listings.get(repo)[: int(source.get("releases", 10))]
+    else:
+        releases = in_window(listings.get(repo), since, WINDOW_FLOOR)
     assets = [a for r in releases for a in r.get("assets", []) if a["name"] == "metrics.json"]
     futures = [pool.submit(api, "-H", "Accept: application/octet-stream", f"repos/{repo}/releases/assets/{a['id']}") for a in assets]
     return [Candidate(a["browser_download_url"], f.result()) for a, f in zip(assets, futures)]
@@ -258,14 +281,14 @@ IO_WORKERS = 16  # leaf calls only (downloads, advisories), so a task never wait
 
 
 def check_source(source: dict, history: Path, api, osv, vulns: dict, now: datetime, listings: Listings,
-                 commits: Callable[[str, str], Commits] | None = None) -> Report:
+                 commits: Callable[[str, str], Commits] | None = None, by_assets: bool = False) -> Report:
     """Write one source's releases.json, deliveries.json, advisories.json and components.json."""
     report = Report()
     repo = source["repo"]
     try:
         releases = [r for r in listings.get(repo) if not r.get("draft")]
         shared: dict[str, Commits] = {}
-        status = release_status(source, history, api, now, releases, shared, commits)
+        status = release_status(source, history, api, now, releases, shared, commits, by_assets)
     except Exception as error:  # noqa: BLE001
         report.errors.append(f"{repo}: could not read releases: {error}")  # the old releases.json stays
         return report
@@ -325,9 +348,11 @@ def collect(
     *,
     schemas: Callable[[list[dict]], list[str | None]] = check_schemas,
     commits: Callable[[str, str], Commits] | None = None,
+    since: datetime | None = None,
 ) -> Report:
     """One collection. `fetchers` (by kind) and `schema` (per file) replace the fetching and the schema check, for tests.
-    `commits` (repo, branch) replaces asking the API about commits."""
+    `commits` (repo, branch) replaces asking the API about commits. With `since`, for a history that starts empty,
+    releases are chosen by time (in_window), and one that was not fetched is not taken for one without a metrics.json."""
     report = Report()
     now = now or datetime.now(timezone.utc)
     api = api or GitHub()
@@ -341,7 +366,7 @@ def collect(
                 if fetchers is not None:
                     return fetchers[source["kind"]](source)
                 if source["kind"] == "release":
-                    return fetch_releases(source, api, listings, pool)
+                    return fetch_releases(source, api, listings, pool, since)
                 return fetch_artifact(source, api)
             finally:
                 fetching[id(source)] = clock() - started
@@ -400,7 +425,8 @@ def collect(
             done = []
             for i in members:
                 started = clock()
-                part = check_source(sources[i], history, api, prefetching, {}, now, listings, commits)
+                part = check_source(sources[i], history, api, prefetching, {}, now, listings, commits,
+                                    by_assets=since is not None)
                 done.append((i, part, clock() - started))
             return done
         outcomes = sorted((pair for f in [per_source.submit(run_group, m) for m in groups.values()] for pair in f.result()),

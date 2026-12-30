@@ -14,7 +14,7 @@ import unittest
 import urllib.parse
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import advisories
@@ -270,6 +270,128 @@ class RunTiming(unittest.TestCase):
         self.assertNotIn("url", collect.run_record(at, at, {}, {}))
         partial = {"GITHUB_SERVER_URL": "https://github.com", "GITHUB_REPOSITORY": "jan-ru/control-tower"}
         self.assertNotIn("url", collect.run_record(at, at, {}, partial))  # no run id: no link to a run that is not there
+
+
+def ago(days: float) -> str:
+    return f"{NOW - timedelta(days=days):%Y-%m-%dT%H:%M:%SZ}"
+
+
+class Window(unittest.TestCase):
+    """Releases chosen by time, for a collection that starts from an empty directory (#229)."""
+
+    def kept(self, releases, floor=0, days=90) -> list[str]:
+        return [r["tag_name"] for r in collect.in_window(releases, NOW - timedelta(days=days), floor)]
+
+    def test_every_release_since_then_newest_first_by_instant_of_publication(self):
+        # GitHub lists by creation, and as strings 13:00+02:00 (11:00Z) would sort after 12:00Z
+        releases = [release("b", "2026-11-10T13:00:00+02:00"), release("c", "2026-11-10T12:00:00Z"),
+                    release("edge", ago(90)), release("a", "2026-11-19T00:00:00Z")]
+        self.assertEqual(self.kept(releases), ["a", "c", "b", "edge"])
+
+    def test_each_kind_of_tag_keeps_its_newest_release_before_the_window(self):
+        releases = [release("2026.11.01", ago(19)), release("edu-1", ago(300)), release("2026.01.01", ago(320)),
+                    release("edu-2", ago(200)), release("2026.02.01", ago(280)), release("v1", ago(400))]
+        self.assertEqual(self.kept(releases), ["2026.11.01", "edu-2", "2026.02.01", "v1"])
+
+    def test_never_fewer_than_the_newest_floor(self):
+        releases = [release(f"v{n}", ago(100 + n)) for n in range(1, 6)]
+        self.assertEqual(self.kept(releases, floor=3), ["v1", "v2", "v3"])
+
+    def test_a_draft_is_never_in_the_window(self):
+        releases = [release("v2", None, draft=True), release("v3", ago(1), draft=True), release("v1", ago(2))]
+        self.assertEqual(self.kept(releases, floor=10), ["v1"])
+
+
+class Published(FakeGh):
+    """FakeGh whose releases may carry a metrics.json each, downloaded by the asset's id."""
+
+    def __init__(self, published, **kwargs):
+        """`published`: (tag, published_at, artifact or None for a release without the file), in the listing's order."""
+        self.assets, releases = {}, []
+        for n, (tag, at, artifact) in enumerate(published, 1):
+            assets = []
+            if artifact:
+                data = measurement(ref=f"refs/tags/{tag}", commit=sha(n), artifact=artifact, measured_at="2026-11-01T00:00:00Z")
+                self.assets[n] = json.dumps(data).encode()
+                assets = [{"id": n, "name": "metrics.json", "browser_download_url": f"https://example.test/{tag}"}]
+            releases.append(release(tag, at, assets=assets))
+        super().__init__(releases=releases, **kwargs)
+
+    def __call__(self, *args):
+        endpoint = args[-1]
+        if "/releases/assets/" in endpoint:
+            self.calls.append(endpoint)
+            return self.assets[int(endpoint.rsplit("/", 1)[1])]
+        return super().__call__(*args)
+
+    def downloaded(self) -> list[int]:
+        return sorted(int(c.rsplit("/", 1)[1]) for c in self.calls if "/releases/assets/" in c)
+
+
+class WindowCollection(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.history = Path(self.tmp.name) / "history"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def collect(self, api, since=NOW - timedelta(days=90), fetchers=None) -> dict:
+        sources = [{"repo": "jan-ru/cap-tools", "kind": "release"}]
+        report = collect.collect(sources, self.history, fetchers, passes, api=api, now=NOW, since=since)
+        self.assertEqual(report.errors + report.invalid, [])
+        return report.releases["jan-ru/cap-tools"]
+
+    def stored(self, *releases) -> dict:
+        """A fetcher that fetched only the files of these (tag, artifact)."""
+        return {"release": lambda _s: [candidate(measurement(ref=f"refs/tags/{tag}", commit=sha(900 + n), artifact=artifact))
+                                       for n, (tag, artifact) in enumerate(releases)]}
+
+    def test_all_the_releases_of_the_window_are_fetched(self):
+        api = Published([(f"v{n}", ago(n), "finance") for n in range(1, 13)])
+        self.collect(api)
+        self.assertEqual(api.downloaded(), list(range(1, 13)))
+
+    def test_an_artifact_released_long_ago_is_still_in_the_status(self):
+        api = Published([(f"v{n}", ago(n), "finance") for n in range(1, 11)] + [("edu-1", ago(200), "education")])
+        status = self.collect(api)
+        self.assertEqual({e["artifact"]: e["tag"] for e in status["releases"]}, {"education": "edu-1", "finance": "v1"})
+
+    def test_without_since_the_fetched_files_are_those_of_the_first_ten_listed(self):
+        # the listing's order, not the publication's, and a draft takes one of the ten places
+        listed = [("edu-old", ago(200), "education")] + [(f"v{n}", ago(n), "finance") for n in range(1, 13)]
+        api = Published(listed)
+        api.releases[1]["draft"] = True
+        self.collect(api, since=None)
+        self.assertEqual(api.downloaded(), list(range(1, 11)))
+
+    def test_a_release_with_the_file_that_was_not_fetched_is_not_flagged_and_one_without_it_is(self):
+        api = Published([("v3", ago(1), "finance"), ("v2", ago(2), None), ("v1", ago(3), "finance"), ("v0", ago(4), "finance")])
+        status = self.collect(api, fetchers=self.stored(("v0", "finance")))
+        self.assertEqual([m["tag"] for m in status["missing_metrics"]], ["v2"])
+        self.assertEqual([e["tag"] for e in status["releases"]], ["v0"])  # no repository entry for the unknown artifacts
+
+    def test_a_release_without_the_file_newer_than_one_with_it_that_was_not_fetched_is_flagged(self):
+        api = Published([("v3", ago(1), "finance"), ("v2", ago(2), None), ("v1", ago(3), "finance")])
+        status = self.collect(api, fetchers=self.stored(("v3", "finance")))
+        self.assertEqual([m["tag"] for m in status["missing_metrics"]], ["v2"])
+
+    def test_with_the_file_published_but_nothing_fetched_no_release_is_the_repository_entry(self):
+        api = Published([("v2", ago(1), "finance"), ("v1", ago(2), "finance")])
+        status = self.collect(api, fetchers=self.stored())
+        self.assertEqual(status["releases"], [])
+        self.assertNotIn("missing_metrics", status)
+
+    def test_where_no_release_has_the_file_the_newest_is_the_repository_entry(self):
+        api = Published([("v2", ago(1), None), ("v1", ago(2), None)])
+        status = self.collect(api)
+        self.assertEqual([(e.get("artifact"), e["tag"]) for e in status["releases"]], [(None, "v2")])
+        self.assertNotIn("missing_metrics", status)
+
+    def test_without_since_a_release_is_judged_by_the_fetched_files_as_before(self):
+        api = Published([("v2", ago(1), "finance"), ("v1", ago(2), "finance")])
+        status = self.collect(api, since=None, fetchers=self.stored(("v1", "finance")))
+        self.assertEqual([m["tag"] for m in status["missing_metrics"]], ["v2"])
 
 
 class Releases(unittest.TestCase):

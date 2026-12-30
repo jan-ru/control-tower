@@ -7,7 +7,7 @@ import tempfile
 import unittest
 import zipfile
 from unittest import mock
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import availability
@@ -128,6 +128,35 @@ class Collect(unittest.TestCase):
             found = availability.listing(api, "jan-ru/a", {"probe-3-1", "probe-2-1", "probe-1-1"})
         self.assertEqual([a["name"] for a in found], ["probe-5-1", "probe-4-1"])
         self.assertEqual(len(asked), 2)  # page 2 held only stored runs: page 3 is not read
+
+    def test_an_artifact_created_before_since_is_not_downloaded(self):
+        ages = {"probe-2-1": 34, "probe-1-1": 36}
+        downloaded = []
+
+        def api(*args):
+            if "/zip" in args[-1]:
+                downloaded.append(args[-1])
+                return archive(json.dumps(result()).encode())
+            return json.dumps({"artifacts": [{"id": i, "name": n, "expired": False,
+                                              "created_at": f"{NOW - timedelta(days=days):%Y-%m-%dT%H:%M:%SZ}"}
+                                             for i, (n, days) in enumerate(ages.items())]}).encode()
+        docs, errors = availability.collect(["jan-ru/a"], self.history, api, NOW, since=NOW - timedelta(days=35))
+        self.assertEqual(([r["id"] for r in docs["jan-ru/a"]["runs"]], errors), (["probe-2-1"], []))
+        self.assertEqual(downloaded, ["repos/jan-ru/a/actions/artifacts/0/zip"])
+
+    def test_listing_stops_at_a_page_that_holds_any_artifact_created_before_since(self):
+        pages = {1: [("probe-2-1", "2026-12-19T07:00:00Z"), ("metrics", "2026-11-01T07:00:00Z")],
+                 2: [("probe-1-1", "2026-10-01T07:00:00Z"), ("x", "2026-10-01T07:00:00Z")]}
+        asked = []
+
+        def api(*args):
+            asked.append(args[-1])
+            page = int(args[-1].split("&page=")[1])
+            return json.dumps({"artifacts": [{"id": 0, "name": n, "expired": False, "created_at": at} for n, at in pages[page]]}).encode()
+        with mock.patch.object(availability, "PAGES_PER_LISTING", 2):
+            found = availability.listing(api, "jan-ru/a", set(), datetime(2026, 11, 15, tzinfo=timezone.utc))
+        self.assertEqual([a["name"] for a in found], ["probe-2-1"])
+        self.assertEqual(len(asked), 1)
 
     def test_the_repositories_are_those_whose_source_says_probe_true_once_each(self):
         config = {"source": [{"repo": "jan-ru/a", "probe": True}, {"repo": "jan-ru/b"}, {"repo": "jan-ru/a", "probe": True},
