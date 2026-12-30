@@ -77,7 +77,8 @@ jobs:
   implementations: the API, for the old collection, and git, for the report. With git, a release's packages are looked up
   at that release's tag.
 - **Releases by time, not by number:** sorted by publication, every release of the last 90 days (`dora_window_days`), and
-  for each artifact the newest one before that; and never fewer than the last ten. So an artifact that was last released
+  for each kind of tag (the text before its first digit, such as `edu-`) the newest one before that; and never fewer than
+  the last ten. So an artifact that was last released
   long ago is still found, and still flagged. The setting `releases` stays for the old collection.
 - **"Published no metrics.json" and "no SBOM"** are decided from the release's list of files, not from what was fetched.
 - **Commits since the latest release** keep looking a package up on the default branch, so that a package that moved is
@@ -147,15 +148,17 @@ version 1".
   workflow's own commit.
 - **For real:** control-tower's own report from a pull request's run, compared with that day's page.
 
-## Check first, in this order
+## Checked first (2026-12-30)
 
-1. **A run on control-tower with only `GITHUB_TOKEN`** that reads every part. This comes before the rest is built.
-2. **The same on cap-tools,** because a private repository's token may be refused where a public one's is not. It needs a
-   temporary branch there with a workflow that only reads and prints which parts worked, removed right after.
-3. **The minutes** of both. A private repository's run is billed per started minute. At 1 to 2 minutes a day, three
-   private repositories use 90 to 180 minutes a month.
+A workflow run with only `GITHUB_TOKEN` read every part, with the same counts as the owner's login:
 
-If a part cannot be read with the repository's own token, the work stops there and the owner decides.
+| Repository | Parts read | The job |
+|---|---|---|
+| control-tower (public) | all | 17 seconds |
+| cap-tools (private) | all | 15 seconds |
+
+Neither has production checks; my-svelte-app's were read with the owner's login only. The temporary branches are gone. A
+private repository's run is billed per started minute, so three of them use about 90 minutes a month.
 
 ## Not in this step
 
