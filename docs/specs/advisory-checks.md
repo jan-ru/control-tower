@@ -144,7 +144,7 @@ by severity, then score (high first), id, purl. Rewritten every run; not a measu
 
 - **Overview:** the Advisories cell shows the current count labelled `osv`, with "N not affected" beside it.
 - **Development tools**, for a release that has `development`: the Overview and Exposure cells add
-  `🔧 development tools: 5 high` behind the product's count, with the critical ones in front when there are any and the
+  `🔧 development tools: 1 high` behind the product's count, with the critical ones in front when there are any and the
   "not affected" ones behind. The mark (✅, 🟠, 🔴) is the product's only. When `development` is `null`, the cells say
   `🔧 development tools: _not measured_`.
 - **Security section, Exposure** (#13): every advisory with id, package, severity, age and analysis, collapsed per
