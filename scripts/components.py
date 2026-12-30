@@ -69,16 +69,35 @@ def _name(component: dict) -> str:
     return f"{group}/{component.get('name', '')}" if group else component.get("name", "")
 
 
+def _marked(component: dict) -> bool:
+    return any(isinstance(p, dict) and p.get("name") == DEV_PROPERTY and p.get("value") == "true"
+               for p in component.get("properties") or [])
+
+
 def _scope(component: dict) -> str:
-    dev = any(isinstance(p, dict) and p.get("name") == DEV_PROPERTY and p.get("value") == "true"
-              for p in component.get("properties") or [])
-    return "dev" if dev else "runtime"
+    return "dev" if _marked(component) else "runtime"
 
 
-def tree(content: bytes) -> dict:
-    """What is stored for one release's SBOM (see the module docstring). ValueError when it is no CycloneDX JSON."""
+def development_tools(found: list[dict]) -> list[dict]:
+    """The components marked as development dependencies (docs/adr/0049-development-tools-apart.md).
+
+    A version that is also listed without the mark is part of the product, so it is not among them.
+    """
+    product = {versioned(c.get("purl")) for c in found if not _marked(c)} - {None}
+    return [c for c in found if _marked(c) and versioned(c.get("purl")) not in product]
+
+
+def tree(content: bytes, development_apart: bool = False) -> dict:
+    """What is stored for one release's SBOM (see the module docstring). ValueError when it is no CycloneDX JSON.
+
+    With `development_apart`, the development tools are left out, also of the graph.
+    """
     sbom = bom(content)
     found = all_components(sbom)
+    tools = development_tools(found) if development_apart else []
+    left_out = {id(c) for c in tools}
+    found = [c for c in found if id(c) not in left_out]
+    tool_refs = {c["bom-ref"] for c in tools if isinstance(c.get("bom-ref"), str)}
     purls = sorted({p for c in found if (p := versioned(c.get("purl")))})
     metadata = sbom.get("metadata")
     root_component = metadata.get("component") if isinstance(metadata, dict) else None
@@ -89,6 +108,7 @@ def tree(content: bytes) -> dict:
         if isinstance(d, dict) and isinstance(d.get("ref"), str):
             depends_on = d.get("dependsOn")
             graph[d["ref"]] = [r for r in depends_on if isinstance(r, str)] if isinstance(depends_on, list) else []
+    graph = {ref: [r for r in needs if r not in tool_refs] for ref, needs in graph.items() if ref not in tool_refs}
     if not isinstance(root, str) or root not in graph:
         return {"graph": False, "totals": {"all": len(found)}, "components": purls}
     by_ref = {c["bom-ref"]: c for c in found if isinstance(c.get("bom-ref"), str)}

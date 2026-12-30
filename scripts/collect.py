@@ -453,6 +453,9 @@ def summary(report: Report) -> str:
                     lines.append(f"- {label}: {e['tag']}: {e['error']}")
                     continue
                 counts = ", ".join(f"{e['counts'][s]} {s}" for s in (*SEVERITIES, "not_affected"))
+                if e.get("development"):
+                    tools = e["development"]["counts"]
+                    counts += "; development tools: " + ", ".join(f"{tools[s]} {s}" for s in (*SEVERITIES, "not_affected"))
                 lines.append(f"- {label}: {e['tag']}, {e['components']} components: {counts}")
             for m in doc.get("missing_sbom", []):
                 lines.append(f"- {name}: {m['tag']} has no {SBOM_ASSET}")

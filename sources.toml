@@ -14,6 +14,10 @@
 # probe (optional, true or false): the repository runs a scheduled production probe whose daily results the collector
 # reads from its `probe-*` workflow artifacts (scripts/availability.py, #91), for the report's Production availability.
 #
+# development_apart (optional, true or false): the advisories against the components that the source's SBOM marks as
+# development dependencies are counted apart from the product's (docs/adr/0049-development-tools-apart.md). Left out,
+# every component counts as product: right for a repository whose development dependencies end up in what it ships.
+#
 # release_overdue_days: the report flags a repository, or one of its artifacts, whose latest release is more than
 # this many whole days old (docs/adr/0007-release-status.md). A repository that has never released is shown as "no release" and
 # is not flagged. Left out, it is 28.
@@ -36,6 +40,7 @@ fix_release_days = 2
 repo = "jan-ru/cap-tools"
 kind = "release"
 releases = 10
+development_apart = true
 # Writes the docs on each Dependabot pull request; it failed on every one from 2026-12-07 to 2026-12-15 unnoticed (#157).
 watch = ["dependabot-quality-docs.yml"]
 

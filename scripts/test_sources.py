@@ -72,6 +72,7 @@ class Check(unittest.TestCase):
             RELEASE + 'watch = [""]\n': "jan-ru/a: watch is not a list of workflow files",
             ARTIFACT.replace('"main"', "1"): "jan-ru/b: branch is not text",
             RELEASE + 'probe = "yes"\n': "jan-ru/a: probe is not true or false",
+            RELEASE + 'development_apart = "yes"\n': "jan-ru/a: development_apart is not true or false",
             'dora_window_days = "90"\n' + RELEASE: "dora_window_days is not a whole number above 0",
         }
         for text, problem in cases.items():
@@ -80,6 +81,9 @@ class Check(unittest.TestCase):
 
     def test_a_source_may_say_it_probes(self):
         self.assertEqual(problems(RELEASE + "probe = true\n"), [])
+
+    def test_a_source_may_count_its_development_tools_apart(self):
+        self.assertEqual(problems(RELEASE + "development_apart = true\n"), [])
 
     def test_one_repository_may_be_several_sources(self):
         self.assertEqual(problems(RELEASE + ARTIFACT.replace("jan-ru/b", "jan-ru/a")), [])

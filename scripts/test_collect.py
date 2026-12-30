@@ -19,6 +19,7 @@ from pathlib import Path
 
 import advisories
 import collect
+import components
 import github
 
 EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
@@ -582,6 +583,12 @@ def sbom(*purls, nested=(), extra=()) -> bytes:
     return json.dumps({"bomFormat": "CycloneDX", "specVersion": "1.5", "components": components + list(extra)}).encode()
 
 
+def tool(purl) -> dict:
+    """A component that pnpm marks as a development dependency."""
+    return {"type": "library", "name": purl, "purl": purl, "bom-ref": purl,
+            "properties": [{"name": components.DEV_PROPERTY, "value": "true"}]}
+
+
 def vex_sbom(purls, vulnerabilities) -> bytes:
     """A CycloneDX SBOM whose components have these purls, each its own bom-ref, and this VEX."""
     components = [{"type": "library", "name": p, "purl": p, "bom-ref": p} for p in purls]
@@ -1088,6 +1095,51 @@ class Advisories(unittest.TestCase):
         api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom("pkg:pypi/a@1.0")})
         report = self.collect(api, FakeOsv({"pkg:pypi/a@1.0": [vuln("GHSA-1", vector=HIGH)]}), self.at_tag("v1", artifact="finance"))
         self.assertIn("- cap-tools · finance: v1, 1 components: 0 critical, 1 high, 0 medium, 0 low, 0 unscored", collect.summary(report))
+
+
+    APART = [{"repo": "jan-ru/cap-tools", "kind": "fake", "development_apart": True}]
+    NONE = {"critical": 0, "high": 0, "medium": 0, "low": 0, "unscored": 0, "not_affected": 0}
+
+    def test_development_tools_are_counted_apart_from_the_product(self):
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom("pkg:npm/a@1.0", extra=[tool("pkg:npm/t@1.0")])})
+        osv = FakeOsv({"pkg:npm/a@1.0": [vuln("GHSA-a", vector=HIGH)], "pkg:npm/t@1.0": [vuln("GHSA-t", vector=CRITICAL)]})
+        self.collect(api, osv, self.at_tag("v1"), sources=self.APART)
+        entry = self.entry()
+        self.assertEqual(entry["counts"], {**self.NONE, "high": 1})
+        self.assertEqual(entry["development"], {"components": 1, "counts": {**self.NONE, "critical": 1}})
+        self.assertEqual({a["id"]: a.get("development") for a in entry["advisories"]}, {"GHSA-t": True, "GHSA-a": None})
+        self.assertEqual(entry["components"], 2)
+
+    def test_without_the_setting_development_tools_count_as_product(self):
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom("pkg:npm/a@1.0", extra=[tool("pkg:npm/t@1.0")])})
+        self.collect(api, FakeOsv({"pkg:npm/t@1.0": [vuln("GHSA-t", vector=CRITICAL)]}), self.at_tag("v1"))
+        self.assertEqual(self.entry()["counts"], {**self.NONE, "critical": 1})
+        self.assertNotIn("development", self.entry())
+        self.assertNotIn("development", self.entry()["advisories"][0])
+
+    def test_an_sbom_that_marks_no_development_tool_says_so(self):
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom("pkg:npm/a@1.0")})
+        self.collect(api, FakeOsv(), self.at_tag("v1"), sources=self.APART)
+        self.assertIsNone(self.entry()["development"])
+
+    def test_a_not_affected_analysis_applies_to_a_development_tool(self):
+        doc = json.loads(sbom("pkg:npm/a@1.0", extra=[tool("pkg:npm/t@1.0")]))
+        doc["vulnerabilities"] = [not_affected("GHSA-t", "pkg:npm/t@1.0")]
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: json.dumps(doc).encode()})
+        self.collect(api, FakeOsv({"pkg:npm/t@1.0": [vuln("GHSA-t", vector=CRITICAL)]}), self.at_tag("v1"), sources=self.APART)
+        self.assertEqual(self.entry()["development"]["counts"], {**self.NONE, "not_affected": 1})
+        self.assertEqual(self.entry()["counts"], self.NONE)
+
+    def test_components_json_leaves_out_development_tools_counted_apart(self):
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom("pkg:npm/a@1.0", extra=[tool("pkg:npm/t@1.0")])})
+        self.collect(api, FakeOsv(), self.at_tag("v1"), sources=self.APART)
+        self.assertEqual(self.components()["releases"][0]["components"], ["pkg:npm/a@1.0"])
+
+    def test_the_summary_names_the_development_tools_counts(self):
+        api = GhWithSboms(releases=[with_sbom("v1", 7)], sboms={7: sbom("pkg:npm/a@1.0", extra=[tool("pkg:npm/t@1.0")])})
+        report = self.collect(api, FakeOsv({"pkg:npm/t@1.0": [vuln("GHSA-t", vector=HIGH)]}), self.at_tag("v1"),
+                              sources=self.APART)
+        self.assertIn("; development tools: 0 critical, 1 high, 0 medium", collect.summary(report))
 
 
 class Deliveries(unittest.TestCase):
