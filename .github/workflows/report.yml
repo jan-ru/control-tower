@@ -1,0 +1,29 @@
+name: Report
+
+# control-tower's own report of itself (docs/adr/0050-each-repository-reports-for-itself.md), through the shared workflow
+# every repository calls (docs/adr/0051-the-report-format-version-1.md): here at the commit checked out, not a pinned one,
+# so that a pull request runs its own change.
+on:
+  schedule:
+    - cron: "17 5 * * *" # daily, 05:17 UTC
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/report.yml
+      - .github/workflows/repository-report.yml
+      - scripts/*.py
+      - schema/report.v1.schema.json
+
+# What the shared workflow states for itself: a called workflow gets no more than its caller grants.
+permissions:
+  actions: read
+  contents: read
+  issues: read
+
+concurrency:
+  group: report-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  report:
+    uses: ./.github/workflows/repository-report.yml

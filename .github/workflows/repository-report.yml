@@ -1,0 +1,47 @@
+name: Repository report
+
+# A repository reports on itself (docs/adr/0050-each-repository-reports-for-itself.md): another repository calls this
+# workflow at a commit, and its run makes that repository's report.json and page
+# (docs/adr/0051-the-report-format-version-1.md) with its own GITHUB_TOKEN, which may only read. The page is the run's
+# summary; report.json stays on the runner. No secrets and no inputs: the settings are in control-tower's sources.toml,
+# at the same commit as the program.
+on:
+  workflow_call:
+
+permissions:
+  actions: read # the workflows' runs and the probe's results
+  contents: read
+  issues: read # the number of open issues
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The calling repository, at its default branch whatever started the run; on a pull request at the change, so that
+      # the run shows what it does. The whole history: releases and commits are read from git, which in a shallow checkout
+      # counts too few without a word.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.sha || github.event.repository.default_branch }}
+          fetch-depth: 0
+          path: repository
+          persist-credentials: false
+      # The program, at the commit of this workflow: the two are always one version, the one the caller pinned.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: control-tower
+          persist-credentials: false
+      # Python 3.14, the floor for every repository: not the runner's default python3.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      # Fails, after writing the page, when a part could not be read: that failure is what says so.
+      - name: Report
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PROGRAM_SHA: ${{ job.workflow_sha }}
+          CHECK: pipx run check-jsonschema==0.40.0
+        run: python3.14 control-tower/scripts/repository_report.py "$GITHUB_REPOSITORY" repository "$RUNNER_TEMP/report"
