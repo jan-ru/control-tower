@@ -1,8 +1,8 @@
 # report-app
 
 The receiver of the daily reports that the repositories make of themselves (ADR-0050), and the app that shows them.
-So far it holds the list of repositories and the compiled check of the report's schema. What it does, with the tests
-that prove it, is in [docs/specs/report-app.md](../docs/specs/report-app.md).
+So far it holds the receiver; it is not deployed, and nothing shows a report yet. What it does, with the tests that
+prove it, is in [docs/specs/report-app.md](../docs/specs/report-app.md).
 
 It needs Node 26 or newer and pnpm. It has no runtime dependency.
 

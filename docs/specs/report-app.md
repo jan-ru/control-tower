@@ -1,11 +1,13 @@
 # The receiver and the app of the daily reports
 
 - **Date:** 2026-12-31
-- **Status:** the package has its list of repositories, its check of the schema, its check of a signed token and its
-  store of reports (#230). It receives and shows nothing yet
+- **Status:** the package holds the receiver (#230). It is not deployed, so no report arrives yet, and nothing shows
+  one
 - **Decision records:** [ADR-0050](../adr/0050-each-repository-reports-for-itself.md) (each repository reports for
   itself)
 - **Code:** [`report-app/`](../../report-app): [`build.ts`](../../report-app/build.ts) (what is generated),
+  [`src/receiver.ts`](../../report-app/src/receiver.ts) (the receiver's checks),
+  [`src/workers/receiver.ts`](../../report-app/src/workers/receiver.ts) (the receiver as a Worker),
   [`src/list.ts`](../../report-app/src/list.ts) (a listed repository),
   [`src/jwt.ts`](../../report-app/src/jwt.ts) (the check of a token),
   [`src/keys.ts`](../../report-app/src/keys.ts) (an issuer's public keys),
@@ -139,3 +141,78 @@ Each statement cites the Vitest tests that prove it (ADR-0016), run by `pnpm che
   `report-app/test/store.test.ts::the stored reports::gives the latest report of each listed repository only`
 - The text of a report is stored as it is, quotes and SQL included.
   `report-app/test/store.test.ts::the stored reports::gives back a report with quotes and SQL as it was`
+
+### The receiver
+
+A request is answered with one word, by the first of these checks that fails.
+
+- Of two checks that fail, the earlier one gives the answer.
+  `report-app/test/receiver.test.ts::the receiver::answers with the earlier of two checks that fail, and leaves the database alone`
+- No body is read before the token and its claims hold.
+  `report-app/test/receiver.test.ts::the receiver::reads no body before the token and its claims hold`
+- A request refused before the report is stored never touches the database.
+  `report-app/test/receiver.test.ts::the receiver::answers with the earlier of two checks that fail, and leaves the database alone`
+- Every answer is that word and a newline, as `text/plain; charset=utf-8` with `Cache-Control: no-store` and
+  `X-Content-Type-Options: nosniff`.
+  `report-app/test/receiver.test.ts::the receiver::stores a report and says so, in plain text that is not kept or sniffed`
+- Another path than `/report` is answered 404 `not-found`.
+  `report-app/test/receiver.test.ts::the receiver::answers not-found for another path, before any other check`
+- Another method than PUT is answered 405 `method`, with `Allow: PUT`.
+  `report-app/test/receiver.test.ts::the receiver::answers method for another method than PUT, and names PUT`
+- A content type other than `application/json`, with or without a charset, is answered 415
+  `content-type`.
+  `report-app/test/receiver.test.ts::the receiver::takes application/json with or without a charset, and no other content type`
+- A `Content-Length` over 200,000, or one that is no number, is answered 413 `too-large` before the token is
+  looked at.
+  `report-app/test/receiver.test.ts::the receiver::refuses a Content-Length over the limit, or one that is no number, before the token`
+- A request without `Authorization: Bearer <token>` is answered 401 `token`, and no key is asked for.
+  `report-app/test/receiver.test.ts::the receiver::refuses a request without a token, without asking for a key`
+- A token that does not hold, by the check above, for the issuer `https://token.actions.githubusercontent.com`
+  and the audience `https://intake.jrmuller.nl`, is answered 401 `token`.
+  `report-app/test/receiver.test.ts::the receiver::refuses a token that does not hold`
+- When the issuer's keys cannot be had, the answer is 503 `keys`: the token is not refused.
+  `report-app/test/receiver.test.ts::the receiver::answers keys, not token, when the keys cannot be had`
+- A token whose `repository_id` is not the id of a listed repository, written as that number, is answered 403
+  `not-listed`.
+  `report-app/test/receiver.test.ts::the receiver::refuses a repository that is not listed, by its id as a text`
+- A `ref` other than the default branch of the list is answered 403 `branch`.
+  `report-app/test/receiver.test.ts::the receiver::refuses another ref than the default branch of the list`
+- An `event_name` other than `schedule` or `workflow_dispatch` is answered 403 `event`.
+  `report-app/test/receiver.test.ts::the receiver::takes a scheduled or a dispatched run, and no other event`
+- A `job_workflow_ref` that is not control-tower's `repository-report.yml`, at whatever ref, is answered 403
+  `workflow`.
+  `report-app/test/receiver.test.ts::the receiver::takes the shared workflow of control-tower at any ref, and no other workflow`
+- A body of more than 200,000 bytes is answered 413 `too-large`, whatever the request says of its length. It is
+  read no further than the limit.
+  `report-app/test/receiver.test.ts::the receiver::takes a body of 200,000 bytes and refuses one of 200,001`
+  `report-app/test/receiver.test.ts::the receiver::counts the body while it reads, without a Content-Length and with one that lies`
+  `report-app/test/receiver.test.ts::the receiver::stops reading a body at the limit and cancels it`
+  `report-app/test/receiver.test.ts::the receiver::counts bytes, not characters`
+- A body that is not UTF-8 or not JSON is answered 400 `json`.
+  `report-app/test/receiver.test.ts::the receiver::refuses a body that is not UTF-8 or not JSON`
+- A body that does not fit the schema is answered 422 `schema`.
+  `report-app/test/receiver.test.ts::the receiver::refuses a body that does not fit the schema`
+- A report whose repository id, name or default branch, or whose run or attempt, is not that of the token and the
+  list is answered 422 `mismatch`. A claim equals a number only when it is written as that number.
+  `report-app/test/receiver.test.ts::the receiver::refuses a body about another repository, branch or run than the token's`
+- A report is `private` when the token's `repository_visibility` is `private` or `internal`, and not when it is
+  `public`. Otherwise, and with another or no visibility, the answer is 422 `mismatch`.
+  `report-app/test/receiver.test.ts::the receiver::holds the visibility of the token against whether the report says private`
+- A run older than the stored one is answered 409 `older-run`, and the stored report stays.
+  `report-app/test/receiver.test.ts::the receiver::answers older-run for a run older than the stored one, and keeps that one`
+- A report that passes every check is stored, as the text that was checked, with the time of receipt, and
+  answered 200 `stored`.
+  `report-app/test/receiver.test.ts::the receiver::stores a report and says so, in plain text that is not kept or sniffed`
+  `report-app/test/receiver.test.ts::the receiver::stores the text that was checked, as it was sent`
+- Storing a report removes those of repositories that are no longer listed.
+  `report-app/test/receiver.test.ts::the receiver::removes the reports of repositories that are no longer listed`
+- Anything unexpected, such as a database that fails, is answered 500 `error`.
+  `report-app/test/receiver.test.ts::the receiver::answers error when something unexpected fails, without its text`
+- Each request is one log line: the time, the status and the word.
+  `report-app/test/receiver.test.ts::the receiver::logs one line per request, with the time, the status and the word`
+- No answer and no log line holds a value of the request, or the text of an error.
+  `report-app/test/receiver.test.ts::the receiver::puts no value of a request in an answer or a log line`
+  `report-app/test/receiver.test.ts::the receiver::answers error when something unexpected fails, without its text`
+- As a Worker it uses the database `DB`, the list of the package and GitHub's published keys, which it keeps between
+  requests, and it reads the clock for each one.
+  `report-app/test/receiver.test.ts::the receiver's entry::asks GitHub's keys once for two requests, takes its database, and reads the clock for each`

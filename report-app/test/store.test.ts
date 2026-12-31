@@ -135,4 +135,13 @@ describe("the database of the tests", () => {
     await db.batch([insert.bind(1, "{}")])
     expect(await rows(db)).toHaveLength(1)
   })
+
+  it("throws when the values are not as many as the question marks, as D1 does", async () => {
+    const db = sqlite()
+    const insert = db.prepare("INSERT INTO reports VALUES (?, ?, 1, 1, '{}')")
+    await expect(db.batch([insert.bind(1, 1), insert.bind(2)])).rejects.toThrow("1 values for 2 parameters")
+    expect(await rows(db)).toEqual([])
+    await expect(insert.all()).rejects.toThrow("0 values for 2 parameters")
+    await expect(insert.bind(1, 1, 1).all()).rejects.toThrow("3 values for 2 parameters")
+  })
 })

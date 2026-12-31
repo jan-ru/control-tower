@@ -10,7 +10,12 @@ interface Runnable extends Statement {
 }
 
 const statement = (db: DatabaseSync, sql: string, values: Value[]): Runnable => {
-  const run = (): unknown[] => db.prepare(sql).all(...values)
+  // Node binds a missing value as NULL; D1 refuses it, and so does this.
+  const run = (): unknown[] => {
+    const parameters = sql.split("?").length - 1
+    if (values.length !== parameters) throw new Error(`${values.length} values for ${parameters} parameters`)
+    return db.prepare(sql).all(...values)
+  }
   return {
     bind: (...bound) => statement(db, sql, bound),
     all: async <Row>() => ({ results: run() as Row[] }),

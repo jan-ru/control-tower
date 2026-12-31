@@ -196,9 +196,11 @@ With `CHECK_REAL=1`, as in `validate.yml`, both check their documents against th
 - When the schema refuses something outside the parts, or the check does not run, there is no `report.json`, also none
   of an earlier run. The run names the field, never its value, exits 1, and the page is there.
   `scripts/test_repository_report.py::Program::test_a_document_the_schema_refuses_is_not_written_and_only_the_field_is_named`
-- Nor is there one when it is over 1 MB, when the flags cannot be told, or when the repository itself (its branch, and
+- Nor is there one when it is over 200 KB, when the flags cannot be told, or when the repository itself (its branch, and
   whether it is private) cannot be read. The page is written each time.
-  `scripts/test_repository_report.py::Program::test_a_document_over_1_mb_is_not_written`
+  `scripts/test_repository_report.py::Program::test_a_document_over_the_limit_is_not_written`
+  `scripts/test_repository_report.py::Limit::test_a_document_of_the_limit_is_written_and_one_byte_more_is_not`
+  `scripts/test_repository_report.py::Limit::test_the_program_and_the_receiver_hold_the_same_limit`
   `scripts/test_repository_report.py::Program::test_when_the_flags_cannot_be_told_there_is_a_page_and_no_document`
   `scripts/test_repository_report.py::Program::test_without_the_repository_itself_there_is_no_document`
 - A page that cannot be made does not cost the document: a short page says so, and the run exits 1.
