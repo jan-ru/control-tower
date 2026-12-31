@@ -140,8 +140,8 @@ the others; it releases from 2026.12.18 ([Releasing](#releasing)). a-bos-effect 
 too, and does not release. jan-ru/.github is a source too, and publishes nothing yet; the report shows it as "nothing
 published".
 
-my-svelte-app, businessglossary, design-tokens, control-tower itself, jan-ru/.github and a-bos-effect are the public
-sources.
+my-svelte-app, businessglossary, design-tokens, control-tower itself and jan-ru/.github are the public sources;
+a-bos-effect is private since 2026-12-31.
 my-svelte-app's development moved back there from the private my-svelte-app-dev, archived on 2026-11-19, which
 ADR-0001 and ADR-0002 still name as of their date.
 
