@@ -31,19 +31,20 @@ Cloudflare's database. Three facts shape the design:
 - A Worker may not make program code from text while it runs. Ajv, a common tool that checks a JSON schema, normally
   does.
 
-Nothing is deployed yet, and nothing is sent yet. What infra has to set is written here as a requirement.
+Nothing is deployed yet, and nothing is sent yet. What infra has to do is written here as a requirement.
 
 ## Decision
 
 1. **Two Workers, one database.** The receiver is public and only answers with one fixed word. The app is behind the
    login. The login then needs no exception for one path, and a fault in the receiver cannot show a page. D1 cannot
    give the app a right to read only, so tests check that the app only reads.
-2. **A report is at most 200 KB** (200,000 bytes). The program refuses a larger one before it sends, and the receiver
-   refuses it too. Today's reports are far smaller. The time to check a report grows with its size, and 1 MB could
-   take too much of the 10 ms.
+2. **A report is at most 200 KB** (200,000 bytes). The program does not write a larger `report.json`, and the receiver
+   refuses one. Today's reports are far smaller. The time to check a report grows with its size, and 1 MB could take
+   too much of the 10 ms.
 3. **The check of the schema is made when the package is built.** Ajv turns the schema into code at that moment. Ajv
-   is a build tool only, but the receiver's file does hold a few small parts of it that the check needs. A test gives
-   every example of a report to the check, and the verdict must be the one its directory says.
+   is a build tool only, but the receiver's file does hold a few small parts of Ajv and of ajv-formats (its checks of
+   dates and addresses) that the check needs. A test gives every example of a report to the check, and the verdict
+   must be the one its directory says.
 4. **The receiver learns a new field first.** The schema is closed, so a receiver that does not know a field refuses
    the whole report. A change to the format is therefore released and deployed in the receiver first. Only then does
    the program send it. That takes two pull requests.
@@ -63,11 +64,12 @@ that token and not the report:
 - The token must be signed by GitHub, be meant for this receiver and not be expired.
 - The repository must be on the list, which is `sources.toml`, built into the package. The branch must be its default
   branch, and the run must be a daily one or one started by hand.
-- The run must use control-tower's shared workflow `repository-report.yml`. **It is accepted at any commit, tag
-  or branch of control-tower,** because each repository moves to a new version when it is ready, and control-tower
-  itself uses the version on its own branch.
-- The report must name the same repository, branch, run and attempt as the token and the list, and must be private
-  when the repository is. When it has a link to its run, that must be the run in the token.
+- The run must use control-tower's shared workflow `repository-report.yml`. **It is accepted at any commit, tag or
+  branch of control-tower,** because each repository moves to a new version when it is ready, and control-tower itself
+  uses the version on its own branch.
+- The report must name the same repository, branch, run and attempt as the token and the list, and must say that it is
+  private exactly when the repository is private or internal. When it has a link to its run, that must be the run in
+  the token.
 
 **The limit of this check:** whoever can write to a listed repository's default branch can send a false report about
 that repository, and only about that one.
@@ -84,8 +86,36 @@ it answers "keys" and stores nothing. The app treats the keys of its login in th
   report can never act as HTML.
 - **A link leads to one of three places:** GitHub, an advisory on osv.dev, as on the daily page, or the app itself.
   The site that a reader opens is not told which page the link was on.
-- **No personal data in logs.** Each Worker writes one line per request: the time, the status and a fixed word. infra
-  must leave Cloudflare's own log of requests off for both, because it can hold a reader's IP address.
+- **No personal data in logs.** Each Worker writes one line per request: the time, the status and a fixed word.
+  Cloudflare's own log of requests can hold a reader's IP address, so it has to stay off.
+
+### What infra has to do
+
+The full list is in the [spec](../specs/report-app.md#what-infra-has-to-do). The points that must not be lost:
+
+- The database is made in the EU, and Cloudflare's own log of requests stays off for both Workers.
+- Neither Worker has a second address, on `workers.dev` or for previews. Such an address could be outside
+  Cloudflare Access.
+- The login is made before the app's address opens.
+- After each deploy, infra checks that the app asks for a login, and that the receiver refuses a request without a
+  token.
+- **Taking the app offline never deletes the database.** From #233 on it holds the weekly records, which cannot be
+  made again.
+
+### What the sending step has to do
+
+The second pull request adds the step that sends a report, as the last step of the shared workflow. It must:
+
+- send whenever `report.json` exists, also when a part could not be read. Otherwise an incomplete report would look
+  like a missing one;
+- send only for a daily run or one started by hand, on the default branch. A pull request never sends;
+- give a sender name of its own, because of Cloudflare's bot check (see below);
+- try again when the connection fails, and after an answer 429 (too many requests) or 5xx (a fault at the other end).
+  A connection that breaks while sending counts too: the receiver may answer before it has read the whole report;
+- keep trying for more than 60 seconds, because the receiver asks for GitHub's keys at most once a minute. After that,
+  it fails the run;
+- have the right `id-token: write` in both workflows, the shared one and the one that calls it. It lets a run ask
+  GitHub for its signed token, and gives no right to change anything in the repository.
 
 ### The language
 
@@ -99,9 +129,11 @@ stay Python, and the rules about one repository stay in them.
 On 2026-12-31:
 
 - **GitHub's machines can reach the domain.** Cloudflare's bot check refuses Python's default sender name, but not a
-  name of our own. The step that sends a report must therefore give its own name.
+  name of our own.
 - **The computing time,** on the owner's machine, with made-up reports. The figures say what to expect, not what
-  Cloudflare will measure. That is still to be done, after the first deploy.
+  Cloudflare will measure. That is still to be done, after the first deploy. The app's first
+  page took about 15 ms more until its numbers were written without JavaScript's language settings. A test keeps those
+  out.
 
 | Step | Time |
 |---|---|
@@ -109,15 +141,20 @@ On 2026-12-31:
 | The same for 18 KB | 0.2 ms |
 | The same for almost 200 KB | 2 ms |
 | The very first check after a start, also of a small report | 7 to 8 ms |
+| The app's first page after a start, with nine small reports, without the login check | 4 ms |
+| The same page later | 0.5 ms |
 | Check the signature of a token | less than 0.1 ms |
 
 ## Consequences
 
 - Good: no key is stored for sending, and none has to be renewed.
-- Good: a mistake in the settings of the login does not open the reports, because the app checks it too.
+- Good: if Cloudflare Access is switched off or passed by, the app still refuses a request without a token that Access
+  signed for it.
+- Bad: the app does not check the list of readers. A wrong name on that list, or a rule there that lets everyone in,
+  does open the reports.
 - Good: the logic uses web standards, so its tests run in Node without a Cloudflare account.
-- Good: no framework and no runtime dependency to keep up to date, except the small parts of Ajv in the receiver's
-  file.
+- Good: no framework and no runtime dependency to keep up to date, except the small parts of Ajv and ajv-formats in
+  the receiver's file.
 - Bad: control-tower has a second TypeScript package, with its own lockfile, updates and advisories. A release's
   component list (SBOM) covers both.
 - Bad: a repository that joins needs a control-tower release and a deploy before its reports are accepted.

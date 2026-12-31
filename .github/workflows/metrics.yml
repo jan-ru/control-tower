@@ -85,7 +85,8 @@ jobs:
       - name: Audit github-config's dependencies
         working-directory: github-config
         run: pnpm audit --json > ../reports/pnpm-audit.json || true
-      # It may fail, so that metrics.json is still written; at a tag `pnpm bundle` then fails the job.
+      # It may fail, so that metrics.json is still written; at a tag `pnpm bundle` then installs again
+      # or fails the job.
       - name: Install report-app's dependencies
         continue-on-error: true
         working-directory: report-app

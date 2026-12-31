@@ -10,10 +10,10 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 - **The receiver and the report app** (#230, ADR-0052): `report-app/` holds two small programs for Cloudflare Workers.
   The receiver takes a repository's daily report when GitHub's signed token proves who sent it, and keeps the latest
   one per repository. The app shows all reports behind a login: what needs attention, missing reports, the status of
-  each repository and version differences. A release carries both as `report-app.tar.gz`, for jan-ru/infra to deploy,
-  and its SBOM covers both lockfiles. Dependabot proposes updates of the package every week. github-config
-  declares the check `report-app` as required, which is not applied yet. **Nothing is deployed yet, and nothing is sent
-  yet.**
+  each repository, version differences, and a page per repository. A release carries both as `report-app.tar.gz`, for
+  jan-ru/infra to deploy, and its SBOM covers both lockfiles. Dependabot proposes updates of the package every week.
+  github-config declares the check `report-app` as required, which is not applied yet. **Nothing is deployed yet, and
+  nothing is sent yet.**
 - **A repository can report on itself** (#229, ADR-0051): the shared workflow `repository-report.yml` makes a repository's
   own daily report with its own read-only token. The page is the summary of the run. Beside it the program makes
   `report.json`, in a closed format that holds no source paths, no names of features or tests and no text of an error. What

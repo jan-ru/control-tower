@@ -6,7 +6,7 @@ Neither is deployed yet. What they do, with the tests that prove it, is in
 [ADR-0052](../docs/adr/0052-the-receiver-and-the-report-app.md).
 
 It needs Node 26 or newer and pnpm. It has no runtime dependency; the build puts a few
-small parts of Ajv in the receiver's file.
+small parts of Ajv and ajv-formats in the receiver's file.
 
 ```sh
 pnpm install

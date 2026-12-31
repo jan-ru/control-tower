@@ -75,20 +75,20 @@ On every pull request and push to `main`, 20-minute timeout, Python 3.14 and Nod
    on error).
 5. `pnpm audit --json > pnpm-audit.json || true`.
 6. `report-app`: its install, then the same as step 4 in `report-app/`, into `reports/report-app/`, then its audit
-   there. The install and the measuring step continue on error; at a tag `pnpm bundle` fails the job after a failed
-   install.
+   there. The install and the measuring step continue on error; after a failed install, `pnpm bundle` at a tag
+   installs again or fails the job.
 7. `self_metrics.py reports --gate "schema examples=…" --gate "tests=…" --gate "github-config=…" --gate
    "report-app=…" --secrets-found …`, then `check-jsonschema` over the result.
 8. On a push to `main` only, upload `metrics.json` as the artifact `metrics`, kept 90 days.
 
 At a pushed release tag (`YYYY.0M.0D`) the same job, with the history checked out (`fetch-depth: 0`), then writes
-`sbom.cdx.json` from the `pnpm-lock.yaml` of github-config and of report-app (`pnpm sbom` of the pnpm each package pins, one
-SBOM each, merged by `merge_sboms.py`), prints control-tower's own release overview with `./overview`, builds the
-[documentation site](docs-site.md) with `./docs-site`, builds [report-app](report-app.md)'s two Workers into
-`report-app.tar.gz`, packs the [front door](front-door.md)'s page as `front-door.tar.gz`, and uploads the six as the
-artifact `release-assets`. The job `release` calls jan-ru/.github's shared release workflow, pinned by commit, which
-attaches them to a full release (the README's *Releasing*). None of these steps may fail without failing the job, so a
-tag whose assets are not all written gets no release.
+`sbom.cdx.json` from the `pnpm-lock.yaml` of github-config and of report-app (`pnpm sbom` of the pnpm each package
+pins, one SBOM each, merged by `merge_sboms.py`), prints control-tower's own release overview with `./overview`,
+builds the [documentation site](docs-site.md) with `./docs-site`, builds [report-app](report-app.md)'s two Workers
+into `report-app.tar.gz`, packs the [front door](front-door.md)'s page as `front-door.tar.gz`, and uploads the six as
+the artifact `release-assets`. The job `release` calls jan-ru/.github's shared release workflow, pinned by commit,
+which attaches them to a full release (the README's *Releasing*). None of these steps may fail without failing the
+job, so a tag whose assets are not all written gets no release.
 
 ## Behaviour
 

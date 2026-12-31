@@ -81,3 +81,9 @@ repository that has none.
 - Bad: the pipeline keeps Python's weaker typing (pyright strict reports 574 errors in `collect.py`); stricter typing
   there is a separate piece of work, not a reason to change language.
 - Bad: the `ct` views stay ported by hand to `browser/ct.js`, guarded by `scripts/test_browser.py`.
+
+## Amended, 2026-12-31: TypeScript for Cloudflare Workers too ([ADR-0052](0052-the-receiver-and-the-report-app.md))
+
+Point 2: TypeScript is also used for the receiver of the daily reports and the report app, two Cloudflare Workers in
+`report-app/`, with their own pnpm package. They are a new part and not a port, so point 5 does not apply to them. The
+rest of this ADR is unchanged.

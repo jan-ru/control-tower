@@ -90,14 +90,15 @@ flowchart LR
     AI -->|"work in"| GH
 ```
 
-Solid arrows run today. Dashed arrows are planned and not running yet: the Alchemy state of a-bos-effect and control-tower
-is still on the owner's machine (#78), and infra's host and its use of Bitwarden come with infra#1 and the steps after
-it. The report receiver, the report app and their database are built and not deployed
-([ADR-0052](adr/0052-the-receiver-and-the-report-app.md), #230). control-tower's report is the first to go there; the
-other repositories follow (#231, #232).
+Solid arrows run today. Dashed arrows are planned and not running yet: the Alchemy state of a-bos-effect and
+control-tower is still on the owner's machine (#78), and infra's host and its use of Bitwarden come with infra#1 and
+the steps after it. The report receiver and the report app are built and not deployed. Their database does not exist
+yet: only the file that makes its table does ([ADR-0052](adr/0052-the-receiver-and-the-report-app.md), #230).
+control-tower's report is the first to go there; the other repositories follow (#231, #232).
 
 Every app reports to Sentry through OpenTelemetry, wherever it runs (infra ADR-0001, §8). The map draws that from
-the two hosts that run apps outside Cloudflare.
+the two hosts that run apps outside Cloudflare. The report receiver and the report app are the exception: they send
+nothing to Sentry, and write one line per request to their own log.
 
 ## Who does what
 
