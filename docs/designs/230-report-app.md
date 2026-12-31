@@ -1,6 +1,6 @@
 # Design: the receiver and the report app (#230)
 
-- **Status:** for the owner's approval, 2026-12-31
+- **Status:** approved by the owner, 2026-12-31, with the limit of 200 KB
 - **Step 3 of #226.** Decided already: ADR-0050 (each repository reports for itself), ADR-0051 (the format), the policies
   (#228). This document adds how the receiver and the app are built. The lasting decisions go into ADR-0052; this file
   is removed before the merge.
