@@ -97,6 +97,7 @@ adrs = ["docs/adr/0051-the-report-format-version-1.md", "docs/adr/0050-each-repo
         "docs/adr/0052-the-receiver-and-the-report-app.md"]
 code = ["schema/report.v1.schema.json", "examples/report/**", "scripts/validate.sh", "scripts/test_validate.py",
         "scripts/repository_report.py", "scripts/report_document.py", "scripts/test_repository_report.py",
+        "scripts/send_report.py", "scripts/test_send_report.py",
         "scripts/collect.py", "scripts/report.py",
         ".github/workflows/repository-report.yml", ".github/workflows/report.yml", "scripts/test_repository_workflow.py"]
 
