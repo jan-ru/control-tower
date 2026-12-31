@@ -24,7 +24,7 @@ import time
 import urllib.request
 from pathlib import Path
 from typing import Callable, Mapping, Sequence
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 
 RECEIVER = "https://intake.jrmuller.nl"  # the token's audience too: AUDIENCE in report-app/src/receiver.ts
 SENDER = "jan-ru-control-tower-report/1"  # Cloudflare's bot protection refuses Python's default name
@@ -62,7 +62,10 @@ def ask(request: urllib.request.Request, what: str) -> tuple[int, bytes]:
             with error:
                 return error.code, error.read(100_000)
     except (OSError, http.client.HTTPException) as error:  # a refused, broken or silent connection
-        raise Temporary(f"{what}: no answer ({type(error).__name__})") from None
+        cause = error.reason if isinstance(error, URLError) and isinstance(error.reason, Exception) else error
+        raise Temporary(f"{what}: no answer ({type(cause).__name__})") from None
+    except ValueError as error:  # a header or an address that cannot be: its text may hold the token
+        raise Refused(f"{what}: not usable ({type(error).__name__})") from None
 
 
 def passing(status: int) -> bool:

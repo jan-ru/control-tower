@@ -36,9 +36,9 @@ joining repository where its own changes are needed. The repository joins when t
 9. **Join.** Add the repository to `sources.toml` in a pull request that links the issue. The owner's merge is the
    decision. The entry has the repository's `id` (GitHub's number for it) and `default_branch`: without them the
    [report app](../specs/report-app.md) cannot be built.
-10. **Report app.** The app that receives the daily reports has the list of repositories built in. Once it is deployed,
-    it accepts a new repository's report only after a control-tower release and a deploy by infra. It is not deployed
-    yet, so today nothing is refused and this step is empty.
+10. **Report app.** The app that receives the daily reports has the list of repositories built in. It accepts
+    a new repository's report only after a control-tower release and a run of infra's Deploy report app. Until then every
+    daily run of its report fails, with `not-listed`.
 
 ## Leaving
 

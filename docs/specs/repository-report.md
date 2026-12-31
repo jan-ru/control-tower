@@ -282,6 +282,7 @@ With `CHECK_REAL=1`, as in `validate.yml`, both check their documents against th
   only and a sender name of its own. The address and the words are those of the receiver.
   `scripts/test_send_report.py::Send::test_the_report_goes_out_as_it_was_written_with_the_run_s_token_and_a_name_of_its_own`
   `scripts/test_send_report.py::Contract::test_the_address_and_the_words_are_those_of_the_receiver`
+  `scripts/test_send_report.py::Contract::test_a_real_run_sends_to_the_receiver_and_waits_for_no_answer_for_ever`
 - It is sent when the receiver answers 200 `stored`, and only then. After 409 `older-run` the program succeeds too: the
   receiver has the report of a newer run.
   `scripts/test_send_report.py::Send::test_only_the_receiver_s_own_stored_counts_as_sent`
@@ -290,12 +291,15 @@ With `CHECK_REAL=1`, as in `validate.yml`, both check their documents against th
   are tried again, each time with a new token: five attempts over more than a minute. Then it fails.
   `scripts/test_send_report.py::Send::test_a_temporary_fault_is_tried_again_with_a_new_token`
   `scripts/test_send_report.py::Send::test_it_keeps_trying_for_more_than_a_minute_and_then_fails`
+  `scripts/test_send_report.py::Send::test_an_answer_that_is_not_http_is_tried_again`
   `scripts/test_send_report.py::Send::test_a_token_github_does_not_give_now_is_asked_for_again_and_one_it_refuses_is_not`
 - A refusal by the receiver fails at once and is named.
   `scripts/test_send_report.py::Send::test_a_refusal_by_the_receiver_fails_at_once_and_is_named`
-- A redirect is not followed, so the token goes nowhere else.
+- A redirect is not followed, so neither the token nor the key that asks for it goes anywhere else.
+  `scripts/test_send_report.py::Send::test_the_key_for_the_token_does_not_follow_a_redirect_either`
   `scripts/test_send_report.py::Send::test_a_redirect_is_not_followed`
 - No secret, and no text of an answer or an error, is printed.
+  `scripts/test_send_report.py::Send::test_a_token_or_an_address_that_cannot_be_used_fails_without_its_text`
   `scripts/test_send_report.py::Send::test_nothing_that_was_received_and_no_secret_is_printed`
 - Without the right to a token, or without a `report.json`, nothing is sent and it fails. The wrong number of arguments is
   a usage error.
@@ -305,7 +309,7 @@ With `CHECK_REAL=1`, as in `validate.yml`, both check their documents against th
 
 ### The workflows
 
-- Sending is the last step of the shared workflow, also when a part could not be read: that report says so itself. It runs
+- The step that makes the report does not get the settings that ask for a signed token. Sending is the last step, also when a part could not be read: that report says so itself. It runs
   on a schedule, or by hand on the default branch, and never for a pull request.
   `scripts/test_repository_workflow.py::Workflows::test_the_report_is_sent_last_also_when_a_part_was_not_read_and_never_by_a_pull_request`
 
@@ -346,8 +350,13 @@ With `CHECK_REAL=1`, as in `validate.yml`, both check their documents against th
 - **A repository must be in `sources.toml`.** A change there, a new repository or another setting, reaches a caller only
   with the next commit it pins.
 
-- **Every step of the job can ask for the signed token,** also the one that checks the schema with a package from PyPI. The
-  token can only be used where a run of this repository is trusted: today that is the receiver.
+- **The right to a signed token belongs to the whole job.** The step that makes the report runs a package from PyPI and
+  does not get the two settings that ask for a token. That is no wall: code in one step can tamper with a later one. A
+  token could be used wherever a run of the calling repository is trusted, not only at the receiver.
+- **An early refusal can look like a broken connection,** when the receiver answers before it has read the whole report. It
+  is then tried again, and the log may not name the refusal.
+- **A token signed with a key that GitHub published less than a minute ago can be refused** as `token`, which is not tried
+  again. The next run sends.
 
 ## Out of scope
 

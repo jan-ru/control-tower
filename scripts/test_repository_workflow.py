@@ -108,6 +108,7 @@ class Workflows(unittest.TestCase):
     def test_the_report_is_sent_last_also_when_a_part_was_not_read_and_never_by_a_pull_request(self):
         report, send = steps(read(SHARED))[-2:]
         self.assertIn("        id: report\n", report)
+        self.assertRegex(report, r"run: >-\n +env -u ACTIONS_ID_TOKEN_REQUEST_URL -u ACTIONS_ID_TOKEN_REQUEST_TOKEN\n +python3\.14 ")
         self.assertIn('send_report.py "$RUNNER_TEMP/report/report.json"', send)
         self.assertEqual(" ".join(re.search(r"if: >-\n((?: {10}.*\n)+)", send)[1].split()),
                          "!cancelled() && steps.report.outcome != 'skipped' && (github.event_name == 'schedule' || "

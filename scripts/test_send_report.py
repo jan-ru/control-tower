@@ -20,6 +20,7 @@ REPORT = b'{"made": "up"}'
 KEY, TOKEN = "made-up-key", "made-up-token"
 GOOD_TOKEN = (200, json.dumps({"value": TOKEN}))
 BREAK = object()  # closes the connection without an answer
+GARBAGE = object()  # answers what is no HTTP
 
 
 class Server(HTTPServer):
@@ -39,6 +40,10 @@ class Handler(BaseHTTPRequestHandler):
         plan = self.server.answers if self.path.startswith("/report") else self.server.tokens
         reply = plan.pop(0) if len(plan) > 1 else plan[0]
         if reply is BREAK:
+            self.close_connection = True
+            return
+        if reply is GARBAGE:
+            self.wfile.write(b"no such protocol\r\n\r\n")
             self.close_connection = True
             return
         status, text, *location = reply
@@ -131,6 +136,20 @@ class Send(unittest.TestCase):
                 self.assertEqual(self.run_it((status, "", f"{self.base}/elsewhere"))[0], 1)
                 self.assertEqual([path for method, path, *_ in self.server.asked if method == "PUT" or "token" not in path], ["/report"])
 
+    def test_the_key_for_the_token_does_not_follow_a_redirect_either(self):
+        self.server.tokens = [(302, "", f"{self.base}/elsewhere"), GOOD_TOKEN]
+        self.assertEqual(self.run_it(), (1, "Not sent: GitHub's token: HTTP 302\n"))
+        self.assertEqual([path.split("?")[0] for _, path, *_ in self.server.asked], ["/token"])
+
+    def test_a_token_or_an_address_that_cannot_be_used_fails_without_its_text(self):
+        self.server.tokens = [(200, json.dumps({"value": f"{TOKEN}\nX: y"}))]
+        self.assertEqual(self.run_it(), (1, "Not sent: the receiver: not usable (ValueError)\n"))
+        self.server.tokens = [(200, json.dumps({"value": f"{TOKEN}\u20ac"}))]
+        self.assertEqual(self.run_it(), (1, "Not sent: the receiver: not usable (UnicodeEncodeError)\n"))
+
+    def test_an_answer_that_is_not_http_is_tried_again(self):
+        self.assertEqual(self.run_it(GARBAGE, (200, "stored\n"))[0], 0)
+
     def test_without_the_right_to_a_token_it_says_which_right_and_sends_nothing(self):
         code, printed = self.run_it(env={})
         self.assertEqual((code, self.server.asked), (1, []))
@@ -163,6 +182,20 @@ class Send(unittest.TestCase):
 
 
 class Contract(unittest.TestCase):
+    def test_a_real_run_sends_to_the_receiver_and_waits_for_no_answer_for_ever(self):
+        asked: list = []
+
+        def opened(request, timeout=None):
+            asked.append((request.full_url, timeout))
+            return contextlib.nullcontext(mock.Mock(status=200, read=lambda _: b"stored" if request.get_method() == "PUT" else GOOD_TOKEN[1].encode()))
+
+        env = {"ACTIONS_ID_TOKEN_REQUEST_URL": "https://github.example/token?v=1", "ACTIONS_ID_TOKEN_REQUEST_TOKEN": KEY}
+        with (tempfile.NamedTemporaryFile() as file, mock.patch.object(send_report.OPENER, "open", opened),
+              mock.patch.dict("os.environ", env, clear=True), contextlib.redirect_stdout(io.StringIO())):
+            self.assertEqual(send_report.main([file.name]), 0)
+        self.assertEqual(asked, [("https://github.example/token?v=1&audience=https://intake.jrmuller.nl", 30),
+                                 ("https://intake.jrmuller.nl/report", 30)])
+
     def test_the_address_and_the_words_are_those_of_the_receiver(self):
         receiver = (ROOT / "report-app/src/receiver.ts").read_text(encoding="utf-8")
         self.assertEqual(re.search(r'AUDIENCE = "([^"]+)"', receiver)[1], send_report.RECEIVER)
