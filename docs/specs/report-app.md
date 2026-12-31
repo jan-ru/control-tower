@@ -12,6 +12,7 @@
   [`src/jwt.ts`](../../report-app/src/jwt.ts) (the check of a token),
   [`src/keys.ts`](../../report-app/src/keys.ts) (an issuer's public keys),
   [`src/store.ts`](../../report-app/src/store.ts) (the latest report per repository),
+  [`src/model.ts`](../../report-app/src/model.ts) (what the app shows, as data),
   [`src/database.ts`](../../report-app/src/database.ts) (what is used of the database),
   [`src/report.ts`](../../report-app/src/report.ts) (a report as a type) and
   [`migrations/`](../../report-app/migrations) (the database's table); tests in
@@ -220,3 +221,44 @@ A request is answered with one word, by the first of these checks that fails.
 - As a Worker it uses the database `DB`, the list of the package and GitHub's published keys, which it keeps between
   requests, and it reads the clock for each one.
   `report-app/test/receiver.test.ts::the receiver's entry::asks GitHub's keys once for two requests, takes its database, and reads the clock for each`
+
+### The overview
+
+What the app shows is worked out from the list, the latest reports and a time that is given to it.
+
+- There is one row per listed repository, in the list's order, whatever is stored.
+  `report-app/test/model.test.ts::the rows of the overview::has one row per listed repository, in the list's order, whatever is stored`
+- A repository is `never` without a report, `missing` when its report is more than 36 hours old by its time of
+  receipt, else `incomplete` when the report names a part that was not read, and else `read`.
+  `report-app/test/model.test.ts::the rows of the overview::has one row per listed repository, in the list's order, whatever is stored`
+  `report-app/test/model.test.ts::the rows of the overview::calls a report missing when it is more than 36 hours old, and not at 36 hours`
+  `report-app/test/model.test.ts::the rows of the overview::calls a report incomplete when it names a part that was not read`
+  `report-app/test/model.test.ts::the rows of the overview::calls an old incomplete report missing, and keeps what was not read`
+- The missing repositories are those that are `never` or `missing`.
+  `report-app/test/model.test.ts::the rows of the overview::names as missing the repositories that never reported or whose report is too old`
+- What needs attention is the flags of every stored report, also a missing one's, by level: critical, failed, high,
+  late, stale, note, unknown. Within a level they keep the list's order, then the report's.
+  `report-app/test/model.test.ts::what needs attention::orders the flags by level, then by the list, then as the report has them, also of an old report`
+- No flag is made or changed.
+  `report-app/test/model.test.ts::what needs attention::passes on the flags of the reports and makes none, also for a repository without a report`
+- A direct dependency, by ecosystem and name, is a difference when two or more repositories have it and not all with
+  the same versions, over all of a repository's artifacts. Each version names its repositories, in the list's order.
+  `report-app/test/model.test.ts::the differences between repositories::lists a dependency that two repositories have at different versions, naming who has each`
+  `report-app/test/model.test.ts::the differences between repositories::lists none for one version, or for two artifacts of one repository`
+  `report-app/test/model.test.ts::the differences between repositories::shows both versions of one repository once another has a third or only one of them`
+  `report-app/test/model.test.ts::the differences between repositories::lists none when every repository has exactly the same versions`
+- Runtime and development dependencies both count, and are compared with each other.
+  `report-app/test/model.test.ts::the differences between repositories::compares runtime and development dependencies with each other`
+- A dependency without a version is skipped.
+  `report-app/test/model.test.ts::the differences between repositories::skips a dependency without a version, and a report without dependencies`
+- The differences are those of every stored report, also a missing or an incomplete one.
+  `report-app/test/model.test.ts::the differences between repositories::compares the reports of old and incomplete repositories too`
+- The differences are sorted by name, then ecosystem.
+  `report-app/test/model.test.ts::the differences between repositories::keeps the ecosystems apart and sorts by name, then ecosystem`
+- Versions are listed the highest first, by their dotted numbers, however large. A pre-release, as `-beta.2` or
+  `rc1`, is below its release. Within a pre-release, numbers compare as numbers and are below text. A version that does
+  not start with a number is below those that do, ordered as text.
+  `report-app/test/model.test.ts::the differences between repositories::orders versions by their numbers, the highest first, a pre-release below its release, other text last`
+  `report-app/test/model.test.ts::the differences between repositories::compares numbers that are too large for a number exactly`
+- The order of versions does not depend on the order they come in.
+  `report-app/test/model.test.ts::the differences between repositories::gives the same order whatever order the versions come in`
