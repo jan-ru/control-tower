@@ -112,8 +112,6 @@ Python tests that touch the schema and examples, and those of the script itself,
   would still be rejected after its named rule stopped being enforced.
 - **Rules without an invalid example:** the `repo` and `ref` patterns, an empty `source` or `gates`, a gate without a
   `name`, `tests` without `passed` or `failed`, the Scorecard check-name pattern and the package-name pattern.
-- Only one invalid example (`null-for-not-measured.json`) is exercised by a Python test; the rest by `validate.sh`
-  alone.
 - ADR-0003 says `ref` is "the branch or tag"; the schema requires it fully qualified (`refs/heads/…`, `refs/tags/…`).
 
 ## Out of scope

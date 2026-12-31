@@ -64,11 +64,14 @@ schema except for `metrics.json`.
 - Good: the examples pin the rules. Each file in `examples/report/invalid/` breaks one, and a test checks that it is
   refused for that reason and no other.
 - Bad: a new field takes three steps: the schema, the app, the program.
-- Bad: one value beyond a limit refuses the whole report. The limits are well above today's sizes for that reason.
+- Bad: one value beyond a limit costs the whole part that holds it: the program leaves the part out and names it as
+  `invalid`. A value outside the parts, such as in a flag, refuses the whole report. The limits are well above today's
+  sizes for that reason.
 - Bad: the app shows that an advisory does not affect a repository and in which of nine ways, but not the explanation.
   That stays in the release's SBOM.
 - Bad: the schema cannot tell a source path from another text in a gate's name or a flag. The program decides what goes
-  into them.
+  into them. It takes out a word with a slash, so a check's name may still hold the name of a subproject or a file:
+  without it the app could not say which check failed.
 - Neutral: the values of levels, areas, kinds and states are in the schema and in the scripts. Tests compare the two.
 
 ## Alternatives considered

@@ -19,7 +19,8 @@ A reference names a repository (`finance-tools` or `jan-ru/finance-tools`) and o
 
 The index (docs/adr/0017-cross-repo-index.md) is read from `--index` (a path or URL), else `CT_INDEX`, else the local
 one `ct index` built (docs/adr/0050-each-repository-reports-for-itself.md), else `index.json` on the `history` branch; a
-downloaded copy is kept in the user cache for an hour. `--refresh` fetches that one, past the local one.
+downloaded copy is kept in the user cache for an hour. `--refresh` fetches that one, past the local one;
+with `--index` or `CT_INDEX` it does nothing. `ct index` itself takes only `--json` after it.
 
 It writes only in its own cache directory: `ct index` the local index, and a command that fetches the `history` branch's
 index the downloaded copy. Standard library only, Python 3.14+. Exit codes: 0 found, 1 nothing matches the reference or

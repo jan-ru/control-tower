@@ -18,9 +18,9 @@
 
 ## Goal
 
-Every repository makes a daily report about itself, with its own token: a page for the owner, and one file in one format
-that an app can take. No token that reads every repository is needed for it, and what may leave a private repository can
-be read in one schema.
+A repository makes a daily report about itself, with its own token: a page for the owner, and one file in one format
+that an app can take. Only control-tower does so today; the others are to follow (#231, #232). No token that reads every
+repository is needed for it, and what may leave a private repository can be read in one schema.
 
 ## Decisions
 
@@ -69,10 +69,16 @@ python3 scripts/repository_report.py OWNER/NAME CHECKOUT OUT   # writes OUT/repo
 
 - **The summary of the run is the page:** what the daily collection writes as `REPORT.md`, for this one repository.
 - **`report.json` stays on the runner** and goes with it. Nothing is uploaded or sent until #230.
-- **A failed run means that something was not read,** or that `report.json` or the full page could not be made. A page is there all the same,
-  with the parts that were read, and says at the top under "Not read" what is missing. That is why the run fails only after
-  the page is written. There is no page only when the program cannot start: for a repository that is not in
-  `sources.toml`, a checkout without its history, or a `sources.toml` with an error.
+- **A failed run means that something was not read,** or that `report.json` or the page could not be made. It fails only
+  after a page is written, so there is one all the same:
+  - when a part was not read, the page has the parts that were, and says under "Not read" at the top what is missing;
+  - when `report.json` was refused or too large, the page is as always, and the log of the run names the reason;
+  - when the page itself could not be made, a short page says so.
+
+  There is no page only when the program cannot start: for a repository that is not in `sources.toml`, a checkout without
+  its history, or a `sources.toml` with an error.
+- **A failed daily run also shows in the next day's report,** as a scheduled job that is failing. A run cannot see how it
+  ends itself.
 
 ### What `not_read` means
 
@@ -82,7 +88,10 @@ named apart, as `open_issues`, though it is a figure in `counts`.
 
 - **Named, and not in the document:** nothing is known about that part. It does not mean "none".
 - **Named, and in the document:** the part is incomplete. What it holds was read, and something that belongs to it was not.
-- **Neither named nor in the document:** it does not apply, or nothing was measured.
+- **Neither named nor in the document:** there is none, it does not apply, or it was not measured.
+
+A part that is missing is thus told from one that was not read by `not_read` alone, which names everything that was not
+read.
 
 ### What is left out of the document
 
@@ -120,8 +129,8 @@ With `CHECK_REAL=1`, as in `validate.yml`, both check their documents against th
 
 ### What could not be read
 
-- A part that cannot be read costs no other. It is named in `not_read` and on the page, and the run exits 1. An error's
-  text is in neither file, nor in what is printed.
+- A part that cannot be read costs no other, except those made from it. It is named in `not_read` and on the page, and
+  the run exits 1. An error's text is in neither file, nor in what is printed.
   `scripts/test_repository_report.py::Program::test_a_part_that_is_refused_costs_no_other_and_no_error_text_gets_out`
   `scripts/test_repository_report.py::Document::test_why_is_the_state_or_not_readable`
 - What needs a part that was not read is named too: without measurements the releases, delivery, advisories and
@@ -136,12 +145,19 @@ With `CHECK_REAL=1`, as in `validate.yml`, both check their documents against th
   `scripts/test_repository_report.py::Program::test_a_metrics_json_that_cannot_be_downloaded_costs_the_releases_only_when_it_is_the_newest`
   `scripts/test_repository_report.py::Program::test_an_invalid_measurement_beside_a_valid_one_also_names_what_is_told_from_it`
   `scripts/test_collect.py::WindowCollection::test_a_lost_file_may_be_the_latest_when_no_newer_one_of_its_kind_of_tag_was_read`
+  `scripts/test_collect.py::WindowCollection::test_an_invalid_file_is_lost_as_one_that_cannot_be_downloaded`
 - A valid `metrics.json` about another ref than its release's tag is kept as a measurement. The four parts are named, and
   left out when that release may be the latest.
   `scripts/test_repository_report.py::Program::test_a_measurement_about_another_ref_than_its_release_is_not_no_release`
   `scripts/test_repository_report.py::Program::test_an_older_measurement_about_another_ref_leaves_the_latest_release_and_names_the_parts`
 - For a source of kind `artifact`, whose measurements belong to no release, the releases do not depend on the measurements.
   `scripts/test_repository_report.py::Program::test_an_artifact_source_keeps_its_releases_which_no_measurement_names`
+- When every artifact of such a source has expired, `measurements` is named: something was published and cannot be read any
+  more. One that never published an artifact has an empty list, and the flag "nothing published yet".
+  `scripts/test_repository_report.py::Program::test_an_artifact_source_whose_artifacts_have_all_expired_has_not_published_nothing`
+- A collection that fails as a whole costs the measurements and the four parts, and nothing of it is used. What the other
+  parts print meanwhile stays out of the log.
+  `scripts/test_repository_report.py::Program::test_a_collection_that_raises_costs_what_it_makes_and_nothing_printed_meanwhile_gets_out`
 - While any measurement could not be read, nothing says how long ago the repository was last measured: a newer one may be
   among what was not read.
   `scripts/test_repository_report.py::Program::test_an_older_measurement_has_no_age_when_the_newest_could_not_be_read`
@@ -153,26 +169,32 @@ With `CHECK_REAL=1`, as in `validate.yml`, both check their documents against th
   day would read as a day without a run.
   `scripts/test_repository_report.py::Program::test_a_production_result_that_cannot_be_downloaded_costs_only_itself`
   `scripts/test_repository_report.py::Program::test_a_probe_result_that_cannot_be_read_is_not_a_day_without_a_run`
-- Figures of a `features.toml` that does not parse are left out and `counts` is named; without the file they are left out,
-  and that is no failure. Open issues that were not counted are left out too, and are never 0.
+- Figures of a `features.toml` that does not parse, or that names no feature and has errors, are left out and `counts`
+  is named as `invalid`; without the file they are left out, and that is no failure. Open issues that were not counted
+  are left out too, and are never 0.
   `scripts/test_repository_report.py::Program::test_a_registry_that_does_not_parse_names_no_feature_or_is_not_there_gives_no_figures_of_it`
   `scripts/test_repository_report.py::Program::test_open_issues_that_were_not_counted_are_left_out_and_not_0`
-- A manifest or workflow that does not parse names `links`, and the links of the other files stay. One under a directory for
-  tests or fixtures may be broken on purpose, and is not named.
+- A `package.json` or `pyproject.toml` that does not parse names `links`, and the links of the other files stay. One
+  under a directory for tests or fixtures may be broken on purpose, and is not named. A workflow is read line by line,
+  so it never names `links`.
   `scripts/test_repository_report.py::Program::test_a_manifest_that_does_not_parse_leaves_the_links_that_were_read_and_is_named`
   `scripts/test_dependencies.py::Build::test_a_file_that_does_not_parse_is_told_to_who_asks_and_costs_no_other`
 - `not_read` has an entry for each failure. When there are more than the format takes, each part and class is named once.
   `scripts/test_repository_report.py::Program::test_more_failures_than_the_format_takes_are_named_once_each`
-- A list that was read and is empty is an empty list; one that was not read is left out.
+- A list that was not read is left out and named. Of one that was read and holds nothing, `measurements`, `jobs`,
+  `production`, `links`, `flags` and the lists of `releases` are empty, and so are an SBOM's `found` and `direct`; only
+  `without_sbom` is left out when no release has an SBOM.
+  `delivery`, `gates`, `several_versions`, `outside_stated_range` and `aliases` are left out.
   `scripts/test_repository_report.py::Document::test_nothing_published_is_an_empty_list_and_not_read_is_no_list`
+  `scripts/test_repository_report.py::Document::test_which_lists_are_empty_when_there_is_none_and_which_are_left_out`
 
 ### What makes no document
 
 - The document is checked against the schema before it is written. A part that the schema refuses is left out and named as
   `invalid`, without its value.
   `scripts/test_repository_report.py::Program::test_a_field_the_schema_refuses_costs_its_part_and_is_named_without_its_value`
-- When the schema refuses something outside the parts, or the check does not run, there is no `report.json`, also none of an
-  earlier run. The run names the field, never its value, exits 1, and the page is there.
+- When the schema refuses something outside the parts, or the check does not run, there is no `report.json`, also none
+  of an earlier run. The run names the field, never its value, exits 1, and the page is there.
   `scripts/test_repository_report.py::Program::test_a_document_the_schema_refuses_is_not_written_and_only_the_field_is_named`
 - Nor is there one when it is over 1 MB, when the flags cannot be told, or when the repository itself (its branch, and
   whether it is private) cannot be read. The page is written each time.
@@ -184,8 +206,8 @@ With `CHECK_REAL=1`, as in `validate.yml`, both check their documents against th
 
 ### What the document holds
 
-- No name of a feature, statement, test, package or module of the repository is in the document or in what is printed. The
-  page has the directories of a Dependabot entry.
+- No name of a feature, statement, test, package or module of the repository is in the document or in what is printed,
+  except a word in a check's name (Known limits). The page has the directories of a Dependabot entry.
   `scripts/test_repository_report.py::Program::test_no_hidden_name_is_in_the_document_and_the_page_keeps_dependabot_s_directories`
 - A Dependabot entry is named by its ecosystem, with a number from the second on. A schedule keeps only cron lines,
   Dependabot's intervals and the events GitHub documents, as another word may be a directory.
@@ -202,14 +224,18 @@ With `CHECK_REAL=1`, as in `validate.yml`, both check their documents against th
   `scripts/test_repository_report.py::Document::test_a_flag_is_one_plain_line_within_the_limit`
 - An advisory keeps the standard justification of a "not affected" analysis, not its explanation.
   `scripts/test_repository_report.py::Document::test_an_analysis_keeps_its_justification_and_an_advisory_no_null`
-- A dependency that is a place on the machine is left out, and an empty version is no version. An SBOM without a graph gives
-  its total only.
+- A dependency that is a place on the machine is left out, and an empty version is no version. An SBOM without a graph
+  gives its total only.
   `scripts/test_repository_report.py::Document::test_a_local_dependency_and_an_empty_version_are_left_out`
   `scripts/test_repository_report.py::Document::test_an_sbom_without_a_graph_has_its_total_only`
 - A Scorecard result whose version is no version is left out, as a score can only be compared with its version.
   `scripts/test_repository_report.py::Document::test_a_scorecard_with_an_odd_version_is_left_out`
 - The lines of code of an artifact are given when each of its packages holds a module; otherwise only the repository's are.
   `scripts/test_repository_report.py::Document::test_lines_per_artifact_only_when_every_package_holds_a_module`
+- `links` names only repositories of the system: those in `sources.toml`, the `repos` of `dependencies.toml`, and
+  control-tower. Another one that a file mentions is left out without a word.
+  `scripts/test_repository_report.py::Program::test_links_name_only_repositories_of_the_system_as_it_spells_them`
+  `scripts/test_index.py::Build::test_the_repositories_are_those_the_dependency_graph_reads`
 - Links are the distinct pairs of repository and kind, without the file that states them.
   `scripts/test_repository_report.py::Document::test_links_are_the_distinct_targets_and_kinds`
 - A part that cannot be made of what was read is named, and the others stay.
@@ -220,13 +246,13 @@ With `CHECK_REAL=1`, as in `validate.yml`, both check their documents against th
 - Every object is closed, and every list and text has a limit. `null` is allowed for `development` only.
   `scripts/test_validate.py::ReportSchema::test_every_object_is_closed_and_every_list_and_text_has_a_limit`
   `scripts/test_validate.py::ReportSchema::test_null_is_allowed_only_for_development`
-- The levels and areas of a flag, the kinds and states of a job, and the severities and justifications of an advisory are the
-  same in the schema and in the scripts.
+- The levels and areas of a flag, the kinds and states of a job, and the severities and justifications of an advisory
+  are the same in the schema and in the scripts.
   `scripts/test_validate.py::ReportSchema::test_the_values_of_a_flag_are_those_of_the_program`
   `scripts/test_validate.py::ReportSchema::test_the_values_of_a_job_are_those_of_the_program`
   `scripts/test_validate.py::ReportSchema::test_the_values_of_an_advisory_are_those_of_the_program`
-- Every file in `examples/report/valid/` passes. Each file in `examples/report/invalid/` breaks one rule, and is refused for
-  that reason and no other.
+- Every file in `examples/report/valid/` passes. Each file in `examples/report/invalid/` breaks one rule, and is refused
+  for that reason and no other.
   `scripts/test_validate.py::ReportExamples::test_every_valid_example_passes`
   `scripts/test_validate.py::ReportExamples::test_each_invalid_example_is_refused_for_its_own_reason_and_no_other`
 - An SBOM that was read needs its figures.
@@ -241,8 +267,8 @@ With `CHECK_REAL=1`, as in `validate.yml`, both check their documents against th
 
 ### The workflows
 
-- Both workflows may read `actions`, `contents` and `issues` and nothing else; no secret is passed, and the shared one takes
-  no inputs.
+- Both workflows may read `actions`, `contents` and `issues` and nothing else; no secret is passed, and the shared one
+  takes no inputs.
   `scripts/test_repository_workflow.py::Workflows::test_both_may_only_read_and_no_secret_is_passed`
   `scripts/test_repository_workflow.py::Workflows::test_the_shared_workflow_takes_no_inputs_and_no_secrets`
 - The program is checked out at the commit of the shared workflow, so the commit a caller pins decides both.
@@ -250,8 +276,8 @@ With `CHECK_REAL=1`, as in `validate.yml`, both check their documents against th
 - The calling repository is checked out with its full history at its default branch, whatever started the run. A pull
   request's report is therefore about the default branch.
   `scripts/test_repository_workflow.py::Workflows::test_the_caller_is_checked_out_whole_at_its_default_branch_whatever_started_the_run`
-- Every action is pinned to a commit with its release in a comment, no checkout keeps the token, and no expression is pasted
-  into a script.
+- Every action is pinned to a commit with its release in a comment, no checkout keeps the token, and no expression is
+  pasted into a script.
   `scripts/test_repository_workflow.py::Workflows::test_every_action_is_pinned_to_a_commit`
   `scripts/test_repository_workflow.py::Workflows::test_every_pin_names_its_release_in_a_comment`
   `scripts/test_repository_workflow.py::Workflows::test_no_checkout_keeps_the_token`
@@ -272,12 +298,11 @@ With `CHECK_REAL=1`, as in `validate.yml`, both check their documents against th
   repaired or removed.
 - **A "last measured" flag is held back** while any measurement could not be read, also when it would be right.
   `measured_at` is still in the document.
-- **A check's name may hold a subproject's name.** Without it the report cannot say which check failed. Only a word with a
-  slash is taken out.
+- **A check's name may hold a subproject's or a file's name.** Without it the report cannot say which check failed. Only
+  a word with a slash is taken out.
 - **A `package.json` or `pyproject.toml` at the root that does not parse costs all the counts,** not only its own.
-- **`links` can name any repository of the same owner** that the repository's files mention, also one outside the system.
-- **A repository must be in `sources.toml`.** A change there, a new repository or another setting, reaches a caller only with
-  the next commit it pins.
+- **A repository must be in `sources.toml`.** A change there, a new repository or another setting, reaches a caller only
+  with the next commit it pins.
 
 ## Out of scope
 

@@ -261,8 +261,9 @@ A repository's own report starts from an empty directory and has a checkout. `si
 
 - With `since` the releases are chosen by publication, newest first: every one from then on; for each kind of tag (the text
   before its first digit, such as `edu-`) the newest one before that and the newest one before that with a `metrics.json`;
-  and never fewer than the newest ten. So an artifact last released long ago is still found. Drafts are left out. The
-  source's own `releases` is not used.
+  and never fewer than the newest ten. So an artifact last released long ago is still found, unless it shares its
+  kind of tag with another: a release's list of files does not name its artifact. Drafts are left out. The source's own
+  `releases` is not used.
   `scripts/test_collect.py::Window::test_every_release_since_then_newest_first_by_instant_of_publication`
   `scripts/test_collect.py::Window::test_a_release_published_exactly_then_is_in_the_window`
   `scripts/test_collect.py::Window::test_each_kind_of_tag_keeps_its_newest_release_before_the_window`
@@ -288,8 +289,13 @@ A repository's own report starts from an empty directory and has a checkout. `si
   whether it may be the latest, when no newer one of its kind of tag was told apart.
   `scripts/test_collect.py::WindowCollection::test_a_file_that_cannot_be_downloaded_costs_only_itself_and_the_daily_collection_all`
   `scripts/test_collect.py::WindowCollection::test_a_lost_file_may_be_the_latest_when_no_newer_one_of_its_kind_of_tag_was_read`
+  `scripts/test_collect.py::WindowCollection::test_an_invalid_file_is_lost_as_one_that_cannot_be_downloaded`
   `scripts/test_collect.py::WindowCollection::test_a_file_about_another_ref_than_its_release_s_is_lost_for_the_release`
-- Without `since` the first ten releases of the listing are read and judged by the files that were fetched.
+- With `since` an `artifact` source whose artifacts from its branch have all expired is an error, as nothing published
+  would be untrue. Without it that is nothing published yet: the daily collection still has the measurement stored.
+  `scripts/test_collect.py::Fetchers::test_with_since_only_expired_artifacts_from_the_branch_are_a_failure_and_without_it_nothing_published`
+- Without `since` the first releases of the listing are read, as many as the source's `releases` says (ten when it says
+  nothing), and judged by the files that were fetched.
   `scripts/test_collect.py::WindowCollection::test_without_since_the_fetched_files_are_those_of_the_first_ten_listed`
   `scripts/test_collect.py::WindowCollection::test_without_since_a_release_is_judged_by_the_fetched_files_as_before`
 - `commits` is made once per branch and asked instead of the API; without it the API is asked.

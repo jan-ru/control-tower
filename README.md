@@ -43,8 +43,8 @@ The collector and the history follow [ADR-0002](docs/adr/0002-pull-metrics-do-no
 **[Open the report](../../blob/history/REPORT.md)**, rewritten after every collection.
 
 A repository can also make this report about itself, with its own token, as the summary of its workflow run
-([ADR-0050](docs/adr/0050-each-repository-reports-for-itself.md)). control-tower does so daily, and the others follow. The
-report also becomes one file in a format of its own, which is not sent anywhere yet
+([ADR-0050](docs/adr/0050-each-repository-reports-for-itself.md)). Only control-tower does so today, daily; the others are to
+follow (#231, #232). The report also becomes one file in a format of its own, which is not sent anywhere yet
 ([spec](docs/specs/repository-report.md)).
 
 ## Contents

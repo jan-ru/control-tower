@@ -114,7 +114,8 @@ ct ... --json                                  # the same answer as JSON
 - `changes` prints text, one line per change (`+` added, `-` removed, `~` changed), or the view with `--json`; an
   earlier index that cannot be read or is not an index exits 2 with the reason.
   `scripts/test_ct.py::Changes::test_changes_prints_text_or_json_and_an_earlier_index_that_cannot_be_read_exits_2`
-- `--json`, `--index` and `--refresh` work before the command and after it.
+- `--json`, `--index` and `--refresh` work before the command and after it. After `index` only `--json` does: it builds an
+  index and reads none.
   `scripts/test_ct.py::Local::test_a_shared_flag_works_before_the_subcommand_and_after_it`
 - Every command prints text, or with `--json` the same view as JSON; text drops a statement's citations.
   `scripts/test_ct.py::Cli::test_json_prints_the_view_and_text_drops_the_citations_from_statements`
@@ -124,7 +125,7 @@ ct ... --json                                  # the same answer as JSON
   `scripts/test_ct.py::Load::test_the_index_comes_from_a_path_a_url_or_github_through_a_cache_younger_than_an_hour`
   `scripts/test_ct.py::Load::test_settings_read_ct_index_and_the_xdg_cache`
 - Without `--index` and `CT_INDEX` (an empty one counts as not set), `--refresh` fetches the `history` branch's index
-  anyway, past the local one, which it leaves alone.
+  anyway, past the local one, which it leaves alone. With either of them it does nothing.
   `scripts/test_ct.py::Local::test_an_empty_ct_index_counts_as_not_set`
   `scripts/test_ct.py::Local::test_refresh_fetches_the_public_index_past_the_local_one`
   `scripts/test_ct.py::Load::test_the_index_comes_from_a_path_a_url_or_github_through_a_cache_younger_than_an_hour`

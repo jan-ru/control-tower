@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/jan-ru/control-tower/schema/report.v1.schema.json",
   "title": "Repository report, version 1",
-  "description": "One repository's daily report about itself. A part or field that is left out was not read, was not measured or does not apply; 0 means measured and zero; null is allowed for `development` only. Closed everywhere, with a limit on every list and text: what is not described here is refused. See docs/adr/0051-the-report-format-version-1.md.",
+  "description": "One repository's daily report about itself. A part or field that is left out was not read, was not measured, does not apply or, where its description says so, holds nothing; what was not read is always named in `not_read`, which tells the two apart; 0 means measured and zero; null is allowed for `development` only. Closed everywhere, with a limit on every list and text: what is not described here is refused. See docs/adr/0051-the-report-format-version-1.md.",
   "type": "object",
   "additionalProperties": false,
   "required": ["format", "made_at", "repository", "run", "flags", "not_read"],
@@ -35,7 +35,7 @@
       }
     },
     "measurements": {
-      "description": "Per artifact, its newest metrics.json (docs/adr/0003-metrics-format-v1.md) without the figures per package, whose names are source paths.",
+      "description": "Per artifact, its newest metrics.json (docs/adr/0003-metrics-format-v1.md) without the figures per package, whose names are source paths; empty when nothing was published.",
       "type": "array",
       "maxItems": 50,
       "items": {
@@ -53,6 +53,7 @@
           },
           "measured_at": { "$ref": "#/$defs/time" },
           "gates": {
+            "description": "Left out when there are none.",
             "type": "array",
             "minItems": 1,
             "maxItems": 100,
@@ -111,7 +112,7 @@
       }
     },
     "delivery": {
-      "description": "Delivery performance per artifact (docs/adr/0010-delivery-performance.md).",
+      "description": "Delivery performance per artifact (docs/adr/0010-delivery-performance.md); left out when no release has a measurement.",
       "type": "array",
       "maxItems": 50,
       "items": {
@@ -131,7 +132,7 @@
       }
     },
     "advisories": {
-      "description": "The advisories against each latest release that has an SBOM (docs/adr/0008-current-advisories.md).",
+      "description": "The advisories against each latest release that has an SBOM (docs/adr/0008-current-advisories.md); left out when no release has one.",
       "type": "object",
       "additionalProperties": false,
       "required": ["source", "releases"],
@@ -164,7 +165,7 @@
               },
               "found": { "type": "array", "maxItems": 1000, "items": { "$ref": "#/$defs/advisory" } },
               "outside_stated_range": {
-                "description": "The advisories OSV lists that do not count, because the range GitHub states ends before the version (docs/adr/0014-github-stated-range.md).",
+                "description": "The advisories OSV lists that do not count, because the range GitHub states ends before the version (docs/adr/0014-github-stated-range.md); left out when there are none.",
                 "type": "array",
                 "maxItems": 200,
                 "items": {
@@ -187,7 +188,7 @@
       }
     },
     "dependencies": {
-      "description": "Per latest release, its direct dependencies (docs/adr/0037-direct-dependencies-from-the-sboms-graph.md), without the tools of a repository that counts them apart.",
+      "description": "Per latest release, its direct dependencies (docs/adr/0037-direct-dependencies-from-the-sboms-graph.md), without the tools of a repository that counts them apart; left out when no release has an SBOM.",
       "type": "array",
       "maxItems": 50,
       "items": {
@@ -225,7 +226,7 @@
             }
           },
           "several_versions": {
-            "description": "The packages present at more than one version, as ecosystem/name.",
+            "description": "The packages present at more than one version, as ecosystem/name; left out when there are none.",
             "type": "array",
             "maxItems": 500,
             "items": {
@@ -242,7 +243,7 @@
       }
     },
     "jobs": {
-      "description": "The scheduled jobs and the watched workflows, with their state (scripts/schedules.py).",
+      "description": "The scheduled jobs and the watched workflows, with their state (scripts/schedules.py); empty when there are none.",
       "type": "array",
       "maxItems": 200,
       "items": {
@@ -294,7 +295,7 @@
       }
     },
     "production": {
-      "description": "The production check's result per day (scripts/availability.py); a day without a run is left out.",
+      "description": "The production check's result per day (scripts/availability.py); a day without a run is left out. Empty without any result, and left out when the repository runs no check.",
       "type": "array",
       "maxItems": 62,
       "items": {
@@ -346,7 +347,7 @@
       }
     },
     "links": {
-      "description": "The other repositories of the system that this one uses, by its own files (scripts/dependencies.py).",
+      "description": "The other repositories of the system that this one uses, by its own files (scripts/dependencies.py); empty when there are none, and without those outside the system.",
       "type": "array",
       "maxItems": 100,
       "items": {
@@ -535,7 +536,7 @@
       "required": ["id", "purl", "severity"],
       "properties": {
         "id": { "$ref": "#/$defs/advisory_id" },
-        "aliases": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/advisory_id" } },
+        "aliases": { "description": "Left out when there are none.", "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/advisory_id" } },
         "purl": { "$ref": "#/$defs/purl" },
         "severity": { "enum": ["critical", "high", "medium", "low", "none", "unscored"] },
         "score": { "description": "The highest CVSS v3 base score; left out without one.", "type": "number", "minimum": 0, "maximum": 10 },
