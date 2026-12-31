@@ -59,7 +59,9 @@ These are requirements for jan-ru/infra. Nothing in this repository does or chec
 - **The database** is made in the EU, which cannot be changed later. Taking the app offline never deletes it: from #233
   on, it holds weekly records that cannot be made again.
 - **Logs:** Cloudflare's log of requests is off for both Workers, because it can hold a reader's IP address.
-- **After a deploy,** two checks: the app asks for a login, and the receiver refuses a request without a token.
+  The one line that each Worker writes per request stays on.
+- **After a deploy,** two checks. The app asks for a login. And the receiver answers 401 and `token` to a `PUT` on
+  `/report` with `content-type: application/json` and no token.
 - **The compatibility date,** which tells Cloudflare which version of its rules a Worker expects, is 2026-06-01. With
   that date both files ran on 2026-12-31 in workerd 1.20260730 (Cloudflare's own program for Workers) with a local D1.
   They needed no compatibility flag.

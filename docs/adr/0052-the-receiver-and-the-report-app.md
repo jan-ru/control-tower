@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-31
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0052: The receiver and the report app: two Workers with one database, built here and deployed by infra
 
 - **Proposed:** 2026-12-31, for #230.
+- **Accepted:** 2026-12-31, by the owner's merge of #239.
 - **Component:** [`report-app/`](../../report-app), its [spec](../specs/report-app.md), and the file
   `report-app.tar.gz` on a release
 - **Amends:** [ADR-0051](0051-the-report-format-version-1.md) point 4: a report is at most 200 KB, not 1 MB. And
@@ -43,7 +44,7 @@ Nothing is deployed yet, and nothing is sent yet. What infra has to do is writte
    too much of the 10 ms.
 3. **The check of the schema is made when the package is built.** Ajv turns the schema into code at that moment. Ajv
    is a build tool only, but the receiver's file does hold a few small parts of Ajv and of ajv-formats (its checks of
-   dates and addresses) that the check needs. A test gives every example of a report to the check, and the verdict
+   dates) that the check needs. A test gives every example of a report to the check, and the verdict
    must be the one its directory says.
 4. **The receiver learns a new field first.** The schema is closed, so a receiver that does not know a field refuses
    the whole report. A change to the format is therefore released and deployed in the receiver first. Only then does
