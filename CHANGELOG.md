@@ -13,6 +13,11 @@ format. A release renames that heading to the tag; how is in the README's [Relea
   `id-token: write`. When the report cannot be sent, the run fails.
 - **The front door links to the report app** (#240), under Apps and marked `login`. infra's Deploy sites publishes it.
 
+### Changed
+
+- **a-bos-effect is private** (#245), since 2026-12-31. github-config now declares it so; until this change, its next
+  deploy would have made the repository public again. `sources.toml` and the READMEs say the same.
+
 ## [2026.12.31] — 2026-12-31
 
 ### Added

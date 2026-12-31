@@ -56,7 +56,7 @@ The commands find their GitHub credentials in two different places:
 - **`board`** reads `BOARD_TOKEN`, not `GITHUB_TOKEN`: the System board is a user-owned Project (v2), and GitHub's docs
   list "Projects owned by a user account" among the things a fine-grained token cannot do, so it needs a **classic**
   token with the `read:project` permission, and `repo` as well for the counts of private repositories (finance-tools,
-  cap-tools, infra and syncdb are private): an item the token cannot see is counted apart, as "cannot see", never as
+  cap-tools, infra, syncdb and a-bos-effect are private): an item the token cannot see is counted apart, as "cannot see", never as
   a draft. Keeping it apart leaves `check-live`'s token narrow. With the `gh` CLI,
   `BOARD_TOKEN=$(gh auth token) pnpm board` works when its login has the `project` scope (`gh auth refresh -s
   read:project` adds it). A bad token (401), a used-up rate limit and a missing permission each end in one line saying so.
