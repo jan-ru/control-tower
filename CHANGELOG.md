@@ -5,6 +5,8 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ## [Unreleased]
 
+## [2026.12.31] — 2026-12-31
+
 ### Added
 
 - **The receiver and the report app** (#230, ADR-0052): `report-app/` holds two small programs for Cloudflare Workers.
