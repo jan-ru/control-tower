@@ -1,14 +1,18 @@
 # The receiver and the app of the daily reports
 
 - **Date:** 2026-12-31
-- **Status:** the package has its list of repositories, its check of the schema and its check of a signed token (#230).
-  It receives and shows nothing yet
+- **Status:** the package has its list of repositories, its check of the schema, its check of a signed token and its
+  store of reports (#230). It receives and shows nothing yet
 - **Decision records:** [ADR-0050](../adr/0050-each-repository-reports-for-itself.md) (each repository reports for
   itself)
 - **Code:** [`report-app/`](../../report-app): [`build.ts`](../../report-app/build.ts) (what is generated),
   [`src/list.ts`](../../report-app/src/list.ts) (a listed repository),
-  [`src/jwt.ts`](../../report-app/src/jwt.ts) (the check of a token) and
-  [`src/keys.ts`](../../report-app/src/keys.ts) (an issuer's public keys); tests in
+  [`src/jwt.ts`](../../report-app/src/jwt.ts) (the check of a token),
+  [`src/keys.ts`](../../report-app/src/keys.ts) (an issuer's public keys),
+  [`src/store.ts`](../../report-app/src/store.ts) (the latest report per repository),
+  [`src/database.ts`](../../report-app/src/database.ts) (what is used of the database),
+  [`src/report.ts`](../../report-app/src/report.ts) (a report as a type) and
+  [`migrations/`](../../report-app/migrations) (the database's table); tests in
   [`report-app/test/`](../../report-app/test) (Vitest); CI in
   [`report-app.yml`](../../.github/workflows/report-app.yml)
 - **Related:** [repository report](repository-report.md) (the report and its format), [collector](collector.md)
@@ -112,3 +116,26 @@ Each statement cites the Vitest tests that prove it (ADR-0016), run by `pnpm che
   algorithm.
   `report-app/test/keys.test.ts::the keys of an issuer::skips a key that is not RSA or not for signing`
   `report-app/test/keys.test.ts::the keys of an issuer::uses a key that names no algorithm`
+
+### The stored reports
+
+- One report is kept per repository, by its id: a first one is stored.
+  `report-app/test/store.test.ts::the stored reports::stores a first report`
+- The report of a newer run, or of a newer attempt of the same run, replaces it.
+  `report-app/test/store.test.ts::the stored reports::replaces the report with that of a newer run, also of a lower attempt`
+  `report-app/test/store.test.ts::the stored reports::replaces the report with that of a newer attempt of the same run`
+- The same run and attempt again is stored, with the new time of receipt.
+  `report-app/test/store.test.ts::the stored reports::stores the same run and attempt again, with the new time of receipt`
+- An older run, or an older attempt of the same run, is called `older-run` and does not replace the report.
+  `report-app/test/store.test.ts::the stored reports::changes nothing for an older run or an older attempt, also not an older run of a higher attempt`
+- Keeping a report removes those of repositories that are no longer listed, also when the arriving one is older.
+  `report-app/test/store.test.ts::the stored reports::removes the report of a repository that is no longer listed, also when the arrival is older`
+- With an empty list nothing is kept and nothing is removed: the call throws.
+  `report-app/test/store.test.ts::the stored reports::refuses an empty list and keeps what is stored`
+- Storing and removing are one transaction.
+  `report-app/test/store.test.ts::the stored reports::sends both statements of keeping in one batch`
+  `report-app/test/store.test.ts::the database of the tests::runs a batch as one transaction`
+- The latest reports are those of listed repositories only, each with its time of receipt.
+  `report-app/test/store.test.ts::the stored reports::gives the latest report of each listed repository only`
+- The text of a report is stored as it is, quotes and SQL included.
+  `report-app/test/store.test.ts::the stored reports::gives back a report with quotes and SQL as it was`
