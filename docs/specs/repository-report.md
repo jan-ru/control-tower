@@ -328,6 +328,11 @@ With `CHECK_REAL=1`, as in `validate.yml`, both check their documents against th
   `scripts/test_repository_workflow.py::Workflows::test_every_pin_names_its_release_in_a_comment`
   `scripts/test_repository_workflow.py::Workflows::test_no_checkout_keeps_the_token`
   `scripts/test_repository_workflow.py::Workflows::test_no_expression_is_pasted_into_a_script`
+- The schema's checker, `check-jsonschema`, and every package it needs come from PyPI as ready-made files, each held to
+  the hash in [`scripts/check-jsonschema.txt`](../../scripts/check-jsonschema.txt). Another file is not installed, and the
+  run then fails without a report.
+  `scripts/test_repository_workflow.py::Workflows::test_the_schema_checker_is_installed_by_hash_only`
+  `scripts/test_repository_workflow.py::Workflows::test_every_package_of_the_schema_checker_has_one_version_and_a_hash`
 - No artifact is uploaded.
   `scripts/test_repository_workflow.py::Workflows::test_nothing_is_uploaded`
 - control-tower's own report runs daily, by hand, and on a pull request that changes what the report is made from.
@@ -350,9 +355,11 @@ With `CHECK_REAL=1`, as in `validate.yml`, both check their documents against th
 - **A repository must be in `sources.toml`.** A change there, a new repository or another setting, reaches a caller only
   with the next commit it pins.
 
-- **The right to a signed token belongs to the whole job.** The step that makes the report runs a package from PyPI and
+- **The right to a signed token belongs to the whole job.** The step that makes the report runs packages from PyPI and
   does not get the two settings that ask for a token. That is no wall: code in one step can tamper with a later one. A
-  token could be used wherever a run of the calling repository is trusted, not only at the receiver.
+  token could be used wherever a run of the calling repository is trusted, not only at the receiver. What limits it is
+  that only the listed files of those packages can run.
+- **Nothing proposes a newer schema checker.** Its list is made again by hand, with the command at its top.
 - **An early refusal can look like a broken connection,** when the receiver answers before it has read the whole report. It
   is then tried again, and the log may not name the refusal.
 - **A token signed with a key that GitHub published less than a minute ago can be refused** as `token`, which is not tried

@@ -18,6 +18,11 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 - **a-bos-effect is private** (#245), since 2026-12-31. github-config now declares it so; until this change, its next
   deploy would have made the repository public again. `sources.toml` and the READMEs say the same.
 
+### Security
+
+- **The daily report's schema checker is held to a list of hashes** (#232): a new or changed release on PyPI can no longer
+  run in the job that may ask GitHub for a signed token.
+
 ## [2026.12.31] — 2026-12-31
 
 ### Added
