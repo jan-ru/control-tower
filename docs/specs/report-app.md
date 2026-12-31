@@ -1,12 +1,14 @@
 # The receiver and the app of the daily reports
 
 - **Date:** 2026-12-31
-- **Status:** the package has its list of repositories and its check of the schema (#230). It receives and shows nothing
-  yet
+- **Status:** the package has its list of repositories, its check of the schema and its check of a signed token (#230).
+  It receives and shows nothing yet
 - **Decision records:** [ADR-0050](../adr/0050-each-repository-reports-for-itself.md) (each repository reports for
   itself)
-- **Code:** [`report-app/`](../../report-app): [`build.ts`](../../report-app/build.ts) (what is generated) and
-  [`src/list.ts`](../../report-app/src/list.ts) (a listed repository); tests in
+- **Code:** [`report-app/`](../../report-app): [`build.ts`](../../report-app/build.ts) (what is generated),
+  [`src/list.ts`](../../report-app/src/list.ts) (a listed repository),
+  [`src/jwt.ts`](../../report-app/src/jwt.ts) (the check of a token) and
+  [`src/keys.ts`](../../report-app/src/keys.ts) (an issuer's public keys); tests in
   [`report-app/test/`](../../report-app/test) (Vitest); CI in
   [`report-app.yml`](../../.github/workflows/report-app.yml)
 - **Related:** [repository report](repository-report.md) (the report and its format), [collector](collector.md)
@@ -54,3 +56,49 @@ Each statement cites the Vitest tests that prove it (ADR-0016), run by `pnpm che
   `report-app/test/validate.test.ts::the compiled check of the schema::checks a date, not only its shape`
 - The compiled check makes no code from text and needs no other module.
   `report-app/test/validate.test.ts::the compiled check of the schema::runs no code from text and needs no other module`
+
+### The check of a token
+
+- A token signed with RS256 by a key of the issuer, for the issuer and the audience, gives its claims. The audience
+  is a text or a list that holds it.
+  `report-app/test/jwt.test.ts::the check of a token::gives the claims of a good token`
+  `report-app/test/jwt.test.ts::the check of a token::takes an audience in a list that holds it`
+- A token of another issuer or for another audience is refused.
+  `report-app/test/jwt.test.ts::the check of a token::refuses another issuer`
+  `report-app/test/jwt.test.ts::the check of a token::refuses another audience`
+- A token without an expiry is refused, and so is one that expires now or earlier: there is no leeway. Such a token
+  costs no key.
+  `report-app/test/jwt.test.ts::the check of a token::refuses a token without an expiry`
+  `report-app/test/jwt.test.ts::the check of a token::refuses an expired token, also at the second it expires, without asking for a key`
+- A token that starts or was issued more than 60 seconds ahead is refused.
+  `report-app/test/jwt.test.ts::the check of a token::refuses a token that starts or was issued more than a minute ahead`
+- Another algorithm than RS256, a `crit` header, a missing or an unknown key id is refused.
+  `report-app/test/jwt.test.ts::the check of a token::refuses every algorithm but RS256`
+  `report-app/test/jwt.test.ts::the check of a token::refuses a header with crit`
+  `report-app/test/jwt.test.ts::the check of a token::refuses a token without a kid or with an unknown one`
+- A changed token, or one signed by another key, is refused.
+  `report-app/test/jwt.test.ts::the check of a token::refuses a changed payload or signature`
+  `report-app/test/jwt.test.ts::the check of a token::refuses a token signed by another key under the same kid`
+- A token is refused when it has not three parts, when a part is not base64url, when the header or the payload is not
+  a JSON object, or when it is longer than 8,192 characters.
+  `report-app/test/jwt.test.ts::the check of a token::refuses a token that has not three parts`
+  `report-app/test/jwt.test.ts::the check of a token::refuses text that is not base64url or not a JSON object, without asking for a key`
+  `report-app/test/jwt.test.ts::the check of a token::refuses a payload that is a list or null`
+  `report-app/test/jwt.test.ts::the check of a token::refuses a token of more than 8,192 characters`
+- When the keys cannot be had, the check gives no verdict: it throws.
+  `report-app/test/jwt.test.ts::the check of a token::throws when the keys cannot be had`
+
+### The keys of an issuer
+
+- The keys are fetched with a time limit and kept, for verifying only.
+  `report-app/test/keys.test.ts::the keys of an issuer::fetches once for two calls, with a time limit`
+- An unknown key id fetches them again, at most once in 60 seconds. A new answer replaces the old keys.
+  `report-app/test/keys.test.ts::the keys of an issuer::fetches again for an unknown key, but at most once in 60 seconds`
+  `report-app/test/keys.test.ts::the keys of an issuer::replaces the old keys with those of a new answer`
+- After a failed fetch, and while the first one is under way, an unknown key is not called unknown: the call throws,
+  without a text. A known key stays usable.
+  `report-app/test/keys.test.ts::the keys of an issuer::throws for every unknown key within 60 seconds of a failed fetch, without a fetch or a text`
+  `report-app/test/keys.test.ts::the keys of an issuer::does not call a key unknown while the first fetch is still under way`
+  `report-app/test/keys.test.ts::the keys of an issuer::keeps a known key usable while the fetching fails`
+- Only an RSA key for signing with RS256, with a key id, is used.
+  `report-app/test/keys.test.ts::the keys of an issuer::skips a key that is not RSA or not for signing`
