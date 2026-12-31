@@ -1,6 +1,6 @@
 {
   "repo": "jan-ru/cap-tools",
-  "checked_at": "2026-12-30T06:43:30Z",
+  "checked_at": "2026-12-31T06:44:06Z",
   "releases": [
     {
       "tag": "2026.11.22",
@@ -167,6 +167,19 @@
       "lead_time_hours": [
         0.3,
         0.2,
+        0.1
+      ]
+    },
+    {
+      "tag": "2026.12.30",
+      "published_at": "2026-12-30T12:21:54Z",
+      "previous": "2026.12.28",
+      "commits": 4,
+      "counted": "repository",
+      "lead_time_hours": [
+        20.9,
+        3.9,
+        3.8,
         0.1
       ]
     }

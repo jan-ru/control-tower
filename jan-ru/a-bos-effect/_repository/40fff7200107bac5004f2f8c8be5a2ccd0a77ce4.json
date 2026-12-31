@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "repo": "jan-ru/a-bos-effect",
+  "commit": "40fff7200107bac5004f2f8c8be5a2ccd0a77ce4",
+  "ref": "refs/heads/main",
+  "measured_at": "2026-12-30T15:53:51Z",
+  "source": {
+    "run_url": "https://github.com/jan-ru/a-bos-effect/actions/runs/52785392373"
+  },
+  "quality": {
+    "coverage_pct": 96.1,
+    "lint_errors": 0,
+    "type_errors": 0,
+    "tests": {
+      "passed": 330,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "security": {
+    "vulnerabilities": {
+      "scanner": "pnpm-audit",
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "secrets_found": 0
+  },
+  "gates": [
+    {
+      "name": "typecheck",
+      "passed": true
+    },
+    {
+      "name": "lint",
+      "passed": true
+    },
+    {
+      "name": "deps",
+      "passed": true
+    },
+    {
+      "name": "tests",
+      "passed": true
+    },
+    {
+      "name": "build",
+      "passed": true
+    }
+  ]
+}

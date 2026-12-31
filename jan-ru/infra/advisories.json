@@ -1,15 +1,15 @@
 {
   "repo": "jan-ru/infra",
-  "checked_at": "2026-12-30T06:43:30Z",
+  "checked_at": "2026-12-31T06:44:06Z",
   "source": "osv",
   "releases": [
     {
-      "tag": "2026.12.31",
+      "tag": "2027.01.01",
       "components": 249,
       "not_checked": 0,
       "counts": {
         "critical": 0,
-        "high": 0,
+        "high": 4,
         "medium": 0,
         "low": 1,
         "unscored": 0,
@@ -17,6 +17,46 @@
       },
       "ignored_analyses": 0,
       "advisories": [
+        {
+          "id": "GHSA-25qv-j4h4-x525",
+          "aliases": [
+            "CVE-2026-162251"
+          ],
+          "purl": "pkg:npm/ws@8.23.1",
+          "severity": "high",
+          "score": 7.5,
+          "published": "2026-12-31T00:19:33Z"
+        },
+        {
+          "id": "GHSA-8862-65x6-997w",
+          "aliases": [
+            "CVE-2026-162250"
+          ],
+          "purl": "pkg:npm/ws@8.23.1",
+          "severity": "high",
+          "score": 7.5,
+          "published": "2026-12-31T00:23:09Z"
+        },
+        {
+          "id": "GHSA-rx28-c24h-x234",
+          "aliases": [
+            "CVE-2026-162253"
+          ],
+          "purl": "pkg:npm/ws@8.23.1",
+          "severity": "high",
+          "score": 7.5,
+          "published": "2026-12-30T21:10:48Z"
+        },
+        {
+          "id": "GHSA-w7p6-25gg-jppr",
+          "aliases": [
+            "CVE-2026-162252"
+          ],
+          "purl": "pkg:npm/ws@8.23.1",
+          "severity": "high",
+          "score": 7.5,
+          "published": "2026-12-30T21:17:40Z"
+        },
         {
           "id": "GHSA-fchq-xxfc-3c5m",
           "aliases": [

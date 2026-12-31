@@ -1,14 +1,14 @@
 {
   "repo": "jan-ru/control-tower",
   "branch": "main",
-  "checked_at": "2026-12-30T06:43:30Z",
-  "last_change": "2026-12-29T20:45:26Z",
+  "checked_at": "2026-12-31T06:44:06Z",
+  "last_change": "2026-12-31T06:12:47Z",
   "releases": [
     {
       "tag": "2026.12.28",
       "published_at": "2026-12-28T09:24:39Z",
       "url": "https://github.com/jan-ru/control-tower/releases/tag/2026.12.28",
-      "commits_since": 1,
+      "commits_since": 6,
       "counted": "repository"
     }
   ]

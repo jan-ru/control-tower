@@ -8,10 +8,10 @@
   },
   {
     "repo": "jan-ru/a-bos-effect",
-    "commit": "5ee422642ad03344cec5115f7c286c9e490ec600",
+    "commit": "40fff7200107bac5004f2f8c8be5a2ccd0a77ce4",
     "ref": "refs/heads/main",
-    "measured_at": "2026-12-27T09:36:59Z",
-    "file": "jan-ru/a-bos-effect/_repository/5ee422642ad03344cec5115f7c286c9e490ec600.json"
+    "measured_at": "2026-12-30T15:53:51Z",
+    "file": "jan-ru/a-bos-effect/_repository/40fff7200107bac5004f2f8c8be5a2ccd0a77ce4.json"
   },
   {
     "repo": "jan-ru/businessglossary",
@@ -22,17 +22,17 @@
   },
   {
     "repo": "jan-ru/cap-tools",
-    "commit": "063dd646859f8ece22b84b3d5c811310c0f16954",
-    "ref": "refs/tags/2026.12.28",
-    "measured_at": "2026-12-27T15:44:43Z",
-    "file": "jan-ru/cap-tools/_repository/063dd646859f8ece22b84b3d5c811310c0f16954.json"
+    "commit": "e6bd0bac2e5b0bc44561ca65d13a3ac9055ace9e",
+    "ref": "refs/tags/2026.12.30",
+    "measured_at": "2026-12-30T12:19:55Z",
+    "file": "jan-ru/cap-tools/_repository/e6bd0bac2e5b0bc44561ca65d13a3ac9055ace9e.json"
   },
   {
     "repo": "jan-ru/control-tower",
-    "commit": "ec8045a5186023f2c840958af975a0f95ecf0341",
+    "commit": "05566b2a8c572ce24801706e54e1ea8931325ec3",
     "ref": "refs/heads/main",
-    "measured_at": "2026-12-29T20:46:33Z",
-    "file": "jan-ru/control-tower/_repository/ec8045a5186023f2c840958af975a0f95ecf0341.json"
+    "measured_at": "2026-12-31T06:14:36Z",
+    "file": "jan-ru/control-tower/_repository/05566b2a8c572ce24801706e54e1ea8931325ec3.json"
   },
   {
     "repo": "jan-ru/design-tokens",
@@ -59,10 +59,10 @@
   },
   {
     "repo": "jan-ru/infra",
-    "commit": "37a7e9431c58eb8790dfcf7fd2ef7a067283c368",
-    "ref": "refs/tags/2026.12.31",
-    "measured_at": "2026-12-28T10:10:35Z",
-    "file": "jan-ru/infra/_repository/37a7e9431c58eb8790dfcf7fd2ef7a067283c368.json"
+    "commit": "4d3fede8ef0d797e6921839db006e2e00ebb6898",
+    "ref": "refs/tags/2027.01.01",
+    "measured_at": "2026-12-30T09:04:32Z",
+    "file": "jan-ru/infra/_repository/4d3fede8ef0d797e6921839db006e2e00ebb6898.json"
   },
   {
     "repo": "jan-ru/my-svelte-app",

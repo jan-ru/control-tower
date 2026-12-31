@@ -1,221 +1,32 @@
 {
   "repo": "jan-ru/cap-tools",
-  "checked_at": "2026-12-30T06:43:30Z",
+  "checked_at": "2026-12-31T06:44:06Z",
   "source": "osv",
   "releases": [
     {
-      "tag": "2026.12.28",
+      "tag": "2026.12.30",
       "components": 307,
       "not_checked": 0,
       "counts": {
         "critical": 0,
-        "high": 13,
-        "medium": 10,
-        "low": 7,
+        "high": 1,
+        "medium": 1,
+        "low": 0,
         "unscored": 1,
         "not_affected": 0
       },
+      "development": null,
       "ignored_analyses": 0,
       "advisories": [
         {
-          "id": "GHSA-6jp5-wpxx-g65c",
+          "id": "GHSA-2xrw-5p2q-h55j",
           "aliases": [
-            "CVE-2026-159083"
+            "CVE-2026-162278"
           ],
-          "purl": "pkg:npm/node-forge@1.4.4",
+          "purl": "pkg:npm/js-yaml@4.3.2",
           "severity": "high",
           "score": 7.5,
-          "published": "2026-12-30T00:49:31Z"
-        },
-        {
-          "id": "GHSA-6pgf-8pq2-6hv6",
-          "aliases": [
-            "CVE-2026-161292"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "high",
-          "score": 7.5,
-          "published": "2026-12-29T23:34:25Z"
-        },
-        {
-          "id": "GHSA-fmgx-xj44-xhxr",
-          "aliases": [
-            "CVE-2026-161304"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "high",
-          "score": 7.5,
-          "published": "2026-12-29T23:30:19Z"
-        },
-        {
-          "id": "GHSA-hvfg-x766-5wj9",
-          "aliases": [
-            "CVE-2026-161291"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "high",
-          "score": 7.5,
-          "published": "2026-12-29T23:34:48Z"
-        },
-        {
-          "id": "GHSA-3749-gxg9-4qm7",
-          "aliases": [
-            "CVE-2026-161318"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "high",
-          "score": 7.4,
-          "published": "2026-12-29T18:33:08Z"
-        },
-        {
-          "id": "GHSA-4f2g-8g52-xpr2",
-          "aliases": [
-            "CVE-2026-161320"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "high",
-          "score": 7.4,
-          "published": "2026-12-29T18:04:57Z"
-        },
-        {
-          "id": "GHSA-7v6x-962f-pq9p",
-          "aliases": [
-            "CVE-2026-161286"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "high",
-          "score": 7.4,
-          "published": "2026-12-30T00:45:55Z"
-        },
-        {
-          "id": "GHSA-9qhm-wq3j-j774",
-          "aliases": [
-            "CVE-2026-159117"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "high",
-          "score": 7.4,
-          "published": "2026-12-28T21:48:26Z"
-        },
-        {
-          "id": "GHSA-g43v-85q5-vxpx",
-          "aliases": [
-            "CVE-2026-161290"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "high",
-          "score": 7.4,
-          "published": "2026-12-29T23:36:24Z"
-        },
-        {
-          "id": "GHSA-m29p-c7xq-xwj3",
-          "aliases": [
-            "CVE-2026-161319"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "high",
-          "score": 7.4,
-          "published": "2026-12-29T18:06:34Z"
-        },
-        {
-          "id": "GHSA-q5xr-2c22-5qfr",
-          "aliases": [
-            "CVE-2026-161164"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "high",
-          "score": 7.4,
-          "published": "2026-12-28T21:29:37Z"
-        },
-        {
-          "id": "GHSA-v534-89xw-5wvm",
-          "aliases": [
-            "CVE-2026-161288"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "high",
-          "score": 7.4,
-          "published": "2026-12-29T23:35:34Z"
-        },
-        {
-          "id": "GHSA-wh4r-fjr5-fj52",
-          "aliases": [
-            "CVE-2026-161284"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "high",
-          "score": 7.4,
-          "published": "2026-12-30T00:46:16Z"
-        },
-        {
-          "id": "GHSA-x728-49rf-gm68",
-          "aliases": [
-            "CVE-2026-161316"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "medium",
-          "score": 6.5,
-          "published": "2026-12-29T18:40:44Z"
-        },
-        {
-          "id": "GHSA-7748-3pxh-4r6r",
-          "aliases": [
-            "CVE-2026-161314"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "medium",
-          "score": 5.9,
-          "published": "2026-12-29T18:47:15Z"
-        },
-        {
-          "id": "GHSA-fx9c-v7fv-x2gr",
-          "aliases": [
-            "CVE-2026-161317"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "medium",
-          "score": 5.9,
-          "published": "2026-12-29T18:38:17Z"
-        },
-        {
-          "id": "GHSA-gf9w-p28v-g2cc",
-          "aliases": [
-            "CVE-2026-161285"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "medium",
-          "score": 5.9,
-          "published": "2026-12-30T00:48:15Z"
-        },
-        {
-          "id": "GHSA-j9p8-jr9h-jf4f",
-          "aliases": [
-            "CVE-2026-159116"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "medium",
-          "score": 5.9,
-          "published": "2026-12-28T21:49:22Z"
-        },
-        {
-          "id": "GHSA-mvv2-m5qf-cfcc",
-          "aliases": [
-            "CVE-2026-161315"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "medium",
-          "score": 5.9,
-          "published": "2026-12-29T18:43:35Z"
-        },
-        {
-          "id": "GHSA-v27q-xm59-5w47",
-          "aliases": [
-            "CVE-2026-159119"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "medium",
-          "score": 5.9,
-          "published": "2026-12-28T20:08:10Z"
+          "published": "2026-12-30T21:02:36Z"
         },
         {
           "id": "GHSA-c859-jr93-m5j4",
@@ -226,96 +37,6 @@
           "severity": "medium",
           "score": 5.4,
           "published": "2026-12-01T18:06:47Z"
-        },
-        {
-          "id": "GHSA-w9q8-q27m-pgqx",
-          "aliases": [
-            "CVE-2026-161283"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "medium",
-          "score": 4.8,
-          "published": "2026-12-30T00:47:04Z"
-        },
-        {
-          "id": "GHSA-c2f4-jhh5-6jxf",
-          "aliases": [
-            "CVE-2026-161312"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "medium",
-          "score": 4.2,
-          "published": "2026-12-29T18:48:06Z"
-        },
-        {
-          "id": "GHSA-2c5r-wgj8-9fr5",
-          "aliases": [
-            "CVE-2026-159085"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "low",
-          "score": 3.7,
-          "published": "2026-12-30T00:50:51Z"
-        },
-        {
-          "id": "GHSA-2j99-9xr9-8qvj",
-          "aliases": [
-            "CVE-2026-161308"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "low",
-          "score": 3.7,
-          "published": "2026-12-29T23:29:42Z"
-        },
-        {
-          "id": "GHSA-4f24-j528-49r3",
-          "aliases": [
-            "CVE-2026-159115"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "low",
-          "score": 3.7,
-          "published": "2026-12-28T17:00:10Z"
-        },
-        {
-          "id": "GHSA-8vcw-c7rf-mfwq",
-          "aliases": [
-            "CVE-2026-159084"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "low",
-          "score": 3.7,
-          "published": "2026-12-28T18:16:54Z"
-        },
-        {
-          "id": "GHSA-c8g7-6j84-27x3",
-          "aliases": [
-            "CVE-2026-161305"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "low",
-          "score": 3.7,
-          "published": "2026-12-29T23:30:55Z"
-        },
-        {
-          "id": "GHSA-cr65-7wx4-q5vw",
-          "aliases": [
-            "CVE-2026-159118"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "low",
-          "score": 3.7,
-          "published": "2026-12-28T21:28:48Z"
-        },
-        {
-          "id": "GHSA-ch2x-r546-f75q",
-          "aliases": [
-            "CVE-2026-161306"
-          ],
-          "purl": "pkg:npm/node-forge@1.4.4",
-          "severity": "low",
-          "score": 2.9,
-          "published": "2026-12-29T23:19:58Z"
         },
         {
           "id": "GHSA-g3hv-75wg-m249",

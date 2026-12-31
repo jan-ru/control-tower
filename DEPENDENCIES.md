@@ -1,12 +1,12 @@
 # Third-party dependencies
 
-Generated 2026-12-30 06:46 UTC
+Generated 2026-12-31 06:46 UTC
 
-<sub>Read from each latest release's `sbom.cdx.json` and its dependency graph (docs/adr/0037-direct-dependencies-from-the-sboms-graph.md). Footprint: the components a direct dependency alone brings in, itself included, which leave the artifact with it. A footprint of 0 means another direct dependency also brings it in. This page is shown, never flagged: drift and size are input for decisions, not failures.</sub>
+<sub>Read from each latest release's `sbom.cdx.json` and its dependency graph (docs/adr/0037-direct-dependencies-from-the-sboms-graph.md). Footprint: the components a direct dependency alone brings in, itself included, which leave the artifact with it. A footprint of 0 means another direct dependency also brings it in. Development tools are left out for cap-tools (docs/adr/0049-development-tools-apart.md). This page is shown, never flagged: drift and size are input for decisions, not failures.</sub>
 
 ## Direct dependencies
 
-### cap-tools @ 2026.12.28
+### cap-tools @ 2026.12.30
 
 30 direct, 277 transitive, 307 in all.
 
@@ -191,7 +191,7 @@ Generated 2026-12-30 06:46 UTC
 | Package | Version | Ecosystem | Scope | Footprint |
 |---|---|---|---|---|
 
-### infra @ 2026.12.31
+### infra @ 2027.01.01
 
 11 direct, 238 transitive, 249 in all.
 
@@ -251,6 +251,7 @@ Generated 2026-12-30 06:46 UTC
 
 | Tag | Published | Direct | Transitive | All |
 |---|---|---|---|---|
+| 2026.12.30 | 2026-12-30 | 30 | 277 | 307 |
 | 2026.12.28 | 2026-12-27 | 30 | 277 | 307 |
 | 2026.12.26 | 2026-12-26 | 30 | 277 | 307 |
 | 2026.12.18 | 2026-12-18 | 30 | 277 | 307 |
@@ -301,6 +302,7 @@ Generated 2026-12-30 06:46 UTC
 
 | Tag | Published | Direct | Transitive | All |
 |---|---|---|---|---|
+| 2027.01.01 | 2026-12-30 | 11 | 238 | 249 |
 | 2026.12.31 | 2026-12-28 | 11 | 238 | 249 |
 | 2026.12.30 | 2026-12-27 | 11 | 238 | 249 |
 | 2026.12.28 | 2026-12-26 | 9 | 226 | 235 |
