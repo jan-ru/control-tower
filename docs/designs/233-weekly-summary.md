@@ -1,6 +1,6 @@
 # Design: the weekly summary and its email (#233)
 
-- **Status:** proposed on 2026-12-31, for the owner's approval. Nothing is built.
+- **Status:** approved by the owner on 2026-12-31, with the three points at the end. Nothing is built.
 - **Step 6 of** #226. It is built after #232: a summary over a few repositories would say little.
 - **Decided before:** [ADR-0050](../adr/0050-each-repository-reports-for-itself.md) (weekly records only, 53 of them, a
   second copy with the same provider, a short email that names nothing) and the point it amends in
@@ -128,9 +128,9 @@ be needed for the sending domain. That is checked first, and asked for.
 - Making an earlier record again: the days are gone by then.
 - Other readers of the email, and anything daily.
 
-## For the owner to decide
+## Decided by the owner on 2026-12-31
 
-1. **The time of the email:** 08:00 UTC, which is 09:00 in winter and 10:00 in summer. Proposed: yes.
-2. **Coverage counts as worse from 0.5 point.** Without a margin nearly every week would list some. Proposed: yes.
-3. **An email also in a week when nothing needs attention.** Proposed: yes, because a missing email then means that
+1. **The time of the email:** 08:00 UTC, which is 09:00 in winter and 10:00 in summer.
+2. **Coverage counts as worse from 0.5 point.** Without a margin nearly every week would list some.
+3. **An email also in a week when nothing needs attention,** because a missing email then means that
    something broke.
