@@ -58,6 +58,13 @@ const report = (repository: object = {}, run: object = {}): Report => {
   return { ...EXAMPLE, repository: about, run: { ...made, url: runUrl(about.name, made.id), ...run } }
 }
 
+/** The body of a report without a run url, so that nothing but the field in question can tell it apart. */
+const bare = (repository: object = {}, run: object = {}): string => {
+  const whole = report(repository, run)
+  const { url: _, ...rest } = whole.run
+  return JSON.stringify({ ...whole, run: rest })
+}
+
 /** A database that must not be used. */
 const untouchable: Database = {
   prepare: () => { throw new Error("prepare") },
@@ -309,39 +316,37 @@ describe("the receiver", () => {
 
   it("refuses a body about another repository, branch or run than the token's", async () => {
     const others: Sent[] = [
-      { body: JSON.stringify(report({ name: "jan-ru/other" })) },
-      { body: JSON.stringify(report({ id: 2 })) },
-      { body: JSON.stringify(report({ default_branch: "main" })) },
-      { body: JSON.stringify(report({}, { id: 101 })) },
-      { body: JSON.stringify(report({}, { attempt: 1 })) },
+      { body: bare({ name: "jan-ru/other" }) },
+      { body: bare({ id: 2 }) },
+      { body: bare({ default_branch: "main" }) },
+      { body: bare({}, { id: 101 }) },
+      { body: bare({}, { attempt: 1 }) },
       { claims: { repository: undefined } },
       { claims: { run_id: 100 } }
     ]
     for (const id of ["0100", "100.0", " 100", ""]) others.push({ claims: { run_id: id } })
     for (const attempt of ["02", "2.0", " 2", ""]) others.push({ claims: { run_attempt: attempt } })
-    for (const sent of others) expect(await answered(sent)).toEqual([422, "mismatch"])
+    for (const sent of others) expect(await answered({ body: bare(), ...sent })).toEqual([422, "mismatch"])
   })
 
   it("takes a run url only when it is that of the token's run, and a report without one", async () => {
     for (const url of [runUrl("jan-ru/other", 100), runUrl(REPOSITORY, 101)]) {
       expect(await answered({ body: JSON.stringify(report({}, { url })) })).toEqual([422, "mismatch"])
     }
-    const without = report()
-    const { url, ...run } = without.run
-    expect(url).toBe("https://github.com/jan-ru/example/actions/runs/100")
-    expect(await answered({ body: JSON.stringify({ ...without, run }) }, { db: sqlite() })).toEqual([200, "stored"])
+    expect(report().run.url).toBe("https://github.com/jan-ru/example/actions/runs/100")
+    expect(await answered({ body: bare() }, { db: sqlite() })).toEqual([200, "stored"])
   })
 
   it("holds the visibility of the token against whether the report says private", async () => {
     for (const [visibility, isPrivate] of [["public", false], ["private", true], ["internal", true]] as const) {
       const sent = { claims: { repository_visibility: visibility } }
-      const body = (value: boolean) => JSON.stringify(report({ private: value }))
+      const body = (value: boolean) => bare({ private: value })
       expect(await answered({ ...sent, body: body(isPrivate) }, { db: sqlite() })).toEqual([200, "stored"])
       expect(await answered({ ...sent, body: body(!isPrivate) })).toEqual([422, "mismatch"])
     }
     for (const visibility of [undefined, "Public", "secret"]) {
       for (const isPrivate of [false, true]) {
-        const body = JSON.stringify(report({ private: isPrivate }))
+        const body = bare({ private: isPrivate })
         const sent = { claims: { repository_visibility: visibility }, body }
         expect(await answered(sent)).toEqual([422, "mismatch"])
       }

@@ -194,8 +194,9 @@ A request is answered with one word, by the first of these checks that fails.
 - A body that does not fit the schema is answered 422 `schema`.
   `report-app/test/receiver.test.ts::the receiver::refuses a body that does not fit the schema`
 - A report whose repository id, name or default branch, or whose run or attempt, is not that of the token and the
-  list is answered 422 `mismatch`. A claim equals a number only when it is written as that number. So is one whose
-  run url, when it has one, is not `https://github.com/<the token's repository>/actions/runs/<its run_id>`.
+  list is answered 422 `mismatch`. A claim equals a number only when it is written as that number. A report whose
+  run url, when it has one, is not `https://github.com/<the token's repository>/actions/runs/<its run_id>` is answered
+  the same.
   `report-app/test/receiver.test.ts::the receiver::refuses a body about another repository, branch or run than the token's`
   `report-app/test/receiver.test.ts::the receiver::takes a run url only when it is that of the token's run, and a report without one`
 - A report is `private` when the token's `repository_visibility` is `private` or `internal`, and not when it is
