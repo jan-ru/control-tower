@@ -13,6 +13,7 @@ on:
       - .github/workflows/report.yml
       - .github/workflows/repository-report.yml
       - scripts/*.py
+      - scripts/check-jsonschema.txt
       - schema/report.v1.schema.json
       - sources.toml
       - dependencies.toml # the repositories a link may name
