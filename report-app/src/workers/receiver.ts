@@ -7,7 +7,8 @@ import { ISSUER, receive } from "../receiver.ts"
 
 const now = (): number => Date.now()
 
-// Made once, so that GitHub's keys are kept between requests. A Worker's `fetch` loses its `this` when it is passed on.
+// Made once, so that GitHub's keys are kept between requests. The wrapper is a safeguard: a Worker's `fetch` fails when
+// called on another object, and `remoteKeys` calls it as a plain function today.
 const KEYS = remoteKeys(`${ISSUER}/.well-known/jwks`, { fetch: (input, init) => fetch(input, init), now })
 
 export default {

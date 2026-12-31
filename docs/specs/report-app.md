@@ -187,14 +187,17 @@ A request is answered with one word, by the first of these checks that fails.
   `report-app/test/receiver.test.ts::the receiver::takes a body of 200,000 bytes and refuses one of 200,001`
   `report-app/test/receiver.test.ts::the receiver::counts the body while it reads, without a Content-Length and with one that lies`
   `report-app/test/receiver.test.ts::the receiver::stops reading a body at the limit and cancels it`
+  `report-app/test/receiver.test.ts::the receiver::refuses a body over the limit also when cancelling it fails or never ends`
   `report-app/test/receiver.test.ts::the receiver::counts bytes, not characters`
 - A body that is not UTF-8 or not JSON is answered 400 `json`.
   `report-app/test/receiver.test.ts::the receiver::refuses a body that is not UTF-8 or not JSON`
 - A body that does not fit the schema is answered 422 `schema`.
   `report-app/test/receiver.test.ts::the receiver::refuses a body that does not fit the schema`
 - A report whose repository id, name or default branch, or whose run or attempt, is not that of the token and the
-  list is answered 422 `mismatch`. A claim equals a number only when it is written as that number.
+  list is answered 422 `mismatch`. A claim equals a number only when it is written as that number. So is one whose
+  run url, when it has one, is not `https://github.com/<the token's repository>/actions/runs/<its run_id>`.
   `report-app/test/receiver.test.ts::the receiver::refuses a body about another repository, branch or run than the token's`
+  `report-app/test/receiver.test.ts::the receiver::takes a run url only when it is that of the token's run, and a report without one`
 - A report is `private` when the token's `repository_visibility` is `private` or `internal`, and not when it is
   `public`. Otherwise, and with another or no visibility, the answer is 422 `mismatch`.
   `report-app/test/receiver.test.ts::the receiver::holds the visibility of the token against whether the report says private`

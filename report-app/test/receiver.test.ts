@@ -49,11 +49,14 @@ const claims = (changes: object = {}) => ({
 
 const OWN = { name: REPOSITORY, id: 1, private: false, default_branch: "trunk" }
 
-const report = (repository: object = {}, run: object = {}): Report => ({
-  ...EXAMPLE,
-  repository: { ...EXAMPLE.repository, ...OWN, ...repository },
-  run: { ...EXAMPLE.run, id: 100, attempt: 2, ...run }
-})
+const runUrl = (name: string, id: number): string => `https://github.com/${name}/actions/runs/${id}`
+
+/** A report of the token's run, unless changed; its url follows its name and run id. */
+const report = (repository: object = {}, run: object = {}): Report => {
+  const about = { ...EXAMPLE.repository, ...OWN, ...repository }
+  const made = { ...EXAMPLE.run, id: 100, attempt: 2, ...run }
+  return { ...EXAMPLE, repository: about, run: { ...made, url: runUrl(about.name, made.id), ...run } }
+}
 
 /** A database that must not be used. */
 const untouchable: Database = {
@@ -276,6 +279,16 @@ describe("the receiver", () => {
     expect(pulled).toBeLessThan(8)
   })
 
+  it("refuses a body over the limit also when cancelling it fails or never ends", async () => {
+    for (const cancel of [() => Promise.reject(new Error("CANARY")), () => new Promise<void>(() => {})]) {
+      const body = new ReadableStream<Uint8Array>({
+        pull: (controller) => controller.enqueue(new Uint8Array(50_000)),
+        cancel
+      })
+      expect(await answered({ body })).toEqual([413, "too-large"])
+    }
+  })
+
   it("counts bytes, not characters", async () => {
     expect(await answered({ body: "é".repeat(LARGEST / 2) })).toEqual([400, "json"])
     expect(await answered({ body: "é".repeat(LARGEST / 2 + 1) })).toEqual([413, "too-large"])
@@ -307,6 +320,16 @@ describe("the receiver", () => {
     for (const id of ["0100", "100.0", " 100", ""]) others.push({ claims: { run_id: id } })
     for (const attempt of ["02", "2.0", " 2", ""]) others.push({ claims: { run_attempt: attempt } })
     for (const sent of others) expect(await answered(sent)).toEqual([422, "mismatch"])
+  })
+
+  it("takes a run url only when it is that of the token's run, and a report without one", async () => {
+    for (const url of [runUrl("jan-ru/other", 100), runUrl(REPOSITORY, 101)]) {
+      expect(await answered({ body: JSON.stringify(report({}, { url })) })).toEqual([422, "mismatch"])
+    }
+    const without = report()
+    const { url, ...run } = without.run
+    expect(url).toBe("https://github.com/jan-ru/example/actions/runs/100")
+    expect(await answered({ body: JSON.stringify({ ...without, run }) }, { db: sqlite() })).toEqual([200, "stored"])
   })
 
   it("holds the visibility of the token against whether the report says private", async () => {
@@ -359,7 +382,9 @@ describe("the receiver", () => {
   it("answers with the earlier of two checks that fail, and leaves the database alone", async () => {
     const elsewhere = { ref: "refs/heads/main", event_name: "push", job_workflow_ref: "other" }
     const other = JSON.stringify(report({ id: 2 }))
+    const long = { "content-type": "text/plain", "content-length": String(LARGEST + 1) }
     for (const [sent, word] of [
+      [{ headers: long }, "content-type"],
       [{ claims: { ...elsewhere, repository_id: "3" } }, "not-listed"],
       [{ claims: elsewhere }, "branch"],
       [{ claims: { event_name: "push", job_workflow_ref: "other" } }, "event"],
@@ -438,7 +463,8 @@ describe("the receiver's entry", () => {
 
   it("asks GitHub's keys once for two requests, takes its database, and reads the clock for each", async () => {
     const asked: string[] = []
-    // A Worker's fetch refuses a call on another object than the global one.
+    // A Worker's fetch refuses a call on another object than the global one. `remoteKeys` calls it as a plain function
+    // today; this and the entry's wrapper guard against a change there.
     vi.stubGlobal("fetch", async function (this: unknown, url: string) {
       if (this !== undefined && this !== globalThis) throw new TypeError("Illegal invocation")
       asked.push(url)

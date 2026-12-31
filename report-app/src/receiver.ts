@@ -87,7 +87,7 @@ const received = async ({ body }: Request): Promise<Uint8Array | Word> => {
     if (done) break
     length += value.byteLength
     if (length > LARGEST) {
-      await reader.cancel()
+      void reader.cancel().catch(() => {}) // the refusal depends neither on its end nor on its success
       return "too-large"
     }
     chunks.push(value)
@@ -101,14 +101,15 @@ const parsed = (bytes: Uint8Array): { text: string; document: unknown } => {
   return { text, document: JSON.parse(text) }
 }
 
-/** Whether the report is about the repository, branch and run of the token. */
+/** Whether the report is about the repository, branch and run of the token. A run url, when given, is that run's. */
 const about = ({ repository, run }: Report, claims: Claims, { defaultBranch }: Listed): boolean =>
   repository.name === claims["repository"] &&
   String(repository.id) === claims["repository_id"] &&
   repository.private === PRIVATE.get(claims["repository_visibility"]) &&
   repository.default_branch === defaultBranch &&
   String(run.id) === claims["run_id"] &&
-  String(run.attempt) === claims["run_attempt"]
+  String(run.attempt) === claims["run_attempt"] &&
+  (run.url === undefined || run.url === `https://github.com/${claims["repository"]}/actions/runs/${claims["run_id"]}`)
 
 const answer = (word: Word): Response => new Response(`${word}\n`, {
   status: STATUS[word],
