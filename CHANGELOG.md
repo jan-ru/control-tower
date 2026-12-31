@@ -11,6 +11,7 @@ format. A release renames that heading to the tag; how is in the README's [Relea
   `report.json` to the receiver, with GitHub's signed token and no stored key. control-tower is the first. A run started
   by hand on the default branch sends too; a pull request never does. A repository that calls the workflow now also grants
   `id-token: write`. When the report cannot be sent, the run fails.
+- **The front door links to the report app** (#240), under Apps and marked `login`. infra's Deploy sites publishes it.
 
 ## [2026.12.31] — 2026-12-31
 
