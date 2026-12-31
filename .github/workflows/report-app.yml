@@ -1,7 +1,7 @@
 name: Check report-app
 
-# Type-checks and tests report-app/ (docs/specs/report-app.md). It deploys nothing and needs no token. The job name
-# `report-app` is what a ruleset on main would require, so it has no `paths` filter.
+# Type-checks, tests and builds report-app/ (docs/specs/report-app.md). It deploys nothing and needs no token.
+# The job name `report-app` is what a ruleset on main would require, so it has no `paths` filter.
 on:
   pull_request:
   push:
@@ -29,3 +29,5 @@ jobs:
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      # What a release carries (metrics.yml), so that a build that fails shows before a tag.
+      - run: pnpm bundle

@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import validate from "../src/generated/validate.js"
+import { forbidden } from "./code.ts"
 
 const EXAMPLES = new URL("../../examples/report/", import.meta.url)
 const files = (kind: string) => readdirSync(new URL(`${kind}/`, EXAMPLES)).filter((name) => name.endsWith(".json"))
@@ -27,9 +28,6 @@ describe("the compiled check of the schema", () => {
   })
   it("runs no code from text and needs no other module", () => {
     const code = readFileSync(new URL("../src/generated/validate.js", import.meta.url), "utf8")
-    // Ajv's runtime helpers name their own module in a `code` string: text that is kept, not a call.
-    const calls = code.replaceAll(".code = 'require(", ".code = '")
-    const banned = ["new Function", "eval(", "require(\"", "import ", "import("]
-    for (const text of banned) expect(calls).not.toContain(text)
+    expect(forbidden(code)).toEqual([])
   })
 })

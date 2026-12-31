@@ -105,7 +105,7 @@ name = "control-tower's own metrics.json"
 spec = "docs/specs/self-metrics.md"
 adrs = ["docs/adr/0003-metrics-format-v1.md", "docs/adr/0011-secret-scanning.md"]
 code = ["scripts/self_metrics.py", "scripts/test_self_metrics.py", "scripts/unittest_json.py", ".gitleaks.toml",
-        ".github/workflows/metrics.yml"]
+        "scripts/merge_sboms.py", "scripts/test_merge_sboms.py", ".github/workflows/metrics.yml"]
 
 [[feature]]
 id = "github-config"
@@ -120,7 +120,7 @@ id = "report-app"
 name = "The receiver and the app of the daily reports"   # #230
 spec = "docs/specs/report-app.md"
 adrs = ["docs/adr/0050-each-repository-reports-for-itself.md"]
-code = ["report-app/**", ".github/workflows/report-app.yml"]
+code = ["report-app/**", ".github/workflows/report-app.yml", ".github/workflows/metrics.yml"]
 
 [[feature]]
 id = "feature-registry"

@@ -4,7 +4,7 @@
 - **Status:** the package holds the receiver and the app (#230). Neither is deployed, so no report arrives yet
 - **Decision records:** [ADR-0050](../adr/0050-each-repository-reports-for-itself.md) (each repository reports for
   itself)
-- **Code:** [`report-app/`](../../report-app): [`build.ts`](../../report-app/build.ts) (what is generated),
+- **Code:** [`report-app/`](../../report-app): [`build.ts`](../../report-app/build.ts) (what is generated and built),
   [`src/receiver.ts`](../../report-app/src/receiver.ts) (the receiver's checks),
   [`src/workers/receiver.ts`](../../report-app/src/workers/receiver.ts) (the receiver as a Worker),
   [`src/list.ts`](../../report-app/src/list.ts) (a listed repository),
@@ -42,7 +42,8 @@ listed cannot report, and a document that is not a report is not stored.
 
 ## Usage
 
-In `report-app/`: `pnpm install`, then `pnpm check`. `pnpm generate` writes `src/generated/`, which is not in git.
+In `report-app/`: `pnpm install`, then `pnpm check`. `pnpm generate` writes `src/generated/`, and `pnpm bundle` writes
+the [built files](#the-built-files-and-the-contract-with-infra) into `dist/`. Neither is in git.
 
 ## Behaviour
 
@@ -69,6 +70,25 @@ Each statement cites the Vitest tests that prove it (ADR-0016), run by `pnpm che
   `report-app/test/validate.test.ts::the compiled check of the schema::checks a date, not only its shape`
 - The compiled check makes no code from text and needs no other module.
   `report-app/test/validate.test.ts::the compiled check of the schema::runs no code from text and needs no other module`
+
+### The built files, and the contract with infra
+
+A control-tower release carries `report-app.tar.gz`, which infra deploys without running any code of this repository.
+
+- It holds, at its top level, `receiver.js`, `app.js` and `migrations/`. `pnpm bundle` writes the same into `dist/`.
+  `report-app/test/bundle.test.ts::the built files::are the two Workers and the migrations`
+  `scripts/test_self_metrics.py::Workflow::test_metrics_yml_releases_a_tag_with_its_assets_through_the_shared_workflow`
+- Both Workers are ES modules without imports, each with a default export that has `fetch`. Neither makes code from
+  text or names a `node:` module.
+  `report-app/test/bundle.test.ts::the check of built code::names code made from text and another module, and nothing else`
+  `report-app/test/bundle.test.ts::the built files::hold no code made from text and need no other module`
+  `report-app/test/bundle.test.ts::the built files::each have a default export with fetch`
+- Only the receiver holds the schema check, and only it writes to the database.
+  `report-app/test/bundle.test.ts::the built files::keep the schema check and the writing of the database in the receiver`
+- Both Workers have the D1 database as `DB`, with the tables of `migrations/`. The app also has two plain settings:
+  `ACCESS_AUDIENCE`, the audience tag of its Access application, and `ACCESS_TEAM`, the team's address, such as
+  `https://example.cloudflareaccess.com`.
+  `report-app/test/bundle.test.ts::the built files::read the database and the settings by the names that infra gives them`
 
 ### The check of a token
 

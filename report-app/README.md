@@ -10,6 +10,7 @@ It needs Node 26 or newer and pnpm. It has no runtime dependency.
 pnpm install
 pnpm check      # generate, type-check, the dependency check, the tests; what CI runs
 pnpm generate   # src/generated/ alone, from ../schema/report.v1.schema.json and ../sources.toml
+pnpm bundle     # dist/: the two Workers and the migrations, as a release carries them
 ```
 
 The tests also generate, so `pnpm exec vitest run` works in a fresh checkout. `src/generated/` is not in git.

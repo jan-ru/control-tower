@@ -2,21 +2,23 @@
 workflow (.github/workflows/metrics.yml) leaves in one directory. The collector pulls it like any other source's
 (sources.toml, kind "artifact"): control-tower is measured by the rules it applies to the others.
 
-Two packages (docs/adr/0004-artifact-and-packages.md), each figure read from a report that may be missing, which leaves
-the figure out (not measured, never 0):
+Three packages (docs/adr/0004-artifact-and-packages.md), each figure read from a report that may be missing, which
+leaves the figure out (not measured, never 0):
 
 - `scripts`, the collector and the report: tests from unittest.json (scripts/unittest_json.py), line coverage from
   coverage.json (coverage.py's JSON report, test files omitted).
-- `github-config` (docs/adr/0012-github-config-as-code.md): tests from vitest.json (Vitest's JSON reporter), line
-  coverage from vitest-coverage/coverage-summary.json (@vitest/coverage-v8's json-summary report, every file under
-  src/), advisories from pnpm-audit.json (`pnpm audit --json`, scanner `pnpm-audit`; pnpm's `moderate` is the format's
-  `medium`).
+- the pnpm packages, `github-config` (docs/adr/0012-github-config-as-code.md) and `report-app`
+  (docs/specs/report-app.md): tests from vitest.json (Vitest's JSON reporter), line coverage from
+  vitest-coverage/coverage-summary.json (@vitest/coverage-v8's json-summary report, every file under src/), advisories
+  from pnpm-audit.json (`pnpm audit --json`, scanner `pnpm-audit`; pnpm's `moderate` is the format's `medium`).
+  report-app's three are in report-app/.
 
-The repository's tests are the two packages' together. Its coverage is computed over every measured line of both
-packages, covered lines over all lines, never an average of the two percentages (ADR-0004); with either coverage
-report missing it is left out, as a figure over one package would claim more than was measured. Its advisories are github-config's, the one package with
-dependencies (the scripts are standard library only). The gates are given as --gate NAME=OUTCOME, a step's outcome;
-`success` passed, anything else did not.
+The repository's tests are the three packages' together. Its coverage is computed over every measured line of all
+three, covered lines over all lines, never an average of the percentages (ADR-0004); with any coverage report missing
+it is left out, as a figure over part of them would claim more than was measured. Its advisories are the two pnpm
+packages' audits added up, and are left out when either is missing (the scripts are standard library only); each
+package keeps its own. The gates are given as --gate NAME=OUTCOME, a step's outcome; `success` passed, anything else
+did not.
 
 The secrets found are given as --secrets-found N, the count gitleaks found in the files tracked at the measured commit
 (docs/adr/0011-secret-scanning.md). It is the repository's, written in the top-level `security` object and never in a
@@ -41,6 +43,7 @@ from pathlib import Path
 
 
 VITEST_COVERAGE = "vitest-coverage/coverage-summary.json"
+PNPM_PACKAGES = {"github-config": "", "report-app": "report-app/"}  # each with the directory of its reports
 
 
 def read(reports: Path, name: str) -> dict | None:
@@ -79,23 +82,34 @@ def compose(reports: Mapping[str, dict | None], gates: list[tuple[str, str]], en
             secrets_found: int | None = None) -> dict:
     """metrics.json from the reports by file name (None: missing), the gates as (name, outcome), the CI environment and
     the secrets gitleaks found in the tree (None: not measured)."""
-    scripts, config = {}, {}
-    scripts_lines = config_lines = None
+    scripts = {}
+    scripts_lines = None
     if reports.get("unittest.json") is not None:
         scripts["tests"] = reports["unittest.json"]
     if reports.get("coverage.json") is not None:
         totals = reports["coverage.json"]["totals"]
         scripts["coverage_pct"] = round(totals["percent_covered"], 1)
         scripts_lines = lines(totals["covered_lines"], totals["num_statements"])
-    if reports.get("vitest.json") is not None:
-        config["tests"] = vitest_tests(reports["vitest.json"])
-    if reports.get(VITEST_COVERAGE) is not None:
-        total = reports[VITEST_COVERAGE]["total"]["lines"]
-        config_lines = lines(total["covered"], total["total"])
-        if config_lines:
-            config["coverage_pct"] = round(100 * config_lines[0] / config_lines[1], 1)
-    packages = [{"name": "scripts", **({"quality": scripts} if scripts else {})},
-                {"name": "github-config", **({"quality": config} if config else {})}]
+    measured, covered_lines, audits = [scripts], [scripts_lines], []
+    packages = [{"name": "scripts", **({"quality": scripts} if scripts else {})}]
+    for name, directory in PNPM_PACKAGES.items():
+        quality, package_lines, package = {}, None, {"name": name}
+        if (vitest := reports.get(f"{directory}vitest.json")) is not None:
+            quality["tests"] = vitest_tests(vitest)
+        if (coverage := reports.get(directory + VITEST_COVERAGE)) is not None:
+            total = coverage["total"]["lines"]
+            package_lines = lines(total["covered"], total["total"])
+            if package_lines:
+                quality["coverage_pct"] = round(100 * package_lines[0] / package_lines[1], 1)
+        if quality:
+            package["quality"] = quality
+        audit = reports.get(f"{directory}pnpm-audit.json")
+        if audit is not None:
+            package["security"] = {"vulnerabilities": pnpm_vulnerabilities(audit)}
+        measured.append(quality)
+        covered_lines.append(package_lines)
+        audits.append(package.get("security", {}).get("vulnerabilities"))
+        packages.append(package)
     doc: dict = {
         "schema_version": 1,
         "repo": env["GITHUB_REPOSITORY"],
@@ -106,16 +120,15 @@ def compose(reports: Mapping[str, dict | None], gates: list[tuple[str, str]], en
     if env.get("GITHUB_RUN_ID"):
         doc["source"] = {"run_url": f"{env.get('GITHUB_SERVER_URL', 'https://github.com')}/{env['GITHUB_REPOSITORY']}"
                                     f"/actions/runs/{env['GITHUB_RUN_ID']}"}
-    measured = [q["tests"] for q in (scripts, config) if "tests" in q]
-    if measured:
-        doc["quality"] = {"tests": {k: sum(t.get(k, 0) for t in measured) for k in ("passed", "failed", "skipped")}}
-    if scripts_lines and config_lines:
-        covered, total = scripts_lines[0] + config_lines[0], scripts_lines[1] + config_lines[1]
+    tests = [q["tests"] for q in measured if "tests" in q]
+    if tests:
+        doc["quality"] = {"tests": {k: sum(t.get(k, 0) for t in tests) for k in ("passed", "failed", "skipped")}}
+    if all(covered_lines):
+        covered, total = map(sum, zip(*covered_lines))
         doc.setdefault("quality", {})["coverage_pct"] = round(100 * covered / total, 1)
-    if reports.get("pnpm-audit.json") is not None:
-        vulnerabilities = pnpm_vulnerabilities(reports["pnpm-audit.json"])
-        doc["security"] = {"vulnerabilities": vulnerabilities}
-        packages[1]["security"] = {"vulnerabilities": vulnerabilities}
+    if all(audits):
+        added = {k: sum(a[k] for a in audits) for k in ("critical", "high", "medium", "low")}
+        doc["security"] = {"vulnerabilities": {"scanner": "pnpm-audit", **added}}
     if secrets_found is not None:
         doc.setdefault("security", {})["secrets_found"] = secrets_found
     if gates:
@@ -146,7 +159,8 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--gate", type=gate, action="append", default=[])
     parser.add_argument("--secrets-found", type=secrets_count, default=None)
     args = parser.parse_args(argv[1:])
-    names = ("unittest.json", "coverage.json", "vitest.json", VITEST_COVERAGE, "pnpm-audit.json")
+    names = ["unittest.json", "coverage.json"]
+    names += [d + n for d in PNPM_PACKAGES.values() for n in ("vitest.json", VITEST_COVERAGE, "pnpm-audit.json")]
     doc = compose({n: read(args.reports, n) for n in names}, args.gate, os.environ, datetime.now(timezone.utc),
                   args.secrets_found)
     print(json.dumps(doc, indent=2))
