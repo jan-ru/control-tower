@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-30
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0051: The report format, version 1: one closed file per repository per day, built field by field
 
 - **Proposed:** 2026-12-30, for #229.
+- **Accepted:** 2026-12-31, by the owner's merge of #237.
 - **Component:** [`schema/report.v1.schema.json`](../../schema/report.v1.schema.json),
   [`examples/report/`](../../examples/report)
 - **Related:** [ADR-0050](0050-each-repository-reports-for-itself.md) (each repository reports for itself),
