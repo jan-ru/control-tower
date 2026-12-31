@@ -1,0 +1,5 @@
+# One package, but pnpm reads its settings from this file.
+allowBuilds:
+  # esbuild's postinstall puts the platform's binary in place and checks its version. pnpm refuses to install until
+  # each build script is allowed or refused by name.
+  esbuild: true

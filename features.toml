@@ -116,6 +116,13 @@ adrs = ["docs/adr/0012-github-config-as-code.md", "docs/adr/0020-one-ruleset-on-
 code = ["github-config/**", ".github/workflows/github-config.yml", "AGENTS.md", "CLAUDE.md"]
 
 [[feature]]
+id = "report-app"
+name = "The receiver and the app of the daily reports"   # #230
+spec = "docs/specs/report-app.md"
+adrs = ["docs/adr/0050-each-repository-reports-for-itself.md"]
+code = ["report-app/**", ".github/workflows/report-app.yml"]
+
+[[feature]]
 id = "feature-registry"
 name = "Every file owned by a feature, every spec statement citing a test"
 spec = "docs/specs/feature-registry.md"
