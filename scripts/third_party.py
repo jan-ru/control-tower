@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import sources as sources_toml
-from components import split_purl
+from components import several_versions
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = "DEPENDENCIES.md"
@@ -83,13 +83,9 @@ def _drift(releases: list[tuple[str, dict]]) -> list[str]:
     out += ["", "### Several versions in one artifact", ""]
     lines = []
     for label, r in releases:
-        versions: dict[tuple[str, str], list[str]] = {}
-        for purl in r["components"]:
-            ecosystem, name, version = split_purl(purl)
-            versions.setdefault((name, ecosystem), []).append(version)
-        several = sorted(((k, v) for k, v in versions.items() if len(set(v)) > 1), key=lambda kv: kv[0][0].lower())
+        several = several_versions(r["components"])
         if several:
-            lines.append(f"- **{label}**: " + "; ".join(f"{_cell(n)} ({e}) {', '.join(sorted(set(v)))}" for (n, e), v in several))
+            lines.append(f"- **{label}**: " + "; ".join(f"{_cell(n)} ({e}) {', '.join(v)}" for (n, e), v in several.items()))
     return [*out, *(lines or ["None."]), ""]
 
 

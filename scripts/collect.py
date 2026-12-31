@@ -77,6 +77,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -94,12 +95,13 @@ import components
 import sources as sources_toml
 from advisories import SBOM_ASSET, SEVERITIES, PrefetchingOsv, advisories_status, osv_api
 from github import GitHub, all_releases, gh
-from releases import WHOLE_REPOSITORY, Lookups, deliveries_status, release_status
+from releases import WHOLE_REPOSITORY, Commits, deliveries_status, publishes_metrics, release_status
 from timestamps import instant
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = ROOT / "schema" / "metrics.v1.schema.json"
 RUN_FILE = "run.json"  # when the last collection ran and how long it took, per source; report.py reads it
+WINDOW_FLOOR = 10  # releases a windowed collection reads at least; a source's `releases` is the daily collection's
 
 
 @dataclass
@@ -108,6 +110,18 @@ class Candidate:
 
     origin: str  # where it came from, for the report (an artifact or release asset URL)
     content: bytes
+    release: dict | None = None  # in a windowed collection, the release it is an asset of
+    error: Exception | None = None  # why it could not be downloaded, there too
+
+
+@dataclass
+class Lost:
+    """A release of a windowed collection whose metrics.json tells nothing about it, so its artifact is unknown."""
+
+    release: dict
+    error: Exception | None  # None: its content is not right
+    misattributed: bool = False  # a valid file about another ref than the release's tag
+    may_be_latest: bool = False  # no release of its kind of tag that could be told apart is newer (as in in_window)
 
 
 @dataclass
@@ -121,6 +135,12 @@ class Report:
     advisories: dict[str, dict] = field(default_factory=dict)  # repo -> what was stored in its advisories.json
     deliveries: dict[str, dict] = field(default_factory=dict)  # repo -> what was stored in its deliveries.json
     timings: dict[str, dict[str, float]] = field(default_factory=dict)  # repo -> seconds spent on it, per phase
+    lost: list[Lost] = field(default_factory=list)
+    parts: list[str] = field(default_factory=list)  # per entry of errors, the part of a report it costs (repository_report.py)
+
+    def fail(self, part: str, error: str) -> None:
+        self.errors.append(error)
+        self.parts.append(part)
 
     @property
     def failed(self) -> bool:
@@ -130,15 +150,17 @@ class Report:
 # --- fetching (through github.py's gh, which authenticates with GH_TOKEN) ---------------------------------------------
 
 
-def fetch_artifact(source: dict, api: Callable[..., bytes] = gh) -> list[Candidate]:
+def fetch_artifact(source: dict, api: Callable[..., bytes] = gh, *, expired_is_unread: bool = False) -> list[Candidate]:
+    """The metrics.json of the newest unexpired artifact from the branch. Without one: nothing published yet, but with
+    `expired_is_unread` an error when an expired one is listed. The daily collection still has that one's measurement stored;
+    a history that starts empty would say that nothing was ever published."""
     repo, name, branch = source["repo"], source["name"], source["branch"]
     listing = json.loads(api(f"repos/{repo}/actions/artifacts?name={name}&per_page=50"))
-    runs = [
-        a
-        for a in listing.get("artifacts", [])
-        if not a.get("expired") and (a.get("workflow_run") or {}).get("head_branch") == branch
-    ]
+    of_branch = [a for a in listing.get("artifacts", []) if (a.get("workflow_run") or {}).get("head_branch") == branch]
+    runs = [a for a in of_branch if not a.get("expired")]
     if not runs:
+        if expired_is_unread and of_branch:
+            raise ValueError(f"every artifact {name} of {repo} from {branch} has expired")
         return []
     newest = max(runs, key=lambda a: a["created_at"])
     archive = zipfile.ZipFile(io.BytesIO(api(f"repos/{repo}/actions/artifacts/{newest['id']}/zip")))
@@ -169,19 +191,59 @@ class Listings:
         return future.result()
 
 
-def fetch_releases(source: dict, api: Callable[..., bytes], listings: Listings, pool: ThreadPoolExecutor) -> list[Candidate]:
-    """The newest `releases` releases' metrics.json assets, from the shared listing, downloaded side by side."""
+def tag_kind(release: dict) -> str:
+    """The text of its tag before the first digit, such as `edu-`."""
+    return re.split(r"\d", release["tag_name"], maxsplit=1)[0]
+
+
+def mark_latest(lost: list[Lost], told: list[dict]) -> None:
+    """`told`: the releases whose file names their artifact."""
+    for x in lost:
+        x.may_be_latest = not any(tag_kind(r) == tag_kind(x.release) and instant(r["published_at"]) > instant(x.release["published_at"])
+                                  for r in told)
+
+
+def in_window(releases: list[dict], since: datetime, floor: int) -> list[dict]:
+    """By published_at, newest first: every release since *since*; for each kind of tag (the text before its first digit)
+    the newest one before that and the newest one before that with a metrics.json; and never fewer than the newest
+    *floor*. So an artifact last released long ago is still found, unless it shares its kind of tag with another: the
+    list of files does not tell artifacts apart. Drafts are left out."""
+    ordered = sorted((r for r in releases if not r.get("draft")), key=lambda r: instant(r["published_at"]), reverse=True)
+    kept, covered = [], set()  # covered: (kind, with a metrics.json) of the releases before the window seen so far
+    for i, release in enumerate(ordered):
+        covers = set()
+        if instant(release["published_at"]) < since:
+            kind = tag_kind(release)
+            covers = {(kind, False), (kind, True)} if publishes_metrics(release) else {(kind, False)}
+        if instant(release["published_at"]) >= since or i < floor or covers - covered:
+            kept.append(release)
+        covered |= covers
+    return kept
+
+
+def fetch_releases(source: dict, api: Callable[..., bytes], listings: Listings, pool: ThreadPoolExecutor,
+                   since: datetime | None = None) -> list[Candidate]:
+    """The metrics.json assets of the newest `releases` releases, or with `since` of those in_window chooses (never fewer
+    than WINDOW_FLOOR), from the shared listing, downloaded side by side. With `since`, one that cannot be downloaded costs
+    no other."""
     repo = source["repo"]
-    releases = listings.get(repo)[: int(source.get("releases", 10))]
-    assets = [a for r in releases for a in r.get("assets", []) if a["name"] == "metrics.json"]
+    if since is None:
+        releases = listings.get(repo)[: int(source.get("releases", 10))]
+    else:
+        releases = in_window(listings.get(repo), since, WINDOW_FLOOR)
+    of_release = [(r, a) for r in releases for a in r.get("assets", []) if a["name"] == "metrics.json"]
+    assets = [a for _, a in of_release]
     futures = [pool.submit(api, "-H", "Accept: application/octet-stream", f"repos/{repo}/releases/assets/{a['id']}") for a in assets]
-    return [Candidate(a["browser_download_url"], f.result()) for a, f in zip(assets, futures)]
+    if since is None:
+        return [Candidate(a["browser_download_url"], f.result()) for a, f in zip(assets, futures)]
+    return [Candidate(a["browser_download_url"], b"" if (error := f.exception()) else f.result(), r, error)
+            for (r, a), f in zip(of_release, futures)]
 
 
 # --- validation ---------------------------------------------------------------------------------------------------
 
 
-def check_schemas(datas: list[dict]) -> list[str | None]:
+def check_schemas(datas: list[dict], schema: Path = SCHEMA) -> list[str | None]:
     """Per file: None when it passes the schema, else its errors. One check-jsonschema process for all of them."""
     if not datas:
         return []
@@ -192,7 +254,7 @@ def check_schemas(datas: list[dict]) -> list[str | None]:
             path = Path(tmp) / f"{i}.json"
             path.write_text(json.dumps(data), encoding="utf-8")
             files.append(str(path))
-        result = subprocess.run([*command, "--schemafile", str(SCHEMA), *files], capture_output=True, text=True)
+        result = subprocess.run([*command, "--schemafile", str(schema), *files], capture_output=True, text=True)
     if result.returncode == 0:
         return [None] * len(datas)
     output = (result.stdout + result.stderr).strip()
@@ -257,33 +319,35 @@ def write_latest(history: Path) -> None:
 IO_WORKERS = 16  # leaf calls only (downloads, advisories), so a task never waits on another in the same pool
 
 
-def check_source(source: dict, history: Path, api, osv, vulns: dict, now: datetime, listings: Listings) -> Report:
+def check_source(source: dict, history: Path, api, osv, vulns: dict, now: datetime, listings: Listings,
+                 commits: Callable[[str, str], Commits] | None = None, by_assets: bool = False) -> Report:
     """Write one source's releases.json, deliveries.json, advisories.json and components.json."""
     report = Report()
     repo = source["repo"]
     try:
         releases = [r for r in listings.get(repo) if not r.get("draft")]
-        shared: dict[str, Lookups] = {}
-        status = release_status(source, history, api, now, releases, shared)
+        shared: dict[str, Commits] = {}
+        status = release_status(source, history, api, now, releases, shared, commits, by_assets)
     except Exception as error:  # noqa: BLE001
-        report.errors.append(f"{repo}: could not read releases: {error}")  # the old releases.json stays
+        report.fail("releases", f"{repo}: could not read releases: {error}")  # the old releases.json stays
         return report
     (history / repo).mkdir(parents=True, exist_ok=True)
     (history / repo / "releases.json").write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
     report.releases[repo] = status
     try:
-        delivered = deliveries_status(source, history, releases, status["branch"], api, now, shared)
+        delivered = deliveries_status(source, history, releases, status["branch"], api, now, shared, commits)
     except Exception as error:  # noqa: BLE001
-        report.errors.append(f"{repo}: could not read its delivery history: {error}")  # the old file stays
+        report.fail("delivery", f"{repo}: could not read its delivery history: {error}")  # the old file stays
     else:
         (history / repo / "deliveries.json").write_text(json.dumps(delivered, indent=2) + "\n", encoding="utf-8")
         report.deliveries[repo] = delivered
     try:
-        doc, unreadable, trees = advisories_status(source, history, status, releases, api, osv, vulns, now)
+        doc, unreadable, trees = advisories_status(source, history, status, releases, api, osv, vulns, now, by_assets)
     except Exception as error:  # noqa: BLE001
-        report.errors.append(f"{repo}: could not check advisories: {error}")
+        report.fail("advisories", f"{repo}: could not check advisories: {error}")
         return report
-    report.errors += unreadable
+    for part, error in unreadable:
+        report.fail(part, error)
     path = history / repo / "advisories.json"
     tree_path = history / repo / "components.json"
     if doc is None:
@@ -305,7 +369,7 @@ def check_source(source: dict, history: Path, api, osv, vulns: dict, now: dateti
                         raise ValueError("a totals row without a string tag, date or artifact, or a whole count")
             except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
                 previous = None
-                report.errors.append(f"{repo}: components.json could not be read, its totals start again: {error!r}")
+                report.fail("dependencies", f"{repo}: components.json could not be read, its totals start again: {error!r}")
         published = {r["tag_name"]: r["published_at"] for r in releases}
         tree_path.write_text(json.dumps(components.document(repo, entries, previous, published, now), indent=2) + "\n",
                              encoding="utf-8")
@@ -323,8 +387,13 @@ def collect(
     clock: Callable[[], float] = time.monotonic,
     *,
     schemas: Callable[[list[dict]], list[str | None]] = check_schemas,
+    commits: Callable[[str, str], Commits] | None = None,
+    since: datetime | None = None,
 ) -> Report:
-    """One collection. `fetchers` (by kind) and `schema` (per file) replace the fetching and the schema check, for tests."""
+    """One collection. `fetchers` (by kind) and `schema` (per file) replace the fetching and the schema check, for tests.
+    `commits` (repo, branch) replaces asking the API about commits. With `since`, for a history that starts empty,
+    releases are chosen by time (in_window), one that was not fetched is not taken for one without a metrics.json, and expired
+    artifacts are not taken for none."""
     report = Report()
     now = now or datetime.now(timezone.utc)
     api = api or GitHub()
@@ -338,8 +407,8 @@ def collect(
                 if fetchers is not None:
                     return fetchers[source["kind"]](source)
                 if source["kind"] == "release":
-                    return fetch_releases(source, api, listings, pool)
-                return fetch_artifact(source, api)
+                    return fetch_releases(source, api, listings, pool, since)
+                return fetch_artifact(source, api, expired_is_unread=since is not None)
             finally:
                 fetching[id(source)] = clock() - started
 
@@ -350,11 +419,15 @@ def collect(
             try:
                 candidates = future.result()
             except Exception as error:  # noqa: BLE001 (one unreadable source must not stop the others)
-                report.errors.append(f"{source['repo']}: could not fetch: {error}")
+                report.fail("measurements", f"{source['repo']}: could not fetch: {error}")
                 continue
             if not candidates:
                 report.empty.append(source["repo"])
             for candidate in candidates:
+                if candidate.error is not None:
+                    report.fail("measurements", f"{source['repo']}: could not fetch {candidate.origin}: {candidate.error}")
+                    report.lost.append(Lost(candidate.release, candidate.error))
+                    continue
                 try:
                     parsed.append((source["repo"], candidate, json.loads(candidate.content)))
                 except ValueError as error:
@@ -362,14 +435,19 @@ def collect(
         validating = clock()
         objects = [data for _, _, data in parsed if isinstance(data, dict)]
         verdicts = dict(zip(map(id, objects), schemas(objects)))
+        told = []
         for repo, candidate, data in parsed:
-            if isinstance(data, ValueError):
-                report.invalid.append(f"{candidate.origin}: {data}")
-                continue
-            found = problems(data, repo, lambda d: verdicts[id(d)])
+            found = [str(data)] if isinstance(data, ValueError) else problems(data, repo, lambda d: verdicts[id(d)])
             if found:
                 report.invalid.append(f"{candidate.origin}: " + "; ".join(found))
+                if candidate.release:
+                    report.lost.append(Lost(candidate.release, None))
                 continue
+            if candidate.release:
+                if data["ref"] == f"refs/tags/{candidate.release['tag_name']}":
+                    told.append(candidate.release)
+                else:
+                    report.lost.append(Lost(candidate.release, None, misattributed=True))
             path = target(history, data)
             label = path.relative_to(history).as_posix()
             if path.exists():
@@ -378,6 +456,7 @@ def collect(
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
             report.stored.append(label)
+        mark_latest(report.lost, told)
         # A source's metrics time: its own fetch, beside the others, and its share of the one schema check and storing.
         shared = (clock() - validating) / max(1, len(sources))
         for source in sources:
@@ -397,7 +476,9 @@ def collect(
             done = []
             for i in members:
                 started = clock()
-                part = check_source(sources[i], history, api, prefetching, {}, now, listings)
+                # An artifact source's measurements are no release's, so none of its releases lacks a file it should have.
+                part = check_source(sources[i], history, api, prefetching, {}, now, listings, commits,
+                                    by_assets=since is not None and sources[i]["kind"] != "artifact")
                 done.append((i, part, clock() - started))
             return done
         outcomes = sorted((pair for f in [per_source.submit(run_group, m) for m in groups.values()] for pair in f.result()),
@@ -405,6 +486,7 @@ def collect(
     for i, part, took in outcomes:
         report.timings.setdefault(sources[i]["repo"], {})["status"] = round(took, 2)
         report.errors += part.errors
+        report.parts += part.parts
         report.releases.update(part.releases)
         report.deliveries.update(part.deliveries)
         report.advisories.update(part.advisories)

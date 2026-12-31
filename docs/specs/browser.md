@@ -16,7 +16,8 @@ the gaps and search, with red on what is missing, from `index.json` alone ([inde
 ## Usage
 
 Open `browser/index.html` from a checkout, or serve the directory (`python3 -m http.server -d browser`). It reads
-`index.json` from the `history` branch; `?index=<url>` reads another, and "Open a file" a local copy.
+`index.json` from the `history` branch; `?index=<url>` reads another, and "Open a file" a local copy, such as the index
+[`ct index`](ct.md) builds: `~/.cache/ct/local-index.json` (`$XDG_CACHE_HOME/ct/` when that is set).
 
 | Hash | Shows | As |
 |---|---|---|

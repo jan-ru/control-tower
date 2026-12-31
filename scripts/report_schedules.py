@@ -8,6 +8,7 @@ import json
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from flags import Code, Flag, Link, Part, Value
 from jobs import kind_text
 from report_text import cell, days_text
 from timestamps import instant
@@ -55,29 +56,31 @@ def schedules_section(schedules: dict | None, now: datetime) -> list[str]:
     return [*out, "", *[f"<sub>{n}</sub>" for n in notes], ""]
 
 
-def schedule_flags(schedules: dict | None) -> list[str]:
+def schedule_flags(schedules: dict | None) -> list[Flag]:
     """A line under Needs attention for each job that is failing, late, disabled or missing, and one per repository
     whose Dependabot run titles are not recognised."""
     flags = []
     for repo, entry in (schedules or {"repos": {}})["repos"].items():
-        name = repo.split("/")[1]
+        def flag(mark: str, *parts: Part) -> None:
+            flags.append(Flag(mark, "jobs", repo, None, parts))
+
         for j in entry["jobs"]:
-            job, run, every = cell(j["workflow"]), j["last_run"], cell(j.get("cadence") or ", ".join(j["schedule"]))
-            kind = kind_text(j)
+            job, run, every = Value(j["workflow"]), j["last_run"], Value(j.get("cadence") or ", ".join(j["schedule"]))
+            kind = f"{kind_text(j)} "
             if j["state"] == "failing":
                 success = j["last_success"]
                 since = f"last succeeded {instant(success['at']):%Y-%m-%d}" if success else "never succeeded"
-                flags.append(f"❌ **{name}**: {kind} {job} failed on {instant(run['at']):%Y-%m-%d} ([run]({run['url']})), {since}")
+                flag("❌", kind, job, f" failed on {instant(run['at']):%Y-%m-%d}", Link("run", run["url"]), f", {since}")
             elif j["state"] == "late":
                 ran = f"has not run since {instant(run['at']):%Y-%m-%d}" if run else "has never run"
-                flags.append(f"⏰ **{name}**: {kind} {job} {ran} ({every})")
+                flag("⏰", kind, job, f" {ran} (", every, ")")
             elif j["state"] == "disabled":
-                flags.append(f"⚪ **{name}**: {kind} {job} is disabled in GitHub Actions")
+                flag("⚪", kind, job, " is disabled in GitHub Actions")
             elif j["state"] == "missing":
-                flags.append(f"❓ **{name}**: {kind} {job} is not in GitHub Actions (`watch` in sources.toml)")
+                flag("❓", kind, job, " is not in GitHub Actions (", Code("watch"), " in sources.toml)")
         unrecognised = sum(j["state"] == "unrecognised" for j in entry["jobs"])
         if unrecognised:
-            flags.append(f"❓ **{name}**: Dependabot run titles not recognised, so its {unrecognised} "
-                         f"{'entry' if unrecognised == 1 else 'entries'} cannot be matched to their runs "
-                         "(`RUN_TITLE` in scripts/schedules.py)")
+            flag("❓", f"Dependabot run titles not recognised, so its {unrecognised} "
+                      f"{'entry' if unrecognised == 1 else 'entries'} cannot be matched to their runs (",
+                 Code("RUN_TITLE"), " in scripts/schedules.py)")
     return flags

@@ -1,0 +1,114 @@
+{
+  "format": 1,
+  "made_at": "2027-01-04T05:17:00Z",
+  "repository": {
+    "name": "jan-ru/example",
+    "id": 0,
+    "private": false,
+    "default_branch": "main",
+    "commit": "0123456789abcdef0123456789abcdef01234567"
+  },
+  "run": {
+    "id": 0,
+    "attempt": 0,
+    "program": "89abcdef0123456789abcdef0123456789abcdef"
+  },
+  "flags": [
+    {
+      "level": "failed",
+      "area": "advisories",
+      "text": "the SBOM of v0.1.0 could not be read, so its advisories are not checked"
+    }
+  ],
+  "not_read": [],
+  "advisories": {
+    "source": "osv",
+    "releases": [
+      {
+        "artifact": "app",
+        "tag": "v1.2.0",
+        "sbom": "read",
+        "components": 520,
+        "not_checked": 2,
+        "ignored_analyses": 1,
+        "counts": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unscored": 1,
+          "not_affected": 1
+        },
+        "development": {
+          "components": 410,
+          "counts": {
+            "critical": 0,
+            "high": 1,
+            "medium": 0,
+            "low": 0,
+            "unscored": 0,
+            "not_affected": 0
+          }
+        },
+        "found": [
+          {
+            "id": "GHSA-aaaa-bbbb-cccc",
+            "aliases": [
+              "CVE-2026-00001"
+            ],
+            "purl": "pkg:npm/%40example/tool@1.0.0",
+            "severity": "high",
+            "score": 8.1,
+            "published": "2026-12-28T00:00:00Z",
+            "development": true
+          },
+          {
+            "id": "GHSA-dddd-eeee-ffff",
+            "purl": "pkg:npm/example@1.0.0",
+            "severity": "medium",
+            "score": 5.3,
+            "published": "2026-12-01T00:00:00.123Z",
+            "analysis": {
+              "justification": "code_not_reachable"
+            }
+          },
+          {
+            "id": "GHSA-gggg-hhhh-jjjj",
+            "purl": "pkg:npm/other@2.0.0",
+            "severity": "unscored",
+            "unscored": "cvss_v4_only"
+          }
+        ],
+        "outside_stated_range": [
+          {
+            "id": "GHSA-kkkk-mmmm-nnnn",
+            "purl": "pkg:npm/third@3.0.0",
+            "range": "< 2.5.0"
+          }
+        ]
+      },
+      {
+        "artifact": "library",
+        "tag": "v0.9.0",
+        "sbom": "read",
+        "components": 12,
+        "not_checked": 0,
+        "ignored_analyses": 0,
+        "counts": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unscored": 0,
+          "not_affected": 0
+        },
+        "development": null,
+        "found": []
+      },
+      {
+        "tag": "v0.1.0",
+        "sbom": "unreadable"
+      }
+    ]
+  }
+}

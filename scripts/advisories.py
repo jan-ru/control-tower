@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Callable
 
 import components
-from releases import stored_at_tags
+from releases import publishes_metrics, stored_at_tags
 from timestamps import instant
 
 
@@ -322,30 +322,38 @@ def sbom_asset(release: dict) -> dict | None:
 
 def advisories_status(
     source: dict, history: Path, status: dict, releases: list[dict], api: Callable[..., bytes], osv: Callable[..., dict],
-    vulns: dict[str, dict], now: datetime,
-) -> tuple[dict | None, list[str], dict[str, dict]]:
-    """(advisories.json for the source, or None when none of its releases carries an SBOM; the SBOMs it could not read;
+    vulns: dict[str, dict], now: datetime, by_assets: bool = False,
+) -> tuple[dict | None, list[tuple[str, str]], dict[str, dict]]:
+    """(advisories.json for the source, or None when none of its releases carries an SBOM; what of the SBOMs it could not
+    read, `advisories` or `dependencies`, with the error;
     the tree of each SBOM read, by tag (docs/adr/0037-direct-dependencies-from-the-sboms-graph.md)).
 
     The latest release per artifact is the one in `status` (releases.json), so the SBOM comes from the release whose
     metrics.json names the artifact. `vulns` caches each advisory fetched in this run, across sources. An error from
     GitHub or OSV is raised, so the caller keeps the old file.
+
+    `by_assets`: a release with a metrics.json in its list of files counts as measured for `missing_sbom` too, for a
+    history that does not hold the file of every release.
     """
     repo = source["repo"]
     at_tags = stored_at_tags(history, repo)
-    stamped = [instant(r["published_at"]) for r in releases if at_tags.get(r["tag_name"]) and sbom_asset(r)]
+
+    def measured(release: dict) -> bool:
+        return release["tag_name"] in at_tags or (by_assets and publishes_metrics(release))
+
+    stamped = [instant(r["published_at"]) for r in releases if measured(r) and sbom_asset(r)]
     if not stamped:
         return None, [], {}
     split_at = min(stamped)
     without_sbom = [
         {"tag": r["tag_name"], "published_at": r["published_at"], "url": r["html_url"]}
         for r in releases
-        if at_tags.get(r["tag_name"]) and not sbom_asset(r) and instant(r["published_at"]) >= split_at
+        if measured(r) and not sbom_asset(r) and instant(r["published_at"]) >= split_at
     ]
     by_tag = {r["tag_name"]: r for r in releases}
     apart = source.get("development_apart", False)
     trees: dict[str, dict] = {}
-    unreadable: list[str] = []
+    unreadable: list[tuple[str, str]] = []
     # tag -> what its SBOM holds, or why it could not be read
     read: dict[str, tuple[int, list[str], int, list[dict], tuple[int, set[str]]] | str] = {}
     for entry in status["releases"]:
@@ -361,7 +369,7 @@ def advisories_status(
                 try:
                     trees[entry["tag"]] = components.tree(content, development_apart=apart)
                 except Exception as error:  # noqa: BLE001 - the advisories of this release stand
-                    unreadable.append(f"{repo}: components of {entry['tag']}: {error}")
+                    unreadable.append(("dependencies", f"{repo}: components of {entry['tag']}: {error}"))
     purls = sorted({p for r in read.values() if not isinstance(r, str) for p in r[1]})
     ids = affecting(purls, osv)
     for vuln_id in sorted({i for found in ids.values() for i in found} - vulns.keys()):
@@ -374,7 +382,7 @@ def advisories_status(
         held = read[entry["tag"]]
         if isinstance(held, str):
             entries.append({**head, "error": f"{SBOM_ASSET} could not be read: {held}"})
-            unreadable.append(f"{repo}: {SBOM_ASSET} of {entry['tag']}: {held}")
+            unreadable.append(("advisories", f"{repo}: {SBOM_ASSET} of {entry['tag']}: {held}"))
             continue
         n_components, release_purls, not_checked, analyses, (n_tools, tool_purls) = held
         found, excluded = release_advisories(release_purls, ids, vulns)

@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "made_at": "2027-01-04T05:17:00Z",
+  "repository": {
+    "name": "jan-ru/example",
+    "id": 0,
+    "private": false,
+    "default_branch": "main",
+    "commit": "0123456789abcdef0123456789abcdef01234567"
+  },
+  "run": {
+    "id": 0,
+    "attempt": 0,
+    "program": "89abcdef0123456789abcdef0123456789abcdef"
+  },
+  "flags": [],
+  "not_read": [],
+  "advisories": {
+    "source": "osv",
+    "releases": [
+      {
+        "artifact": "finance",
+        "tag": "2027.01.01",
+        "sbom": "read",
+        "components": 307,
+        "not_checked": 0,
+        "ignored_analyses": 0,
+        "counts": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unscored": 0,
+          "not_affected": 0
+        },
+        "found": [],
+        "error": "made-up text of an error"
+      }
+    ]
+  }
+}

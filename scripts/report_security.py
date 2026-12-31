@@ -8,6 +8,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
+from flags import Flag, Value
 from report_advisories import Current, advisories_short, advisories_table, current_short
 from report_text import NM, cell, label, num
 from timestamps import instant
@@ -97,7 +98,7 @@ def security_section(history: Path, docs: list[dict], keys: list[str], current: 
     return [*out, *scorecard_section(history, docs, keys)]
 
 
-def secrets_flags(docs: list[dict]) -> list[str]:
+def secrets_flags(docs: list[dict]) -> list[Flag]:
     """🔴 once per repository whose newest measurement with `secrets_found` counts any (ADR-0011).
 
     The scan covers the whole tree, so every artifact of a repository carries the same count for the same tag;
@@ -108,6 +109,6 @@ def secrets_flags(docs: list[dict]) -> list[str]:
         if "secrets_found" in d.get("security", {}) and (
                 d["repo"] not in newest or instant(d["measured_at"]) > instant(newest[d["repo"]]["measured_at"])):
             newest[d["repo"]] = d
-    return [f"🔴 **{repo.split('/')[1]}**: {num(n)} {'secret' if n == 1 else 'secrets'} found in the files at "
-            f"{cell(d['ref'].removeprefix('refs/tags/'))} (gitleaks)"
+    return [Flag("🔴", "secrets", repo, None, (f"{num(n)} {'secret' if n == 1 else 'secrets'} found in the files at ",
+                                              Value(d["ref"].removeprefix("refs/tags/")), " (gitleaks)"))
             for repo, d in sorted(newest.items()) if (n := d["security"]["secrets_found"])]

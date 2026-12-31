@@ -10,14 +10,15 @@
   [ADR-0008](../adr/0008-current-advisories.md), [ADR-0010](../adr/0010-delivery-performance.md)
 - **Code:** [`scripts/collect.py`](../../scripts/collect.py) (the run), with [`scripts/github.py`](../../scripts/github.py)
   (the GitHub client) and [`scripts/releases.py`](../../scripts/releases.py) (release status and delivery performance)
-  beside it (#185), [`scripts/schedules.py`](../../scripts/schedules.py) (the
+  beside it (#185), [`scripts/git_commits.py`](../../scripts/git_commits.py) (a release's commits from a checkout, #229), [`scripts/schedules.py`](../../scripts/schedules.py) (the
   scheduled jobs, #157), [`sources.toml`](../../sources.toml),
   [`.github/workflows/collect.yml`](../../.github/workflows/collect.yml) with its step
   [`scripts/collect_and_commit.sh`](../../scripts/collect_and_commit.sh); tests in
   [`scripts/test_collect.py`](../../scripts/test_collect.py), [`scripts/test_collect_io.py`](../../scripts/test_collect_io.py) and
   [`scripts/test_collect_and_commit.py`](../../scripts/test_collect_and_commit.py), and
-  [`scripts/test_schedules.py`](../../scripts/test_schedules.py)
-- **Related:** [advisory checks](advisory-checks.md), [SBOM ingestion](sbom-ingestion.md),
+  [`scripts/test_schedules.py`](../../scripts/test_schedules.py) and
+  [`scripts/test_git_commits.py`](../../scripts/test_git_commits.py)
+- **Related:** [repository report](repository-report.md) (runs this collection for one repository), [advisory checks](advisory-checks.md), [SBOM ingestion](sbom-ingestion.md),
   [dependency graph](dependency-graph.md)
 
 ## Goal
@@ -99,7 +100,8 @@ locally `uvx check-jsonschema@0.40.0` by default).
   downloads, OSV records) so no task waits on another in the same pool.
 - `gh()` (a `gh api` subprocess) remains for `dependencies.py`.
 - Everything that does I/O is a parameter of `collect()` (`fetchers`, `schema`/`schemas`, `api`, `osv`, `now`,
-  `clock`), so tests run without a network.
+  `clock`), so tests run without a network. Two more, `since` and `commits`, serve a
+  [repository's own report](repository-report.md); the daily run gives neither (*A collection for one repository* below).
 
 ## Outputs: the `history` branch
 
@@ -251,6 +253,73 @@ SBOMs in [SBOM ingestion](sbom-ingestion.md).
   `scripts/test_collect.py::Deliveries::test_a_path_lookup_is_shared_with_the_release_status`
 - When a compare fails, the old file stays and the run fails.
   `scripts/test_collect.py::Deliveries::test_when_a_compare_fails_the_old_file_stays_and_the_run_fails`
+
+### A collection for one repository (`since` and `commits`, #229)
+
+A repository's own report starts from an empty directory and has a checkout. `since` chooses its releases by time, and
+`commits` reads their commits from git. Without them the collection is the daily one.
+
+- With `since` the releases are chosen by publication, newest first: every one from then on; for each kind of tag (the text
+  before its first digit, such as `edu-`) the newest one before that and the newest one before that with a `metrics.json`;
+  and never fewer than the newest ten. So an artifact last released long ago is still found, unless it shares its
+  kind of tag with another: a release's list of files does not name its artifact. Drafts are left out. The source's own
+  `releases` is not used.
+  `scripts/test_collect.py::Window::test_every_release_since_then_newest_first_by_instant_of_publication`
+  `scripts/test_collect.py::Window::test_a_release_published_exactly_then_is_in_the_window`
+  `scripts/test_collect.py::Window::test_each_kind_of_tag_keeps_its_newest_release_before_the_window`
+  `scripts/test_collect.py::Window::test_a_kind_also_keeps_its_newest_release_before_the_window_that_has_a_metrics_json`
+  `scripts/test_collect.py::Window::test_a_tag_without_a_digit_is_its_own_kind`
+  `scripts/test_collect.py::Window::test_never_fewer_than_the_newest_floor`
+  `scripts/test_collect.py::Window::test_a_draft_is_never_in_the_window`
+  `scripts/test_collect.py::WindowCollection::test_all_the_releases_of_the_window_are_fetched`
+  `scripts/test_collect.py::WindowCollection::test_an_artifact_released_long_ago_is_still_in_the_status`
+  `scripts/test_collect.py::WindowCollection::test_an_artifact_whose_newest_release_published_no_file_is_still_in_the_status`
+- With `since` a release's list of files says whether it published a `metrics.json` or an SBOM, as not every release was
+  fetched. One with a `metrics.json` that was not fetched is neither missing one nor the repository's single entry.
+  `scripts/test_collect.py::WindowCollection::test_a_release_with_the_file_that_was_not_fetched_is_not_flagged_and_one_without_it_is`
+  `scripts/test_collect.py::WindowCollection::test_a_release_without_the_file_newer_than_one_with_it_that_was_not_fetched_is_flagged`
+  `scripts/test_collect.py::WindowCollection::test_with_the_file_published_but_nothing_fetched_no_release_is_the_repository_entry`
+  `scripts/test_collect.py::WindowCollection::test_where_no_release_has_the_file_the_newest_is_the_repository_entry`
+  `scripts/test_collect.py::WindowCollection::test_an_unfetched_release_with_a_metrics_json_and_no_sbom_is_missing_one`
+- For an `artifact` source, whose measurements belong to no release, the newest release is the repository's single entry
+  whatever files it has.
+  `scripts/test_collect.py::WindowCollection::test_an_artifact_source_s_newest_release_is_the_repository_entry_whatever_files_it_has`
+- With `since` a `metrics.json` that cannot be downloaded costs no other; in the daily collection it costs its source. Such a
+  release, one whose file is invalid and one whose file is about another ref are `lost`: their artifact is unknown. Each says
+  whether it may be the latest, when no newer one of its kind of tag was told apart.
+  `scripts/test_collect.py::WindowCollection::test_a_file_that_cannot_be_downloaded_costs_only_itself_and_the_daily_collection_all`
+  `scripts/test_collect.py::WindowCollection::test_a_lost_file_may_be_the_latest_when_no_newer_one_of_its_kind_of_tag_was_read`
+  `scripts/test_collect.py::WindowCollection::test_an_invalid_file_is_lost_as_one_that_cannot_be_downloaded`
+  `scripts/test_collect.py::WindowCollection::test_a_file_about_another_ref_than_its_release_s_is_lost_for_the_release`
+- With `since` an `artifact` source whose artifacts from its branch have all expired is an error, as nothing published
+  would be untrue. Without it that is nothing published yet: the daily collection still has the measurement stored.
+  `scripts/test_collect.py::Fetchers::test_with_since_only_expired_artifacts_from_the_branch_are_a_failure_and_without_it_nothing_published`
+- Without `since` the first releases of the listing are read, as many as the source's `releases` says (ten when it says
+  nothing), and judged by the files that were fetched.
+  `scripts/test_collect.py::WindowCollection::test_without_since_the_fetched_files_are_those_of_the_first_ten_listed`
+  `scripts/test_collect.py::WindowCollection::test_without_since_a_release_is_judged_by_the_fetched_files_as_before`
+- `commits` is made once per branch and asked instead of the API; without it the API is asked.
+  `scripts/test_collect.py::CommitsOfARepository::test_the_callers_is_made_once_per_branch_and_asked_instead_of_the_api`
+  `scripts/test_collect.py::CommitsOfARepository::test_without_one_the_api_is_asked_as_before_in_the_same_order`
+- `GitCommits` gives the same commits, dates and deliveries as the API does for the same history.
+  `scripts/test_git_commits.py::Checkout::test_released_equals_what_the_api_gives_for_the_same_commits`
+  `scripts/test_git_commits.py::Checkout::test_both_implementations_give_the_same_deliveries`
+- It reads the remote default branch. A merge counts once, with the files that differ from its first parent, and a renamed
+  file counts for its new path.
+  `scripts/test_git_commits.py::Checkout::test_the_unreleased_commits_are_those_on_the_remote_branch_after_the_tag`
+  `scripts/test_git_commits.py::Checkout::test_a_merge_commit_is_counted_once_with_the_files_that_differ_from_its_first_parent`
+  `scripts/test_git_commits.py::Checkout::test_a_file_renamed_inside_a_package_counts_for_its_new_path`
+- For deliveries it looks a package up at the release's own tag, so one that moved since still counts; the API looks on the
+  default branch, as a lookup per release would cost more requests. The commits since the latest release always use the
+  default branch.
+  `scripts/test_git_commits.py::Checkout::test_a_package_that_moved_after_the_release_is_found_at_the_tag_and_not_on_the_branch`
+  `scripts/test_collect.py::CommitsOfARepository::test_the_callers_is_made_once_per_branch_and_asked_instead_of_the_api`
+  `scripts/test_collect.py::CommitsOfARepository::test_without_one_the_api_is_asked_as_before_in_the_same_order`
+- A tag or branch that does not exist is an error, a tag that looks like an option is only a name, and file names are read as
+  they are.
+  `scripts/test_git_commits.py::Checkout::test_a_tag_or_branch_that_does_not_exist_raises`
+  `scripts/test_git_commits.py::Checkout::test_a_tag_that_looks_like_an_option_is_only_a_name`
+  `scripts/test_git_commits.py::Checkout::test_file_names_are_read_as_they_are`
 
 ### Scheduled jobs (`schedules.json`, `scripts/schedules.py`, #157, #163, #176)
 

@@ -10,7 +10,8 @@
 - **Code:** [`schema/metrics.v1.schema.json`](../../schema/metrics.v1.schema.json), [`examples/`](../../examples),
   [`scripts/validate.sh`](../../scripts/validate.sh), run in [`validate.yml`](../../.github/workflows/validate.yml)
 - **Related:** [collector](collector.md) (validates every fetched file), [report](report.md) (renders it),
-  [self-metrics](self-metrics.md) (control-tower's own file)
+  [self-metrics](self-metrics.md) (control-tower's own file),
+  [repository report](repository-report.md) (the other format that `validate.sh` checks)
 
 ## Goal
 
@@ -52,7 +53,9 @@ unique within a file; JSON Schema cannot say so, so the collector checks it.
 
 `scripts/validate.sh` (with `CHECK`, default `uvx check-jsonschema@0.40.0`; in CI `pipx run check-jsonschema==0.40.0`)
 checks that the schema is a valid draft 2020-12 schema, that `examples/valid/` validates as one batch, and that each
-file in `examples/invalid/` is rejected on its own. It refuses to pass when either directory is empty. `validate.yml`
+file in `examples/invalid/` is rejected on its own. It refuses to pass when either directory is empty. It then checks the
+report format the same way, `schema/report.v1.schema.json` with `examples/report/`
+([repository report](repository-report.md)), and fails when either format does. `validate.yml`
 runs it on every pull request and push to `main`, before `features.py` and the unittest suite (with `CHECK_REAL=1`).
 
 | Rule | Pinned by `examples/invalid/` |
@@ -72,7 +75,8 @@ of them listed by name only (`finance-tools-edu-release.json`), a branch measure
 ## Behaviour
 
 The schema's own rules are pinned by `validate.sh`, which is a CI step and no test id; the statements below cite the
-Python tests that touch the schema and examples. `RealSchema` runs only with `CHECK_REAL=1`, as `validate.yml` sets it.
+Python tests that touch the schema and examples, and those of the script itself, which run it over made-up examples.
+`RealSchema` and `Schema` run only with `CHECK_REAL=1`, as `validate.yml` sets it.
 
 - Every file in `examples/valid/` passes the real schema and the collector's own checks; the file that writes `null`
   for a figure not measured fails.
@@ -92,7 +96,11 @@ Python tests that touch the schema and examples. `RealSchema` runs only with `CH
 - `scorecard` needs `version` and a `score` from 0 to 10, a check scored `-1` is rejected, and a package cannot carry
   one (ADR-0005).
   `scripts/test_validate.py::Schema::test_the_scorecard_rules_reject_their_examples`
-- `validate.sh` refuses to pass when `examples/valid/` or `examples/invalid/` is empty.
+- `validate.sh` passes when the valid examples of both formats validate and their invalid ones are rejected, and fails,
+  naming the file, when an invalid one of either format is accepted.
+  `scripts/test_validate.py::ValidateScript::test_validate_passes_when_the_examples_of_both_formats_do_as_their_directory_says`
+  `scripts/test_validate.py::ValidateScript::test_validate_fails_and_names_an_invalid_example_that_is_accepted`
+- `validate.sh` refuses to pass when the directory of valid or of invalid examples of either format is empty.
   `scripts/test_validate.py::ValidateScript::test_validate_refuses_to_pass_when_either_examples_directory_is_empty`
 
 ## Known gaps (as found on 2026-12-09)
@@ -104,8 +112,6 @@ Python tests that touch the schema and examples. `RealSchema` runs only with `CH
   would still be rejected after its named rule stopped being enforced.
 - **Rules without an invalid example:** the `repo` and `ref` patterns, an empty `source` or `gates`, a gate without a
   `name`, `tests` without `passed` or `failed`, the Scorecard check-name pattern and the package-name pattern.
-- Only one invalid example (`null-for-not-measured.json`) is exercised by a Python test; the rest by `validate.sh`
-  alone.
 - ADR-0003 says `ref` is "the branch or tag"; the schema requires it fully qualified (`refs/heads/…`, `refs/tags/…`).
 
 ## Out of scope

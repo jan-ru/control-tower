@@ -1,0 +1,134 @@
+{
+  "format": 1,
+  "made_at": "2027-01-04T05:17:00Z",
+  "repository": {
+    "name": "jan-ru/example",
+    "id": 0,
+    "private": false,
+    "default_branch": "main",
+    "commit": "0123456789abcdef0123456789abcdef01234567"
+  },
+  "run": {
+    "id": 0,
+    "attempt": 0,
+    "program": "89abcdef0123456789abcdef0123456789abcdef"
+  },
+  "flags": [
+    {
+      "level": "failed",
+      "area": "jobs",
+      "text": "watched workflow quality-docs failed on 2027-01-03 (run), never succeeded",
+      "url": "https://github.com/jan-ru/example/actions/runs/8"
+    }
+  ],
+  "not_read": [],
+  "measurements": [
+    {
+      "commit": "0123456789abcdef0123456789abcdef01234567",
+      "ref": "refs/heads/main",
+      "measured_at": "2027-01-03T10:00:00+01:00",
+      "quality": {
+        "lint_errors": 0,
+        "type_errors": 2,
+        "tests": {
+          "passed": 40,
+          "failed": 0,
+          "skipped": 3
+        }
+      },
+      "security": {
+        "vulnerabilities": {
+          "scanner": "osv-scanner",
+          "critical": 0,
+          "high": 0,
+          "medium": 1,
+          "low": 0
+        },
+        "scorecard": {
+          "version": "v5.3.0",
+          "score": 6.8,
+          "checks": {
+            "Branch-Protection": 8,
+            "Fuzzing": 0
+          }
+        }
+      },
+      "performance": {
+        "lighthouse": {
+          "performance": 0.9,
+          "accessibility": 1,
+          "best_practices": 0.96,
+          "seo": 0.92
+        }
+      }
+    }
+  ],
+  "releases": {
+    "last_change": "2027-01-03T09:00:00Z",
+    "latest": [
+      {
+        "tag": "v1.0.0",
+        "published_at": "2027-01-01T10:05:00Z",
+        "url": "https://github.com/jan-ru/example/releases/tag/v1.0.0",
+        "commits_since": 0,
+        "counted": "repository"
+      }
+    ],
+    "without_metrics": [
+      {
+        "tag": "v1.1.0",
+        "published_at": "2027-01-02T10:05:00Z"
+      }
+    ]
+  },
+  "delivery": [
+    {
+      "since": "2027-01-01T10:05:00Z",
+      "full": false,
+      "releases": 1,
+      "settled": 0,
+      "fix_releases": 0,
+      "commits": 0
+    }
+  ],
+  "dependencies": [
+    {
+      "tag": "v1.0.0",
+      "totals": {
+        "all": 12
+      }
+    }
+  ],
+  "jobs": [
+    {
+      "name": "dependabot npm 2",
+      "kind": "dependabot",
+      "state": "ok",
+      "schedule": [
+        "weekly"
+      ]
+    },
+    {
+      "name": "quality-docs",
+      "kind": "watched",
+      "state": "failing",
+      "schedule": [
+        "pull_request"
+      ],
+      "last_run": {
+        "at": "2027-01-03T08:00:00Z",
+        "conclusion": "timed_out",
+        "url": "https://github.com/jan-ru/example/actions/runs/8"
+      }
+    }
+  ],
+  "counts": {
+    "specs": 3,
+    "tests_uncited": 1,
+    "adrs_unnamed": 0,
+    "baseline_files": 1,
+    "baseline_entries": 14,
+    "known_test_failures": 2,
+    "infrastructure_not_in_code": 0
+  }
+}

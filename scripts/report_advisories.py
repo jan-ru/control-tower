@@ -9,7 +9,8 @@ import urllib.parse
 from datetime import datetime
 from pathlib import Path
 
-from report_text import NM, SEVERITIES, cell, days_text, frozen_text, label, num, osv_cell
+from flags import Flag, Part, Value
+from report_text import NM, SEVERITIES, cell, days_text, frozen_text, num, osv_cell
 from timestamps import instant
 
 
@@ -155,27 +156,29 @@ def advisories_table(c: Current, now: datetime, name: str | None = None) -> list
     return [*out, *outside_range_lines(c, name)]
 
 
-def current_flags(current: dict[tuple[str, str | None], Current], now: datetime, grace_days: int) -> list[str]:
+def current_flags(current: dict[tuple[str, str | None], Current], now: datetime, grace_days: int) -> list[Flag]:
     flags = []
     for c in current.values():
-        name = label(c)
+        def flag(mark: str, *parts: Part) -> None:
+            flags.append(Flag(mark, "advisories", c["repo"], c.get("artifact"), parts))
+
         if "error" in c:
-            flags.append(f"❌ **{name}**: the SBOM of {cell(c['tag'])} could not be read, so its advisories are not checked")
+            flag("❌", "the SBOM of ", Value(c["tag"]), " could not be read, so its advisories are not checked")
             continue
         if c["counts"]["critical"]:
-            flags.append(f"🔴 **{name}**: {c['counts']['critical']} critical {'advisory' if c['counts']['critical'] == 1 else 'advisories'} "
-                         f"against {cell(c['tag'])} (osv)")
+            flag("🔴", f"{c['counts']['critical']} critical {'advisory' if c['counts']['critical'] == 1 else 'advisories'} against ",
+                 Value(c["tag"]), " (osv)")
         tools = (c.get("development") or {}).get("counts", {}).get("critical", 0)
         if tools:
             noun = "advisory" if tools == 1 else "advisories"
-            flags.append(f"🔴 **{name}**: {tools} critical {noun} in development tools against {cell(c['tag'])} (osv)")
+            flag("🔴", f"{tools} critical {noun} in development tools against ", Value(c["tag"]), " (osv)")
         late = [a for a in c["advisories"] if a["severity"] == "high" and "analysis" not in a and a.get("published")
                 and not a.get("development") and (now - instant(a["published"])).days > grace_days]
         if late:
-            flags.append(f"🟠 **{name}**: {len(late)} high {'advisory' if len(late) == 1 else 'advisories'} against {cell(c['tag'])} "
-                         f"published more than {days_text(grace_days)} ago (osv)")
+            flag("🟠", f"{len(late)} high {'advisory' if len(late) == 1 else 'advisories'} against ", Value(c["tag"]),
+                 f" published more than {days_text(grace_days)} ago (osv)")
         if c.get("ignored_analyses"):
             n = c["ignored_analyses"]
-            flags.append(f"⚪ **{name}**: {n} not-affected {'analysis' if n == 1 else 'analyses'} in the SBOM of {cell(c['tag'])} "
-                         "applied to no advisory: malformed, or naming none found (ADR-0013)")
+            flag("⚪", f"{n} not-affected {'analysis' if n == 1 else 'analyses'} in the SBOM of ", Value(c["tag"]),
+                 " applied to no advisory: malformed, or naming none found (ADR-0013)")
     return flags

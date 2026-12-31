@@ -4,18 +4,20 @@
 - **Status:** second layer of #42; the [browser](browser.md) shows the same views
 - **Decision records:** [ADR-0018](../adr/0018-ct-cli.md), [ADR-0022](../adr/0022-decisions-in-the-index.md)
   (decision records), [ADR-0023](../adr/0023-changes-between-two-indexes.md) (changes between two indexes),
-  [ADR-0024](../adr/0024-first-cut-features.md) (first cuts)
+  [ADR-0024](../adr/0024-first-cut-features.md) (first cuts),
+  [ADR-0050](../adr/0050-each-repository-reports-for-itself.md) (the local index)
 - **Code:** [`scripts/ct.py`](../../scripts/ct.py), tests in [`scripts/test_ct.py`](../../scripts/test_ct.py)
 
 ## Goal
 
 Answer questions about every repository's structure, features, specs, tests and decision records with one command each, as text for a
-person or JSON for an agent, from `index.json` alone ([index](index.md)).
+person or JSON for an agent, from the index alone ([index](index.md)): the one built on this machine, or `index.json`.
 
 ## Usage
 
 ```sh
 alias ct='python3 scripts/ct.py'
+ct index                                       # build the local index of every repository, with your own GitHub login
 ct repos                                       # every repository, its metrics and any read error
 ct show finance-tools                          # branch, commit, metrics, workspaces, packages, features
 ct show finance-tools/fintran --specs          # a package (by path or name), with its features' specs
@@ -112,15 +114,52 @@ ct ... --json                                  # the same answer as JSON
 - `changes` prints text, one line per change (`+` added, `-` removed, `~` changed), or the view with `--json`; an
   earlier index that cannot be read or is not an index exits 2 with the reason.
   `scripts/test_ct.py::Changes::test_changes_prints_text_or_json_and_an_earlier_index_that_cannot_be_read_exits_2`
+- `--json`, `--index` and `--refresh` work before the command and after it. After `index` only `--json` does: it builds an
+  index and reads none.
+  `scripts/test_ct.py::Local::test_a_shared_flag_works_before_the_subcommand_and_after_it`
 - Every command prints text, or with `--json` the same view as JSON; text drops a statement's citations.
   `scripts/test_ct.py::Cli::test_json_prints_the_view_and_text_drops_the_citations_from_statements`
-- The index is read from `--index` or `CT_INDEX` (a path or URL), else from the `history` branch through a cache in
-  `$XDG_CACHE_HOME/ct` younger than an hour; `--refresh` fetches it anyway.
+- The index is read from `--index` or `CT_INDEX` (a path or URL), else from the local index when it is there, else
+  from the `history` branch through a cache in `$XDG_CACHE_HOME/ct` (`~/.cache/ct`) younger than an hour.
+  `scripts/test_ct.py::Local::test_the_index_is_the_one_named_else_ct_index_s_else_the_local_else_the_downloaded_one`
   `scripts/test_ct.py::Load::test_the_index_comes_from_a_path_a_url_or_github_through_a_cache_younger_than_an_hour`
   `scripts/test_ct.py::Load::test_settings_read_ct_index_and_the_xdg_cache`
+- Without `--index` and `CT_INDEX` (an empty one counts as not set), `--refresh` fetches the `history` branch's index
+  anyway, past the local one, which it leaves alone. With either of them it does nothing.
+  `scripts/test_ct.py::Local::test_an_empty_ct_index_counts_as_not_set`
+  `scripts/test_ct.py::Local::test_refresh_fetches_the_public_index_past_the_local_one`
+  `scripts/test_ct.py::Load::test_the_index_comes_from_a_path_a_url_or_github_through_a_cache_younger_than_an_hour`
+- `index` builds the index of every repository `index.py` reads, through `gh` with the owner's login, and writes
+  `local-index.json` in the cache directory, never the downloaded copy. The file is readable by its owner only, and a
+  cache directory `index` creates is too: it names private repositories' features and tests.
+  `scripts/test_ct.py::Local::test_index_writes_the_local_index_for_its_owner_only_and_leaves_the_downloaded_copy`
+- `index` writes beside the local index and renames over it, so a build that fails leaves the one before, and it
+  replaces one that cannot be read, saying on stderr that its `changes` are lost.
+  `scripts/test_ct.py::Local::test_a_write_that_fails_leaves_the_local_index_as_it_was`
+  `scripts/test_ct.py::Local::test_index_replaces_a_local_index_that_cannot_be_read_and_says_its_changes_are_lost`
+- `index` gives each repository's `changes`, where its non-conformance counts last moved, from the local index before.
+  `scripts/test_ct.py::Local::test_a_count_that_moved_since_the_local_index_before_is_carried_over`
+- A run that reads no repository writes nothing, so an earlier local index keeps its content and its age, and without
+  one `ct` goes on reading the `history` branch's; it says so and exits 1, with `--json` as `"written": false`.
+  `scripts/test_ct.py::Local::test_a_first_run_that_reads_no_repository_writes_nothing_and_ct_reads_the_public_index`
+  `scripts/test_ct.py::Local::test_a_later_run_that_reads_no_repository_leaves_the_local_index_untouched`
+- `index` builds in a directory named `local-index-build-*` in the cache directory, and first removes those an
+  interrupted run left there more than a day ago.
+  `scripts/test_ct.py::Local::test_a_build_works_in_a_directory_with_that_prefix`
+  `scripts/test_ct.py::Local::test_temporary_directories_an_interrupted_run_left_are_removed_after_a_day`
+- A repository `index` cannot read is named with its error, keeps its entry of the local index before, and the exit
+  code is 1; with `--json`, `index` prints the file, whether it was written, the number of repositories and those not
+  read.
+  `scripts/test_ct.py::Local::test_a_repository_that_cannot_be_read_is_named_keeps_its_earlier_entry_and_exits_1`
+- A local index older than a day is used, and its age in days is said on stderr, so `--json` output stays JSON.
+  `scripts/test_ct.py::Local::test_a_local_index_older_than_a_day_says_its_age_on_stderr_and_json_stays_json`
+- A local index that cannot be read or is not an index exits 2, saying so on stderr with the advice to run `ct index`;
+  the `history` branch's is not read in its place.
+  `scripts/test_ct.py::Local::test_an_unreadable_local_index_exits_2_and_says_to_build_it_again`
 
 ## Out of scope
 
-- Writing anything: `ct` only reads the index.
+- Writing outside `ct`'s cache directory, where only `index` (the local index) and a fetch of the `history` branch's
+  (the downloaded copy) write.
 - Spec contents beyond the statements, which the index does not copy (ADR-0017); read the file in the repository.
 - An MCP server: the views are the functions it would call.

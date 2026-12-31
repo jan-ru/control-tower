@@ -54,16 +54,18 @@ def parse_result(content: bytes) -> dict | None:
     return {"at": f"{started:%Y-%m-%dT%H:%M:%SZ}", "outcome": data["outcome"], "pages": kept}
 
 
-def listing(api: Callable[..., bytes], repo: str, known: set[str]) -> list[dict]:
-    """The unexpired probe artifacts not stored yet, newest first. Paging stops at a page whose probe artifacts are all
-    stored already (the artifacts are listed newest first), or at a short one."""
+def listing(api: Callable[..., bytes], repo: str, known: set[str], since: datetime | None = None) -> list[dict]:
+    """The unexpired probe artifacts not stored yet, newest first, with `since` only those created from then on. Paging
+    stops at a page whose probe artifacts are all stored already, at one that holds an artifact created before `since`
+    (the artifacts are listed newest first), or at a short one."""
     found: list[dict] = []
     for page in range(1, MAX_LISTINGS + 1):
         listed = json.loads(api(f"repos/{repo}/actions/artifacts?per_page={PAGES_PER_LISTING}&page={page}")).get("artifacts", [])
         probes = [a for a in listed if a["name"].startswith(PREFIX) and not a.get("expired")]
         new = [a for a in probes if a["name"] not in known]
-        found += new
-        if len(listed) < PAGES_PER_LISTING or (probes and not new):
+        found += [a for a in new if since is None or instant(a["created_at"]) >= since]
+        past = since is not None and any(instant(a["created_at"]) < since for a in listed)
+        if len(listed) < PAGES_PER_LISTING or (probes and not new) or past:
             break
     return found
 
@@ -78,8 +80,10 @@ def read_artifact(api: Callable[..., bytes], repo: str, artifact: dict) -> dict 
     return {"id": artifact["name"], **run} if run else None
 
 
-def collect(repos: Sequence[str], history: Path, api: Callable[..., bytes], now: datetime) -> tuple[dict[str, dict], list[str]]:
-    """repo -> the document written to its probe.json, and the errors (one per repository that could not be read)."""
+def collect(repos: Sequence[str], history: Path, api: Callable[..., bytes], now: datetime,
+            since: datetime | None = None) -> tuple[dict[str, dict], list[str]]:
+    """repo -> the document written to its probe.json, and the errors (one per repository that could not be read).
+    An artifact created before `since` is not downloaded."""
     result: dict[str, dict] = {}
     errors: list[str] = []
     for repo in repos:
@@ -88,7 +92,7 @@ def collect(repos: Sequence[str], history: Path, api: Callable[..., bytes], now:
         known = {r["id"] for r in old["runs"]}
         try:
             read, skipped = [], 0
-            for artifact in listing(api, repo, known):
+            for artifact in listing(api, repo, known, since):
                 run = read_artifact(api, repo, artifact)
                 if run:
                     read.append(run)

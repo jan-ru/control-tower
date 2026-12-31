@@ -7,6 +7,13 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Added
 
+- **A repository can report on itself** (#229, ADR-0051): the shared workflow `repository-report.yml` makes a repository's
+  own daily report with its own read-only token. The page is the summary of the run. Beside it the program makes
+  `report.json`, in a closed format that holds no source paths, no names of features or tests and no text of an error. What
+  could not be read is named, and the run then fails after writing the page. control-tower reports on itself daily;
+  nothing is sent yet (#230).
+- **`ct index`** (#229) builds the index of every repository on your own machine, with your own GitHub login, and keeps it
+  in `~/.cache/ct`, readable by you only. `ct` reads that one when it is there; `--refresh` fetches the one on `history`.
 - **Advisories against development tools, beside the product's** (#222, ADR-0049): for a source with
   `development_apart = true` in `sources.toml` (cap-tools), the report shows them behind the product's count and in a
   list of their own, and flags only a critical one. The product's count and mark leave them out. `DEPENDENCIES.md`
@@ -20,13 +27,18 @@ format. A release renames that heading to the tag; how is in the README's [Relea
   records for 53 weeks. Cloudflare may hold them (approved third parties, 0.11). The System Control Policy (0.7) says
   who may see which report.
 - **Decided: each repository reports for itself** (#226, ADR-0050): every repository makes its own daily report and
-  sends it to an app behind a login, which keeps 53 weekly records. It replaces ADR-0002 and ADR-0036. Nothing is built
-  yet, and the daily collection runs as before.
+  sends it to an app behind a login, which keeps 53 weekly records. It replaces ADR-0002 and ADR-0036. The report itself is
+  built (#229), the app is not, and the daily collection runs as before.
 - **The report says which components are development tools** (#224): the repository section names how many of a release's
   components they are, and `DEPENDENCIES.md` names the repositories whose development tools it leaves out.
 - **The front door is recorded where it runs**: at `https://jrmuller.nl`, on Cloudflare Workers, open to everyone, deployed
   by infra since 2026-12-29. It is in the map of where the system runs, the approved third parties (v0.10) and
   `dependencies.toml`.
+
+### Fixed
+
+- **`ct`'s options work before the command too** (#229): `ct --json gaps` and `ct --index FILE gaps` ignored the option
+  without a word, and only `ct gaps --json` worked.
 
 ## [2026.12.28] — 2026-12-28
 

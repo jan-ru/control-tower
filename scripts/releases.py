@@ -10,7 +10,7 @@ import subprocess
 import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Protocol
 
 from github import all_releases, is_not_found
 from timestamps import instant
@@ -35,6 +35,11 @@ def stored_at_tags(history: Path, repo: str) -> dict[str, list[tuple[str | None,
     return {tag: [(artifact, names) for artifact, (_, names) in by_artifact.items()] for tag, by_artifact in found.items()}
 
 
+def publishes_metrics(release: dict) -> bool:
+    """By its list of files, whether or not the file was fetched."""
+    return any(a["name"] == "metrics.json" for a in release.get("assets", []))
+
+
 def unreleased_commits(api: Callable[..., bytes], repo: str, tag: str, branch: str, *, listing: bool) -> tuple[int, list[str]]:
     """(ahead_by, the SHAs of the commits after the tag). The SHAs are paged only when `listing`: a count needs one call.
 
@@ -53,15 +58,35 @@ def unreleased_commits(api: Callable[..., bytes], repo: str, tag: str, branch: s
         page += 1
 
 
+class Commits(Protocol):
+    """What the statuses ask about one repository's commits: Lookups asks GitHub, git_commits.GitCommits a checkout."""
+
+    def unreleased(self, tag: str, *, listing: bool) -> tuple[int, list[str]]: ...
+
+    def released(self, base: str, head: str) -> tuple[int, list[tuple[str, str]]]: ...
+
+    def is_path(self, name: str, tag: str | None = None) -> bool: ...  # None: on the default branch
+
+    def touches(self, commit: str, names: list[str]) -> bool: ...
+
+
 class Lookups:
-    """Which package names are paths on the branch, and which files a commit touches: each asked once per source."""
+    """Commits from GitHub's API. Which package names are paths on the branch, and which files a commit touches: each
+    asked once per source."""
 
     def __init__(self, api: Callable[..., bytes], repo: str, branch: str):
         self.api, self.repo, self.branch = api, repo, branch
         self.exists: dict[str, bool] = {}
         self.touched: dict[str, list[str]] = {}
 
-    def is_path(self, name: str) -> bool:
+    def unreleased(self, tag: str, *, listing: bool) -> tuple[int, list[str]]:
+        return unreleased_commits(self.api, self.repo, tag, self.branch, listing=listing)
+
+    def released(self, base: str, head: str) -> tuple[int, list[tuple[str, str]]]:
+        return released_commits(self.api, self.repo, base, head)
+
+    def is_path(self, name: str, tag: str | None = None) -> bool:
+        """On the branch whatever the tag: a release's own tree would cost another request per name."""
         if name not in self.exists:
             try:
                 self.api(f"repos/{self.repo}/contents/{urllib.parse.quote(name, safe='/')}?ref={urllib.parse.quote(self.branch, safe='')}")
@@ -81,13 +106,26 @@ class Lookups:
         return any(f == n or f.startswith(n + "/") for f in self.files_of(commit) for n in names)
 
 
+def commits_of(repo: str, branch: str, api: Callable[..., bytes], commits: Callable[[str, str], Commits] | None,
+               shared: dict[str, Commits] | None) -> Commits:
+    """The branch's one Commits, made on first use: `commits(repo, branch)`, without one GitHub's API."""
+    shared = {} if shared is None else shared
+    if branch not in shared:
+        shared[branch] = commits(repo, branch) if commits else Lookups(api, repo, branch)
+    return shared[branch]
+
+
 def published_releases(api: Callable[..., bytes], repo: str) -> list[dict]:
     return [r for r in all_releases(api, repo) if not r.get("draft")]
 
 
 def release_status(source: dict, history: Path, api: Callable[..., bytes], now: datetime, releases: list[dict] | None = None,
-                   shared: dict[str, Lookups] | None = None) -> dict:
-    """`releases`: the repository's published releases, newest first, when the caller has listed them already."""
+                   shared: dict[str, Commits] | None = None, commits: Callable[[str, str], Commits] | None = None,
+                   by_assets: bool = False) -> dict:
+    """`releases`: the repository's published releases, newest first, when the caller has listed them already.
+
+    `by_assets`: whether a release published a metrics.json is read from its list of files, for a history that does not
+    hold the file of every release."""
     repo = source["repo"]
     branch = json.loads(api(f"repos/{repo}"))["default_branch"]
     head = json.loads(api(f"repos/{repo}/branches/{urllib.parse.quote(branch, safe='')}"))
@@ -95,30 +133,34 @@ def release_status(source: dict, history: Path, api: Callable[..., bytes], now: 
     releases = published_releases(api, repo) if releases is None else releases
     at_tags = stored_at_tags(history, repo)
     newest: dict[str, tuple[dict, list[str] | None]] = {}  # key -> (release, package names)
+
+    def carries(release: dict) -> bool:
+        return by_assets and publishes_metrics(release)
+
     # From the first release that carried a metrics.json onwards, every release must carry one. Before it there is no
     # artifact to attribute a release to, and the newest release is the repository's single entry.
-    stamped = [instant(r["published_at"]) for r in releases if at_tags.get(r["tag_name"])]
+    stamped = [instant(r["published_at"]) for r in releases if at_tags.get(r["tag_name"]) or carries(r)]
     split_at = min(stamped) if stamped else None
     without_metrics = []
     for release in releases:
         found = at_tags.get(release["tag_name"])
         if not found and split_at is not None:
-            if instant(release["published_at"]) >= split_at:
+            if instant(release["published_at"]) >= split_at and not carries(release):
                 without_metrics.append({"tag": release["tag_name"], "published_at": release["published_at"], "url": release["html_url"]})
-            continue  # older than the split: pre-metrics history
+            continue  # older than the split (pre-metrics history), without the file, or with one whose artifact is unknown
         for artifact, names in found or [(None, None)]:
             key = artifact or WHOLE_REPOSITORY
             if key not in newest or instant(release["published_at"]) > instant(newest[key][0]["published_at"]):
                 newest[key] = (release, names if artifact else None)  # a repository-level status counts every commit
 
     compared: dict[str, tuple[int, list[str], bool]] = {}  # tag -> (ahead_by, SHAs, were they listed), shared by the artifacts released at that tag
-    lookups = (shared if shared is not None else {}).setdefault(branch, Lookups(api, repo, branch))
+    lookups = commits_of(repo, branch, api, commits, shared)
 
     entries = []
     for key, (release, names) in sorted(newest.items(), key=lambda kv: (kv[0] != WHOLE_REPOSITORY, kv[0])):
         tag = release["tag_name"]
         if tag not in compared or (names and not compared[tag][2]):
-            compared[tag] = (*unreleased_commits(api, repo, tag, branch, listing=bool(names)), bool(names))
+            compared[tag] = (*lookups.unreleased(tag, listing=bool(names)), bool(names))
         ahead, shas, _ = compared[tag]
         entry = {
             **({} if key == WHOLE_REPOSITORY else {"artifact": key}),
@@ -171,7 +213,7 @@ DELIVERED = ("previous", "commits", "counted", "lead_time_hours")  # what an ent
 
 
 def deliveries_status(source: dict, history: Path, releases: list[dict], branch: str, api: Callable[..., bytes], now: datetime,
-                      shared: dict[str, Lookups] | None = None) -> dict:
+                      shared: dict[str, Commits] | None = None, commits: Callable[[str, str], Commits] | None = None) -> dict:
     """deliveries.json: one entry per release attributed to an artifact, oldest first per artifact (ADR-0010).
 
     An entry with an earlier release of its artifact carries the commits between the two and each commit's lead time,
@@ -187,7 +229,7 @@ def deliveries_status(source: dict, history: Path, releases: list[dict], branch:
     for release in releases:
         for artifact, names in at_tags.get(release["tag_name"], []):
             by_artifact.setdefault(artifact, []).append((release, names if artifact else None))
-    lookups = (shared if shared is not None else {}).setdefault(branch, Lookups(api, repo, branch))
+    lookups = commits_of(repo, branch, api, commits, shared)
     entries = []
     for artifact in sorted(by_artifact, key=lambda a: (a is not None, a or "")):
         ordered = sorted(by_artifact[artifact], key=lambda rn: instant(rn[0]["published_at"]))
@@ -202,13 +244,13 @@ def deliveries_status(source: dict, history: Path, releases: list[dict], branch:
             if reused and reused.get("previous") == previous and all(k in reused for k in DELIVERED):
                 entries.append({**entry, **{k: reused[k] for k in DELIVERED}})
                 continue
-            ahead, commits = released_commits(api, repo, previous, tag)
+            ahead, between = lookups.released(previous, tag)
             counted, count = "repository", ahead
             # As ADR-0007: only the commits in the artifact's packages, unless a name is no path or the list fell short.
-            if names and len(commits) == ahead and all(lookups.is_path(n) for n in names):
-                commits = [c for c in commits if lookups.touches(c[0], names)]
-                counted, count = "paths", len(commits)
+            if names and len(between) == ahead and all(lookups.is_path(n, tag) for n in names):
+                between = [c for c in between if lookups.touches(c[0], names)]
+                counted, count = "paths", len(between)
             published = instant(release["published_at"])
             entries.append({**entry, "previous": previous, "commits": count, "counted": counted,
-                            "lead_time_hours": [hours_between(instant(date), published) for _, date in commits]})
+                            "lead_time_hours": [hours_between(instant(date), published) for _, date in between]})
     return {"repo": repo, "checked_at": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "releases": entries}
