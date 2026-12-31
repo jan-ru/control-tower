@@ -87,7 +87,8 @@ export const advisoryLink = (id: string): Content => link(OSV + encodeURICompone
 /** A link to a repository's own page. */
 export const repositoryLink = (repo: string): Html => html`<a href="/${repo}">${repo}</a>`
 
-export const number = (value: number): string => value.toLocaleString("en-US")
+/** A whole number, its digits in threes. Without a locale: the first use of one after a start takes too long. */
+export const number = (value: number): string => String(value).replace(/\B(?=(\d{3})+$)/g, ",")
 
 /** `1 day`, `2 days`. */
 export const count = (value: number, one: string, more = `${one}s`): string =>

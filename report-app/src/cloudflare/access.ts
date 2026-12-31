@@ -1,5 +1,6 @@
 // The login: Cloudflare Access asks for it before the app, and signs a token for each request it lets through. The app
-// checks that token itself, so that a mistake in the setting of Access does not open the reports.
+// checks that token itself, so that it refuses everyone when Access is off or passed by. Who may read is for Access
+// alone: the app does not know the list of readers.
 import { verify } from "../jwt.ts"
 import { type Keys, KeysUnavailable } from "../keys.ts"
 

@@ -40,13 +40,29 @@ listed cannot report, and a document that is not a report is not stored.
   [`report.v1.schema.json`](../../schema/report.v1.schema.json), the schema the program holds its report against.
 - **A page is HTML made on the server, without a script.** One function makes all HTML and escapes every value.
 - **The app checks the login itself,** also though Cloudflare Access does so before it.
-- **No runtime dependency.** Ajv, esbuild and smol-toml are build tools. The compiled check does need a few small parts
-  of Ajv, and the build puts them in the receiver's file.
+- **No runtime dependency.** Ajv, ajv-formats, esbuild and smol-toml are build tools. The compiled check does need a few
+  small parts of Ajv and ajv-formats, and the build puts them in the receiver's file.
 
 ## Usage
 
 In `report-app/`: `pnpm install`, then `pnpm check`. `pnpm generate` writes `src/generated/`, and `pnpm bundle` writes
 the [built files](#the-built-files-and-the-contract-with-infra) into `dist/`. Neither is in git.
+
+## What infra has to do
+
+These are requirements for jan-ru/infra. Nothing in this repository does or checks them, and nothing is deployed yet.
+
+- **Addresses:** the receiver is at `https://intake.jrmuller.nl` and the app at `https://report.jrmuller.nl`. Neither
+  has a `workers.dev` or a preview address.
+- **The login:** the app is behind Cloudflare Access, with a list of readers of its own. The login is made before the
+  app's address opens.
+- **The database** is made in the EU, which cannot be changed later. Taking the app offline never deletes it: from #233
+  on, it holds weekly records that cannot be made again.
+- **Logs:** Cloudflare's log of requests is off for both Workers, because it can hold a reader's IP address.
+- **After a deploy,** two checks: the app asks for a login, and the receiver refuses a request without a token.
+- **The compatibility date,** which tells Cloudflare which version of its rules a Worker expects, is 2026-06-01. With
+  that date both files ran on 2026-12-31 in workerd 1.20260730 (Cloudflare's own program for Workers) with a local D1.
+  They needed no compatibility flag.
 
 ## Behaviour
 
@@ -73,10 +89,13 @@ Each statement cites the Vitest tests that prove it (ADR-0016), run by `pnpm che
   `report-app/test/validate.test.ts::the compiled check of the schema::checks a date, not only its shape`
 - The compiled check makes no code from text and needs no other module.
   `report-app/test/validate.test.ts::the compiled check of the schema::runs no code from text and needs no other module`
+- The type that the app reads a report with has every object of the schema, with the same names.
+  `report-app/test/report.test.ts::the report as a type::has every object of the schema, with the same names`
 
 ### The built files, and the contract with infra
 
 A control-tower release carries `report-app.tar.gz`, which infra deploys without running any code of this repository.
+What infra has to set and check is under [What infra has to do](#what-infra-has-to-do).
 
 - It holds, at its top level, `receiver.js`, `app.js` and `migrations/`. `pnpm bundle` writes the same into `dist/`.
   `report-app/test/bundle.test.ts::the built files::are the two Workers and the migrations`
@@ -92,6 +111,9 @@ A control-tower release carries `report-app.tar.gz`, which infra deploys without
   `ACCESS_AUDIENCE`, the audience tag of its Access application, and `ACCESS_TEAM`, the team's address, such as
   `https://example.cloudflareaccess.com`.
   `report-app/test/bundle.test.ts::the built files::read the database and the settings by the names that infra gives them`
+- Neither Worker uses code that depends on a language setting (a locale). Its first use after a start took
+  about 15 ms on the owner's machine, where the free plan gives a request 10.
+  `report-app/test/bundle.test.ts::the built files::hold no code that depends on a locale, whose first call takes too long after a start`
 
 ### The check of a token
 
@@ -289,6 +311,9 @@ What the app shows is worked out from the list, the latest reports and a time th
   not start with a number is below those that do, ordered as text.
   `report-app/test/model.test.ts::the differences between repositories::orders versions by their numbers, the highest first, a pre-release below its release, other text last`
   `report-app/test/model.test.ts::the differences between repositories::compares numbers that are too large for a number exactly`
+- What follows a `+` in a version is ignored. Versions that are then equal, such as `1.0` and `1.0.0`, are ordered as
+  text.
+  `report-app/test/model.test.ts::the differences between repositories::ignores what follows a + and orders versions that are then equal as text`
 - The order of versions does not depend on the order they come in.
   `report-app/test/model.test.ts::the differences between repositories::gives the same order whatever order the versions come in`
 
@@ -364,6 +389,8 @@ What the app shows is worked out from the list, the latest reports and a time th
 - Times are in UTC and say so. A leap second is shown as the second before it.
   `report-app/test/pages.test.ts::every page::gives times in UTC and says so, whatever the offset`
   `report-app/test/pages.test.ts::every page::shows a leap second, and a time it cannot read as it is, without failing`
+- The digits of a number are grouped in threes, as `1,234`.
+  `report-app/test/pages.test.ts::every page::groups the digits of a number in threes`
 - An age is in whole hours below 48 hours, and in whole days from there.
   `report-app/test/pages.test.ts::every page::gives an age in whole hours below 48 and in days from there`
 - A time up to 5 minutes ahead counts as now, because clocks differ. A later one reads "in the future".
@@ -417,6 +444,8 @@ What the app shows is worked out from the list, the latest reports and a time th
   of the schema follows, in the schema's order.
   `report-app/test/pages.test.ts::a repository's page::says what it is about: the state, the times, the branch and the run`
   `report-app/test/pages.test.ts::a repository's page::has its flags and what was not read first, then a section per part in the schema's order`
+- The run has a link when the report holds its address.
+  `report-app/test/pages.test.ts::a repository's page::links to the run of the report only when the report has its address`
 - For a repository that never reported it says only that, and a report that is missing is called old.
   `report-app/test/pages.test.ts::a repository's page::says only that no report has arrived for a repository that never reported`
   `report-app/test/pages.test.ts::a repository's page::says that a report is old when it is missing`
@@ -434,6 +463,8 @@ What the app shows is worked out from the list, the latest reports and a time th
   `report-app/test/pages.test.ts::a repository's page::shows what each measurement holds, and calls the rest not measured`
 - The releases show the latest per artifact, the commits since, and the releases without `metrics.json` or an SBOM.
   `report-app/test/pages.test.ts::a repository's page::shows the latest releases, and the releases without metrics.json or an SBOM`
+- A release says how many of its packages are not found on the default branch, when there are any.
+  `report-app/test/pages.test.ts::a repository's page::says how many packages of a release are not on the default branch, and nothing when all are`
 - The delivery figures show no lead time without a commit, and no share of fix releases without a settled one.
   `report-app/test/pages.test.ts::a repository's page::shows the delivery figures, and no lead time or fix releases where there are none to count`
 - The advisories of the product and of the development tools are counted and listed apart, the worst first. When the
@@ -446,6 +477,10 @@ What the app shows is worked out from the list, the latest reports and a time th
   `report-app/test/pages.test.ts::a repository's page::links each advisory to osv.dev by its id, also one that is not counted, and no alias`
 - The page says how many advisories are counted but not listed.
   `report-app/test/pages.test.ts::a repository's page::says how many advisories are counted but not listed, and nothing when all are`
+- The page says how many recorded analyses applied to no advisory, when there are any.
+  `report-app/test/pages.test.ts::a repository's page::says how many recorded analyses applied to no advisory, and nothing when there are none`
+- A direct dependency without a version reads "Not known".
+  `report-app/test/pages.test.ts::a repository's page::says that the version of a dependency is not known when the report has none`
 - The dependencies are shown per release, and the page says when the SBOM does not tell which are direct.
   `report-app/test/pages.test.ts::a repository's page::shows the dependencies of each release, and says when the SBOM does not tell which are direct`
 - The page says how many direct dependencies the report counts and does not name.

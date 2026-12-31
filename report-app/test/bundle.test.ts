@@ -46,6 +46,11 @@ describe("the built files", () => {
   it("hold no code made from text and need no other module", async () => {
     for (const name of WORKERS) expect([name, forbidden(await built(name))]).toEqual([name, []])
   })
+  it("hold no code that depends on a locale, whose first call takes too long after a start", async () => {
+    for (const name of WORKERS) {
+      expect([name, (await built(name)).match(/\btoLocale\w*|\bIntl\b/g)]).toEqual([name, null])
+    }
+  })
   it("each have a default export with fetch", async () => {
     for (const name of WORKERS) {
       expect(typeof (await load(name)).default.fetch).toBe("function")

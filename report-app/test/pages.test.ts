@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 
 import type { Html } from "../src/html.ts"
 import { MISSING_AFTER, overview } from "../src/model.ts"
+import { number } from "../src/pages/layout.ts"
 import { overviewPage } from "../src/pages/overview.ts"
 import { repositoryPage } from "../src/pages/repository.ts"
 import type { CheckedRelease, Flag, Level, Report } from "../src/report.ts"
@@ -191,6 +192,11 @@ describe("every page", () => {
     expect(section(front([EMPTY], -5 * minute - 1), "Status")).toMatch(/in the future$/)
     const text = seen(own({ ...EMPTY, made_at: "2027-01-06T00:00:00Z" }).text)
     expect(text).toContain("Made 2027-01-06 00:00 UTC, in the future Default branch")
+  })
+
+  it("groups the digits of a number in threes", () => {
+    expect([0, 12, 999, 1000, 12345, 123456, 1000000000].map(number))
+      .toEqual(["0", "12", "999", "1,000", "12,345", "123,456", "1,000,000,000"])
   })
 
   it("shows the flags as a table whose roles stay when a narrow screen stacks them", () => {
@@ -401,6 +407,12 @@ describe("a repository's page", () => {
     expect(seen(own(EMPTY).text)).toContain("Visibility Public")
   })
 
+  it("links to the run of the report only when the report has its address", () => {
+    const url = "https://github.com/jan-ru/example/actions/runs/1"
+    expect(own({ ...EMPTY, run: { ...EMPTY.run, url } }).text).toContain(`<a href="${url}">Open the run</a>`)
+    expect(own(EMPTY).text).not.toContain("Open the run")
+  })
+
   it("says only that no report has arrived for a repository that never reported", () => {
     const page = own(undefined)
     expect(headings(page)).toEqual([])
@@ -502,6 +514,13 @@ describe("a repository's page", () => {
     expect(other).toContain("Releases without an SBOM Not known")
   })
 
+  it("says how many packages of a release are not on the default branch, and nothing when all are", () => {
+    const text = (unmatched?: number): string => section(own({ ...EMPTY, releases: { ...FULL.releases!,
+      latest: [{ ...FULL.releases!.latest[0]!, ...(unmatched === undefined ? {} : { unmatched }) }] } }), "Releases")
+    expect(text(2)).toContain("3 commits to its packages 2 packages not found on the default branch")
+    for (const none of [undefined, 0]) expect(text(none)).not.toContain("not found on the default branch")
+  })
+
   it("shows the delivery figures, and no lead time or fix releases where there are none to count", () => {
     expect(section(own(FULL), "Delivery"))
       .toContain("finance 2026-10-06 05:17 UTC 6 41.5 hours, over 80 commits 1 of 5 settled")
@@ -573,6 +592,19 @@ describe("a repository's page", () => {
     for (const name of NAMES.filter((name) => example(name).advisories)) {
       expect(section(own(example(name)), "Advisories")).not.toContain("not listed")
     }
+  })
+
+  it("says how many recorded analyses applied to no advisory, and nothing when there are none", () => {
+    const text = (ignored: number): string => section(own({ ...EMPTY, advisories: { source: "osv", releases: [
+      { ...FULL.advisories!.releases[0] as CheckedRelease, ignored_analyses: ignored }] } }), "Advisories")
+    expect(text(1)).toContain("1 recorded analysis applied to no advisory.")
+    expect(text(0)).not.toContain("applied to no advisory")
+  })
+
+  it("says that the version of a dependency is not known when the report has none", () => {
+    const { version: _, ...dependency } = FULL.dependencies![0]!.direct![0]!
+    expect(section(own({ ...EMPTY, dependencies: [{ ...FULL.dependencies![0]!, direct: [dependency] }] }),
+      "Dependencies")).toContain("example Not known npm")
   })
 
   it("says how many direct dependencies are not named", () => {

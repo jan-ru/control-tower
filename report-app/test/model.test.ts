@@ -203,6 +203,11 @@ describe("the differences between repositories", () => {
     }
   })
 
+  it("ignores what follows a + and orders versions that are then equal as text", () => {
+    expect(ordered(["1.0.0+9", "1.0.0+10", "1.0.0-rc.1+99"])).toEqual(["1.0.0+9", "1.0.0+10", "1.0.0-rc.1+99"])
+    expect(ordered(["1.0", "1.0.0"])).toEqual(["1.0.0", "1.0"])
+  })
+
   it("compares numbers that are too large for a number exactly", () => {
     expect(ordered(["1.9007199254740992", "1.9007199254740993"])).toEqual(["1.9007199254740993", "1.9007199254740992"])
   })
