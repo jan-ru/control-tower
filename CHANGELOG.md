@@ -22,6 +22,10 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Changed
 
+- **The policies allow the private reports** (#228, ADR-0050): the Information Protection Policy (1.3) classes a private
+  repository's report and the combined view as Internal, accepts a one-time code by email for them, and keeps weekly
+  records for 53 weeks. Cloudflare may hold them (approved third parties, 0.11). The System Control Policy (0.7) says
+  who may see which report.
 - **Decided: each repository reports for itself** (#226, ADR-0050): every repository makes its own daily report and
   sends it to an app behind a login, which keeps 53 weekly records. It replaces ADR-0002 and ADR-0036. The report itself is
   built (#229), the app is not, and the daily collection runs as before.

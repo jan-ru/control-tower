@@ -1,6 +1,6 @@
 # System Control Policy
 
-- **Status:** Draft, version 0.6, 2026-12-15
+- **Status:** Draft, version 0.7, 2026-12-30
 - **Owner:** the maintainer of the repositories in scope (the owner)
 - **Approved:** not yet
 - **Related:**
@@ -10,7 +10,8 @@
   - [Infrastructure not yet in code](infrastructure-not-in-code.md)
   - Procedures: [Change](../procedures/change.md), [Weekly review](../procedures/weekly-review.md),
     [Incident](../procedures/incident.md)
-  - [ADR-0001](../adr/0001-observe-centrally-gate-locally.md) (observe centrally, gate in each repository)
+  - [ADR-0001](../adr/0001-observe-centrally-gate-locally.md) (observe centrally, gate in each repository),
+    [ADR-0050](../adr/0050-each-repository-reports-for-itself.md) (each repository reports for itself)
 
 ## 1. Purpose
 
@@ -44,8 +45,10 @@ functions) are company controls; they live in a-bos and are outside this policy.
   of `untested` statements only goes down.
 - **Observable.**
   - Each repository publishes its state in the shared metrics format.
-  - control-tower collects it at least once a week and commits the result to its `history` branch, which keeps at
-    least one year. The owner reviews it every week.
+  - Each repository reports its state every day to the report app, which keeps a record of every week for 53 weeks. The
+    owner reviews it every week.
+  - Until every repository does (control-tower#226), control-tower collects it every day and commits the result to its
+    `history` branch, and that is what the owner reviews.
   - The weekly view shows, per repository:
     - completeness, evidence, quality and security;
     - delivery;
@@ -100,7 +103,8 @@ functions) are company controls; they live in a-bos and are outside this policy.
 Two kinds of change reach the system without a pull request that the owner approved:
 
 1. **The collection.** control-tower's collector commits what it collected, and the report made from it, to its
-   `history` branch. It writes to no other branch and changes nothing else.
+   `history` branch. It writes to no other branch and changes nothing else. This ends when control-tower#235 removes
+   the collector and the branch.
 2. **Incident containment.** It is allowed while the owner is reachable but not at work, only as the
    [Delegation schedule](delegations.md) names it (D-2). It contains an incident, changes nothing else, and is
    reported to the owner at once. When the owner cannot be reached, everything stops (§5).
@@ -119,7 +123,9 @@ Two kinds of change reach the system without a pull request that the owner appro
 
 ## 8. Visibility
 
-The repositories, the weekly view and its history may be public. None of them holds Confidential or Secret
+A repository may be public, and then its own report is too. A private repository's report has the readers of that
+repository. The report app's view over all repositories is Internal: only the people the owner lists can open it. Until
+control-tower#235 removes it, the view on the `history` branch is public. None of them holds Confidential or Secret
 information ([Information Protection Policy](information-protection.md)).
 
 ## 9. Review and change
