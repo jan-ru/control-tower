@@ -3,19 +3,22 @@ name: Metrics
 # control-tower's own metrics.json (docs/adr/0003-metrics-format-v1.md), which the collector pulls like any other
 # source's (sources.toml: kind "artifact", the artifact `metrics` from a run on main). scripts/self_metrics.py says what
 # each figure is and where it comes from. Measured, not a gate: each measuring step may fail, its outcome goes into
-# `gates`, and the file is still written. The required checks stay in validate.yml and github-config.yml.
+# `gates`, and the file is still written. The required checks stay in validate.yml and github-config.yml;
+# report-app.yml's is declared in github-config and not yet applied.
 #
 # A pull request builds and checks the file without uploading it, so a change here shows before it reaches main.
 #
 # A release (jan-ru/.github ADR-0001; README, Releasing): a person pushes a CalVer tag (YYYY.0M.0D) on a release PR's
-# merge commit. The same job measures the tag, then writes the SBOM of github-config's pnpm-lock.yaml, prints
-# control-tower's own release overview (./overview, ADR-0040) and builds the documentation site (./docs-site, ADR-0047),
-# which jan-ru/infra publishes from the release, packs the front door's page (front-door/, ADR-0048), and hands the five
-# over as the artifact `release-assets`. `release` calls the shared workflow, which refuses the tag unless main's
-# ruleset and the PR's checks make it green, takes the notes from the tag's section of CHANGELOG.md, and creates a full
-# release with the assets.
-# A failed step after metrics.json fails the job, so the tag gets no release. Nothing deploys: control-tower runs from
-# its scheduled workflows on main, and other repositories pin its actions by a released tag's commit.
+# merge commit. The same job measures the tag, then writes one SBOM of the pnpm-lock.yaml of github-config and of
+# report-app, prints control-tower's own release overview (./overview, ADR-0040), builds the documentation site
+# (./docs-site, ADR-0047), which jan-ru/infra publishes from the release, builds report-app's two Workers
+# (docs/specs/report-app.md), which are for jan-ru/infra to deploy, packs the front door's page (front-door/,
+# ADR-0048), and hands the six over as the artifact `release-assets`. `release` calls the shared workflow, which refuses
+# the tag unless main's ruleset and the PR's checks make it green, takes the notes from the tag's section of
+# CHANGELOG.md, and creates a full release with the assets.
+# A failed step after metrics.json fails the job, so the tag gets no release. This workflow deploys nothing:
+# control-tower runs from its scheduled workflows on main, and other repositories pin its actions by a released tag's
+# commit.
 on:
   pull_request:
   push:
@@ -82,15 +85,36 @@ jobs:
       - name: Audit github-config's dependencies
         working-directory: github-config
         run: pnpm audit --json > ../reports/pnpm-audit.json || true
+      # It may fail, so that metrics.json is still written; at a tag `pnpm bundle` then installs again
+      # or fails the job.
+      - name: Install report-app's dependencies
+        continue-on-error: true
+        working-directory: report-app
+        run: pnpm install --frozen-lockfile
+      - id: report-app
+        continue-on-error: true
+        working-directory: report-app
+        # As github-config's, into reports/report-app/.
+        run: >-
+          pnpm typecheck && pnpm exec vitest run --reporter=default --reporter=json
+          --outputFile.json=../reports/report-app/vitest.json --coverage.enabled --coverage.reporter=json-summary
+          --coverage.reportsDirectory=../reports/report-app/vitest-coverage
+      - name: Audit report-app's dependencies
+        working-directory: report-app
+        run: |
+          mkdir -p ../reports/report-app
+          pnpm audit --json > ../reports/report-app/pnpm-audit.json || true
       - name: metrics.json
         env:
           SCHEMA: ${{ steps.schema.outcome }}
           TESTS: ${{ steps.tests.outcome }}
           GITHUB_CONFIG: ${{ steps.github-config.outcome }}
+          REPORT_APP: ${{ steps.report-app.outcome }}
           SECRETS_FOUND: ${{ steps.secrets.outputs.count }}
         run: |
           python3 scripts/self_metrics.py reports --gate "schema examples=$SCHEMA" --gate "tests=$TESTS" \
-            --gate "github-config=$GITHUB_CONFIG" --secrets-found "$SECRETS_FOUND" > metrics.json
+            --gate "github-config=$GITHUB_CONFIG" --gate "report-app=$REPORT_APP" \
+            --secrets-found "$SECRETS_FOUND" > metrics.json
           $CHECK --schemafile schema/metrics.v1.schema.json metrics.json
           cat metrics.json
       - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -100,16 +124,18 @@ jobs:
           path: metrics.json
           retention-days: 90
           if-no-files-found: error
-      # At a tag: every dependency in github-config's pnpm-lock.yaml, the only lockfile (scripts/ is the standard
-      # library), with nothing installed for it. pnpm 10 has no `sbom` command, so a pinned pnpm 12 runs it with
-      # version switching off, as in infra's and my-svelte-app's release workflows.
+      # At a tag: every dependency in the two pnpm-lock.yaml files, the only lockfiles (scripts/ is the standard
+      # library), with nothing installed for it, as one SBOM (scripts/merge_sboms.py). Corepack runs, in each directory,
+      # the pnpm that its package.json pins, which has the `sbom` command.
       - name: sbom.cdx.json
         if: startsWith(github.ref, 'refs/tags/')
-        env:
-          npm_config_manage_package_manager_versions: "false"
         run: |
-          (cd github-config && pnpm dlx pnpm@12.26.0 sbom --sbom-format cyclonedx --lockfile-only) > sbom.cdx.json
-          jq -e '.bomFormat == "CycloneDX"' sbom.cdx.json > /dev/null
+          (cd github-config && pnpm sbom --sbom-format cyclonedx --lockfile-only) \
+            > "$RUNNER_TEMP/github-config.cdx.json"
+          (cd report-app && pnpm sbom --sbom-format cyclonedx --lockfile-only) \
+            > "$RUNNER_TEMP/report-app.cdx.json"
+          python3 scripts/merge_sboms.py control-tower "$GITHUB_REF_NAME" sbom.cdx.json \
+            "$RUNNER_TEMP/github-config.cdx.json" "$RUNNER_TEMP/report-app.cdx.json"
           echo "sbom.cdx.json: $(jq '.components | length' sbom.cdx.json) components"
       - name: The release overview
         if: startsWith(github.ref, 'refs/tags/')
@@ -125,6 +151,14 @@ jobs:
         with:
           out: ${{ runner.temp }}/release-assets
           ref: ${{ github.ref_name }}
+      # The two Workers and the migrations, which infra deploys without running any of this repository's code. A
+      # failure here leaves no release.
+      - name: report-app.tar.gz
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          (cd report-app && pnpm bundle)
+          mkdir -p "$RUNNER_TEMP/release-assets"
+          tar -czf "$RUNNER_TEMP/release-assets/report-app.tar.gz" -C report-app/dist .
       - name: release-assets
         if: startsWith(github.ref, 'refs/tags/')
         run: |

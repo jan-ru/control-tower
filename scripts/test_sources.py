@@ -41,6 +41,11 @@ class Load(unittest.TestCase):
         self.assertEqual(config["advisory_grace_days"], 3)
 
 
+    def test_the_repository_s_own_sources_all_have_an_id_and_a_default_branch(self):
+        listed = sources.load(Path(__file__).resolve().parent.parent)["source"]
+        self.assertEqual([s["repo"] for s in listed if "id" not in s or "default_branch" not in s], [])
+
+
 class Check(unittest.TestCase):
     def test_an_unknown_key_of_a_source_is_named_with_its_repository(self):
         self.assertEqual(problems(RELEASE + 'wacth = ["docs.yml"]\n'), ["jan-ru/a: unknown key 'wacth'"])
@@ -87,6 +92,26 @@ class Check(unittest.TestCase):
 
     def test_one_repository_may_be_several_sources(self):
         self.assertEqual(problems(RELEASE + ARTIFACT.replace("jan-ru/b", "jan-ru/a")), [])
+
+    def test_an_id_is_a_whole_number_above_0_and_a_default_branch_is_text(self):
+        self.assertEqual(problems(RELEASE + 'id = 5\ndefault_branch = "main"\n'), [])
+        for bad in ('"5"', "0", "true", "1.5", "[5]"):
+            self.assertEqual(problems(RELEASE + f"id = {bad}\n"), ["jan-ru/a: id is not a whole number above 0"])
+        for bad in ("5", '""'):
+            self.assertEqual(problems(RELEASE + f"default_branch = {bad}\n"), ["jan-ru/a: default_branch is not text"])
+
+    def test_two_sources_of_one_repository_agree_and_two_repositories_never_share_an_id(self):
+        again = RELEASE + "id = 5\n" + RELEASE + "id = 6\n"
+        self.assertEqual(problems(again), ["jan-ru/a: its sources differ in id"])
+        self.assertEqual(problems(RELEASE + "id = 5\n" + ARTIFACT + "id = 5\n"), ["jan-ru/b: id 5 is jan-ru/a's"])
+        branches = RELEASE + 'default_branch = "main"\n' + RELEASE + 'default_branch = "trunk"\n'
+        self.assertEqual(problems(branches), ["jan-ru/a: its sources differ in default_branch"])
+
+    def test_sources_are_compared_when_something_else_is_wrong_too(self):
+        text = "fix_release_dayz = 2\n" + RELEASE + "id = 5\n" + RELEASE + "id = 6\n" + ARTIFACT + "id = [5]\n"
+        self.assertEqual(problems(text), ["unknown setting 'fix_release_dayz'",
+                                          "jan-ru/b: id is not a whole number above 0",
+                                          "jan-ru/a: its sources differ in id"])
 
     def test_every_problem_is_reported_at_once_in_the_error_text(self):
         with self.assertRaises(sources.SourcesError) as raised:

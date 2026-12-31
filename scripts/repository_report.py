@@ -51,7 +51,7 @@ from report_document import FORMAT, OF_THE_REGISTRY, SCHEMA, document, public_jo
 
 ROOT = Path(__file__).resolve().parent.parent
 PRODUCTION_DAYS = 35  # the calendar month and the page's 30 days
-LARGEST = 1_000_000  # bytes of report.json
+LARGEST = 200_000  # bytes of report.json; report-app/src/receiver.ts holds the same number (ADR-0052)
 PARTS = tuple(FORMAT["properties"]["not_read"]["items"]["properties"]["part"]["enum"])
 MOST_NOT_READ = FORMAT["properties"]["not_read"]["maxItems"]
 

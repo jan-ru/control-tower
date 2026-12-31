@@ -26,8 +26,15 @@ COVERAGE = {"totals": {"percent_covered": 90.94, "covered_lines": 1819, "num_sta
 VITEST_COVERAGE = {"total": {"lines": {"total": 250, "covered": 200, "skipped": 0, "pct": 80}}}
 VITEST = {"numPassedTests": 25, "numFailedTests": 0, "numPendingTests": 1, "numTodoTests": 1}
 AUDIT = {"metadata": {"vulnerabilities": {"info": 3, "low": 1, "moderate": 2, "high": 0, "critical": 0}}}
+APP_VITEST = {"numPassedTests": 100, "numFailedTests": 2, "numPendingTests": 0, "numTodoTests": 0}
+APP_COVERAGE = {"total": {"lines": {"total": 750, "covered": 750, "skipped": 0, "pct": 100}}}
+APP_AUDIT = {"metadata": {"vulnerabilities": {"info": 0, "low": 4, "moderate": 0, "high": 1, "critical": 1}}}
 ALL = {"unittest.json": UNITTEST, "coverage.json": COVERAGE, "vitest.json": VITEST,
-       "vitest-coverage/coverage-summary.json": VITEST_COVERAGE, "pnpm-audit.json": AUDIT}
+       "vitest-coverage/coverage-summary.json": VITEST_COVERAGE, "pnpm-audit.json": AUDIT,
+       "report-app/vitest.json": APP_VITEST, "report-app/vitest-coverage/coverage-summary.json": APP_COVERAGE,
+       "report-app/pnpm-audit.json": APP_AUDIT}
+CONFIG_FOUND = {"scanner": "pnpm-audit", "critical": 0, "high": 0, "medium": 2, "low": 1}
+APP_FOUND = {"scanner": "pnpm-audit", "critical": 1, "high": 1, "medium": 0, "low": 4}
 
 
 class Compose(unittest.TestCase):
@@ -37,23 +44,27 @@ class Compose(unittest.TestCase):
             "schema_version": 1, "repo": "jan-ru/control-tower", "commit": "a" * 40, "ref": "refs/heads/main",
             "measured_at": "2026-12-07T12:00:00Z",
             "source": {"run_url": "https://github.com/jan-ru/control-tower/actions/runs/42"},
-            "quality": {"tests": {"passed": 175, "failed": 1, "skipped": 4}, "coverage_pct": 89.7},
-            "security": {"vulnerabilities": {"scanner": "pnpm-audit", "critical": 0, "high": 0, "medium": 2, "low": 1}},
+            "quality": {"tests": {"passed": 275, "failed": 3, "skipped": 4}, "coverage_pct": 92.3},
+            "security": {"vulnerabilities": {"scanner": "pnpm-audit", "critical": 1, "high": 1, "medium": 2, "low": 5}},
             "gates": [{"name": "tests", "passed": True}, {"name": "github-config", "passed": False}],
             "packages": [
                 {"name": "scripts", "quality": {"tests": UNITTEST, "coverage_pct": 90.9}},
                 {"name": "github-config", "quality": {"tests": {"passed": 25, "failed": 0, "skipped": 2}, "coverage_pct": 80.0},
-                 "security": {"vulnerabilities": {"scanner": "pnpm-audit", "critical": 0, "high": 0, "medium": 2, "low": 1}}},
+                 "security": {"vulnerabilities": CONFIG_FOUND}},
+                {"name": "report-app",
+                 "quality": {"tests": {"passed": 100, "failed": 2, "skipped": 0}, "coverage_pct": 100.0},
+                 "security": {"vulnerabilities": APP_FOUND}},
             ],
         })
 
     def test_the_repository_coverage_is_over_every_measured_line_not_an_average(self):
-        # (1819 + 200) / (2000 + 250) = 89.7 %; the average of 90.9 and 80.0 would be 85.5
+        # (1819 + 200 + 750) / (2000 + 250 + 750) = 92.3 %; the average of 90.9, 80.0 and 100.0 would be 90.3
         doc = self_metrics.compose(ALL, [], ENV, NOW)
-        self.assertEqual(doc["quality"]["coverage_pct"], 89.7)
+        self.assertEqual(doc["quality"]["coverage_pct"], 92.3)
 
-    def test_without_both_coverage_reports_the_repository_has_no_coverage_figure(self):
-        for missing in ("coverage.json", "vitest-coverage/coverage-summary.json"):
+    def test_without_every_coverage_report_the_repository_has_no_coverage_figure(self):
+        for missing in ("coverage.json", "vitest-coverage/coverage-summary.json",
+                        "report-app/vitest-coverage/coverage-summary.json"):
             with self.subTest(missing):
                 doc = self_metrics.compose({k: v for k, v in ALL.items() if k != missing}, [], ENV, NOW)
                 self.assertNotIn("coverage_pct", doc["quality"])
@@ -66,10 +77,30 @@ class Compose(unittest.TestCase):
         self.assertNotIn("coverage_pct", doc["quality"])
         self.assertNotIn("coverage_pct", doc["packages"][1]["quality"])
 
+    def test_without_both_audits_the_repository_has_no_advisories_and_each_package_keeps_its_own(self):
+        cases = (("pnpm-audit.json", None, APP_FOUND), ("report-app/pnpm-audit.json", CONFIG_FOUND, None))
+        for missing, config, app in cases:
+            with self.subTest(missing):
+                doc = self_metrics.compose({k: v for k, v in ALL.items() if k != missing}, [], ENV, NOW)
+                self.assertNotIn("security", doc)
+                found = [p.get("security", {}).get("vulnerabilities") for p in doc["packages"][1:]]
+                self.assertEqual(found, [config, app])
+
+    def test_an_audit_that_failed_is_not_measured(self):
+        failed = {"error": {"code": "ERR_PNPM_AUDIT_BAD_RESPONSE", "message": "The audit endpoint did not answer"}}
+        cases = (("pnpm-audit.json", [None, APP_FOUND]), ("report-app/pnpm-audit.json", [CONFIG_FOUND, None]))
+        for name, others in cases:
+            with self.subTest(name):
+                doc = self_metrics.compose({**ALL, name: failed}, [], ENV, NOW)
+                self.assertNotIn("security", doc)
+                found = [p.get("security", {}).get("vulnerabilities") for p in doc["packages"][1:]]
+                self.assertEqual(found, others)
+
     def test_a_missing_report_leaves_its_figure_out(self):
         doc = self_metrics.compose({"unittest.json": UNITTEST}, [], ENV, NOW)
         self.assertEqual(doc["quality"], {"tests": UNITTEST})
-        self.assertEqual(doc["packages"], [{"name": "scripts", "quality": {"tests": UNITTEST}}, {"name": "github-config"}])
+        self.assertEqual(doc["packages"], [{"name": "scripts", "quality": {"tests": UNITTEST}},
+                                           {"name": "github-config"}, {"name": "report-app"}])
         self.assertNotIn("security", doc)
         self.assertNotIn("gates", doc)
 
@@ -77,7 +108,7 @@ class Compose(unittest.TestCase):
         doc = self_metrics.compose({}, [], {k: v for k, v in ENV.items() if k != "GITHUB_RUN_ID"}, NOW)
         self.assertNotIn("quality", doc)
         self.assertNotIn("source", doc)
-        self.assertEqual(doc["packages"], [{"name": "scripts"}, {"name": "github-config"}])
+        self.assertEqual(doc["packages"], [{"name": "scripts"}, {"name": "github-config"}, {"name": "report-app"}])
 
     def test_a_pull_request_names_its_head_branch_as_the_ref(self):
         env = {**ENV, "GITHUB_REF": "refs/pull/36/merge", "GITHUB_HEAD_REF": "feat/self-metrics"}
@@ -99,7 +130,8 @@ class Compose(unittest.TestCase):
         doc = self_metrics.compose(ALL, [], ENV, NOW, secrets_found=0)
         self.assertEqual(doc["security"]["secrets_found"], 0)  # 0 is a measurement, and is written
         self.assertEqual(doc["security"]["vulnerabilities"]["scanner"], "pnpm-audit")
-        self.assertNotIn("secrets_found", doc["packages"][1]["security"])  # never a package's (ADR-0005)
+        for package in doc["packages"][1:]:
+            self.assertNotIn("secrets_found", package["security"])  # never a package's (ADR-0005)
         self.assertEqual(self_metrics.compose({}, [], ENV, NOW, secrets_found=3)["security"], {"secrets_found": 3})
         self.assertNotIn("secrets_found", self_metrics.compose(ALL, [], ENV, NOW)["security"])
         self.assertNotIn("security", self_metrics.compose({}, [], ENV, NOW, secrets_found=None))
@@ -123,11 +155,11 @@ class Main(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             reports = Path(tmp)
             for name, content in ALL.items():
-                (reports / name).parent.mkdir(exist_ok=True)
+                (reports / name).parent.mkdir(parents=True, exist_ok=True)
                 (reports / name).write_text(json.dumps(content), encoding="utf-8")
             doc = self.run_script(reports, "--gate", "tests=success", "--secrets-found", "0")
             self.assertEqual(doc["packages"][0]["quality"]["coverage_pct"], 90.9)
-            self.assertEqual(doc["quality"]["coverage_pct"], 89.7)
+            self.assertEqual(doc["quality"]["coverage_pct"], 92.3)
             self.assertEqual(doc["security"]["secrets_found"], 0)
             check = os.environ.get("CHECK")
             if os.environ.get("CHECK_REAL") and check:
@@ -135,6 +167,18 @@ class Main(unittest.TestCase):
                 path.write_text(json.dumps(doc), encoding="utf-8")
                 schema = Path(__file__).resolve().parent.parent / "schema" / "metrics.v1.schema.json"
                 subprocess.run([*check.split(), "--schemafile", str(schema), str(path)], check=True, capture_output=True)
+
+    def test_a_report_that_is_no_json_is_not_measured(self):
+        for content in (b"", b'{"numPassedTests": 2', b"\xff"):
+            with self.subTest(content), tempfile.TemporaryDirectory() as tmp:
+                for name in ALL:
+                    (Path(tmp) / name).parent.mkdir(parents=True, exist_ok=True)
+                    (Path(tmp) / name).write_bytes(content)
+                doc = self.run_script(Path(tmp))
+                self.assertNotIn("quality", doc)
+                self.assertNotIn("security", doc)
+                self.assertEqual([p["name"] for p in doc["packages"]], ["scripts", "github-config", "report-app"])
+                self.assertEqual([list(p) for p in doc["packages"]], [["name"]] * 3)
 
     def test_an_empty_secrets_found_from_a_failed_scan_leaves_the_field_out(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -188,15 +232,28 @@ class Workflow(unittest.TestCase):
 
     def test_metrics_yml_writes_the_file_whatever_its_steps_did_checks_it_and_uploads_it_only_on_a_push(self):
         steps = self.steps()
-        for gate in ("schema", "tests", "github-config"):
+        for gate in ("schema", "tests", "github-config", "report-app"):
             self.assertIn("continue-on-error: true", steps[gate], gate)
         self.assertIn("--coverage.enabled --coverage.reporter=json-summary "
                       "--coverage.reportsDirectory=../reports/vitest-coverage", steps["github-config"])
+        self.assertIn("working-directory: report-app", steps["report-app"])
+        self.assertIn("--outputFile.json=../reports/report-app/vitest.json", steps["report-app"])
+        self.assertIn("--coverage.enabled --coverage.reporter=json-summary", steps["report-app"])
+        self.assertIn("--coverage.reportsDirectory=../reports/report-app/vitest-coverage", steps["report-app"])
+        install = steps["Install report-app's dependencies"]
+        self.assertIn("run: pnpm install --frozen-lockfile", install)
+        self.assertIn("working-directory: report-app", install)
+        self.assertIn("continue-on-error: true", install)  # it cannot stop the file
+        audit = steps["Audit report-app's dependencies"]
+        self.assertIn("mkdir -p ../reports/report-app", audit)  # a failed step before it leaves no directory
+        self.assertIn("pnpm audit --json > ../reports/report-app/pnpm-audit.json || true", audit)
         write = steps["metrics.json"]
-        self.assertNotIn("if:", write)  # runs whatever the three gates did; they cannot stop the job
+        self.assertNotIn("if:", write)  # runs whatever the four gates did; they cannot stop the job
         self.assertIn("${{ steps.schema.outcome }}", write)
         self.assertIn("${{ steps.tests.outcome }}", write)
         self.assertIn("${{ steps.github-config.outcome }}", write)
+        self.assertIn("${{ steps.report-app.outcome }}", write)
+        self.assertIn('--gate "report-app=$REPORT_APP"', write)
         self.assertIn("scripts/self_metrics.py reports", write)
         self.assertIn("--schemafile schema/metrics.v1.schema.json metrics.json", write)
         upload = next(s for s in steps.values() if "actions/upload-artifact@" in s)
@@ -218,12 +275,12 @@ class Workflow(unittest.TestCase):
         self.assertIn("SECRETS_FOUND: ${{ steps.secrets.outputs.count }}", write)
         self.assertIn('--secrets-found "$SECRETS_FOUND"', write)
 
-    def test_metrics_yml_releases_a_tag_with_its_metrics_sbom_overview_and_docs_through_the_shared_workflow(self):
+    def test_metrics_yml_releases_a_tag_with_its_assets_through_the_shared_workflow(self):
         text = (ROOT / ".github" / "workflows" / "metrics.yml").read_text(encoding="utf-8")
         self.assertIn('tags: ["20[0-9][0-9].[0-9][0-9].[0-9][0-9]"]', text)
         steps = self.steps()
         names = list(steps)
-        at_tag = ["sbom.cdx.json", "The release overview", "The docs site", "release-assets"]
+        at_tag = ["sbom.cdx.json", "The release overview", "The docs site", "report-app.tar.gz", "release-assets"]
         self.assertLess(names.index("metrics.json"), names.index(at_tag[0]))
         self.assertEqual(names[names.index(at_tag[0]):names.index(at_tag[-1]) + 1], at_tag)
         for name in at_tag:
@@ -232,7 +289,17 @@ class Workflow(unittest.TestCase):
         self.assertIn("uses: ./docs-site", steps["The docs site"])
         self.assertIn("out: ${{ runner.temp }}/release-assets", steps["The docs site"])
         self.assertIn("ref: ${{ github.ref_name }}", steps["The docs site"])
-        self.assertIn("--lockfile-only", steps["sbom.cdx.json"])
+        sbom = steps["sbom.cdx.json"]
+        for package in ("github-config", "report-app"):  # each runs the pnpm that it pins
+            self.assertIn(f"(cd {package} && pnpm sbom --sbom-format cyclonedx --lockfile-only)", sbom)
+        self.assertNotIn("pnpm dlx", sbom)
+        self.assertIn('scripts/merge_sboms.py control-tower "$GITHUB_REF_NAME" sbom.cdx.json', sbom)
+        built = steps["report-app.tar.gz"]
+        self.assertNotIn("continue-on-error", built)
+        self.assertLess(built.index("pnpm bundle"), built.index(
+            'tar -czf "$RUNNER_TEMP/release-assets/report-app.tar.gz" -C report-app/dist .'))
+        check = (ROOT / ".github" / "workflows" / "report-app.yml").read_text(encoding="utf-8")
+        self.assertIn("- run: pnpm bundle", check)  # and on every pull request
         # steps["release-assets"] is the upload step, whose artifact has the same name; this is the step that fills it
         fills = next(s for s in text.split("\n      - ") if s.startswith("name: release-assets\n"))
         self.assertIn("front-door.tar.gz", fills)
@@ -259,7 +326,7 @@ class Workflow(unittest.TestCase):
         self.assertIn("head: ${{ github.event.pull_request.head.sha }}", job)
         repos = (ROOT / "github-config" / "src" / "Repos.ts").read_text(encoding="utf-8")
         entry = repos.split('name: "control-tower"', 1)[1].split("}", 1)[0]
-        self.assertIn('requiredChecks: ["validate", "Secrets (gitleaks)"]', entry)
+        self.assertIn('requiredChecks: ["validate", "Secrets (gitleaks)", "report-app"]', entry)
 
 
 if __name__ == "__main__":

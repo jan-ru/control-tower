@@ -42,6 +42,9 @@ flowchart LR
         P5["Front door, jrmuller.nl:<br/>Worker, public"]
         W["a-bos-effect:<br/>Worker, D1, Access"]
         G["businessglossary site:<br/>Worker, public"]
+        RCV["Report receiver:<br/>Worker, public"]
+        RAPP["Report app:<br/>Worker, behind Access"]
+        RDB[("Latest reports:<br/>D1, in the EU")]
         AS["Alchemy state store"]
     end
 
@@ -67,6 +70,11 @@ flowchart LR
     INFRA -->|"deploys the docs of a release"| P4
     INFRA -->|"deploys the front door of a control-tower release"| P5
     INFRA -->|"state, encrypted"| AS
+    INFRA -.->|"deploys, from a control-tower release"| RCV
+    INFRA -.->|"deploys, from a control-tower release"| RAPP
+    CTRL -.->|"its daily report"| RCV
+    RCV -.->|"stores"| RDB
+    RDB -.->|"is read by"| RAPP
     INFRA -.->|"deploys, replacing Coolify"| HOST
     INFRA -.->|"fetches key values"| BW
     OM -->|"deploys the stack"| W
@@ -82,12 +90,15 @@ flowchart LR
     AI -->|"work in"| GH
 ```
 
-Solid arrows run today. Dashed arrows are planned and not running yet: the Alchemy state of a-bos-effect and control-tower
-is still on the owner's machine (#78), and infra's host and its use of Bitwarden come with infra#1 and the steps after
-it.
+Solid arrows run today. Dashed arrows are planned and not running yet: the Alchemy state of a-bos-effect and
+control-tower is still on the owner's machine (#78), and infra's host and its use of Bitwarden come with infra#1 and
+the steps after it. The report receiver and the report app are built and not deployed. Their database does not exist
+yet: only the file that makes its table does ([ADR-0052](adr/0052-the-receiver-and-the-report-app.md), #230).
+control-tower's report is the first to go there; the other repositories follow (#231, #232).
 
 Every app reports to Sentry through OpenTelemetry, wherever it runs (infra ADR-0001, §8). The map draws that from
-the two hosts that run apps outside Cloudflare.
+the two hosts that run apps outside Cloudflare. The report receiver and the report app are the exception: they send
+nothing to Sentry, and write one line per request to their own log.
 
 ## Who does what
 
@@ -95,7 +106,7 @@ the two hosts that run apps outside Cloudflare.
 |---|---|---|
 | GitHub | Code, CI, issues, releases, container images | Every repository; the repository secrets, among them my-svelte-app's FMP and Eulerpool keys for its weekly source check |
 | Vercel | The app | my-svelte-app |
-| Cloudflare | The front door, documentation sites, the business glossary, and a-bos-effect | Pages for my-svelte-app's API reference; the Workers that serve the front door at `jrmuller.nl` and businessglossary's site at `glossary.jrmuller.nl`, both open to everyone, and the docs of cap-tools, finance-tools and control-tower at `cap-docs.jrmuller.nl`, `finance-docs.jrmuller.nl` and `control-docs.jrmuller.nl`, each behind an Access login; a-bos-effect's Worker, D1 database and Access; Alchemy's state store; the Zero Trust organisation that Access needs |
+| Cloudflare | The front door, documentation sites, the business glossary, and a-bos-effect | Pages for my-svelte-app's API reference; the Workers that serve the front door at `jrmuller.nl` and businessglossary's site at `glossary.jrmuller.nl`, both open to everyone, and the docs of cap-tools, finance-tools and control-tower at `cap-docs.jrmuller.nl`, `finance-docs.jrmuller.nl` and `control-docs.jrmuller.nl`, each behind an Access login; a-bos-effect's Worker, D1 database and Access; planned, the report receiver at `intake.jrmuller.nl`, open to everyone, and the report app at `report.jrmuller.nl`, behind an Access login, with one D1 database; Alchemy's state store; the Zero Trust organisation that Access needs |
 | Coolify | Deploying the containers to the Hetzner server, until infra's host replaces it | A hosted service, holding the apps' environment variables |
 | Hetzner | Container hosting, and the off-site backup, in two projects | A server for Docker containers in project app-hosting, and next infra's host with Docker swarm and Rivet; a Storage Box in project data-backup ([Service Continuity Policy](policies/service-continuity.md), §5). Kept apart, so a token for the servers cannot reach the backup |
 | Sentry | Observability | Each app's project, receiving errors, traces and logs through OpenTelemetry |

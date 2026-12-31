@@ -13,7 +13,8 @@ import tomllib
 from pathlib import Path
 
 SETTINGS = ("release_overdue_days", "advisory_grace_days", "dora_window_days", "fix_release_days")  # whole days
-COMMON = ("repo", "kind", "watch", "probe", "development_apart")  # keys of every source; all after `kind` are optional
+# Keys of every source; all after `kind` are optional.
+COMMON = ("repo", "kind", "id", "default_branch", "watch", "probe", "development_apart")
 KINDS = {"release": {"required": (), "optional": ("releases",)},  # what a source can be, with its own keys
          "artifact": {"required": ("name", "branch"), "optional": ()}}
 REPO = re.compile(r"^[\w.-]+/[\w.-]+$")
@@ -27,8 +28,12 @@ class SourcesError(ValueError):
         super().__init__("\n".join(f"sources.toml: {p}" for p in problems))
 
 
-def _days(value) -> bool:
+def _whole(value) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+
+def _text(value) -> bool:
+    return isinstance(value, str) and value != ""
 
 
 def _source_problems(index: int, source: dict) -> list[str]:
@@ -51,14 +56,34 @@ def _source_problems(index: int, source: dict) -> list[str]:
     out += [f"{repo}: no {key}" for key in KINDS[kind]["required"] if key not in source]
     out += [f"{repo}: {key} is not text" for key in own if key in source and key != "releases"
             and not isinstance(source[key], str)]
-    if "releases" in source and not _days(source["releases"]):
+    if "releases" in source and not _whole(source["releases"]):
         out.append(f"{repo}: releases is not a whole number above 0")
+    if "id" in source and not _whole(source["id"]):
+        out.append(f"{repo}: id is not a whole number above 0")
+    if "default_branch" in source and not _text(source["default_branch"]):
+        out.append(f"{repo}: default_branch is not text")
     watch = source.get("watch", [])
     if not isinstance(watch, list) or not all(isinstance(w, str) and w for w in watch):
         out.append(f"{repo}: watch is not a list of workflow files")
     for key in ("probe", "development_apart"):
         if key in source and not isinstance(source[key], bool):
             out.append(f"{repo}: {key} is not true or false")
+    return out
+
+
+def _disagreements(listed: list[dict]) -> list[str]:
+    """What the sources say differently about one repository, and an id that two repositories share. A value of the
+    wrong type is left out: it is named already."""
+    out, values, owners = [], {}, {}
+    for source in listed:
+        repo = source.get("repo")
+        if not _text(repo):
+            continue
+        for key, valid in (("id", _whole), ("default_branch", _text)):
+            if valid(source.get(key)) and values.setdefault((repo, key), source[key]) != source[key]:
+                out.append(f"{repo}: its sources differ in {key}")
+        if _whole(source.get("id")) and (first := owners.setdefault(source["id"], repo)) != repo:
+            out.append(f"{repo}: id {source['id']} is {first}'s")
     return out
 
 
@@ -74,7 +99,7 @@ def parse(text: str) -> dict:
             continue
         if key not in SETTINGS:
             out.append(f"unknown setting {key!r}")
-        elif not _days(value):
+        elif not _whole(value):
             out.append(f"{key} is not a whole number above 0")
     listed = config.get("source")
     if not isinstance(listed, list) or not listed:
@@ -82,6 +107,7 @@ def parse(text: str) -> dict:
         listed = []
     for index, source in enumerate(listed, 1):  # one repository may be several sources, run in their order
         out += _source_problems(index, source)
+    out += _disagreements(listed)
     if out:
         raise SourcesError(out)
     return config

@@ -371,8 +371,10 @@ GitHub replaced by a fake layer.
   the stack only declares `main`, and `@alchemy.run/github`'s `Ruleset` deletes only the ruleset it manages. Yet
   `check-live` reports another ruleset as "deploy would change default branch rulesets", and `matrix` marks it as
   something a deploy would change: a deploy does not.
-- **control-tower's ruleset requires `validate` only.** `github-config.yml` calls `github-config` the job a ruleset
-  would require, and `metrics.yml` says the required checks are in `validate.yml` and `github-config.yml`.
+- **control-tower's ruleset requires `validate` and `Secrets (gitleaks)`** (read again on 2026-12-31). `report-app` is
+  declared in `Repos.ts` and not applied yet. `github-config.yml` calls `github-config` the job a ruleset would require,
+  but `Repos.ts` does not declare it, and `metrics.yml` says the required checks are in `validate.yml` and
+  `github-config.yml`.
 - **Stale names in comments:** `Cli.ts` and `GitHub.ts` still call `check-live` `audit`; the README calls the
   matrix's ruleset column "shown and not managed", which ADR-0020 (decision 5) made managed.
 - No test covers `generate` writing its files to disk, or `matrix` as a command. `alchemy.run.ts` is tested with
