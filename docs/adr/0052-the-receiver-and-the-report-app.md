@@ -157,6 +157,11 @@ On 2026-12-31, by the pull request that adds the sending step (#230):
 - **The sending step therefore also tries again after a 403 that is not the receiver's own answer.** A refusal by the
   receiver itself fails at once.
 - **After 409 `older-run` the run does not fail:** the receiver has the report of a newer run.
+- **The computing time was measured on Cloudflare,** in its dashboard, on the first day. The first report that was stored
+  (2.5 KB, on a start that had to fetch GitHub's keys) took almost 19 ms. Of the app's 13 requests, half took about
+  2.4 ms and the slowest about 14 ms. Both slowest ones are over the free plan's 10 ms, and more than was expected above.
+  Cloudflare stopped neither, and counted no errors. It may stop such requests, so this is measured again with more
+  repositories (#231). The paid plan is the way out, and the owner's choice.
 
 ## Consequences
 
@@ -185,8 +190,7 @@ On 2026-12-31, by the pull request that adds the sending step (#230):
   receiver the daily run would fail every day.
 - Neutral: github-config declares the check `report-app` as required on main. That is not applied yet, so until then
   GitHub does not stop a merge when this check fails.
-- Neutral: the front door does not link to the app yet. The link follows when the app shows control-tower's own report
-  (#240).
+- Neutral: the front door links to the app (#240). The link says where the reports are, and nothing about what they hold.
 
 ## Alternatives considered
 

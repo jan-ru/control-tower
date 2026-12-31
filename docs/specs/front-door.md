@@ -20,6 +20,7 @@ publishes it at `jrmuller.nl`, and `www.jrmuller.nl` redirects to it (ADR-0048).
 |---|---|---|---|---|
 | Business glossary | `https://glossary.jrmuller.nl/` | open | `jan-ru/businessglossary` | no |
 | Valuation multiples | `https://my-svelte-app-alpha.vercel.app/` | open | `jan-ru/my-svelte-app` | yes |
+| Repository reports | `https://report.jrmuller.nl/` | login | `jan-ru/control-tower` | no |
 | Valuation multiples: API reference | `https://my-svelte-app-docs.pages.dev/` | open | `jan-ru/my-svelte-app` | no |
 | finance-tools | `https://finance-docs.jrmuller.nl/` | login | `jan-ru/finance-tools` | no |
 | cap-tools | `https://cap-docs.jrmuller.nl/` | login | `jan-ru/cap-tools` | no |
@@ -81,8 +82,8 @@ branch.
   `scripts/test_front_door.py::Page::test_no_date_is_shown_when_no_file_was_read`
 - Text from the data goes into the page as text, never as HTML.
   `scripts/test_front_door.py::Page::test_text_from_the_data_is_put_in_as_text`
-- Without JavaScript the page lists the six apps and sites with their links and access, the business glossary first.
-  `scripts/test_front_door.py::Html::test_the_entries_are_the_six_apps_and_sites_with_the_glossary_first`
+- Without JavaScript the page lists the seven apps and sites with their links and access, the business glossary first.
+  `scripts/test_front_door.py::Html::test_the_entries_are_the_seven_apps_and_sites_with_the_glossary_first`
 - Every entry says what it is for.
   `scripts/test_front_door.py::Html::test_every_entry_says_what_it_is_for`
 - Every entry's repository is a source in `sources.toml`, and the repositories with an entry that shows a daily check

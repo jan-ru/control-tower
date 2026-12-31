@@ -298,10 +298,11 @@ class Html(unittest.TestCase):
         self.page = Entries()
         self.page.feed((PAGE / "index.html").read_text(encoding="utf-8"))
 
-    def test_the_entries_are_the_six_apps_and_sites_with_the_glossary_first(self):
+    def test_the_entries_are_the_seven_apps_and_sites_with_the_glossary_first(self):
         self.assertEqual([(e["name"], e["url"], e["access"], e["repo"], e["probe"]) for e in self.page.entries], [
             ("Business glossary", "https://glossary.jrmuller.nl/", "open", "jan-ru/businessglossary", False),
             ("Valuation multiples", "https://my-svelte-app-alpha.vercel.app/", "open", "jan-ru/my-svelte-app", True),
+            ("Repository reports", "https://report.jrmuller.nl/", "login", "jan-ru/control-tower", False),
             ("Valuation multiples: API reference", "https://my-svelte-app-docs.pages.dev/", "open",
              "jan-ru/my-svelte-app", False),
             ("finance-tools", "https://finance-docs.jrmuller.nl/", "login", "jan-ru/finance-tools", False),
