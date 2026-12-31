@@ -86,6 +86,16 @@ class Compose(unittest.TestCase):
                 found = [p.get("security", {}).get("vulnerabilities") for p in doc["packages"][1:]]
                 self.assertEqual(found, [config, app])
 
+    def test_an_audit_that_failed_is_not_measured(self):
+        failed = {"error": {"code": "ERR_PNPM_AUDIT_BAD_RESPONSE", "message": "The audit endpoint did not answer"}}
+        cases = (("pnpm-audit.json", [None, APP_FOUND]), ("report-app/pnpm-audit.json", [CONFIG_FOUND, None]))
+        for name, others in cases:
+            with self.subTest(name):
+                doc = self_metrics.compose({**ALL, name: failed}, [], ENV, NOW)
+                self.assertNotIn("security", doc)
+                found = [p.get("security", {}).get("vulnerabilities") for p in doc["packages"][1:]]
+                self.assertEqual(found, others)
+
     def test_a_missing_report_leaves_its_figure_out(self):
         doc = self_metrics.compose({"unittest.json": UNITTEST}, [], ENV, NOW)
         self.assertEqual(doc["quality"], {"tests": UNITTEST})
@@ -158,6 +168,18 @@ class Main(unittest.TestCase):
                 schema = Path(__file__).resolve().parent.parent / "schema" / "metrics.v1.schema.json"
                 subprocess.run([*check.split(), "--schemafile", str(schema), str(path)], check=True, capture_output=True)
 
+    def test_a_report_that_is_no_json_is_not_measured(self):
+        for content in (b"", b'{"numPassedTests": 2', b"\xff"):
+            with self.subTest(content), tempfile.TemporaryDirectory() as tmp:
+                for name in ALL:
+                    (Path(tmp) / name).parent.mkdir(parents=True, exist_ok=True)
+                    (Path(tmp) / name).write_bytes(content)
+                doc = self.run_script(Path(tmp))
+                self.assertNotIn("quality", doc)
+                self.assertNotIn("security", doc)
+                self.assertEqual([p["name"] for p in doc["packages"]], ["scripts", "github-config", "report-app"])
+                self.assertEqual([list(p) for p in doc["packages"]], [["name"]] * 3)
+
     def test_an_empty_secrets_found_from_a_failed_scan_leaves_the_field_out(self):
         with tempfile.TemporaryDirectory() as tmp:
             doc = self.run_script(Path(tmp), "--secrets-found", "")
@@ -218,6 +240,10 @@ class Workflow(unittest.TestCase):
         self.assertIn("--outputFile.json=../reports/report-app/vitest.json", steps["report-app"])
         self.assertIn("--coverage.enabled --coverage.reporter=json-summary", steps["report-app"])
         self.assertIn("--coverage.reportsDirectory=../reports/report-app/vitest-coverage", steps["report-app"])
+        install = steps["Install report-app's dependencies"]
+        self.assertIn("run: pnpm install --frozen-lockfile", install)
+        self.assertIn("working-directory: report-app", install)
+        self.assertIn("continue-on-error: true", install)  # it cannot stop the file
         audit = steps["Audit report-app's dependencies"]
         self.assertIn("mkdir -p ../reports/report-app", audit)  # a failed step before it leaves no directory
         self.assertIn("pnpm audit --json > ../reports/report-app/pnpm-audit.json || true", audit)
@@ -264,9 +290,9 @@ class Workflow(unittest.TestCase):
         self.assertIn("out: ${{ runner.temp }}/release-assets", steps["The docs site"])
         self.assertIn("ref: ${{ github.ref_name }}", steps["The docs site"])
         sbom = steps["sbom.cdx.json"]
-        self.assertEqual(sbom.count("--lockfile-only"), 2)
-        for package in ("github-config", "report-app"):
-            self.assertIn(f"(cd {package} && pnpm dlx ", sbom)
+        for package in ("github-config", "report-app"):  # each runs the pnpm that it pins
+            self.assertIn(f"(cd {package} && pnpm sbom --sbom-format cyclonedx --lockfile-only)", sbom)
+        self.assertNotIn("pnpm dlx", sbom)
         self.assertIn('scripts/merge_sboms.py control-tower "$GITHUB_REF_NAME" sbom.cdx.json', sbom)
         built = steps["report-app.tar.gz"]
         self.assertNotIn("continue-on-error", built)

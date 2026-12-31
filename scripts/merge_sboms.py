@@ -25,7 +25,9 @@ def root_and_graph(sbom: object) -> tuple[str, dict[str, list[str]]]:
     entry in the graph."""
     if not isinstance(sbom, dict) or sbom.get("bomFormat") != "CycloneDX":
         raise ValueError("not a CycloneDX SBOM (bomFormat is not CycloneDX)")
-    graph = {d["ref"]: d.get("dependsOn", []) for d in sbom.get("dependencies", [])}
+    graph: dict[str, list[str]] = {}
+    for entry in sbom.get("dependencies", []):
+        graph.setdefault(entry["ref"], []).extend(entry.get("dependsOn", []))
     root = sbom.get("metadata", {}).get("component", {}).get("bom-ref")
     if root not in graph:
         raise ValueError("no root in its dependency graph")

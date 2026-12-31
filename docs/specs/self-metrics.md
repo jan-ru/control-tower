@@ -22,10 +22,11 @@ the schema, published where the collector already looks.
 ## Decisions
 
 - **Measured, not a gate.** Each measuring step may fail; its outcome becomes a gate and the file is still written.
-  `metrics.yml` says the required checks stay in `validate.yml` and `github-config.yml`, beside `report-app.yml`'s; the ruleset requires
-  `validate` and `Secrets (gitleaks)` (see [github-config](github-config.md)'s gaps). github-config also declares
-  `report-app`, which the owner has yet to apply.
-- **A missing report leaves its figure out** (ADR-0003), never 0.
+  `metrics.yml` says the required checks stay in `validate.yml` and `github-config.yml`. The ruleset requires
+  `validate` and `Secrets (gitleaks)` (see [github-config](github-config.md)'s gaps). `report-app`, the job of
+  `report-app.yml`, is declared in github-config as a required check and not applied yet.
+- **A missing report leaves its figure out** (ADR-0003), never 0. So does one that is no JSON object, and an audit
+  that counted nothing: a broken step leaves such a file, and it does not stop `metrics.json`.
 - **Secrets found are the repository's** (ADR-0011, ADR-0005): gitleaks over the files tracked at the measured
   commit, in the top-level `security` only. A failed scan leaves the field out; 0 is a measurement and is written.
   The gate is `validate.yml`'s `Secrets (gitleaks)` job on each pull request's own commits, as in every other
@@ -73,14 +74,15 @@ On every pull request and push to `main`, 20-minute timeout, Python 3.14 and Nod
    `reports/vitest-coverage/`; the provider and `src/**/*.ts` are set in `github-config/vitest.config.ts`) (continue
    on error).
 5. `pnpm audit --json > pnpm-audit.json || true`.
-6. `report-app`: the same as step 4 in `report-app/`, into `reports/report-app/` (continue on error), then its audit
-   there.
+6. `report-app`: its install, then the same as step 4 in `report-app/`, into `reports/report-app/`, then its audit
+   there. The install and the measuring step continue on error; at a tag `pnpm bundle` fails the job after a failed
+   install.
 7. `self_metrics.py reports --gate "schema examples=…" --gate "tests=…" --gate "github-config=…" --gate
    "report-app=…" --secrets-found …`, then `check-jsonschema` over the result.
 8. On a push to `main` only, upload `metrics.json` as the artifact `metrics`, kept 90 days.
 
 At a pushed release tag (`YYYY.0M.0D`) the same job, with the history checked out (`fetch-depth: 0`), then writes
-`sbom.cdx.json` from the `pnpm-lock.yaml` of github-config and of report-app (pnpm 12.26.0 through `pnpm dlx`, one
+`sbom.cdx.json` from the `pnpm-lock.yaml` of github-config and of report-app (`pnpm sbom` of the pnpm each package pins, one
 SBOM each, merged by `merge_sboms.py`), prints control-tower's own release overview with `./overview`, builds the
 [documentation site](docs-site.md) with `./docs-site`, builds [report-app](report-app.md)'s two Workers into
 `report-app.tar.gz`, packs the [front door](front-door.md)'s page as `front-door.tar.gz`, and uploads the six as the
@@ -109,6 +111,11 @@ Each statement cites the tests that prove it (ADR-0016): `python3 -m unittest di
 - A missing report leaves its figure out: its package is listed by name only, and without both audits or any gate
   there is no `security` or `gates`.
   `scripts/test_self_metrics.py::Compose::test_a_missing_report_leaves_its_figure_out`
+- A report that is empty, half written or no JSON object is not measured, and the file is still written.
+  `scripts/test_self_metrics.py::Main::test_a_report_that_is_no_json_is_not_measured`
+- An audit without counts, as when the registry does not answer, is not measured: its package and the repository have
+  no advisories, never 0.
+  `scripts/test_self_metrics.py::Compose::test_an_audit_that_failed_is_not_measured`
 - With nothing measured the file still lists all three packages, with no `quality`, and no `source` outside Actions.
   `scripts/test_self_metrics.py::Compose::test_nothing_measured_is_still_a_valid_shape`
 - A pull request names its head branch as the ref and keeps the measured commit.
@@ -144,9 +151,11 @@ Each statement cites the tests that prove it (ADR-0016): `python3 -m unittest di
   the inputs' own names are no dependencies, and no input's serial number is kept.
   `scripts/test_merge_sboms.py::Merge::test_the_root_is_the_repository_and_depends_on_what_each_input_root_depends_on`
   `scripts/test_merge_sboms.py::Merge::test_components_reads_the_direct_dependencies_from_the_merged_root`
-- Components and dependency entries with the same `bom-ref` become one, their `dependsOn` joined. A component that
-  any input holds as part of its product is not marked as a development tool.
+- Components and dependency entries with the same `bom-ref` become one, their `dependsOn` joined, also two entries of
+  one input.
+  `scripts/test_merge_sboms.py::Merge::test_the_dependencies_of_a_ref_that_one_input_repeats_are_joined`
   `scripts/test_merge_sboms.py::Merge::test_components_and_entries_of_one_ref_become_one_with_their_dependencies_joined`
+- A component that any input holds as part of its product is not marked as a development tool.
   `scripts/test_merge_sboms.py::Merge::test_a_component_that_is_part_of_one_product_is_no_development_tool_whatever_the_order`
 - The merged SBOM's components, entries and `dependsOn` are ordered by `bom-ref`, whatever order an input has them in.
   `scripts/test_merge_sboms.py::Merge::test_the_order_is_fixed`
@@ -168,9 +177,6 @@ Each statement cites the tests that prove it (ADR-0016): `python3 -m unittest di
   The test asserts it as intended.
 - **The two coverage tools count lines differently.** coverage.py counts executable statements, V8 source lines; the
   repository figure adds them as they are.
-- **A bad audit report stops the file.** `read()` handles only a missing file, but `pnpm audit --json > … || true`
-  always creates one. An empty or non-JSON report, or JSON without `metadata.vulnerabilities`, makes
-  `self_metrics.py` raise; that step has no `continue-on-error`, so no `metrics.json` is built or uploaded.
 - **`scripts` is every script's tests,** not only "the collector and the report" as `self_metrics.py` and
   `metrics.yml` say: `unittest discover` and `--source=scripts` take in `features.py`, `index.py`, `ct.py`, the
   browser's tests and the rest.

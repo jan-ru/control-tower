@@ -85,8 +85,11 @@ jobs:
       - name: Audit github-config's dependencies
         working-directory: github-config
         run: pnpm audit --json > ../reports/pnpm-audit.json || true
-      - run: pnpm install --frozen-lockfile
+      # It may fail, so that metrics.json is still written; at a tag `pnpm bundle` then fails the job.
+      - name: Install report-app's dependencies
+        continue-on-error: true
         working-directory: report-app
+        run: pnpm install --frozen-lockfile
       - id: report-app
         continue-on-error: true
         working-directory: report-app
@@ -121,16 +124,14 @@ jobs:
           retention-days: 90
           if-no-files-found: error
       # At a tag: every dependency in the two pnpm-lock.yaml files, the only lockfiles (scripts/ is the standard
-      # library), with nothing installed for it, as one SBOM (scripts/merge_sboms.py). pnpm 10 has no `sbom` command,
-      # so a pinned pnpm 12 runs it with version switching off, as in infra's and my-svelte-app's release workflows.
+      # library), with nothing installed for it, as one SBOM (scripts/merge_sboms.py). Corepack runs, in each directory,
+      # the pnpm that its package.json pins, which has the `sbom` command.
       - name: sbom.cdx.json
         if: startsWith(github.ref, 'refs/tags/')
-        env:
-          npm_config_manage_package_manager_versions: "false"
         run: |
-          (cd github-config && pnpm dlx pnpm@12.26.0 sbom --sbom-format cyclonedx --lockfile-only) \
+          (cd github-config && pnpm sbom --sbom-format cyclonedx --lockfile-only) \
             > "$RUNNER_TEMP/github-config.cdx.json"
-          (cd report-app && pnpm dlx pnpm@12.26.0 sbom --sbom-format cyclonedx --lockfile-only) \
+          (cd report-app && pnpm sbom --sbom-format cyclonedx --lockfile-only) \
             > "$RUNNER_TEMP/report-app.cdx.json"
           python3 scripts/merge_sboms.py control-tower "$GITHUB_REF_NAME" sbom.cdx.json \
             "$RUNNER_TEMP/github-config.cdx.json" "$RUNNER_TEMP/report-app.cdx.json"

@@ -2,8 +2,8 @@
 workflow (.github/workflows/metrics.yml) leaves in one directory. The collector pulls it like any other source's
 (sources.toml, kind "artifact"): control-tower is measured by the rules it applies to the others.
 
-Three packages (docs/adr/0004-artifact-and-packages.md), each figure read from a report that may be missing, which
-leaves the figure out (not measured, never 0):
+Three packages (docs/adr/0004-artifact-and-packages.md), each figure read from a report that may be missing, or be no
+JSON, or be an audit that counted nothing; each leaves the figure out (not measured, never 0):
 
 - `scripts`, the collector and the report: tests from unittest.json (scripts/unittest_json.py), line coverage from
   coverage.json (coverage.py's JSON report, test files omitted).
@@ -47,8 +47,13 @@ PNPM_PACKAGES = {"github-config": "", "report-app": "report-app/"}  # each with 
 
 
 def read(reports: Path, name: str) -> dict | None:
-    path = reports / name
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+    """The report, or None (not measured) when it is missing or no JSON object: a broken step may leave it empty or half
+    written."""
+    try:
+        report = json.loads((reports / name).read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError):
+        return None
+    return report if isinstance(report, dict) else None
 
 
 def vitest_tests(report: dict) -> dict[str, int]:
@@ -61,8 +66,11 @@ def lines(covered: int, total: int) -> tuple[int, int] | None:
     return (covered, total) if total > 0 else None
 
 
-def pnpm_vulnerabilities(report: dict) -> dict:
-    found = report["metadata"]["vulnerabilities"]
+def pnpm_vulnerabilities(report: dict) -> dict | None:
+    """None when the audit counted nothing, as when the registry did not answer: pnpm then writes only an `error`."""
+    found = report.get("metadata", {}).get("vulnerabilities")
+    if found is None:
+        return None
     return {"scanner": "pnpm-audit", "critical": found.get("critical", 0), "high": found.get("high", 0),
             "medium": found.get("moderate", 0), "low": found.get("low", 0)}
 
@@ -104,8 +112,8 @@ def compose(reports: Mapping[str, dict | None], gates: list[tuple[str, str]], en
         if quality:
             package["quality"] = quality
         audit = reports.get(f"{directory}pnpm-audit.json")
-        if audit is not None:
-            package["security"] = {"vulnerabilities": pnpm_vulnerabilities(audit)}
+        if audit is not None and (vulnerabilities := pnpm_vulnerabilities(audit)) is not None:
+            package["security"] = {"vulnerabilities": vulnerabilities}
         measured.append(quality)
         covered_lines.append(package_lines)
         audits.append(package.get("security", {}).get("vulnerabilities"))

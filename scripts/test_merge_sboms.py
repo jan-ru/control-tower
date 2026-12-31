@@ -60,6 +60,13 @@ class Merge(unittest.TestCase):
         self.assertEqual(graph(doc)[X], [A, B])
         self.assertEqual([d["ref"] for d in doc["dependencies"]], ["control-tower@2027.01.01", A, B, X, Y])
 
+    def test_the_dependencies_of_a_ref_that_one_input_repeats_are_joined(self):
+        repeated = {**FIRST, "dependencies": [*FIRST["dependencies"], {"ref": X, "dependsOn": [Y]},
+                                              {"ref": ONE, "dependsOn": [A]}]}
+        doc = merged(repeated)
+        self.assertEqual(graph(doc)[X], [A, Y])
+        self.assertEqual(graph(doc)["control-tower@2027.01.01"], [A, X])
+
     def test_a_component_that_is_part_of_one_product_is_no_development_tool_whatever_the_order(self):
         for inputs in ((FIRST, SECOND), (SECOND, FIRST)):
             doc = merged(*inputs)
