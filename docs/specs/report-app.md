@@ -362,10 +362,11 @@ What the app shows is worked out from the list, the latest reports and a time th
 - Status shows the latest release per artifact, the critical and high advisories, the failed gates, the jobs that are
   not ok, and the age of the report.
   `report-app/test/pages.test.ts::the overview's page::shows per repository the latest releases, advisories, failed gates, jobs that are not ok and the age`
-- The advisories of development tools are shown apart. When no release was checked, those of the measurement are shown,
-  with their scanner.
+- The advisories of development tools are shown apart. For an artifact of which no release was checked, those of its
+  measurement are shown, with their scanner.
   `report-app/test/pages.test.ts::the overview's page::shows the advisories of development tools apart, and an SBOM that could not be read`
   `report-app/test/pages.test.ts::the overview's page::shows the advisories of the measurement, with their scanner, when no release was checked`
+  `report-app/test/pages.test.ts::the overview's page::shows the measured advisories of an artifact of which no release was checked, beside those that were`
 - What was not read, not measured or not there is said in words, never as 0.
   `report-app/test/pages.test.ts::the overview's page::never shows a number for what was not read, not measured or not there`
 - Version differences lists each version with the repositories that have it.

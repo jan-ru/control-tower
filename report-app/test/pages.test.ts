@@ -267,6 +267,18 @@ describe("the overview's page", () => {
     expect(text).toContain("0 critical, 0 high (osv-scanner, when measured)")
   })
 
+  it("shows the measured advisories of an artifact of which no release was checked, beside those that were", () => {
+    const vulnerabilities = { scanner: "osv-scanner", critical: 2, high: 0 }
+    const measurements = ["finance", "education"].map((artifact) =>
+      ({ ...FULL.measurements![0]!, artifact, security: { vulnerabilities } }))
+    const text = section(front([{ ...FULL, measurements }]), "Status")
+    expect(text).toMatch(/finance: 0 critical, 1 high education: 2 critical ?, 0 high \(osv-scanner, when measured\)/)
+    expect(text).not.toContain("finance: 2 critical")
+    const unchecked = section(front([{ ...FULL, measurements, advisories: { source: "osv", releases: [] } }]), "Status")
+    expect(unchecked).toContain("finance: 2 critical")
+    expect(unchecked).not.toContain("No release was checked")
+  })
+
   it("never shows a number for what was not read, not measured or not there", () => {
     const row = (changes: Partial<Report>): string => section(front([{ ...EMPTY, ...changes }]), "Status")
     expect(row({}).split(NOTHING)).toHaveLength(5)

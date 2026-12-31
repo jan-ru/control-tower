@@ -1,9 +1,9 @@
 import { type Content, type Html, html } from "../html.ts"
 import type { Attention, Difference, Overview, Row } from "../model.ts"
-import type { Measurement, Report } from "../report.ts"
+import type { Report } from "../report.ts"
 import {
   about, age, count, flagText, JOB_MARKS, level, lines, link, muted, NO_REPORT, none, number, page, part,
-  repositoryLink, section, stateText, STATES, table, time
+  reasons, repositoryLink, section, stateText, STATES, table, time
 } from "./layout.ts"
 
 const attention = (flags: ReadonlyArray<Attention>, complete: boolean): Content =>
@@ -31,24 +31,29 @@ const severe = ({ critical, high }: { readonly critical: number; readonly high: 
   return html`${counted(critical, "critical")}, ${counted(high, "high")}`
 }
 
-/** The advisories a measurement counted; only for a repository of which no release is checked. */
-const measuredAdvisories = (measurements: ReadonlyArray<Measurement>): Content[] =>
-  measurements.flatMap(({ artifact, security }) => security?.vulnerabilities === undefined ? [] : [
-    about(artifact, html`${severe(security.vulnerabilities)} ${
-      muted(`(${security.vulnerabilities.scanner}, when measured)`)}`)
-  ])
+/** The advisories that the measurements counted, of the artifacts of which no release is checked. */
+const measuredAdvisories = ({ measurements = [], advisories }: Report): Content[] =>
+  measurements.flatMap(({ artifact, security }) =>
+    security?.vulnerabilities === undefined || advisories?.releases.some((release) => release.artifact === artifact)
+      ? []
+      : [about(artifact, html`${severe(security.vulnerabilities)} ${
+        muted(`(${security.vulnerabilities.scanner}, when measured)`)}`)])
 
 const advisories = (report: Report): Content => {
-  const measured = measuredAdvisories(report.measurements ?? [])
-  const unread = report.not_read.some((each) => each.part === "advisories")
-  if (report.advisories === undefined && !unread && measured.length > 0) return lines(measured)
-  return part(report, "advisories", ({ releases }, complete) =>
-    releases.length === 0 ? none("No release was checked.", complete) : lines(releases.flatMap((release) => {
+  const measured = measuredAdvisories(report)
+  if (report.advisories === undefined && reasons(report, "advisories") === "" && measured.length > 0) {
+    return lines(measured)
+  }
+  return part(report, "advisories", ({ releases }, complete) => {
+    const checked = releases.flatMap((release) => {
       if (release.sbom === "unreadable") return [about(release.artifact, "SBOM could not be read")]
       const { artifact, counts, development } = release
       return [about(artifact, severe(counts)),
         ...(development ? [about(artifact, html`development tools ${severe(development.counts)}`)] : [])]
-    })))
+    })
+    const all = [...checked, ...measured]
+    return all.length === 0 ? none("No release was checked.", complete) : lines(all)
+  })
 }
 
 const gates = (report: Report): Content => part(report, "measurements", (measurements, complete) =>
