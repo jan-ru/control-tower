@@ -146,6 +146,18 @@ On 2026-12-31:
 | The same page later | 0.5 ms |
 | Check the signature of a token | less than 0.1 ms |
 
+## Amended
+
+On 2026-12-31, by the pull request that adds the sending step (#230):
+
+- **Both Workers are deployed,** by jan-ru/infra. The app's readers are those of the documentation sites, by the owner's
+  choice.
+- **Cloudflare's bot check also looks at how a program connects,** not only at its name. On GitHub's machines it refused
+  the curl of Ubuntu 24.04 every time and that of 26.04 never. Python 3.14 got through on both.
+- **The sending step therefore also tries again after a 403 that is not the receiver's own answer.** A refusal by the
+  receiver itself fails at once.
+- **After 409 `older-run` the run does not fail:** the receiver has the report of a newer run.
+
 ## Consequences
 
 - Good: no key is stored for sending, and none has to be renewed.

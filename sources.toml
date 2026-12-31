@@ -1,7 +1,6 @@
 # The repositories the collector pulls metrics.json from (docs/adr/0002-pull-metrics-do-not-push.md).
 # A repository joins by being added here; nothing else in this repository has to change. report-app has this list built
-# in: once it is deployed, a new repository's report is accepted only after a control-tower release and a deploy by
-# infra.
+# in: a new repository's report is accepted only after a control-tower release and a deploy by infra.
 #
 # kind = "artifact": the newest unexpired workflow artifact `name` from a run on `branch`, holding metrics.json.
 # kind = "release":  the asset metrics.json of each of the `releases` newest releases (pre-releases included).

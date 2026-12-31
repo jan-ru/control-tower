@@ -1,7 +1,7 @@
 # report-app
 
 The receiver of the daily reports that the repositories make of themselves (ADR-0050), and the app that shows them.
-Neither is deployed yet. What they do, with the tests that prove it, is in
+jan-ru/infra deploys both from a release. What they do, with the tests that prove it, is in
 [docs/specs/report-app.md](../docs/specs/report-app.md). Why they are built this way is in
 [ADR-0052](../docs/adr/0052-the-receiver-and-the-report-app.md).
 

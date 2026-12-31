@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SHARED = ".github/workflows/repository-report.yml"
 CALLER = ".github/workflows/report.yml"
-READ_ONLY = {"actions": "read", "contents": "read", "issues": "read"}
+RIGHTS = {"actions": "read", "contents": "read", "id-token": "write", "issues": "read"}
 
 
 def raw(path: str) -> str:
@@ -44,10 +44,10 @@ def run_scripts(text: str) -> list[str]:
 
 
 class Workflows(unittest.TestCase):
-    def test_both_may_only_read_and_no_secret_is_passed(self):
+    def test_both_may_only_read_and_ask_for_a_signed_token_and_no_secret_is_passed(self):
         for path in (SHARED, CALLER):
             with self.subTest(path):
-                self.assertEqual(permissions(read(path)), [READ_ONLY])
+                self.assertEqual(permissions(read(path)), [RIGHTS])
                 self.assertNotIn("secrets", read(path))
 
     def test_a_permission_after_a_comment_or_a_blank_line_is_seen(self):
@@ -104,6 +104,15 @@ class Workflows(unittest.TestCase):
         self.assertIn("repository_report.py", "".join(scripts))
         for script in scripts:
             self.assertNotIn("${{", script)
+
+    def test_the_report_is_sent_last_also_when_a_part_was_not_read_and_never_by_a_pull_request(self):
+        report, send = steps(read(SHARED))[-2:]
+        self.assertIn("        id: report\n", report)
+        self.assertRegex(report, r"run: >-\n +env -u ACTIONS_ID_TOKEN_REQUEST_URL -u ACTIONS_ID_TOKEN_REQUEST_TOKEN\n +python3\.14 ")
+        self.assertIn('send_report.py "$RUNNER_TEMP/report/report.json"', send)
+        self.assertEqual(" ".join(re.search(r"if: >-\n((?: {10}.*\n)+)", send)[1].split()),
+                         "!cancelled() && steps.report.outcome != 'skipped' && (github.event_name == 'schedule' || "
+                         "(github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch))")
 
     def test_a_script_is_read_to_its_last_line(self):
         step = "      - run: |\n          one\n\n          two\n        env:\n          A: b\n      - name: n\n        run: three\n"

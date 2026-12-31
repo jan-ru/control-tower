@@ -1,7 +1,8 @@
 # The receiver and the app of the daily reports
 
 - **Date:** 2026-12-31
-- **Status:** the package holds the receiver and the app (#230). Neither is deployed, so no report arrives yet
+- **Status:** jan-ru/infra deployed both on 2026-12-31 (#230). control-tower sends its report; the other repositories
+  follow (#231, #232)
 - **Decision records:** [ADR-0050](../adr/0050-each-repository-reports-for-itself.md) (each repository reports for
   itself), [ADR-0051](../adr/0051-the-report-format-version-1.md) (the format),
   [ADR-0052](../adr/0052-the-receiver-and-the-report-app.md) (the receiver and the app: what was chosen, and why)
@@ -50,12 +51,12 @@ the [built files](#the-built-files-and-the-contract-with-infra) into `dist/`. Ne
 
 ## What infra has to do
 
-These are requirements for jan-ru/infra. Nothing in this repository does or checks them, and nothing is deployed yet.
+These are requirements for jan-ru/infra. Nothing in this repository does or checks them.
 
 - **Addresses:** the receiver is at `https://intake.jrmuller.nl` and the app at `https://report.jrmuller.nl`. Neither
   has a `workers.dev` or a preview address.
-- **The login:** the app is behind Cloudflare Access, with a list of readers of its own. The login is made before the
-  app's address opens.
+- **The login:** the app is behind Cloudflare Access, for the readers of the documentation sites: one list for both, by
+  the owner's choice. The login is made before the app's address opens.
 - **The database** is made in the EU, which cannot be changed later. Taking the app offline never deletes it: from #233
   on, it holds weekly records that cannot be made again.
 - **Logs:** Cloudflare's log of requests is off for both Workers, because it can hold a reader's IP address.
