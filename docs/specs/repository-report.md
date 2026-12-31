@@ -155,7 +155,7 @@ With `CHECK_REAL=1`, as in `validate.yml`, both check their documents against th
   `scripts/test_repository_report.py::Program::test_a_probe_result_that_cannot_be_read_is_not_a_day_without_a_run`
 - Figures of a `features.toml` that does not parse are left out and `counts` is named; without the file they are left out,
   and that is no failure. Open issues that were not counted are left out too, and are never 0.
-  `scripts/test_repository_report.py::Program::test_a_registry_that_does_not_parse_or_is_not_there_gives_no_figures_of_it`
+  `scripts/test_repository_report.py::Program::test_a_registry_that_does_not_parse_names_no_feature_or_is_not_there_gives_no_figures_of_it`
   `scripts/test_repository_report.py::Program::test_open_issues_that_were_not_counted_are_left_out_and_not_0`
 - A manifest or workflow that does not parse names `links`, and the links of the other files stay. One under a directory for
   tests or fixtures may be broken on purpose, and is not named.

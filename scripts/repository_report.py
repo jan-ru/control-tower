@@ -184,12 +184,15 @@ def read_index(repo: str, api: Api, now: datetime) -> tuple[dict | None, Failure
 
 
 def read_links(repo: str, api: Api, now: datetime) -> tuple[list[dict] | None, Failures]:
+    """Its edges to the repositories of the system, spelled as the system does: a file may name others, which are not for a report."""
+    system = {r.lower(): r for r in index.repositories(ROOT)}
     unparsed: list[str] = []
     read = dependencies.scan([repo], api, {}, now, unparsed)[repo]
     if "error" in read:
         return None, [("links", why(read["error"]))]
     broken = any(not TEST_DIRECTORIES & set(PurePosixPath(path).parts[:-1]) for path in unparsed)
-    return read["edges"], [("links", "invalid")] if broken else []
+    edges = [{**e, "target": system[e["target"].lower()]} for e in read["edges"] if e["target"].lower() in system]
+    return edges, [("links", "invalid")] if broken else []
 
 
 def about(repo: str, checkout: Path, api: Api) -> dict:
@@ -308,14 +311,18 @@ def make(repo: str, checkout: Path, out: Path, api: Api, env: Mapping[str, str],
     with tempfile.TemporaryDirectory() as tmp:
         history = Path(tmp) / "history"
         history.mkdir()
-        with ThreadPoolExecutor(5) as pool, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        # The pool inside the redirects: on leaving it waits for its threads, which may still print.
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()), ThreadPoolExecutor(5) as pool:
             collection = pool.submit(read_collection, repo, sources, checkout, history, api, now, window, schemas, osv)
             reading = {"jobs": pool.submit(read_jobs, repo, watch, history, api, now),
                        "counts": pool.submit(read_index, repo, api, now),
                        "links": pool.submit(read_links, repo, api, now)}
             if any(s.get("probe") for s in sources):
                 reading["production"] = pool.submit(read_production, repo, history, api, now)
-            failures = collection.result()
+            try:
+                failures, collected = collection.result(), True
+            except Exception as error:  # noqa: BLE001
+                failures, collected = with_dependents([("measurements", why(error))]), False
             read = {}
             for part, future in reading.items():
                 try:
@@ -323,6 +330,9 @@ def make(repo: str, checkout: Path, out: Path, api: Api, env: Mapping[str, str],
                 except Exception as error:  # noqa: BLE001
                     read[part], failed = None, [(part, why(error))]
                 failures += failed
+        if not collected:  # nothing half collected is reported
+            shutil.rmtree(history)
+            history.mkdir()
         if len(failures) > MOST_NOT_READ:
             failures = list(dict.fromkeys(failures))
         not_read = [{"part": part, "why": reason} for part, reason in sorted(failures, key=lambda f: PARTS.index(f[0]))]

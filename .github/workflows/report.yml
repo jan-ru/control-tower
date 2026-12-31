@@ -15,6 +15,7 @@ on:
       - scripts/*.py
       - schema/report.v1.schema.json
       - sources.toml
+      - dependencies.toml # the repositories a link may name
 
 # What the shared workflow states for itself: a called workflow gets no more than its caller grants.
 permissions:

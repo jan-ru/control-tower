@@ -436,6 +436,18 @@ class WindowCollection(unittest.TestCase):
                 self.assertEqual([x.may_be_latest for x in self.windowed(api).lost], [latest])
                 api.assets[lost] = held
 
+    def test_an_invalid_file_is_lost_as_one_that_cannot_be_downloaded(self):
+        api = Published([("v3", ago(1), "finance"), ("v2", ago(2), "finance"), ("v1", ago(3), "finance")])
+        for invalid, tag, latest in ((1, "v3", True), (2, "v2", False)):
+            for content in (b"{", b'"no object"'):
+                with self.subTest(tag=tag, content=content):
+                    held, api.assets[invalid] = api.assets[invalid], content
+                    report = self.windowed(api)
+                    api.assets[invalid] = held
+                    self.assertEqual((len(report.invalid), report.errors), (1, []))
+                    self.assertEqual([(x.release["tag_name"], x.may_be_latest, x.misattributed, x.error) for x in report.lost],
+                                     [(tag, latest, False, None)])
+
     def test_a_file_about_another_ref_than_its_release_s_is_lost_for_the_release(self):
         api = Published([("v2", ago(1), "finance"), ("v1", ago(2), "finance")])
         api.assets[1] = api.assets[1].replace(b"refs/tags/v2", b"refs/heads/main")
@@ -1572,6 +1584,25 @@ class Fetchers(unittest.TestCase):
     def test_no_artifact_yet_is_empty(self):
         found = collect.fetch_artifact({"repo": "r/r", "name": "metrics", "branch": "main"}, lambda *_a: b'{"artifacts": []}')
         self.assertEqual(found, [])
+
+    def test_with_since_only_expired_artifacts_from_the_branch_are_a_failure_and_without_it_nothing_published(self):
+        def artifact(branch, expired):
+            return {"id": 1, "created_at": "2026-08-01T00:00:00Z", "expired": expired, "workflow_run": {"id": 1, "head_branch": branch}}
+
+        source, asked = {"repo": "r/r", "kind": "artifact", "name": "metrics", "branch": "main"}, []
+        for held, failed in ([artifact("main", True)], True), ([artifact("feature", True)], False), ([], False):
+            for since in (None, NOW - timedelta(days=90)):
+                with self.subTest(held=held, since=since), tempfile.TemporaryDirectory() as tmp:
+                    def api(*args):
+                        asked.append(args[-1])
+                        if "artifacts?" in args[-1]:
+                            return json.dumps({"artifacts": held}).encode()
+                        raise ValueError("no releases here")
+
+                    report = collect.collect([source], Path(tmp), None, passes, api=api, now=NOW, since=since)
+                    lost = [e for e, part in zip(report.errors, report.parts) if part == "measurements"]
+                    self.assertEqual((len(lost), report.empty), (1, []) if failed and since else (0, ["r/r"]))
+        self.assertEqual({a for a in asked if "/actions/" in a}, {"repos/r/r/actions/artifacts?name=metrics&per_page=50"})
 
     def test_releases_take_only_metrics_json_assets(self):
         releases = [

@@ -93,7 +93,8 @@ class Workflows(unittest.TestCase):
 
     def test_a_pull_request_runs_when_what_the_report_is_made_from_changes(self):
         paths = re.search(r"(?m)^    paths:\n((?:      - .*\n)+)", read(CALLER))[1].split()[1::2]
-        self.assertEqual(paths, [CALLER, SHARED, "scripts/*.py", "schema/report.v1.schema.json", "sources.toml"])
+        self.assertEqual(paths, [CALLER, SHARED, "scripts/*.py", "schema/report.v1.schema.json", "sources.toml",
+                                 "dependencies.toml"])
 
     def test_no_checkout_keeps_the_token(self):
         self.assertEqual(read(SHARED).count("persist-credentials: false"), 2)

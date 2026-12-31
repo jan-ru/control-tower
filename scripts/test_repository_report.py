@@ -6,7 +6,9 @@ import io
 import json
 import os
 import subprocess
+import sys
 import tempfile
+import time
 import unittest
 import urllib.error
 import zipfile
@@ -26,6 +28,7 @@ REPO = "made/example"
 NOW = datetime(2026, 12, 30, 5, 17, tzinfo=timezone.utc)
 SETTINGS = {"release_overdue_days": 28, "advisory_grace_days": 14, "dora_window_days": 90, "fix_release_days": 2}
 SOURCE = {"repo": REPO, "kind": "release", "watch": ["docs.yml"], "probe": True}
+OTHER = {"repo": "made/other", "kind": "release"}  # of the same system: a link may name it
 COLLECTED = ["measurements", "releases", "delivery", "advisories", "dependencies"]
 RUN = "https://github.com/made/example/actions/runs/7"
 HIDDEN = ("hidden-feature", "A hidden feature", "hidden statement", "test_hidden", "hidden_package", "hidden_module",
@@ -179,7 +182,7 @@ class Program(unittest.TestCase):
         with (mock.patch.object(repository_report, "make", with_fakes),
               mock.patch.object(repository_report, "GitHub", lambda: api),
               mock.patch.object(repository_report, "clock", lambda: NOW),
-              mock.patch.object(repository_report.sources_toml, "load", lambda _: {**SETTINGS, "source": [self.source]}),
+              mock.patch.object(repository_report.sources_toml, "load", lambda _: {**SETTINGS, "source": [self.source, OTHER]}),
               mock.patch.dict(os.environ, self.env, clear=False),
               contextlib.redirect_stdout(printed), contextlib.redirect_stderr(printed)):
             for name in ("GITHUB_STEP_SUMMARY", "GITHUB_REPOSITORY_ID", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT"):
@@ -349,11 +352,12 @@ class Program(unittest.TestCase):
         self.sha = git(self.checkout, "rev-parse", "HEAD").decode().strip()
         git(self.checkout, "update-ref", "refs/remotes/origin/main", self.sha)
 
-    def test_a_registry_that_does_not_parse_or_is_not_there_gives_no_figures_of_it(self):
-        for broken, not_read in ((True, [("counts", "invalid")]), (False, [])):
+    def test_a_registry_that_does_not_parse_names_no_feature_or_is_not_there_gives_no_figures_of_it(self):
+        for broken in ("[[feature\nCANARY", "ignore = []\n", None):  # the second leaves every file without a feature
+            not_read = [("counts", "invalid")] if broken else []
             with self.subTest(broken=broken):
                 if broken:
-                    self.commit(**{"features.toml": "[[feature\nCANARY"})
+                    self.commit(**{"features.toml": broken})
                 else:
                     (self.checkout / "features.toml").unlink()
                     self.commit()
@@ -375,6 +379,54 @@ class Program(unittest.TestCase):
         self.assertEqual(doc["links"], [{"target": "made/other", "kind": "npm"}])
         self.assertNotIn("CANARY", json.dumps(doc) + page + printed)
         self.assertNotIn("hidden_package/package.json", page + printed)
+
+    def test_links_name_only_repositories_of_the_system_as_it_spells_them(self):
+        api = Api(self.checkout, self.sha)
+        for name in ("other", "Other", "outside", "sixth", "tower"):
+            api.files[f"{name}/package.json"] = json.dumps({"dependencies": {"a": f"github:made/{name}"}})
+        with mock.patch.object(repository_report.index, "repositories", lambda _: [REPO, "made/other", "made/sixth", "made/tower"]):
+            code, doc, _, _ = self.run_main(api)
+        self.assertEqual((code, self.not_read(doc)), (0, []))
+        self.assertEqual({e["target"] for e in doc["links"]}, {"made/other", "made/sixth", "made/tower"})
+
+    def test_a_collection_that_raises_costs_what_it_makes_and_nothing_printed_meanwhile_gets_out(self):
+        def raises(repo, sources, checkout, history, *_):
+            (history / repo).mkdir(parents=True)
+            (history / repo / "releases.json").write_text('{"half": "CANARY"}', encoding="utf-8")
+            raise ValueError("CANARY")
+
+        def prints(*_):
+            time.sleep(0.2)  # after the collection has raised
+            print("CANARY", file=sys.stderr)
+            print("CANARY")
+            return [], []
+
+        with (mock.patch.object(repository_report, "read_collection", raises),
+              mock.patch.object(repository_report, "read_links", prints)):
+            code, doc, page, printed = self.run_main()
+        self.assertNotIn("CANARY", printed)
+        self.assertEqual((code, self.not_read(doc)), (1, [(p, "not readable") for p in COLLECTED]))
+        self.assertFalse(set(COLLECTED) & doc.keys())
+        self.assertEqual(doc["links"], [])
+        self.assertIn("## Overview", page)
+        self.assertNotIn("CANARY", json.dumps(doc) + page)
+
+    def test_an_artifact_source_whose_artifacts_have_all_expired_has_not_published_nothing(self):
+        self.source = {"repo": REPO, "kind": "artifact", "name": "metrics", "branch": "main"}
+        api = Api(self.checkout, self.sha)
+
+        def listing(*artifacts):
+            return lambda *args: (json.dumps({"artifacts": list(artifacts)}).encode() if "artifacts?name=metrics" in args[-1]
+                                  else api(*args))
+
+        old = {"id": 5, "created_at": "2026-09-01T06:01:00Z", "expired": True, "workflow_run": {"id": 1, "head_branch": "main"}}
+        code, doc, page, _ = self.run_main(listing(old))
+        self.assertEqual((code, self.not_read(doc)), (1, [("measurements", "not readable")]))
+        self.assertNotIn("measurements", doc)
+        self.assertNotIn("nothing published yet", json.dumps(doc) + page)
+        code, doc, page, _ = self.run_main(listing())
+        self.assertEqual((code, doc["not_read"], doc["measurements"]), (0, [], []))
+        self.assertIn("nothing published yet", page)
 
     def test_the_releases_are_those_of_the_delivery_window_and_the_production_results_those_of_35_days(self):
         api, asked = Api(self.checkout, self.sha), []
@@ -460,9 +512,10 @@ class Program(unittest.TestCase):
 
     def test_a_document_over_1_mb_is_not_written(self):
         with mock.patch.object(repository_report, "LARGEST", 100):
-            code, doc, _, printed = self.run_main()
+            code, doc, page, printed = self.run_main()
         self.assertEqual((code, doc), (1, None))
         self.assertIn("larger than", printed)
+        self.assertIn("## Overview", page)
 
     def test_a_page_that_cannot_be_made_does_not_cost_the_document(self):
         with mock.patch.object(report, "render", side_effect=KeyError("CANARY")):
@@ -512,7 +565,8 @@ class Program(unittest.TestCase):
     def test_without_program_sha_the_program_is_its_own_checkout_s_head(self):
         self.env = {"PROGRAM_SHA": ""}
         _, doc, _, _ = self.run_main()
-        self.assertRegex(doc["run"]["program"], "^[0-9a-f]{40}$")
+        head = git(repository_report.ROOT, "rev-parse", "HEAD").decode().strip()
+        self.assertEqual(doc["run"]["program"], head)
 
 
 @unittest.skipUnless(os.environ.get("CHECK_REAL"), "set CHECK_REAL=1 to run check-jsonschema")
@@ -662,6 +716,33 @@ class Document(unittest.TestCase):
         self.store("latest.json", [])
         self.assertEqual(self.make()["measurements"], [])
         self.assertNotIn("measurements", self.make(not_read=[{"part": "measurements", "why": "HTTP 403"}]))
+
+    def test_which_lists_are_empty_when_there_is_none_and_which_are_left_out(self):
+        counts = {k: 0 for k in ("critical", "high", "medium", "low", "unscored", "not_affected")}
+        found = {"id": "GHSA-a", "aliases": [], "purl": "pkg:npm/a@1", "severity": "high"}
+        read = {"tag": "v2", "components": 1, "not_checked": 0, "ignored_analyses": 0, "counts": counts, "advisories": []}
+        self.store("latest.json", [])
+        self.jobs()
+        self.store(f"{REPO}/probe.json", {"runs": []})
+        self.store(f"{REPO}/releases.json", {"last_change": "2026-12-01T09:00:00Z", "releases": []})
+        self.store(f"{REPO}/deliveries.json", {"releases": []})
+        self.store(f"{REPO}/advisories.json", {"releases": [read, {**read, "tag": "v1", "advisories": [found]}]})
+        self.store(f"{REPO}/components.json", {"releases": [
+            {"tag": "v2", "graph": True, "totals": {"direct": 0, "transitive": 0, "all": 0}, "direct": [], "components": []}]})
+        doc = self.make(links=[])
+        for part in ("measurements", "jobs", "production", "links", "flags", "not_read"):
+            self.assertEqual(doc[part], [], part)
+        self.assertEqual(doc["releases"], {"last_change": "2026-12-01T09:00:00Z", "latest": [], "without_metrics": [], "without_sbom": []})
+        self.assertNotIn("delivery", doc)
+        [none, one] = doc["advisories"]["releases"]
+        self.assertEqual(none["found"], [])
+        self.assertNotIn("outside_stated_range", none)
+        self.assertNotIn("aliases", one["found"][0])
+        [tree] = doc["dependencies"]
+        self.assertEqual(tree["direct"], [])
+        self.assertNotIn("several_versions", tree)
+        self.measured(gates=[])
+        self.assertNotIn("gates", self.make()["measurements"][0])
 
     def test_links_are_the_distinct_targets_and_kinds(self):
         edge = {"source": REPO, "target": "made/other", "kind": "npm", "detail": "src/package.json", "url": "https://example.test"}

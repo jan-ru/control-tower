@@ -150,15 +150,17 @@ class Report:
 # --- fetching (through github.py's gh, which authenticates with GH_TOKEN) ---------------------------------------------
 
 
-def fetch_artifact(source: dict, api: Callable[..., bytes] = gh) -> list[Candidate]:
+def fetch_artifact(source: dict, api: Callable[..., bytes] = gh, *, expired_is_unread: bool = False) -> list[Candidate]:
+    """The metrics.json of the newest unexpired artifact from the branch. Without one: nothing published yet, but with
+    `expired_is_unread` an error when an expired one is listed. The daily collection still has that one's measurement stored;
+    a history that starts empty would say that nothing was ever published."""
     repo, name, branch = source["repo"], source["name"], source["branch"]
     listing = json.loads(api(f"repos/{repo}/actions/artifacts?name={name}&per_page=50"))
-    runs = [
-        a
-        for a in listing.get("artifacts", [])
-        if not a.get("expired") and (a.get("workflow_run") or {}).get("head_branch") == branch
-    ]
+    of_branch = [a for a in listing.get("artifacts", []) if (a.get("workflow_run") or {}).get("head_branch") == branch]
+    runs = [a for a in of_branch if not a.get("expired")]
     if not runs:
+        if expired_is_unread and of_branch:
+            raise ValueError(f"every artifact {name} of {repo} from {branch} has expired")
         return []
     newest = max(runs, key=lambda a: a["created_at"])
     archive = zipfile.ZipFile(io.BytesIO(api(f"repos/{repo}/actions/artifacts/{newest['id']}/zip")))
@@ -390,7 +392,8 @@ def collect(
 ) -> Report:
     """One collection. `fetchers` (by kind) and `schema` (per file) replace the fetching and the schema check, for tests.
     `commits` (repo, branch) replaces asking the API about commits. With `since`, for a history that starts empty,
-    releases are chosen by time (in_window), and one that was not fetched is not taken for one without a metrics.json."""
+    releases are chosen by time (in_window), one that was not fetched is not taken for one without a metrics.json, and expired
+    artifacts are not taken for none."""
     report = Report()
     now = now or datetime.now(timezone.utc)
     api = api or GitHub()
@@ -405,7 +408,7 @@ def collect(
                     return fetchers[source["kind"]](source)
                 if source["kind"] == "release":
                     return fetch_releases(source, api, listings, pool, since)
-                return fetch_artifact(source, api)
+                return fetch_artifact(source, api, expired_is_unread=since is not None)
             finally:
                 fetching[id(source)] = clock() - started
 
