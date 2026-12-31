@@ -84,21 +84,31 @@ Each statement cites the Vitest tests that prove it (ADR-0016), run by `pnpm che
   `report-app/test/jwt.test.ts::the check of a token::refuses a token that has not three parts`
   `report-app/test/jwt.test.ts::the check of a token::refuses text that is not base64url or not a JSON object, without asking for a key`
   `report-app/test/jwt.test.ts::the check of a token::refuses a payload that is a list or null`
-  `report-app/test/jwt.test.ts::the check of a token::refuses a token of more than 8,192 characters`
+  `report-app/test/jwt.test.ts::the check of a token::takes a token of 8,192 characters and refuses one of 8,193`
 - When the keys cannot be had, the check gives no verdict: it throws.
   `report-app/test/jwt.test.ts::the check of a token::throws when the keys cannot be had`
 
 ### The keys of an issuer
 
-- The keys are fetched with a time limit and kept, for verifying only.
-  `report-app/test/keys.test.ts::the keys of an issuer::fetches once for two calls, with a time limit`
+- The keys are fetched with a limit of 5 seconds and kept, for verifying only.
+  `report-app/test/keys.test.ts::the keys of an issuer::fetches once for two calls, with a time limit of 5 seconds`
 - An unknown key id fetches them again, at most once in 60 seconds. A new answer replaces the old keys.
   `report-app/test/keys.test.ts::the keys of an issuer::fetches again for an unknown key, but at most once in 60 seconds`
   `report-app/test/keys.test.ts::the keys of an issuer::replaces the old keys with those of a new answer`
+- A set of keys older than 1 hour, counted from its last good fetch, is fetched again before a key of it is used, at
+  most once in 60 seconds. A key the issuer has withdrawn is then unknown.
+  `report-app/test/keys.test.ts::the keys of an issuer::fetches again before using a key of a set older than an hour, so a withdrawn key is then unknown`
+  `report-app/test/keys.test.ts::the keys of an issuer::fetches once per 60 seconds while an old set cannot be refreshed`
+- While the keys cannot be fetched, or a fetch is under way, a known key stays usable until the set is 24 hours old.
+  Then the call throws.
+  `report-app/test/keys.test.ts::the keys of an issuer::keeps a known key usable while the fetching fails`
+  `report-app/test/keys.test.ts::the keys of an issuer::uses a known key while the fetching fails, until the set is 24 hours old`
+  `report-app/test/keys.test.ts::the keys of an issuer::answers a request beside the refresh with the known key, without waiting`
 - After a failed fetch, and while the first one is under way, an unknown key is not called unknown: the call throws,
-  without a text. A known key stays usable.
+  without a text.
   `report-app/test/keys.test.ts::the keys of an issuer::throws for every unknown key within 60 seconds of a failed fetch, without a fetch or a text`
   `report-app/test/keys.test.ts::the keys of an issuer::does not call a key unknown while the first fetch is still under way`
-  `report-app/test/keys.test.ts::the keys of an issuer::keeps a known key usable while the fetching fails`
-- Only an RSA key for signing with RS256, with a key id, is used.
+- Only an RSA key for signing with RS256, with a key id, is used. It need not name its
+  algorithm.
   `report-app/test/keys.test.ts::the keys of an issuer::skips a key that is not RSA or not for signing`
+  `report-app/test/keys.test.ts::the keys of an issuer::uses a key that names no algorithm`

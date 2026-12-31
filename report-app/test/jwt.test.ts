@@ -26,6 +26,20 @@ const check = (token: string, using: Keys = keys) =>
 /** A token that is good in everything but what `claims` and `header` change. */
 const signed = (claims: object = {}, header: object = {}) => issuer.sign({ ...GOOD, ...claims }, header)
 
+/** A good token of exactly `length` characters. */
+const ofLength = async (length: number) => {
+  // Base64url cannot have every length, so the header gives up to two characters and the payload the rest.
+  for (const x of ["", "x", "xx"]) {
+    const bare = (await signed({ pad: "" }, { x })).length
+    const least = Math.floor(((length - bare) * 3) / 4) - 3
+    for (let pad = least; pad < least + 8; pad++) {
+      const token = await signed({ pad: "x".repeat(pad) }, { x })
+      if (token.length === length) return token
+    }
+  }
+  throw new Error(`no token of ${length} characters`)
+}
+
 const part = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url")
 
 const refuses = async (...tokens: Array<string | Promise<string>>) => {
@@ -79,7 +93,9 @@ describe("the check of a token", () => {
   })
 
   it("refuses a token without a kid or with an unknown one", async () => {
-    await refuses(signed({}, { kid: undefined }), signed({}, { kid: 1 }), signed({}, { kid: "key-2" }))
+    const asked: Keys = { find: async () => { throw new Error("asked for a key") } }
+    for (const kid of [undefined, 1]) expect(await check(await signed({}, { kid }), asked)).toBeUndefined()
+    await refuses(signed({}, { kid: "key-2" }))
   })
 
   it("refuses a changed payload or signature", async () => {
@@ -117,16 +133,9 @@ describe("the check of a token", () => {
     await refuses(issuer.sign([GOOD]), issuer.sign(null as unknown as object))
   })
 
-  it("refuses a token of more than 8,192 characters", async () => {
-    // Three characters of padding are four of base64url, so the two lengths straddle the limit closely.
-    const base = (await signed({ pad: "" })).length
-    const pad = Math.floor((8192 - base) / 4) * 3
-    const longest = await signed({ pad: "x".repeat(pad) })
-    const longer = await signed({ pad: "x".repeat(pad + 6) })
-    expect(longest.length).toBeLessThanOrEqual(8192)
-    expect(longer.length).toBeGreaterThan(8192)
-    expect(await check(longest)).toBeDefined()
-    await refuses(longer)
+  it("takes a token of 8,192 characters and refuses one of 8,193", async () => {
+    expect(await check(await ofLength(8192))).toBeDefined()
+    await refuses(ofLength(8193))
   })
 
   it("throws when the keys cannot be had", async () => {
