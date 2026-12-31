@@ -331,8 +331,10 @@ What the app shows is worked out from the list, the latest reports and a time th
 - Every text of a report is shown escaped.
   `report-app/test/pages.test.ts::every page::shows every free text of every example escaped, and none of them raw`
   `report-app/test/pages.test.ts::every page::shows the texts of a report on the overview escaped`
-- A link leads to `https://github.com/` or to a page of the app. Any other address is not made into a link.
-  `report-app/test/pages.test.ts::every page::links only to GitHub and to the app itself`
+- A link leads to `https://github.com/`, to `https://osv.dev/vulnerability/` or to a page of the app. Any other address
+  is not made into a link. The reader's browser tells no site which page the link was on.
+  `report-app/test/pages.test.ts::every page::links only to GitHub, to an advisory at osv.dev and to the app itself`
+  `report-app/test/app.test.ts::the app::sends the protecting headers with every answer, with the hash of the style in the page`
 - A page names its language and has a title and one main heading. Its table headers have a scope, and each table is in a
   box that scrolls by itself and that the keyboard reaches.
   `report-app/test/pages.test.ts::every page::names its language, has a title and one main heading, and tables whose headers have a scope`
@@ -341,6 +343,11 @@ What the app shows is worked out from the list, the latest reports and a time th
   `report-app/test/pages.test.ts::every page::shows a leap second, and a time it cannot read as it is, without failing`
 - An age is in whole hours below 48 hours, and in whole days from there.
   `report-app/test/pages.test.ts::every page::gives an age in whole hours below 48 and in days from there`
+- A time up to 5 minutes ahead counts as now, because clocks differ. A later one reads "in the future".
+  `report-app/test/pages.test.ts::every page::takes a time a few minutes ahead for now, and says of a later one that it is in the future`
+- On a screen of at most 44rem (704 pixels) each flag is a block, with its text in sight and its artifact last. For a
+  screen reader it stays a table, by its roles.
+  `report-app/test/pages.test.ts::every page::shows the flags as a table whose roles stay when a narrow screen stacks them`
 
 ### The overview's page
 
@@ -362,13 +369,22 @@ What the app shows is worked out from the list, the latest reports and a time th
 - Status shows the latest release per artifact, the critical and high advisories, the failed gates, the jobs that are
   not ok, and the age of the report.
   `report-app/test/pages.test.ts::the overview's page::shows per repository the latest releases, advisories, failed gates, jobs that are not ok and the age`
-- The advisories of development tools are shown apart. For an artifact of which no release was checked, those of its
-  measurement are shown, with their scanner.
+- The advisories of development tools are shown apart. A release that does not mark its tools is said
+  not to.
   `report-app/test/pages.test.ts::the overview's page::shows the advisories of development tools apart, and an SBOM that could not be read`
+  `report-app/test/pages.test.ts::the overview's page::says on the overview that a release does not mark its development tools, only when it does not`
+- For each measured artifact of which no release was checked, the advisories of its measurement are shown with their
+  scanner, or "Not measured". They are shown too when the advisories could not be read.
   `report-app/test/pages.test.ts::the overview's page::shows the advisories of the measurement, with their scanner, when no release was checked`
   `report-app/test/pages.test.ts::the overview's page::shows the measured advisories of an artifact of which no release was checked, beside those that were`
+  `report-app/test/pages.test.ts::the overview's page::gives every measured artifact without a checked release a line, also one without a scanner`
+  `report-app/test/pages.test.ts::the overview's page::shows the measured advisories beside advisories that could not be read`
+- When measurements could not be read, the advisories that come from them are called incomplete.
+  `report-app/test/pages.test.ts::the overview's page::says that measured advisories are incomplete, or could not be read, when the measurements were not`
 - What was not read, not measured or not there is said in words, never as 0.
   `report-app/test/pages.test.ts::the overview's page::never shows a number for what was not read, not measured or not there`
+- An empty part that is incomplete reads "None in what was read", and not that there is none.
+  `report-app/test/pages.test.ts::the overview's page::says None only of what was read when an incomplete part is empty`
 - Version differences lists each version with the repositories that have it.
   `report-app/test/pages.test.ts::the overview's page::lists the version differences with who has which`
 
@@ -391,7 +407,7 @@ What the app shows is worked out from the list, the latest reports and a time th
 - An empty list has a sentence of its own, such as "No release yet". When the part is incomplete it says only that there
   is none in what was read.
   `report-app/test/pages.test.ts::a repository's page::has a sentence of its own for each empty list, and none of them for an incomplete part`
-- A figure that a measurement leaves out reads "Not measured".
+- A figure that a measurement leaves out reads "Not measured", and left-out gates read "No gates".
   `report-app/test/pages.test.ts::a repository's page::shows what each measurement holds, and calls the rest not measured`
 - The releases show the latest per artifact, the commits since, and the releases without `metrics.json` or an SBOM.
   `report-app/test/pages.test.ts::a repository's page::shows the latest releases, and the releases without metrics.json or an SBOM`
@@ -402,12 +418,21 @@ What the app shows is worked out from the list, the latest reports and a time th
   `report-app/test/pages.test.ts::a repository's page::shows the advisories of the product first and those of the development tools apart`
   `report-app/test/pages.test.ts::a repository's page::says so when the release does not mark its development tools, and not when they are not counted apart`
   `report-app/test/pages.test.ts::a repository's page::lists the advisories of a release by severity, the worst first`
+- Each advisory's id links to `https://osv.dev/vulnerability/<id>`, percent-encoded, also of one that is not counted.
+  Its aliases are text.
+  `report-app/test/pages.test.ts::a repository's page::links each advisory to osv.dev by its id, also one that is not counted, and no alias`
+- The page says how many advisories are counted but not listed.
+  `report-app/test/pages.test.ts::a repository's page::says how many advisories are counted but not listed, and nothing when all are`
 - The dependencies are shown per release, and the page says when the SBOM does not tell which are direct.
   `report-app/test/pages.test.ts::a repository's page::shows the dependencies of each release, and says when the SBOM does not tell which are direct`
-- The jobs that are not ok come first, and the newest day of the production check.
+- The page says how many direct dependencies the report counts and does not name.
+  `report-app/test/pages.test.ts::a repository's page::says how many direct dependencies are not named`
+- The jobs that are not ok come first, and the newest day of the production check. A job without a known schedule, and a
+  failed day whose pages are not named, say so.
   `report-app/test/pages.test.ts::a repository's page::shows the jobs, those that are not ok first, with their last run and last success`
   `report-app/test/pages.test.ts::a repository's page::shows the days of the production check, the newest first, with the pages that failed`
-- A count that is left out has no line, and open issues that could not be read are named with the counts.
+- A count that is left out has no line. When the open issues could not be read, the counts are called incomplete, or,
+  without any count, only that is said.
   `report-app/test/pages.test.ts::a repository's page::shows the counts there are, 0 included, and no line for one that is left out`
   `report-app/test/pages.test.ts::a repository's page::says with the counts that the open issues could not be read`
 - The other repositories it uses are named, with how.

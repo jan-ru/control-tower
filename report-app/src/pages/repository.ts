@@ -1,11 +1,11 @@
 import { type Content, type Html, html } from "../html.ts"
 import { RANK as LEVEL_RANK, type Row } from "../model.ts"
 import type {
-  Advisory, CheckedRelease, Counts, Delivery, Dependencies, DirectDependency, Flag, Job, Link, Measurement, Report,
-  SeverityCounts, UnreadableRelease
+  BareRelease, Counts, Delivery, Dependencies, DirectDependency, Flag, Job, Link, Measurement, Report
 } from "../report.ts"
+import { advisories } from "./advisories.ts"
 import {
-  age, count, day, facts, FAILED, flagText, JOB_MARKS, level, lines, link, muted, NO_REPORT, none, number, page, part,
+  ago, count, day, facts, FAILED, flagText, JOB_MARKS, level, lines, link, muted, NO_REPORT, none, number, page, part,
   reasons, section, stateText, subject, table, time, unread, words
 } from "./layout.ts"
 
@@ -24,12 +24,12 @@ const measurement = ({ artifact, commit, ref, measured_at: at, gates, quality, s
   const gate = (passed: boolean): string =>
     (gates ?? []).filter((each) => each.passed === passed).map(({ name }) => name).join(", ")
   return [html`<h3>${subject(artifact)}</h3>\n`, facts(`Measurement: ${subject(artifact)}`, [
-    ["Measured", `${time(at)}, ${age(at, now)} ago`],
+    ["Measured", `${time(at)}, ${ago(at, now)}`],
     ["Of", `${ref} at ${commit.slice(0, 7)}`],
-    ["Gates", measured(gates, () => [
+    ["Gates", gates === undefined ? muted("No gates") : [
       gate(false) === "" ? undefined : html`<p>${FAILED}: <strong>${gate(false)}</strong></p>`,
       gate(true) === "" ? undefined : html`<p>Passed: ${gate(true)}</p>`
-    ])],
+    ]],
     ["Coverage", measured(quality?.coverage_pct, (percentage) => `${percentage.toFixed(1)} %`)],
     ["Tests", measured(quality?.tests, ({ passed, failed, skipped }) => [
       `${number(passed)} passed, ${number(failed)} failed`,
@@ -47,23 +47,25 @@ const measurement = ({ artifact, commit, ref, measured_at: at, gates, quality, s
   ])]
 }
 
-const bare = (releases: ReadonlyArray<{ readonly tag: string; readonly published_at: string }>): string =>
-  releases.length === 0 ? "None" : releases.map(({ tag, published_at: at }) => `${tag} (${day(at)})`).join(", ")
+const bare = (releases: ReadonlyArray<BareRelease>, complete: boolean): string => releases.length === 0
+  ? complete ? "None" : "None in what was read"
+  : releases.map(({ tag, published_at: at }) => `${tag} (${day(at)})`).join(", ")
 
+/** `checked`: whether the advisories were read, with which the releases without an SBOM are found. */
 const releases = ({ last_change: changed, latest, without_metrics: noMetrics, without_sbom: noSbom }:
-  NonNullable<Report["releases"]>, complete: boolean, now: number): Content => [
+  NonNullable<Report["releases"]>, complete: boolean, checked: boolean, now: number): Content => [
   latest.length === 0 ? none("No release yet.", complete) : table("Latest releases",
     [{ title: "Artifact" }, { title: "Latest release" }, { title: "Published" }, { title: "Commits since" }],
     latest.map(({ artifact, tag, url, published_at: at, commits_since: since, counted, unmatched }) => [
-      subject(artifact), link(url, tag), `${time(at)}, ${age(at, now)} ago`, [
+      subject(artifact), link(url, tag), `${time(at)}, ${ago(at, now)}`, [
         `${count(since, "commit")} to ${counted === "paths" ? "its packages" : "the whole repository"}`,
         unmatched ? html`<p>${muted(`${count(unmatched, "package")} not found on the default branch`)}</p>` : undefined
       ]
     ])),
   facts("Releases as a whole", [
     ["Last change on the default branch", time(changed)],
-    ["Releases without metrics.json", bare(noMetrics)],
-    ["Releases without an SBOM", noSbom === undefined ? muted("Not known") : bare(noSbom)]
+    ["Releases without metrics.json", bare(noMetrics, complete)],
+    ["Releases without an SBOM", noSbom === undefined ? muted("Not known") : bare(noSbom, complete && checked)]
   ])
 ]
 
@@ -84,67 +86,17 @@ const delivery = (entries: ReadonlyArray<Delivery>, complete: boolean): Content 
       : `${number(entry.fix_releases)} of ${number(entry.settled)} settled`
   ])), html`<p class="muted">A release is settled when it is known whether a fix release followed.</p>`]
 
-const SEVERITIES = ["critical", "high", "medium", "low", "unscored", "not_affected"] as const satisfies
-  ReadonlyArray<keyof SeverityCounts>
+/** `total`: how many the SBOM has; the program leaves out a local one and one whose name does not fit. */
+const direct = (all: ReadonlyArray<DirectDependency>, total = all.length): Content => [
+  total > all.length ? html`<p>${
+    count(total - all.length, "direct dependency is", "direct dependencies are")} not named.</p>\n` : undefined,
+  all.length > 0 ? directTable(all) : total === 0 ? html`<p>No direct dependencies.</p>\n` : undefined
+]
 
-const SEVERITY_RANK: Readonly<Record<Advisory["severity"], number>> =
-  { critical: 0, high: 1, medium: 2, low: 3, unscored: 4, none: 5 }
-
-const UNSCORED: Readonly<Record<NonNullable<Advisory["unscored"]>, string>> =
-  { no_cvss: "no CVSS score", cvss_v4_only: "only CVSS v4" }
-
-const found = (title: string, advisories: ReadonlyArray<Advisory>, now: number): Content =>
-  advisories.length === 0 ? undefined : [html`<h4>${title}</h4>\n`, table(title, [
-    { title: "Severity" }, { title: "Advisory", width: "wide" }, { title: "Package", width: "wide" },
-    { title: "Published" }, { title: "Why not affected" }
-  ], advisories.toSorted((a, b) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity]).map((advisory) => [
-    [advisory.severity, advisory.score === undefined ? undefined : ` ${advisory.score.toFixed(1)}`,
-      advisory.unscored && `, ${UNSCORED[advisory.unscored]}`],
-    [advisory.id, advisory.aliases && html`<p>${muted(advisory.aliases.join(", "))}</p>`],
-    advisory.purl, // as it is: decoded it could hold marks that the schema refuses
-    advisory.published === undefined
-      ? muted("Not known")
-      : `${day(advisory.published)}, ${age(advisory.published, now)} ago`,
-    advisory.analysis && words(advisory.analysis.justification)
-  ]))]
-
-const checked = (release: CheckedRelease, now: number): Content => {
-  const { components, not_checked: skipped, ignored_analyses: ignored, counts, development, found: all } = release
-  const row = (name: string, of: SeverityCounts): Content[] => [name, ...SEVERITIES.map((severity) => of[severity])]
-  const tools = development ? `, ${number(development.components)} of them development tools` : ""
-  return [
-    html`<p>${count(components, "component")}${tools}, ${number(skipped)} not checked.</p>\n`,
-    table("Number of advisories",
-      [{ title: "Advisories" }, ...SEVERITIES.map((severity) => ({ title: words(severity) }))], [
-        row(development ? "Product" : "All components", counts),
-        ...(development ? [row("Development tools", development.counts)] : [])
-      ]),
-    development === null ? html`<p>The release does not mark its development tools.</p>\n` : undefined,
-    ignored === 0 ? undefined
-      : html`<p>${count(ignored, "recorded analysis", "recorded analyses")} applied to no advisory.</p>\n`,
-    found("Found", all.filter((advisory) => !advisory.development), now),
-    found("Found in development tools", all.filter((advisory) => advisory.development), now),
-    release.outside_stated_range && [html`<h4>Not counted: outside the range that GitHub states</h4>\n`,
-      table("Not counted",
-        [{ title: "Advisory", width: "wide" }, { title: "Package", width: "wide" }, { title: "Affected versions" }],
-        release.outside_stated_range.map(({ id, purl, range }) => [id, purl, range]))]
-  ]
-}
-
-const advisories = (entries: ReadonlyArray<CheckedRelease | UnreadableRelease>, complete: boolean,
-  now: number): Content =>
-  entries.length === 0 ? none("No release was checked.", complete) : entries.map((release) => [
-    html`<h3>${subject(release.artifact)}, ${release.tag}</h3>\n`,
-    release.sbom === "read"
-      ? checked(release, now)
-      : html`<p>The SBOM could not be read, so its advisories are not checked.</p>\n`
-  ])
-
-const direct = (all: ReadonlyArray<DirectDependency>): Content => all.length === 0
-  ? html`<p>No direct dependencies.</p>\n`
-  : html`<details><summary>Direct dependencies: ${all.length}</summary>
+const directTable = (all: ReadonlyArray<DirectDependency>): Html =>
+  html`<details><summary>Direct dependencies: ${all.length}</summary>
 ${table("Direct dependencies", [
-    { title: "Package", width: "wide" }, { title: "Version" }, { title: "Kind" }, { title: "Used for" },
+    { title: "Package", kind: "wide" }, { title: "Version" }, { title: "Kind" }, { title: "Used for" },
     { title: "Components it brings, itself included" }
   ], all.map(({ name, version, ecosystem, scope, footprint }) =>
     [name, version ?? muted("Not known"), ecosystem, scope === "dev" ? "development" : scope, number(footprint)]))}
@@ -159,9 +111,9 @@ const dependencies = (entries: ReadonlyArray<Dependencies>, complete: boolean): 
       html`<h3>${subject(release.artifact)}, ${release.tag}</h3>\n<p>${totals}.</p>\n`,
       release.direct === undefined
         ? html`<p>The SBOM does not tell which are direct.</p>\n`
-        : direct(release.direct),
+        : direct(release.direct, own),
       release.several_versions && [html`<h4>Present at more than one version</h4>\n`, table("More than one version",
-        [{ title: "Package", width: "wide" }, { title: "Versions", width: "wide" }],
+        [{ title: "Package", kind: "wide" }, { title: "Versions", kind: "wide" }],
         release.several_versions.map(({ name, versions }) => [name, versions.join(", ")]))]
     ]
   })
@@ -177,7 +129,7 @@ const jobs = (all: ReadonlyArray<Job>, complete: boolean): Content =>
     job.name,
     job.state === "ok" ? job.state : html`${JOB_MARKS[job.state]} <strong>${job.state}</strong>`,
     KINDS[job.kind],
-    lines(job.schedule),
+    job.schedule.length === 0 ? muted("Not known") : lines(job.schedule),
     job.last_run === undefined
       ? muted("None")
       : html`${link(job.last_run.url, time(job.last_run.at))} ${words(job.last_run.conclusion)}`,
@@ -186,10 +138,11 @@ const jobs = (all: ReadonlyArray<Job>, complete: boolean): Content =>
 
 const production = (days: NonNullable<Report["production"]>, complete: boolean): Content =>
   days.length === 0 ? none("No result of the production check yet.", complete) : table("Production", [
-    { title: "Day" }, { title: "Result" }, { title: "Pages that failed", width: "wide" }, { title: "Pages checked" }
+    { title: "Day" }, { title: "Result" }, { title: "Pages that failed", kind: "wide" }, { title: "Pages checked" }
   ], days.toSorted((a, b) => a.day < b.day ? 1 : a.day > b.day ? -1 : 0).map((each) => [
     each.day, each.passed ? "passed" : FAILED,
-    each.failed_pages.length === 0 ? muted("None") : lines(each.failed_pages), number(each.pages)
+    each.failed_pages.length === 0 ? muted(each.passed ? "None" : "Not named") : lines(each.failed_pages),
+    number(each.pages)
   ]))
 
 const COUNTS: Readonly<Record<Exclude<keyof Counts, "loc_per_artifact">, string>> = {
@@ -220,10 +173,12 @@ const counts = (values: Counts): Content => facts("Counts", [
     [`Lines of code, ${artifact}`, number(value)] as const)
 ])
 
-/** The open issues are read apart from the other counts. */
-const openIssues = (report: Report): Content => {
-  const why = reasons(report, "open_issues")
-  return why === "" ? undefined : html`<p>Open issues could not be read (${why}).</p>`
+/** The counts, and the open issues, which are read apart from the others. */
+const allCounts = (report: Report): Content => {
+  const why = reasons(report, "open_issues"), shown = part(report, "counts", counts)
+  if (why === "") return shown
+  if (report.counts !== undefined) return [html`<p>Incomplete: open issues could not be read (${why}).</p>\n`, shown]
+  return [reasons(report, "counts") === "" ? undefined : shown, html`<p>Open issues could not be read (${why}).</p>`]
 }
 
 const LINKS: Readonly<Record<Link["kind"], string>> = {
@@ -236,9 +191,9 @@ const links = (all: ReadonlyArray<Link>, complete: boolean): Content =>
 
 const flags = (all: ReadonlyArray<Flag>, complete: boolean): Content => all.length === 0
   ? html`<p>${complete ? "Nothing needs attention." : "No flags in what was read."}</p>`
-  : table("Needs attention", [{ title: "Level" }, { title: "Artifact" }, { title: "What", width: "wide" }],
+  : table("Needs attention", [{ title: "Level" }, { title: "Artifact", kind: "last" }, { title: "What", kind: "wide" }],
     all.toSorted((a, b) => LEVEL_RANK[a.level] - LEVEL_RANK[b.level]).map((flag) =>
-      [level(flag.level), flag.artifact ?? muted("whole repository"), flagText(flag)]))
+      [level(flag.level), flag.artifact ?? muted("whole repository"), flagText(flag)]), true)
 
 const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1)
 
@@ -250,12 +205,12 @@ const summary = (row: Row, report: Report, receivedAt: number, now: number): Con
   const { made_at: made, repository, run } = report
   return [
     row.state === "missing"
-      ? html`<p><strong>Missing: this is the last report, of ${age(receivedAt, now)} ago.</strong></p>\n`
+      ? html`<p><strong>Missing: this is the last report, of ${ago(receivedAt, now)}.</strong></p>\n`
       : undefined,
     facts("This report", [
       ["State", stateText(row)],
-      ["Received", `${time(receivedAt)}, ${age(receivedAt, now)} ago`],
-      ["Made", `${time(made)}, ${age(made, now)} ago`],
+      ["Received", `${time(receivedAt)}, ${ago(receivedAt, now)}`],
+      ["Made", `${time(made)}, ${ago(made, now)}`],
       ["Default branch", `${repository.default_branch} at ${repository.commit.slice(0, 7)}`],
       ["Visibility", repository.private ? "Private" : "Public"],
       ...(run.url === undefined ? [] : [["Run", link(run.url, "Open the run")] as const])
@@ -275,13 +230,14 @@ export const repositoryPage = (row: Row, now: number): Html => {
     section("Not read", notRead(report)),
     section("Measurements", part(report, "measurements", (all, complete) =>
       all.length === 0 ? none("No measurement yet.", complete) : all.map((each) => measurement(each, now)))),
-    section("Releases", part(report, "releases", (all, complete) => releases(all, complete, now))),
+    section("Releases", part(report, "releases", (all, complete) =>
+      releases(all, complete, reasons(report, "advisories") === "", now))),
     section("Delivery", part(report, "delivery", delivery)),
     section("Advisories", part(report, "advisories", (all, complete) => advisories(all.releases, complete, now))),
     section("Dependencies", part(report, "dependencies", dependencies)),
     section("Jobs", part(report, "jobs", jobs)),
     section("Production", part(report, "production", production)),
-    section("Counts", [part(report, "counts", counts), openIssues(report)]),
+    section("Counts", allCounts(report)),
     section("Links", part(report, "links", links))
   ])
 }

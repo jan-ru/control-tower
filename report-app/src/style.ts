@@ -29,7 +29,7 @@ a:focus-visible, summary:focus-visible, .scroll:focus-visible {
   outline: 2px solid var(--link); outline-offset: 2px; border-radius: 2px;
 }
 .muted { color: var(--muted); }
-.scroll { overflow-x: auto; margin: 0 0 .75rem; border: 1px solid var(--line); border-radius: 8px; }
+.scroll { position: relative; overflow-x: auto; margin: 0 0 .75rem; border: 1px solid var(--line); border-radius: 8px; }
 table { width: 100%; border-collapse: collapse; font-size: .875rem; }
 /* A long word wraps within a cell. The least widths keep a column readable; then the table scrolls, not the page. */
 th, td { min-width: 7rem; padding: .5rem .75rem; text-align: left; vertical-align: top; }
@@ -40,6 +40,19 @@ table > tbody:first-child > tr:first-child > * { border-top: 0; }
 thead th { background: var(--head); color: var(--muted); font-weight: 600; }
 tbody th { font-weight: 600; }
 .facts th { width: 16rem; color: var(--muted); }
+/* On a narrow screen a flag is a block, so that its text is seen without scrolling. */
+@media (max-width: 44rem) {
+  .stacked, .stacked tbody { display: block; }
+  .stacked thead {
+    display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+  .stacked tbody tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem .75rem; padding: .75rem; }
+  .stacked tbody tr + tr { border-top: 1px solid var(--line); }
+  .stacked tbody th, .stacked tbody td { min-width: 0; padding: 0; border: 0; }
+  .stacked .wide, .stacked .last { grid-column: 1 / -1; }
+  .stacked .last { order: 1; font-size: .75rem; }
+  .facts th { width: 40%; }
+}
 summary { cursor: pointer; margin: 0 0 .5rem; }
 `
 

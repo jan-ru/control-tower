@@ -2,28 +2,28 @@ import { type Content, type Html, html } from "../html.ts"
 import type { Attention, Difference, Overview, Row } from "../model.ts"
 import type { Report } from "../report.ts"
 import {
-  about, age, count, flagText, JOB_MARKS, level, lines, link, muted, NO_REPORT, none, number, page, part,
-  reasons, repositoryLink, section, stateText, STATES, table, time
+  about, age, ago, count, flagText, JOB_MARKS, level, lines, link, muted, NO_REPORT, none, number, page,
+  part, reasons, repositoryLink, section, stateText, STATES, table, time
 } from "./layout.ts"
 
 const attention = (flags: ReadonlyArray<Attention>, complete: boolean): Content =>
   flags.length === 0
     ? html`<p>${complete ? "Nothing needs attention." : "No flags in the reports that were read."}</p>`
     : table("Needs attention",
-      [{ title: "Level" }, { title: "Repository", width: "name" }, { title: "Artifact" },
-        { title: "What", width: "wide" }],
+      [{ title: "Level" }, { title: "Repository", kind: "name" }, { title: "Artifact", kind: "last" },
+        { title: "What", kind: "wide" }],
       flags.map(({ repo, flag }) =>
-        [level(flag.level), repositoryLink(repo), flag.artifact ?? muted("whole repository"), flagText(flag)]))
+        [level(flag.level), repositoryLink(repo), flag.artifact ?? muted("whole repository"), flagText(flag)]), true)
 
 const missing = (rows: ReadonlyArray<Row>, now: number): Content => table("Missing reports",
-  [{ title: "Repository", width: "name" }, { title: "Last report", width: "wide" }],
+  [{ title: "Repository", kind: "name" }, { title: "Last report" }],
   rows.map(({ repo, receivedAt }) => [repositoryLink(repo), receivedAt === undefined
     ? STATES.never
-    : `${time(receivedAt)}, ${age(receivedAt, now)} ago`]))
+    : `${time(receivedAt)}, ${ago(receivedAt, now)}`]))
 
 const releases = (report: Report, now: number): Content => part(report, "releases", ({ latest }, complete) =>
   latest.length === 0 ? none("No release yet.", complete) : lines(latest.map((release) =>
-    about(release.artifact, [link(release.url, release.tag), muted(`, ${age(release.published_at, now)} ago`)]))))
+    about(release.artifact, [link(release.url, release.tag), muted(`, ${ago(release.published_at, now)}`)]))))
 
 const severe = ({ critical, high }: { readonly critical: number; readonly high: number }): Html => {
   const counted = (value: number, name: string): Content =>
@@ -31,34 +31,39 @@ const severe = ({ critical, high }: { readonly critical: number; readonly high: 
   return html`${counted(critical, "critical")}, ${counted(high, "high")}`
 }
 
-/** The advisories that the measurements counted, of the artifacts of which no release is checked. */
-const measuredAdvisories = ({ measurements = [], advisories }: Report): Content[] =>
-  measurements.flatMap(({ artifact, security }) =>
-    security?.vulnerabilities === undefined || advisories?.releases.some((release) => release.artifact === artifact)
-      ? []
-      : [about(artifact, html`${severe(security.vulnerabilities)} ${
-        muted(`(${security.vulnerabilities.scanner}, when measured)`)}`)])
-
+/** The advisories per checked release and, for an artifact without one, those that its measurement counted. */
 const advisories = (report: Report): Content => {
-  const measured = measuredAdvisories(report)
-  if (report.advisories === undefined && reasons(report, "advisories") === "" && measured.length > 0) {
-    return lines(measured)
+  const { advisories: current, measurements = [] } = report
+  const unread = reasons(report, "advisories"), unmeasured = reasons(report, "measurements")
+  const measured = measurements
+    .filter(({ artifact }) => !current?.releases.some((release) => release.artifact === artifact))
+    .map(({ artifact, security }) => about(artifact, security?.vulnerabilities === undefined
+      ? "Not measured"
+      : html`${severe(security.vulnerabilities)} ${muted(`(${security.vulnerabilities.scanner}, when measured)`)}`))
+  const counted = measured.length === 0 ? undefined : [
+    unmeasured === "" ? undefined : html`<p>Incomplete: not all measurements could be read (${unmeasured}).</p>`,
+    lines(measured)
+  ]
+  if (current === undefined && unread === "") {
+    if (counted !== undefined) return counted
+    if (unmeasured !== "") return html`<p>The measurements could not be read (${unmeasured}).</p>`
   }
-  return part(report, "advisories", ({ releases }, complete) => {
-    const checked = releases.flatMap((release) => {
+  return [part(report, "advisories", ({ releases }, complete) => {
+    if (releases.length === 0) return complete && counted ? undefined : none("No release was checked.", complete)
+    return lines(releases.flatMap((release) => {
       if (release.sbom === "unreadable") return [about(release.artifact, "SBOM could not be read")]
       const { artifact, counts, development } = release
-      return [about(artifact, severe(counts)),
-        ...(development ? [about(artifact, html`development tools ${severe(development.counts)}`)] : [])]
-    })
-    const all = [...checked, ...measured]
-    return all.length === 0 ? none("No release was checked.", complete) : lines(all)
-  })
+      const tools = development === null
+        ? muted("the release does not mark its development tools")
+        : development && html`development tools ${severe(development.counts)}`
+      return [about(artifact, severe(counts)), ...(tools === undefined ? [] : [about(artifact, tools)])]
+    }))
+  }), counted]
 }
 
 const gates = (report: Report): Content => part(report, "measurements", (measurements, complete) =>
   measurements.length === 0 ? none("No measurement yet.", complete) : lines(measurements.map(({ artifact, gates }) => {
-    if (gates === undefined) return about(artifact, "Not measured")
+    if (gates === undefined) return about(artifact, "No gates")
     const failed = gates.filter(({ passed }) => !passed).map(({ name }) => name)
     return about(artifact, failed.length === 0
       ? `None of ${gates.length}`
@@ -74,7 +79,7 @@ const jobs = (report: Report): Content => part(report, "jobs", (all, complete) =
 })
 
 const status = (rows: ReadonlyArray<Row>, now: number): Content => table("Status", [
-  { title: "Repository", width: "name" }, { title: "State" }, { title: "Latest release" },
+  { title: "Repository", kind: "name" }, { title: "State" }, { title: "Latest release" },
   { title: "Critical and high advisories" }, { title: "Failed gates" }, { title: "Jobs that are not ok" },
   { title: "Age of the report" }
 ], rows.map((row) => {
@@ -90,7 +95,7 @@ const differences = (found: ReadonlyArray<Difference>, complete: boolean): Conte
     ? html`<p>No version differences${complete ? "" : " in the reports that were read"}.</p>`
     : html`<p>The same direct dependency, at different versions in two or more repositories.</p>
 ${table("Version differences",
-  [{ title: "Package" }, { title: "Kind" }, { title: "Versions, the highest first", width: "wide" }],
+  [{ title: "Package" }, { title: "Kind" }, { title: "Versions, the highest first", kind: "wide" }],
   found.map(({ name, ecosystem, versions }) => [name, ecosystem, lines(versions.map(({ version, repos }) =>
     html`<strong>${version}:</strong> ${repos.join(", ")}`))]))}`
 

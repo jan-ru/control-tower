@@ -138,12 +138,16 @@ describe("every page", () => {
     }
   })
 
-  it("links only to GitHub and to the app itself", () => {
+  it("links only to GitHub, to an advisory at osv.dev and to the app itself", () => {
     const links = pages().flatMap(({ text }) => [...text.matchAll(/<a [^>]*href="([^"]*)"/g)].map(([, href]) => href!))
     expect(links).toContain("https://github.com/jan-ru/example/actions/runs/8")
     expect(links).toContain("https://github.com/jan-ru/example/releases/tag/2027.01.01")
-    for (const href of links) expect(href).toMatch(/^(https:\/\/github\.com\/jan-ru\/|\/$|\/jan-ru\/[a-z]+$)/)
-    const others = ["javascript:alert(1)", "//example.com", "https://github.com.example.com/", "http://github.com/"]
+    expect(links).toContain("https://osv.dev/vulnerability/GHSA-aaaa-bbbb-cccc")
+    for (const href of links) {
+      expect(href).toMatch(/^(https:\/\/(github\.com\/jan-ru|osv\.dev\/vulnerability)\/|\/$|\/jan-ru\/[a-z]+$)/)
+    }
+    const others = ["javascript:alert(1)", "//example.com", "https://github.com.example.com/", "http://github.com/",
+      "https://osv.dev/", "https://osv.dev.example.com/vulnerability/A", "http://osv.dev/vulnerability/A"]
     for (const url of others) {
       const { text } = own({ ...EMPTY, flags: [flag("note", "a flag", { url })] })
       expect(text).toContain("a flag")
@@ -158,7 +162,7 @@ describe("every page", () => {
       expect(text.match(/<h1>/g)).toHaveLength(1)
       expect(text).not.toMatch(/<th(?! scope="(col|row)")[ >]/)
       // Each table is in a box that scrolls by itself, which the keyboard can reach.
-      const boxes = text.match(/<div class="scroll" tabindex="0" role="region" aria-label="[^"]+">\s*<table>/g) ?? []
+      const boxes = text.match(/<div class="scroll" tabindex="0" role="region" aria-label="[^"]+"><table[ >]/g) ?? []
       expect(boxes).toHaveLength((text.match(/<table/g) ?? []).length)
     }
   })
@@ -179,9 +183,32 @@ describe("every page", () => {
     expect(aged(48 * HOUR - 1)).toContain("47 hours")
     expect(aged(48 * HOUR)).toContain("2 days")
     expect(aged(72 * HOUR - 1)).toContain("2 days")
-    expect(aged(-HOUR)).toContain("less than 1 hour") // a clock that ran ahead
+  })
+
+  it("takes a time a few minutes ahead for now, and says of a later one that it is in the future", () => {
+    const minute = HOUR / 60
+    expect(section(front([EMPTY], -5 * minute), "Status")).toContain("less than 1 hour")
+    expect(section(front([EMPTY], -5 * minute - 1), "Status")).toMatch(/in the future$/)
+    const text = seen(own({ ...EMPTY, made_at: "2027-01-06T00:00:00Z" }).text)
+    expect(text).toContain("Made 2027-01-06 00:00 UTC, in the future Default branch")
+  })
+
+  it("shows the flags as a table whose roles stay when a narrow screen stacks them", () => {
+    const report = { ...EMPTY, flags: [flag("critical", "a bad thing")] }
+    for (const [page, columns] of [[front([report]), 4], [own(report), 3]] as const) {
+      const table = /<table class="stacked".*?<\/table>/s.exec(page.text)![0]
+      const roles = [...table.matchAll(/<(\w+)[^>]* role="(\w+)"/g)].map(([, tag, role]) => `${tag} ${role}`)
+      expect(roles).toEqual(["table table", "thead rowgroup", "tr row", ...Array(columns).fill("th columnheader"),
+        "tbody rowgroup", "tr row", "th rowheader", ...Array(columns - 1).fill("td cell")])
+      expect(page.text).toMatch(/@media \(max-width: 44rem\) \{\s*\.stacked/)
+    }
   })
 })
+
+/** A measurement that counted advisories. */
+const COUNTED: Report["measurements"] = [{
+  ...FULL.measurements![0]!, security: { vulnerabilities: { scanner: "osv-scanner", critical: 2, high: 0 } }
+}]
 
 describe("the overview's page", () => {
   it("has its sections in order, and leaves out Missing reports when there are none", () => {
@@ -272,11 +299,59 @@ describe("the overview's page", () => {
     const measurements = ["finance", "education"].map((artifact) =>
       ({ ...FULL.measurements![0]!, artifact, security: { vulnerabilities } }))
     const text = section(front([{ ...FULL, measurements }]), "Status")
-    expect(text).toMatch(/finance: 0 critical, 1 high education: 2 critical ?, 0 high \(osv-scanner, when measured\)/)
+    expect(text).toMatch(/finance: 0 critical, 1 high .*education: 2 critical ?, 0 high \(osv-scanner, when measured\)/)
     expect(text).not.toContain("finance: 2 critical")
     const unchecked = section(front([{ ...FULL, measurements, advisories: { source: "osv", releases: [] } }]), "Status")
     expect(unchecked).toContain("finance: 2 critical")
     expect(unchecked).not.toContain("No release was checked")
+  })
+
+  it("gives every measured artifact without a checked release a line, also one without a scanner", () => {
+    const measurements = ["finance", "education"].map((artifact) => ({ ...FULL.measurements![0]!, artifact }))
+    expect(section(front([{ ...FULL, measurements }]), "Status"))
+      .toMatch(/1 high .*education: Not measured finance: None/)
+    expect(section(front([{ ...EMPTY, measurements }]), "Status"))
+      .toContain("finance: Not measured education: Not measured")
+  })
+
+  it("says on the overview that a release does not mark its development tools, only when it does not", () => {
+    const sentence = "finance: the release does not mark its development tools"
+    expect(section(front([FULL]), "Status")).toContain(sentence)
+    const { development: _, ...release } = FULL.advisories!.releases[0] as CheckedRelease
+    expect(section(front([{ ...FULL, advisories: { source: "osv", releases: [release] } }]), "Status"))
+      .not.toContain("development tools")
+  })
+
+  it("shows the measured advisories beside advisories that could not be read", () => {
+    const text = section(front([{
+      ...EMPTY, measurements: COUNTED, not_read: [{ part: "advisories", why: "HTTP 502" }]
+    }]), "Status")
+    expect(text)
+      .toMatch(/Could not be read \(HTTP 502\)\. finance: 2 critical ?, 0 high \(osv-scanner, when measured\)/)
+  })
+
+  it("says that measured advisories are incomplete, or could not be read, when the measurements were not", () => {
+    const not_read = [{ part: "measurements", why: "HTTP 502" }] as const
+    expect(section(front([{ ...EMPTY, measurements: COUNTED, not_read }]), "Status"))
+      .toMatch(/Incomplete: not all measurements could be read \(HTTP 502\)\. finance: 2 critical/)
+    expect(section(front([{ ...EMPTY, not_read }]), "Status"))
+      .toContain("The measurements could not be read (HTTP 502)")
+  })
+
+  it("says None only of what was read when an incomplete part is empty", () => {
+    const row = (changes: Partial<Report>): string => section(front([{ ...EMPTY, ...changes }]), "Status")
+    const empty = {
+      releases: [{ ...FULL.releases!, latest: [] }, "No release yet"],
+      advisories: [{ source: "osv", releases: [] }, "No release was checked"],
+      measurements: [[], "No measurement yet"],
+      jobs: [[], "No jobs"]
+    } as const
+    for (const [part, [value, sentence]] of Object.entries(empty)) {
+      expect(row({ [part]: value }), part).toContain(sentence)
+      const incomplete = row({ [part]: value, not_read: [{ part, why: "invalid" }] } as Partial<Report>)
+      expect(incomplete, part).toContain("None in what was read")
+      expect(incomplete, part).not.toContain(sentence)
+    }
   })
 
   it("never shows a number for what was not read, not measured or not there", () => {
@@ -287,7 +362,7 @@ describe("the overview's page", () => {
     expect(unread.split("Could not be read (HTTP 403)")).toHaveLength(5)
     expect(unread).not.toContain(NOTHING)
     const { gates: _, ...ungated } = FULL.measurements![0]!
-    expect(row({ measurements: [ungated] })).toContain("finance: Not measured")
+    expect(row({ measurements: [ungated] })).toContain("finance: No gates")
     expect(row({ jobs: [] })).toContain("No jobs")
     expect(row({ releases: { ...FULL.releases!, latest: [] } })).toContain("No release yet")
     expect(row({ jobs: FULL.jobs!, not_read: [{ part: "jobs", why: "invalid" }] }))
@@ -322,6 +397,8 @@ describe("a repository's page", () => {
     expect(text).toContain("Incomplete")
     expect(text).toContain("2027-01-04 05:17 UTC, 3 hours ago")
     expect(text).toContain("main at 0123456")
+    expect(text).toContain("Visibility Private")
+    expect(seen(own(EMPTY).text)).toContain("Visibility Public")
   })
 
   it("says only that no report has arrived for a repository that never reported", () => {
@@ -360,8 +437,9 @@ describe("a repository's page", () => {
       expect(section(own(EMPTY), title)).toBe(`${title} ${NOTHING}.`)
       const whole = section(own(present), title)
       expect(whole).not.toMatch(/Incomplete|could not be read|Nothing to report/i)
+      const incomplete = whole.replace(title, `${title} Incomplete: something could not be read (HTTP 403).`)
       expect(section(own({ ...present, not_read }), title))
-        .toBe(whole.replace(title, `${title} Incomplete: something could not be read (HTTP 403).`))
+        .toBe(part === "releases" ? incomplete.replace("None", "None in what was read") : incomplete)
     }
   })
 
@@ -381,10 +459,23 @@ describe("a repository's page", () => {
       expect(incomplete).toContain("None in what was read")
       expect(incomplete).not.toContain(sentence)
     }
-    const unreleased = { ...EMPTY, releases: { last_change: "2027-01-03T09:00:00Z", latest: [], without_metrics: [] } }
-    expect(section(own(unreleased), "Releases")).toContain("No release yet")
-    expect(section(own({ ...EMPTY, advisories: { source: "osv", releases: [] } }), "Advisories"))
-      .toContain("No release was checked")
+    const unreleased: Report = { ...EMPTY, advisories: { source: "osv", releases: [] },
+      releases: { last_change: "2027-01-03T09:00:00Z", latest: [], without_metrics: [], without_sbom: [] } }
+    expect(section(own(unreleased), "Releases")).toMatch(
+      /No release yet\. .*without metrics\.json None Releases without an SBOM None$/)
+    expect(section(own(unreleased), "Advisories")).toContain("No release was checked")
+    const not_read = [{ part: "releases", why: "invalid" }, { part: "advisories", why: "invalid" }] as const
+    const releases = section(own({ ...unreleased, not_read }), "Releases")
+    expect(releases.split("None in what was read")).toHaveLength(4)
+    expect(releases).not.toMatch(/No release yet|None(?! in)/)
+    const advisories = section(own({ ...unreleased, not_read }), "Advisories")
+    expect(advisories).toContain("None in what was read")
+    expect(advisories).not.toContain("No release was checked")
+    // The releases without an SBOM are read with the advisories.
+    expect(section(own({ ...unreleased, not_read: [not_read[1]] }), "Releases"))
+      .toMatch(/without metrics\.json None Releases without an SBOM None in what was read$/)
+    expect(section(own({ ...unreleased, not_read: [not_read[0]] }), "Releases"))
+      .toMatch(/without metrics\.json None in what was read Releases without an SBOM None in what was read$/)
   })
 
   it("shows what each measurement holds, and calls the rest not measured", () => {
@@ -393,7 +484,7 @@ describe("a repository's page", () => {
       "120 passed, 0 failed", "Lint errors Not measured", "Secrets found 0", "7.1 of 10", "performance 0.98",
       "pages 12"]) expect(text).toContain(shown)
     const other = section(own(example("other-optional-fields.json")), "Measurements")
-    for (const shown of ["Whole repository", "Gates Not measured", "Coverage Not measured", "Lint errors 0",
+    for (const shown of ["Whole repository", "Gates No gates", "Coverage Not measured", "Lint errors 0",
       "40 passed, 0 failed, 3 skipped", "0 critical, 0 high, 1 medium, 0 low (osv-scanner)",
       "Secrets found Not measured",
       "Branch-Protection 8", "Fuzzing 0", "best practices 0.96"]) expect(other).toContain(shown)
@@ -448,8 +539,52 @@ describe("a repository's page", () => {
     const found = (["none", "low", "unscored", "critical", "medium", "high"] as const)
       .map((severity) => ({ id: `ID-${severity}`, purl: "pkg:npm/example@1.0.0", severity }))
     const { text } = own({ ...EMPTY, advisories: { source: "osv", releases: [{ ...release, found }] } })
-    expect([...text.matchAll(/ID-([a-z]+)/g)].map(([, severity]) => severity))
+    expect([...text.matchAll(/>ID-([a-z]+)/g)].map(([, severity]) => severity))
       .toEqual(["critical", "high", "medium", "low", "unscored", "none"])
+  })
+
+  it("links each advisory to osv.dev by its id, also one that is not counted, and no alias", () => {
+    const release = FULL.advisories!.releases[0] as CheckedRelease
+    const purl = "pkg:npm/example@1.0.0"
+    const { text } = own({ ...EMPTY, advisories: { source: "osv", releases: [{
+      ...release,
+      found: [{ id: "A:._-", aliases: ["CVE-2026-00001"], purl, severity: "high" }],
+      outside_stated_range: [{ id: "GHSA-kkkk-mmmm-nnnn", purl, range: "< 1.0.0" }]
+    }] } })
+    expect(text).toContain('<a href="https://osv.dev/vulnerability/A%3A._-">A:._-</a>')
+    expect(text).toContain('<a href="https://osv.dev/vulnerability/GHSA-kkkk-mmmm-nnnn">GHSA-kkkk-mmmm-nnnn</a>')
+    expect(text.match(/osv\.dev/g)).toHaveLength(2)
+  })
+
+  it("says how many advisories are counted but not listed, and nothing when all are", () => {
+    const release = FULL.advisories!.releases[0] as CheckedRelease
+    const counts = { critical: 1, high: 1, medium: 0, low: 0, unscored: 0, not_affected: 1 }
+    const text = (changes: Partial<CheckedRelease>): string => section(own({ ...EMPTY,
+      advisories: { source: "osv", releases: [{ ...release, ...changes }] } }), "Advisories")
+    const [high] = release.found
+    expect(text({ counts })).toContain("2 advisories are counted but not listed.")
+    // One of severity none is listed and not counted, unless it is analysed.
+    expect(text({ counts, found: [high!, { ...high!, severity: "none" }] })).toContain("2 advisories are counted")
+    expect(text({ counts, found: [high!, high!, { ...high!, severity: "none", analysis:
+      { justification: "code_not_present" } }] })).not.toContain("not listed")
+    const none = { critical: 0, high: 0, medium: 0, low: 0, unscored: 0, not_affected: 0 }
+    expect(text({ counts: none, development: { components: 1, counts: { ...none, critical: 1 } } }))
+      .toContain("1 advisory is counted but not listed.")
+    for (const name of NAMES.filter((name) => example(name).advisories)) {
+      expect(section(own(example(name)), "Advisories")).not.toContain("not listed")
+    }
+  })
+
+  it("says how many direct dependencies are not named", () => {
+    const text = (direct: number, listed: number): string => section(own({ ...EMPTY, dependencies: [{
+      ...FULL.dependencies![0]!, totals: { direct, transitive: 1, all: 9 },
+      direct: Array(listed).fill(FULL.dependencies![0]!.direct![0]!)
+    }] }), "Dependencies")
+    expect(text(5, 0)).toContain("5 direct dependencies are not named.")
+    expect(text(5, 0)).not.toContain("No direct dependencies")
+    expect(text(5, 4)).toContain("1 direct dependency is not named.")
+    expect(text(4, 4)).not.toContain("not named")
+    expect(text(0, 0)).toContain("No direct dependencies.")
   })
 
   it("shows the dependencies of each release, and says when the SBOM does not tell which are direct", () => {
@@ -467,12 +602,16 @@ describe("a repository's page", () => {
     expect(text).toContain("quality-docs ❌ failing watched workflow pull_request 2027-01-03 08:00 UTC timed out None")
     expect(text).toContain("dependabot npm 2 ok Dependabot weekly None None")
     expect(text.indexOf("quality-docs")).toBeLessThan(text.indexOf("dependabot npm 2"))
+    const job = { ...FULL.jobs![0]!, schedule: [] }
+    expect(section(own({ ...EMPTY, jobs: [job] }), "Jobs")).toContain("scheduled Not known 2027-01-02")
   })
 
   it("shows the days of the production check, the newest first, with the pages that failed", () => {
     const days = [{ day: "2027-01-02", passed: true, failed_pages: [], pages: 2 }, ...FULL.production!]
     expect(section(own({ ...EMPTY, production: days }), "Production"))
       .toMatch(/2027-01-03 ❌ failed \/financials 2 2027-01-02 passed None 2/)
+    const unnamed = [{ day: "2027-01-03", passed: false, failed_pages: [], pages: 2 }]
+    expect(section(own({ ...EMPTY, production: unnamed }), "Production")).toMatch(/❌ failed Not named 2$/)
   })
 
   it("shows the counts there are, 0 included, and no line for one that is left out", () => {
@@ -485,10 +624,15 @@ describe("a repository's page", () => {
 
   it("says with the counts that the open issues could not be read", () => {
     const text = section(own(example("nothing-read.json")), "Counts")
-    expect(text).toContain("Open issues could not be read (HTTP 502)")
+    expect(text).toBe("Counts Open issues could not be read (HTTP 502).")
     const { open_issues: _, ...counts } = FULL.counts!
     const page = own({ ...EMPTY, counts, not_read: [{ part: "open_issues", why: "HTTP 502" }] })
-    expect(section(page, "Counts")).toContain("Open issues could not be read (HTTP 502)")
+    expect(section(page, "Counts"))
+      .toContain("Counts Incomplete: open issues could not be read (HTTP 502). Features 18")
+    const why = "invalid"
+    const neither = own({ ...EMPTY, not_read: [{ part: "counts", why }, { part: "open_issues", why }] })
+    expect(section(neither, "Counts"))
+      .toBe("Counts Could not be read (invalid). Open issues could not be read (invalid).")
   })
 
   it("names the other repositories it uses, and how", () => {

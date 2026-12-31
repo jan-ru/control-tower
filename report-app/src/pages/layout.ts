@@ -5,6 +5,7 @@ import type { Flag, Job, Level, NotRead, Report } from "../report.ts"
 import { STYLE } from "../style.ts"
 
 const HOUR = 3_600_000
+const AHEAD = 5 * 60_000 // how far another clock may be ahead of this one
 
 /** A whole page. The empty icon keeps a browser from asking for one. */
 export const page = (title: string, content: Content): Html => html`<!doctype html>
@@ -34,43 +35,54 @@ export const section = (title: string, content: Content): Html =>
 
 export const muted = (content: Content): Html => html`<span class="muted">${content}</span>`
 
-const scrolling = (label: string, content: Content): Html =>
-  html`<div class="scroll" tabindex="0" role="region" aria-label="${label}"><table>${content}</table></div>\n`
+const scrolling = (label: string, content: Content, attributes?: Html): Html =>
+  html`<div class="scroll" tabindex="0" role="region" aria-label="${label}"><table${attributes}>${content}</table></div>
+`
 
 interface Column {
   readonly title: string
-  /** For a column of repositories' names, or of long texts. */
-  readonly width?: "name" | "wide"
+  /** For a column of repositories' names, of long texts, or of what a narrow screen shows last and small. */
+  readonly kind?: "name" | "wide" | "last"
 }
 
-/** A table that scrolls by itself. The first cell of a row is its header. A row may end early: its last cell spans. */
+/**
+ * A table that scrolls by itself. The first cell of a row is its header. A row may end early: its last cell spans.
+ * With `stacked`, a narrow screen shows each row as a block. The style then takes away what makes it a table for a
+ * screen reader, so the roles say it.
+ */
 export const table = (
-  label: string, columns: ReadonlyArray<Column>, rows: ReadonlyArray<ReadonlyArray<Content>>
+  label: string, columns: ReadonlyArray<Column>, rows: ReadonlyArray<ReadonlyArray<Content>>, stacked = false
 ): Html => {
-  const width = (index: number): Html | undefined => {
-    const name = columns[index]!.width
+  const role = (name: string): Html | undefined => stacked ? html` role="${name}"` : undefined
+  const kind = (index: number): Html | undefined => {
+    const name = columns[index]!.kind
     return name && html` class="${name}"`
   }
-  return scrolling(label, html`<thead><tr>${columns.map(({ title }, index) =>
-    html`<th scope="col"${width(index)}>${title}</th>`)}</tr></thead>
-<tbody>${rows.map((cells) => html`<tr>${cells.map((cell, index) => {
-    if (index === 0) return html`<th scope="row"${width(index)}>${cell}</th>`
+  return scrolling(label, html`<thead${role("rowgroup")}><tr${role("row")}>${columns.map(({ title }, index) =>
+    html`<th scope="col"${role("columnheader")}${kind(index)}>${title}</th>`)}</tr></thead>
+<tbody${role("rowgroup")}>${rows.map((cells) => html`<tr${role("row")}>${cells.map((cell, index) => {
+    if (index === 0) return html`<th scope="row"${role("rowheader")}${kind(index)}>${cell}</th>`
     const span = index === cells.length - 1 ? columns.length - index : 1
-    return html`<td${width(index)}${span > 1 ? html` colspan="${span}"` : undefined}>${cell}</td>`
-  })}</tr>\n`)}</tbody>`)
+    return html`<td${role("cell")}${kind(index)}${span > 1 ? html` colspan="${span}"` : undefined}>${cell}</td>`
+  })}</tr>\n`)}</tbody>`, stacked ? html` class="stacked" role="table"` : undefined)
 }
 
 /** A table of names and values. */
 export const facts = (label: string, rows: ReadonlyArray<readonly [string, Content]>): Html =>
   scrolling(label, html`<tbody class="facts">${rows.map(([name, value]) =>
-    html`<tr><th scope="row">${name}</th><td class="wide">${value}</td></tr>\n`)}</tbody>`)
+    html`<tr><th scope="row">${name}</th><td>${value}</td></tr>\n`)}</tbody>`)
 
 /** Each on a line of its own. */
 export const lines = (contents: ReadonlyArray<Content>): Html[] => contents.map((content) => html`<p>${content}</p>`)
 
-/** A link to GitHub. The schema has checked the address; any other is not made into a link. */
+const OSV = "https://osv.dev/vulnerability/"
+
+/** A link to GitHub, whose address the schema has checked, or to an advisory. No other address becomes a link. */
 export const link = (url: string, text: Content): Content =>
-  url.startsWith("https://github.com/") ? html`<a href="${url}">${text}</a>` : text
+  ["https://github.com/", OSV].some((start) => url.startsWith(start)) ? html`<a href="${url}">${text}</a>` : text
+
+/** An advisory's id, with a link to what osv.dev says of it. */
+export const advisoryLink = (id: string): Content => link(OSV + encodeURIComponent(id), id)
 
 /** A link to a repository's own page. */
 export const repositoryLink = (repo: string): Html => html`<a href="/${repo}">${repo}</a>`
@@ -94,11 +106,20 @@ export const time = (at: string | number): string => {
 /** The day of a time, in UTC. */
 export const day = (at: string): string => Number.isNaN(moment(at)) ? at : written(moment(at)).slice(0, 10)
 
+const FUTURE = "in the future"
+
+/** How old a time is. A few minutes ahead is now: the clocks differ. */
 export const age = (at: string | number, now: number): string => {
-  const hours = Math.floor((now - (typeof at === "number" ? at : moment(at))) / HOUR)
-  if (Number.isNaN(hours)) return "unknown"
+  const past = now - (typeof at === "number" ? at : moment(at)), hours = Math.floor(past / HOUR)
+  if (Number.isNaN(past)) return "age unknown"
+  if (past < -AHEAD) return FUTURE
   if (hours < 1) return "less than 1 hour"
   return hours < 48 ? count(hours, "hour") : count(Math.floor(hours / 24), "day")
+}
+
+export const ago = (at: string | number, now: number): string => {
+  const text = age(at, now)
+  return /\d/.test(text) ? `${text} ago` : text
 }
 
 /** A word that a program wrote, such as `timed_out`. */
