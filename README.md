@@ -44,8 +44,9 @@ The collector and the history follow [ADR-0002](docs/adr/0002-pull-metrics-do-no
 
 A repository can also make this report about itself, with its own token, as the summary of its workflow run
 ([ADR-0050](docs/adr/0050-each-repository-reports-for-itself.md)). Only control-tower does so today, daily; the others are to
-follow (#231, #232). The report also becomes one file in a format of its own, which is not sent anywhere yet
-([spec](docs/specs/repository-report.md)).
+follow (#231, #232). The report also becomes one file in a format of its own ([spec](docs/specs/repository-report.md)).
+A daily run sends that file to a receiver, and an app shows the reports behind a login, at
+[report.jrmuller.nl](https://report.jrmuller.nl). Both are built here and deployed by infra ([ADR-0052](docs/adr/0052-the-receiver-and-the-report-app.md)).
 
 ## Contents
 
@@ -60,8 +61,8 @@ follow (#231, #232). The report also becomes one file in a format of its own, wh
 | [`dependencies.toml`](dependencies.toml), [`scripts/dependencies.py`](scripts/dependencies.py) | How the repositories depend on each other ([ADR-0015](docs/adr/0015-dependency-graph.md)): edges found in their workflows and manifests, what the collector reads, and declared edges no file states, stored as `dependencies.json` and drawn as a graph in the report; [spec](docs/specs/dependency-graph.md) |
 | [`scripts/components.py`](scripts/components.py), [`scripts/third_party.py`](scripts/third_party.py) | The third-party dependencies ([ADR-0037](docs/adr/0037-direct-dependencies-from-the-sboms-graph.md)): each latest release's direct dependencies and their footprint, read from the SBOM's graph and stored by the collector as `components.json`, and `third_party.py` renders them with version drift and totals as `DEPENDENCIES.md`; [spec](docs/specs/third-party-dependencies.md) |
 | [`scripts/report.py`](scripts/report.py), `scripts/report_*.py` | The page: renders what is stored into `REPORT.md` ([ADR-0006](docs/adr/0006-markdown-report.md)), one module per section |
-| [`scripts/repository_report.py`](scripts/repository_report.py), [`report_document.py`](scripts/report_document.py), [`repository-report.yml`](.github/workflows/repository-report.yml), [`report.yml`](.github/workflows/report.yml) | A repository's own report ([ADR-0050](docs/adr/0050-each-repository-reports-for-itself.md)): the program that makes `report.json` and the page, the workflow every repository can call, and control-tower's own call of it; [spec](docs/specs/repository-report.md) |
-| [`scripts/self_metrics.py`](scripts/self_metrics.py), [`metrics.yml`](.github/workflows/metrics.yml) | control-tower's own `metrics.json`, built on every push to main and collected like any other source's: the tests and line coverage of `scripts/` and of github-config, github-config's advisories, a coverage figure for the whole repository over the lines of both, and the outcomes of the schema, test and github-config steps; [spec](docs/specs/self-metrics.md) |
+| [`scripts/repository_report.py`](scripts/repository_report.py), [`report_document.py`](scripts/report_document.py), [`send_report.py`](scripts/send_report.py), [`repository-report.yml`](.github/workflows/repository-report.yml), [`report.yml`](.github/workflows/report.yml) | A repository's own report ([ADR-0050](docs/adr/0050-each-repository-reports-for-itself.md)): the program that makes `report.json` and the page, the one that sends the file, the workflow every repository can call, and control-tower's own call of it; [spec](docs/specs/repository-report.md) |
+| [`scripts/self_metrics.py`](scripts/self_metrics.py), [`metrics.yml`](.github/workflows/metrics.yml) | control-tower's own `metrics.json`, built on every push to main and collected like any other source's: the tests and line coverage of `scripts/`, github-config and report-app, the advisories of the last two, a coverage figure for the whole repository over the lines of all three, and the outcomes of the schema, test, github-config and report-app steps; [spec](docs/specs/self-metrics.md) |
 | [`history` branch](../../tree/history) | What was collected: `<owner>/<repo>/<artifact>/<commit>.json` (`_repository` when the file names no artifact), `latest.json`, the newest per repository and artifact, `<owner>/<repo>/releases.json`, each repository's release status (latest release per artifact and the commits since it, plus `missing_metrics`: releases after the first one with a `metrics.json` that published none, [ADR-0007](docs/adr/0007-release-status.md)), `<owner>/<repo>/advisories.json`, the current advisories of each latest release with an SBOM ([ADR-0008](docs/adr/0008-current-advisories.md)), with the repository's own "not affected" analyses from the SBOM's VEX ([ADR-0013](docs/adr/0013-recorded-not-affected-analyses.md)), `<owner>/<repo>/deliveries.json`, each artifact's releases since its first with a `metrics.json` and the lead time of each commit in them ([ADR-0010](docs/adr/0010-delivery-performance.md)), `<owner>/<repo>/components.json`, each latest release's direct dependencies, their footprint and its components, with one totals row per release read ([ADR-0037](docs/adr/0037-direct-dependencies-from-the-sboms-graph.md)), `run.json`, the last collection's start, finish and seconds, overall and per source and phase, with its Actions run, `REPORT.md` and `DEPENDENCIES.md`. Written by [`collect.yml`](.github/workflows/collect.yml) daily; on its own branch because main takes changes only through pull requests |
 | [`features.toml`](features.toml), [`scripts/features.py`](scripts/features.py) | The features: each owns its files, and its spec's statements cite the tests that prove them; a file no feature owns fails CI ([ADR-0016](docs/adr/0016-feature-registry.md)); [spec](docs/specs/feature-registry.md) |
 | [`overview/action.yml`](overview/action.yml), [`scripts/overview.py`](scripts/overview.py) | The release overview every repository's release carries ([ADR-0040](docs/adr/0040-one-release-overview.md)): one PDF per audience of the tag's train, from the repository's files and its `docs/overview.toml`, printed from HTML by Chromium; with its releases, measures and roadmap, and a repository's own pages; [spec](docs/specs/release-overview.md) |
@@ -72,6 +73,7 @@ follow (#231, #232). The report also becomes one file in a format of its own, wh
 | [`front-door/`](front-door/index.html) | One public page that links to every app and site, with each one's latest release and last daily check; each release carries it, and jan-ru/infra publishes it at [jrmuller.nl](https://jrmuller.nl) ([ADR-0048](docs/adr/0048-one-front-door.md)); [spec](docs/specs/front-door.md) |
 | [`great-docs.yml`](great-docs.yml), [`scripts/docs_site.py`](scripts/docs_site.py), [`docs-site/action.yml`](docs-site/action.yml) | The documentation below as a site, built with Great Docs on every pull request and for each release, which jan-ru/infra publishes ([ADR-0047](docs/adr/0047-the-documents-as-a-site.md)); [spec](docs/specs/docs-site.md) |
 | [`github-config/`](github-config/README.md), [`github-config.yml`](.github/workflows/github-config.yml) | The repositories' settings and shared files as code: TypeScript, Effect and Alchemy, its own pnpm package ([ADR-0012](docs/adr/0012-github-config-as-code.md)), type-checked and tested offline on every pull request; [spec](docs/specs/github-config.md) |
+| [`report-app/`](report-app/README.md), [`report-app.yml`](.github/workflows/report-app.yml) | The receiver of the daily reports, and the app that shows them behind a login ([ADR-0052](docs/adr/0052-the-receiver-and-the-report-app.md)): two Cloudflare Workers in TypeScript, their own pnpm package, checked and built on every pull request; each release carries them for jan-ru/infra to deploy, which it does not do yet; [spec](docs/specs/report-app.md) |
 
 ## Documentation
 
@@ -103,6 +105,8 @@ python3 scripts/repository_report.py jan-ru/control-tower . /tmp/report  # its o
 python3 scripts/ct.py gaps                       # read the index (the one `ct index` built, else history's; or --index <file>)
 python3 -m http.server -d browser                # the browser at localhost:8000 (?index=<url> for another index)
 python3 -m http.server -d front-door             # the front door at localhost:8000
+(cd report-app && pnpm install && pnpm check)    # the receiver and the report app; needs Node 26 and pnpm
+(cd report-app && pnpm bundle)                   # their built files, in report-app/dist/, as a release carries them
 ```
 
 ## Releasing
@@ -119,10 +123,11 @@ control-tower releases as jan-ru/.github ADR-0001 says, so other repositories pi
    git tag -a YYYY.0M.0D -m YYYY.0M.0D && git push origin YYYY.0M.0D
    ```
 
-The tag runs [`metrics.yml`](.github/workflows/metrics.yml): it measures the tag, writes `metrics.json`, the SBOM of
-github-config's lockfile, control-tower's own release overview, the documentation site (`docs-site.tar.gz`, which
-infra's Deploy sites needs) and the front door's page (`front-door.tar.gz`), and the shared release workflow creates the
-release with all five, its notes from the tag's section of the changelog. A failed step after `metrics.json` leaves the
+The tag runs [`metrics.yml`](.github/workflows/metrics.yml): it measures the tag, writes `metrics.json`, one SBOM
+of the lockfiles of github-config and report-app, control-tower's own release overview, the documentation site
+(`docs-site.tar.gz`, which infra's Deploy sites needs), the receiver and the report app (`report-app.tar.gz`, for infra
+to deploy) and the front door's page (`front-door.tar.gz`), and the shared release workflow creates the release with all
+six, its notes from the tag's section of the changelog. A failed step after `metrics.json` leaves the
 tag without a release: delete it (`git push origin :refs/tags/YYYY.0M.0D`), fix the cause in a PR and tag again. A tag
 that has a release is never moved; one release a day at most.
 
@@ -135,8 +140,8 @@ the others; it releases from 2026.12.18 ([Releasing](#releasing)). a-bos-effect 
 too, and does not release. jan-ru/.github is a source too, and publishes nothing yet; the report shows it as "nothing
 published".
 
-my-svelte-app, businessglossary, design-tokens, control-tower itself, jan-ru/.github and a-bos-effect are the public
-sources.
+my-svelte-app, businessglossary, design-tokens, control-tower itself and jan-ru/.github are the public sources;
+a-bos-effect is private since 2026-12-31.
 my-svelte-app's development moved back there from the private my-svelte-app-dev, archived on 2026-11-19, which
 ADR-0001 and ADR-0002 still name as of their date.
 

@@ -1,8 +1,13 @@
 # The repositories the collector pulls metrics.json from (docs/adr/0002-pull-metrics-do-not-push.md).
-# A repository joins by being added here; nothing else in this repository has to change.
+# A repository joins by being added here; nothing else in this repository has to change. report-app has this list built
+# in: a new repository's report is accepted only after a control-tower release and a deploy by infra.
 #
 # kind = "artifact": the newest unexpired workflow artifact `name` from a run on `branch`, holding metrics.json.
 # kind = "release":  the asset metrics.json of each of the `releases` newest releases (pre-releases included).
+#
+# id, default_branch: GitHub's id of the repository and the name of its default branch, which report-app holds a
+# report's token against (docs/specs/report-app.md). Every source here has both. default_branch is not `branch`, which
+# says where an artifact source's run was.
 #
 # A source that has published nothing yet is reported as such and is not an error.
 #
@@ -39,6 +44,8 @@ fix_release_days = 2
 # Releases from tags through jan-ru/.github's shared workflow (its ADR-0001), each carrying metrics.json.
 repo = "jan-ru/cap-tools"
 kind = "release"
+id = 1229527280
+default_branch = "main"
 releases = 10
 development_apart = true
 # Writes the docs on each Dependabot pull request; it failed on every one from 2026-12-07 to 2026-12-15 unnoticed (#157).
@@ -47,6 +54,8 @@ watch = ["dependabot-quality-docs.yml"]
 [[source]]
 repo = "jan-ru/finance-tools"
 kind = "release"
+id = 1229510584
+default_branch = "main"
 # Both trains release from the same repository; the file's `artifact` field (finance, education) keeps them apart.
 releases = 10
 
@@ -55,6 +64,8 @@ releases = 10
 # Releases from tags through jan-ru/.github's shared workflow (its ADR-0001) since 2026.11.23, each carrying metrics.json.
 repo = "jan-ru/my-svelte-app"
 kind = "release"
+id = 889211215
+default_branch = "main"
 releases = 10
 probe = true # its probe.yml (ADR-018) runs daily
 
@@ -63,6 +74,8 @@ probe = true # its probe.yml (ADR-018) runs daily
 # tag (businessglossary#33); run by hand, it gives an older release one too.
 repo = "jan-ru/businessglossary"
 kind = "release"
+id = 351064978
+default_branch = "main"
 releases = 10
 
 [[source]]
@@ -71,6 +84,8 @@ releases = 10
 # businessglossary's does.
 repo = "jan-ru/design-tokens"
 kind = "release"
+id = 1500565055
+default_branch = "main"
 releases = 10
 
 [[source]]
@@ -79,6 +94,8 @@ releases = 10
 # 2026.12.18 (README, Releasing); the daily figures stay main's.
 repo = "jan-ru/control-tower"
 kind = "artifact"
+id = 1464640250
+default_branch = "main"
 name = "metrics"
 branch = "main"
 
@@ -89,16 +106,20 @@ branch = "main"
 # artifact, since 2026-12-25 (.github#13).
 repo = "jan-ru/.github"
 kind = "artifact"
+id = 1231239640
+default_branch = "main"
 name = "metrics"
 branch = "main"
 
 [[source]]
-# Public. A TypeScript port of finance-tools' a-bos (Effect, Effect UI, Alchemy), deployed by hand as a Cloudflare
-# Worker with D1 behind Cloudflare Access, with made-up data only. In the system's scope since 2026-12-09. It does not
-# release; its own metrics.yml measures every push to main and uploads metrics.json as the `metrics` artifact, since
-# 2026-12-24 (a-bos-effect#33).
+# Private since 2026-12-31. A TypeScript port of finance-tools' a-bos (Effect, Effect UI, Alchemy), deployed by hand as
+# a Cloudflare Worker with D1 behind Cloudflare Access. In the system's scope since 2026-12-09. It does not release; its
+# own metrics.yml measures every push to main and uploads metrics.json as the `metrics` artifact, since 2026-12-24
+# (a-bos-effect#33).
 repo = "jan-ru/a-bos-effect"
 kind = "artifact"
+id = 1483963895
+default_branch = "main"
 name = "metrics"
 branch = "main"
 
@@ -110,4 +131,6 @@ branch = "main"
 # the report shows it as "nothing published".
 repo = "jan-ru/infra"
 kind = "release"
+id = 1490238926
+default_branch = "main"
 releases = 10

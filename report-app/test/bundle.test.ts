@@ -1,0 +1,78 @@
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { pathToFileURL } from "node:url"
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
+import { bundle } from "../build.ts"
+import { forbidden } from "./code.ts"
+
+const WORKERS = ["receiver.js", "app.js"]
+let out: string
+const built = (name: string): Promise<string> => readFile(join(out, name), "utf8")
+type Worker = { default: { fetch: (request: Request, env: object) => Promise<Response> } }
+const load = async (name: string): Promise<Worker> => await import(pathToFileURL(join(out, name)).href) as Worker
+
+// The global setup has generated src/generated/: this only bundles, so that no other test file sees it rewritten.
+beforeAll(async () => {
+  out = await mkdtemp(join(tmpdir(), "report-app-"))
+  await bundle(out)
+})
+afterAll(() => rm(out, { recursive: true, force: true }))
+
+describe("the check of built code", () => {
+  it("names code made from text and another module, and nothing else", () => {
+    const bad = [
+      "eval(x)", "new Function('a')", "Function('a')()", "require(\"a\")", "__require(\"a\")", "require (name)",
+      "import x from \"a\"", "import{a}from\"a\"", "import\"a\"", "import * as a from \"a\"", "await import(a)",
+      "export * from \"a\"", "export{a}from\"a\"", "export * as b from \"a\"", "const a = \"node:fs\"",
+      ".code = 'require(\"other\").default'"
+    ]
+    const good = [
+      "function (a) {}", "isFunction(a)", "evaluate(a)", "export { a as default };", "const important = 1",
+      "({ node: 1 })", "var __commonJS = (cb) => function __require() {}", "require_equal()",
+      "equal.code = 'require(\"ajv/dist/runtime/equal\").default';"
+    ]
+    expect(bad.filter((code) => forbidden(code).length === 0)).toEqual([])
+    expect(good.filter((code) => forbidden(code).length > 0)).toEqual([])
+  })
+})
+
+describe("the built files", () => {
+  it("are the two Workers and the migrations", async () => {
+    const entries = await readdir(out, { recursive: true, withFileTypes: true })
+    const files = entries.filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name).slice(out.length + 1))
+    expect(files.sort()).toEqual(["app.js", "migrations/0001_reports.sql", "receiver.js"])
+  })
+  it("hold no code made from text and need no other module", async () => {
+    for (const name of WORKERS) expect([name, forbidden(await built(name))]).toEqual([name, []])
+  })
+  it("hold no code that depends on a locale, whose first call takes too long after a start", async () => {
+    for (const name of WORKERS) {
+      expect([name, (await built(name)).match(/\btoLocale\w*|\bIntl\b/g)]).toEqual([name, null])
+    }
+  })
+  it("each have a default export with fetch", async () => {
+    for (const name of WORKERS) {
+      expect(typeof (await load(name)).default.fetch).toBe("function")
+    }
+  })
+  it("read the database and the settings by the names that infra gives them", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {})
+    const names: Array<[string, string[]]> = []
+    for (const name of WORKERS) {
+      const read = new Set<string>()
+      const env = new Proxy({}, { get: (_, key) => void read.add(String(key)) })
+      await (await load(name)).default.fetch(new Request("https://example.com/"), env)
+      names.push([name, [...read].sort()])
+    }
+    log.mockRestore()
+    expect(names).toEqual([["receiver.js", ["DB"]], ["app.js", ["ACCESS_AUDIENCE", "ACCESS_TEAM", "DB"]]])
+  })
+  it("keep the schema check and the writing of the database in the receiver", async () => {
+    const [receiver, app] = await Promise.all(WORKERS.map(built))
+    for (const only of [/instancePath/, /\bINSERT\b/, /\bDELETE\b/]) {
+      expect(receiver).toMatch(only)
+      expect(app).not.toMatch(only)
+    }
+  })
+})

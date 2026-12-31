@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# What `pnpm generate` writes: the compiled schema check and the list.
+src/generated/

@@ -5,6 +5,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -510,7 +511,7 @@ class Program(unittest.TestCase):
                 self.assertNotIn("CANARY", printed)
                 self.assertIn("## Overview", page)
 
-    def test_a_document_over_1_mb_is_not_written(self):
+    def test_a_document_over_the_limit_is_not_written(self):
         with mock.patch.object(repository_report, "LARGEST", 100):
             code, doc, page, printed = self.run_main()
         self.assertEqual((code, doc), (1, None))
@@ -567,6 +568,26 @@ class Program(unittest.TestCase):
         _, doc, _, _ = self.run_main()
         head = git(repository_report.ROOT, "rev-parse", "HEAD").decode().strip()
         self.assertEqual(doc["run"]["program"], head)
+
+
+class Limit(unittest.TestCase):
+    """The largest report, which the receiver holds too (ADR-0052)."""
+
+    def test_a_document_of_the_limit_is_written_and_one_byte_more_is_not(self):
+        def of(size: int) -> dict:
+            return {"text": "a" * (size - len('{"text": ""}\n'))}
+
+        self.assertEqual(len(repository_report.serialised(of(200_000))), 200_000)
+        with self.assertRaisesRegex(repository_report.NoDocument, "larger than 200,000 bytes"):
+            repository_report.serialised(of(200_001))
+
+    def test_the_program_and_the_receiver_hold_the_same_limit(self):
+        def limit(path: str, pattern: str) -> int:
+            [number] = re.findall(pattern, (repository_report.ROOT / path).read_text("utf-8"), re.MULTILINE)
+            return int(number)
+
+        self.assertEqual(limit("scripts/repository_report.py", r"^LARGEST = ([0-9_]+)"),
+                         limit("report-app/src/receiver.ts", r"^export const LARGEST = ([0-9_]+)"))
 
 
 @unittest.skipUnless(os.environ.get("CHECK_REAL"), "set CHECK_REAL=1 to run check-jsonschema")

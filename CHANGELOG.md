@@ -7,6 +7,33 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Added
 
+- **A repository's daily report goes to the report app** (#230, ADR-0052): the last step of `repository-report.yml` sends
+  `report.json` to the receiver, with GitHub's signed token and no stored key. control-tower is the first. A run started
+  by hand on the default branch sends too; a pull request never does. A repository that calls the workflow now also grants
+  `id-token: write`. When the report cannot be sent, the run fails.
+- **The front door links to the report app** (#240), under Apps and marked `login`. infra's Deploy sites publishes it.
+
+### Changed
+
+- **a-bos-effect is private** (#245), since 2026-12-31. github-config now declares it so; until this change, its next
+  deploy would have made the repository public again. `sources.toml` and the READMEs say the same.
+
+### Security
+
+- **The daily report's schema checker is held to a list of hashes** (#232): a new or changed release on PyPI can no longer
+  run in the job that may ask GitHub for a signed token.
+
+## [2026.12.31] — 2026-12-31
+
+### Added
+
+- **The receiver and the report app** (#230, ADR-0052): `report-app/` holds two small programs for Cloudflare Workers.
+  The receiver takes a repository's daily report when GitHub's signed token proves who sent it, and keeps the latest
+  one per repository. The app shows all reports behind a login: what needs attention, missing reports, the status of
+  each repository, version differences, and a page per repository. A release carries both as `report-app.tar.gz`, for
+  jan-ru/infra to deploy, and its SBOM covers both lockfiles. Dependabot proposes updates of the package every week.
+  github-config declares the check `report-app` as required, which is not applied yet. **Nothing is deployed yet, and
+  nothing is sent yet.**
 - **A repository can report on itself** (#229, ADR-0051): the shared workflow `repository-report.yml` makes a repository's
   own daily report with its own read-only token. The page is the summary of the run. Beside it the program makes
   `report.json`, in a closed format that holds no source paths, no names of features or tests and no text of an error. What
@@ -22,13 +49,15 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Changed
 
+- **A report is at most 200 KB** (#230, ADR-0052), where ADR-0051 said 1 MB: a larger `report.json` is not written. The
+  receiver has the same limit.
 - **The policies allow the private reports** (#228, ADR-0050): the Information Protection Policy (1.3) classes a private
   repository's report and the combined view as Internal, accepts a one-time code by email for them, and keeps weekly
   records for 53 weeks. Cloudflare may hold them (approved third parties, 0.11). The System Control Policy (0.7) says
   who may see which report.
 - **Decided: each repository reports for itself** (#226, ADR-0050): every repository makes its own daily report and
   sends it to an app behind a login, which keeps 53 weekly records. It replaces ADR-0002 and ADR-0036. The report itself is
-  built (#229), the app is not, and the daily collection runs as before.
+  built (#229), and so is the app (#230), which is not deployed yet. The daily collection runs as before.
 - **The report says which components are development tools** (#224): the repository section names how many of a release's
   components they are, and `DEPENDENCIES.md` names the repositories whose development tools it leaves out.
 - **The front door is recorded where it runs**: at `https://jrmuller.nl`, on Cloudflare Workers, open to everyone, deployed

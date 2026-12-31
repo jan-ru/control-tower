@@ -93,10 +93,12 @@ code = ["scripts/report.py", "scripts/report_*.py", "scripts/test_report.py",
 id = "repository-report"
 name = "The report each repository makes of itself: the program, its format, version 1, and the shared workflow"   # #229
 spec = "docs/specs/repository-report.md"
-adrs = ["docs/adr/0051-the-report-format-version-1.md", "docs/adr/0050-each-repository-reports-for-itself.md"]
+adrs = ["docs/adr/0051-the-report-format-version-1.md", "docs/adr/0050-each-repository-reports-for-itself.md",
+        "docs/adr/0052-the-receiver-and-the-report-app.md"]
 code = ["schema/report.v1.schema.json", "examples/report/**", "scripts/validate.sh", "scripts/test_validate.py",
         "scripts/repository_report.py", "scripts/report_document.py", "scripts/test_repository_report.py",
-        "scripts/collect.py", "scripts/report.py",
+        "scripts/send_report.py", "scripts/test_send_report.py",
+        "scripts/collect.py", "scripts/report.py", "scripts/check-jsonschema.txt",
         ".github/workflows/repository-report.yml", ".github/workflows/report.yml", "scripts/test_repository_workflow.py"]
 
 [[feature]]
@@ -105,7 +107,7 @@ name = "control-tower's own metrics.json"
 spec = "docs/specs/self-metrics.md"
 adrs = ["docs/adr/0003-metrics-format-v1.md", "docs/adr/0011-secret-scanning.md"]
 code = ["scripts/self_metrics.py", "scripts/test_self_metrics.py", "scripts/unittest_json.py", ".gitleaks.toml",
-        ".github/workflows/metrics.yml"]
+        "scripts/merge_sboms.py", "scripts/test_merge_sboms.py", ".github/workflows/metrics.yml"]
 
 [[feature]]
 id = "github-config"
@@ -114,6 +116,14 @@ spec = "docs/specs/github-config.md"
 adrs = ["docs/adr/0012-github-config-as-code.md", "docs/adr/0020-one-ruleset-on-every-default-branch.md",
         "docs/adr/0045-every-agents-md-carries-the-shared-rules.md", "docs/adr/0046-one-standard-for-every-readme.md"]
 code = ["github-config/**", ".github/workflows/github-config.yml", "AGENTS.md", "CLAUDE.md"]
+
+[[feature]]
+id = "report-app"
+name = "The receiver and the app of the daily reports"   # #230
+spec = "docs/specs/report-app.md"
+adrs = ["docs/adr/0052-the-receiver-and-the-report-app.md", "docs/adr/0050-each-repository-reports-for-itself.md",
+        "docs/adr/0051-the-report-format-version-1.md"]
+code = ["report-app/**", ".github/workflows/report-app.yml", ".github/workflows/metrics.yml", ".github/dependabot.yml"]
 
 [[feature]]
 id = "feature-registry"

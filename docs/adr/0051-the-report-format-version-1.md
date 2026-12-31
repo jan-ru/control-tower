@@ -84,3 +84,8 @@ schema except for `metrics.json`.
   point 3.
 - **An open schema,** where unknown fields are ignored. New fields would need no order of release, but a typo or a
   detail that does not belong would pass without a word.
+
+## Amended, 2026-12-31: a report is at most 200 KB ([ADR-0052](0052-the-receiver-and-the-report-app.md))
+
+Point 4: the limit is 200 KB (200,000 bytes) and no longer 1 MB. A larger `report.json` is not written, and the receiver
+refuses one. The rest of this ADR is unchanged.

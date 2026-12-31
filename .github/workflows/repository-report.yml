@@ -3,7 +3,8 @@ name: Repository report
 # A repository reports on itself (docs/adr/0050-each-repository-reports-for-itself.md): another repository calls this
 # workflow at a commit, and its run makes that repository's report.json and page
 # (docs/adr/0051-the-report-format-version-1.md) with its own GITHUB_TOKEN, which may only read. The page is the run's
-# summary; report.json stays on the runner. No secrets and no inputs: the settings are in control-tower's sources.toml,
+# summary; report.json goes to the receiver of the report app
+# (docs/adr/0052-the-receiver-and-the-report-app.md). No secrets and no inputs: the settings are in control-tower's sources.toml,
 # at the same commit as the program.
 on:
   workflow_call:
@@ -11,12 +12,13 @@ on:
 permissions:
   actions: read # the workflows' runs and the probe's results
   contents: read
+  id-token: write # GitHub's signed token, which tells the receiver whose run this is; it changes nothing in the repository
   issues: read # the number of open issues
 
 jobs:
   report:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       # The calling repository, at its default branch whatever started the run: the program reads only that branch and the
       # tags from it, so a pull request's own commit would show nothing. The whole history: releases and commits are read
@@ -38,10 +40,32 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
+      # The schema's checker, the only code here that is not ours, GitHub's or Python's. Every file is held to the hash in the
+      # list, so a new or changed release on PyPI cannot run in a job that may ask for a signed token.
+      - name: Schema checker
+        env:
+          CHECKER: ${{ runner.temp }}/checker
+        run: |
+          python3.14 -m venv "$CHECKER"
+          "$CHECKER/bin/pip" install --quiet --disable-pip-version-check --require-hashes --only-binary :all: \
+            --requirement control-tower/scripts/check-jsonschema.txt
+      # Without the two settings that ask for a signed token, which the checker does not need either.
       # Fails, after writing the page, when a part could not be read: that failure is what says so.
       - name: Report
+        id: report
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PROGRAM_SHA: ${{ job.workflow_sha }}
-          CHECK: pipx run check-jsonschema==0.40.0
-        run: python3.14 control-tower/scripts/repository_report.py "$GITHUB_REPOSITORY" repository "$RUNNER_TEMP/report"
+          CHECK: ${{ runner.temp }}/checker/bin/check-jsonschema
+        run: >-
+          env -u ACTIONS_ID_TOKEN_REQUEST_URL -u ACTIONS_ID_TOKEN_REQUEST_TOKEN
+          python3.14 control-tower/scripts/repository_report.py "$GITHUB_REPOSITORY" repository "$RUNNER_TEMP/report"
+      # Also after a failed report: one that misses a part is still sent, and says so itself. Only a daily run, which is
+      # always on the default branch, and one started by hand there: a pull request never sends. The event of a daily run
+      # is not asked for the default branch, because GitHub does not promise that it names one.
+      - name: Send
+        timeout-minutes: 8 # its five attempts take less than 7
+        if: >-
+          !cancelled() && steps.report.outcome != 'skipped' && (github.event_name == 'schedule' ||
+          (github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch))
+        run: python3.14 control-tower/scripts/send_report.py "$RUNNER_TEMP/report/report.json"

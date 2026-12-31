@@ -1,6 +1,6 @@
 # Procedure: a repository joins or leaves the system
 
-- **Status:** Draft, version 0.2, 2026-12-24
+- **Status:** Draft, version 0.3, 2026-12-31
 - **Carries out:** [System Control Policy](../policies/system-control.md), §2 (Scope) and §9 (review when the scope
   changes); [Information Protection Policy](../policies/information-protection.md), §7 and §10
 - **Related:** [Change](change.md), [Weekly review](weekly-review.md), [Vision](../vision.md)
@@ -12,7 +12,7 @@ what a repository must bring before that line is added, and what happens when it
 
 The work is one issue in control-tower, worked as the [change procedure](change.md) says, with sub-issues in the
 joining repository where its own changes are needed. The repository joins when the owner merges the change to
-`sources.toml`, which is the last step.
+`sources.toml`. Only the report app may need one step after that (step 10).
 
 1. **README and mission.** The repository's README follows the [README standard](../policies/readme.md). It states the
    mission in a few sentences, and the mission fits within the [Vision](../vision.md).
@@ -34,7 +34,11 @@ joining repository where its own changes are needed. The repository joins when t
    (Information Protection Policy, §7). Adding a party to the list is a change to a governance document
    ([Change](change.md), §8), and the owner reviews the Information Protection Policy with it (§10).
 9. **Join.** Add the repository to `sources.toml` in a pull request that links the issue. The owner's merge is the
-   decision.
+   decision. The entry has the repository's `id` (GitHub's number for it) and `default_branch`: without them the
+   [report app](../specs/report-app.md) cannot be built.
+10. **Report app.** The app that receives the daily reports has the list of repositories built in. It accepts
+    a new repository's report only after a control-tower release and a run of infra's Deploy report app. Until then every
+    daily run of its report fails, with `not-listed`.
 
 ## Leaving
 

@@ -61,8 +61,9 @@ export const MERGE_BUTTONS = { allowSquashMerge: true, allowMergeCommit: false, 
 /** The repositories this stack manages. */
 export const managed: ReadonlyArray<Settings> = [
   {
+    // Private since 2026-12-31 (control-tower#245). The owner decided that it stays private.
     name: "a-bos-effect",
-    visibility: "public",
+    visibility: "private",
     description: "A learning port of finance-tools' a-bos to TypeScript with Effect, Effect UI and Alchemy",
     defaultBranch: "main",
     deleteBranchOnMerge: true,
@@ -139,7 +140,7 @@ export const managed: ReadonlyArray<Settings> = [
       "Cross-repo quality, security and performance indicators: one metrics format, collected centrally; gates stay in each repo",
     defaultBranch: "main",
     deleteBranchOnMerge: true,
-    requiredChecks: ["validate", "Secrets (gitleaks)"]
+    requiredChecks: ["validate", "Secrets (gitleaks)", "report-app"]
   },
   {
     name: "syncdb",

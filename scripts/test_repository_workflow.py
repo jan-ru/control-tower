@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SHARED = ".github/workflows/repository-report.yml"
 CALLER = ".github/workflows/report.yml"
-READ_ONLY = {"actions": "read", "contents": "read", "issues": "read"}
+RIGHTS = {"actions": "read", "contents": "read", "id-token": "write", "issues": "read"}
 
 
 def raw(path: str) -> str:
@@ -44,10 +44,10 @@ def run_scripts(text: str) -> list[str]:
 
 
 class Workflows(unittest.TestCase):
-    def test_both_may_only_read_and_no_secret_is_passed(self):
+    def test_both_may_only_read_and_ask_for_a_signed_token_and_no_secret_is_passed(self):
         for path in (SHARED, CALLER):
             with self.subTest(path):
-                self.assertEqual(permissions(read(path)), [READ_ONLY])
+                self.assertEqual(permissions(read(path)), [RIGHTS])
                 self.assertNotIn("secrets", read(path))
 
     def test_a_permission_after_a_comment_or_a_blank_line_is_seen(self):
@@ -93,7 +93,7 @@ class Workflows(unittest.TestCase):
 
     def test_a_pull_request_runs_when_what_the_report_is_made_from_changes(self):
         paths = re.search(r"(?m)^    paths:\n((?:      - .*\n)+)", read(CALLER))[1].split()[1::2]
-        self.assertEqual(paths, [CALLER, SHARED, "scripts/*.py", "schema/report.v1.schema.json", "sources.toml",
+        self.assertEqual(paths, [CALLER, SHARED, "scripts/*.py", "scripts/check-jsonschema.txt", "schema/report.v1.schema.json", "sources.toml",
                                  "dependencies.toml"])
 
     def test_no_checkout_keeps_the_token(self):
@@ -104,6 +104,32 @@ class Workflows(unittest.TestCase):
         self.assertIn("repository_report.py", "".join(scripts))
         for script in scripts:
             self.assertNotIn("${{", script)
+
+    def test_the_report_is_sent_last_also_when_a_part_was_not_read_and_never_by_a_pull_request(self):
+        report, send = steps(read(SHARED))[-2:]
+        self.assertIn("        id: report\n", report)
+        self.assertRegex(report, r"run: >-\n +env -u ACTIONS_ID_TOKEN_REQUEST_URL -u ACTIONS_ID_TOKEN_REQUEST_TOKEN\n +python3\.14 ")
+        self.assertIn('send_report.py "$RUNNER_TEMP/report/report.json"', send)
+        self.assertEqual(" ".join(re.search(r"if: >-\n((?: {10}.*\n)+)", send)[1].split()),
+                         "!cancelled() && steps.report.outcome != 'skipped' && (github.event_name == 'schedule' || "
+                         "(github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch))")
+
+    def test_the_schema_checker_is_installed_by_hash_only(self):
+        text = read(SHARED)
+        installs = [s for s in run_scripts(text) if re.search(r"\bpipx?\b|\buvx?\b|\bnpx?\b", s)]
+        self.assertEqual(len(installs), 1)
+        self.assertIn(" --require-hashes --only-binary :all: ", installs[0])
+        self.assertIn("--requirement control-tower/scripts/check-jsonschema.txt", installs[0])
+        self.assertIn("CHECKER: ${{ runner.temp }}/checker\n", text)
+        self.assertIn("CHECK: ${{ runner.temp }}/checker/bin/check-jsonschema\n", text)
+        self.assertNotIn("pipx", text)
+
+    def test_every_package_of_the_schema_checker_has_one_version_and_a_hash(self):
+        packages = re.split(r"(?m)^(?=[a-z])", without_comments(raw("scripts/check-jsonschema.txt")))[1:]
+        self.assertIn("check-jsonschema==0.40.0", [p.split()[0] for p in packages])
+        for package in packages:
+            with self.subTest(package.split()[0]):
+                self.assertRegex(package, r"\A[a-z0-9-]+==\S+( ;[^\\\n]+)? \\\n(    --hash=sha256:[0-9a-f]{64}( \\)?\n)+\s*\Z")
 
     def test_a_script_is_read_to_its_last_line(self):
         step = "      - run: |\n          one\n\n          two\n        env:\n          A: b\n      - name: n\n        run: three\n"

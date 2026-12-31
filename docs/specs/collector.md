@@ -54,6 +54,8 @@ key is an error, not a setting that silently does nothing.
 |---|---|---|
 | `repo` | both | `owner/name` |
 | `kind` | both | `release` or `artifact`; anything else stops the run before it starts (exit 2) |
+| `id` | both | GitHub's id, above 0; in every source, one per repository |
+| `default_branch` | both | its default branch; in every source, one per repository |
 | `releases` | `release` | how many of the newest releases (pre-releases included) to read `metrics.json` from; 10 by default |
 | `name`, `branch` | `artifact` | the newest unexpired workflow artifact called `name` from a run on `branch` |
 | `probe` | both | optional, `true`: the repository runs a scheduled production probe, whose results `scripts/availability.py` reads from its `probe-*` artifacts ([availability](availability.md), #91) |
@@ -494,6 +496,13 @@ completed scheduled run and the latest successful one are asked for. No YAML par
   `scripts/test_sources.py::Check::test_one_repository_may_be_several_sources`
   `scripts/test_sources.py::Check::test_every_problem_is_reported_at_once_in_the_error_text`
   `scripts/test_sources.py::Load::test_the_repository_s_own_sources_toml_is_valid`
+- Every source of the repository's own file has an `id` and a `default_branch`.
+  `scripts/test_sources.py::Load::test_the_repository_s_own_sources_all_have_an_id_and_a_default_branch`
+- An `id` is a whole number above 0 and a `default_branch` is text that is not empty.
+  `scripts/test_sources.py::Check::test_an_id_is_a_whole_number_above_0_and_a_default_branch_is_text`
+- Two sources of one repository give the same `id` and `default_branch`, and two repositories never share an `id`.
+  `scripts/test_sources.py::Check::test_two_sources_of_one_repository_agree_and_two_repositories_never_share_an_id`
+  `scripts/test_sources.py::Check::test_sources_are_compared_when_something_else_is_wrong_too`
 - A source may say `development_apart = true`; a value that is not true or false is refused.
   `scripts/test_sources.py::Check::test_a_source_may_count_its_development_tools_apart`
   `scripts/test_sources.py::Check::test_values_have_their_type`

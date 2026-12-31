@@ -1,9 +1,10 @@
 # The repository's own report: report.json and its page, made by the repository itself
 
 - **Date:** 2026-12-30
-- **Status:** the report and its page are made (#229). Nothing is sent yet: the receiver is #230
+- **Status:** the report and its page are made (#229), and the report is sent to the [receiver](report-app.md) (#230)
 - **Decision records:** [ADR-0050](../adr/0050-each-repository-reports-for-itself.md) (each repository reports for
-  itself), [ADR-0051](../adr/0051-the-report-format-version-1.md) (the format, and what stays out of it)
+  itself), [ADR-0051](../adr/0051-the-report-format-version-1.md) (the format, and what stays out of it),
+  [ADR-0052](../adr/0052-the-receiver-and-the-report-app.md) (the limit of 200 KB, and who receives it)
 - **Code:** [`scripts/repository_report.py`](../../scripts/repository_report.py) (the program),
   [`scripts/report_document.py`](../../scripts/report_document.py) (`report.json` from what was read),
   [`schema/report.v1.schema.json`](../../schema/report.v1.schema.json) with [`examples/report/`](../../examples/report),
@@ -49,14 +50,16 @@ on:
 permissions:
   actions: read
   contents: read
+  id-token: write # to send the report
   issues: read
 jobs:
   report:
     uses: jan-ru/control-tower/.github/workflows/repository-report.yml@<commit> # <release>
 ```
 
-`<commit>` is the full SHA of a control-tower release that has this workflow, and `<release>` its tag. The three
-permissions are all it needs, and a called workflow gets no more than its caller grants. control-tower calls the workflow
+`<commit>` is the full SHA of a control-tower release that has this workflow, and `<release>` its tag. The four
+permissions are all it needs, and a called workflow gets no more than its caller grants. `id-token: write` lets the run
+ask GitHub for a signed token about itself. It gives no right to change anything in the repository. control-tower calls the workflow
 at the commit checked out, so that a pull request runs its own change.
 
 By hand, over a checkout with its full history and tags, with your `gh` login:
@@ -68,7 +71,11 @@ python3 scripts/repository_report.py OWNER/NAME CHECKOUT OUT   # writes OUT/repo
 ### What the owner sees
 
 - **The summary of the run is the page:** what the daily collection writes as `REPORT.md`, for this one repository.
-- **`report.json` stays on the runner** and goes with it. Nothing is uploaded or sent until #230.
+- **`report.json` goes to the [receiver](report-app.md)** after a daily run, or one started by hand on the default branch.
+  No artifact is uploaded. A pull request makes the report and never sends it.
+- **The log of the step "Send" says how that went:** a state and one fixed word of the receiver, whose
+  [spec](report-app.md) lists them. When it could not be sent, the run fails, and the app shows the report as missing once
+  the last one is older than 36 hours.
 - **A failed run means that something was not read,** or that `report.json` or the page could not be made. It fails only
   after a page is written, so there is one all the same:
   - when a part was not read, the page has the parts that were, and says under "Not read" at the top what is missing;
@@ -196,9 +203,11 @@ With `CHECK_REAL=1`, as in `validate.yml`, both check their documents against th
 - When the schema refuses something outside the parts, or the check does not run, there is no `report.json`, also none
   of an earlier run. The run names the field, never its value, exits 1, and the page is there.
   `scripts/test_repository_report.py::Program::test_a_document_the_schema_refuses_is_not_written_and_only_the_field_is_named`
-- Nor is there one when it is over 1 MB, when the flags cannot be told, or when the repository itself (its branch, and
+- Nor is there one when it is over 200 KB, when the flags cannot be told, or when the repository itself (its branch, and
   whether it is private) cannot be read. The page is written each time.
-  `scripts/test_repository_report.py::Program::test_a_document_over_1_mb_is_not_written`
+  `scripts/test_repository_report.py::Program::test_a_document_over_the_limit_is_not_written`
+  `scripts/test_repository_report.py::Limit::test_a_document_of_the_limit_is_written_and_one_byte_more_is_not`
+  `scripts/test_repository_report.py::Limit::test_the_program_and_the_receiver_hold_the_same_limit`
   `scripts/test_repository_report.py::Program::test_when_the_flags_cannot_be_told_there_is_a_page_and_no_document`
   `scripts/test_repository_report.py::Program::test_without_the_repository_itself_there_is_no_document`
 - A page that cannot be made does not cost the document: a short page says so, and the run exits 1.
@@ -265,11 +274,48 @@ With `CHECK_REAL=1`, as in `validate.yml`, both check their documents against th
 - A schedule is a cron line or one lowercase word; a path with a slash is refused, and a lone word is not.
   `scripts/test_validate.py::ReportTexts::test_a_schedule_is_a_cron_line_an_interval_or_an_event`
 
+### Sending
+
+`Send` runs the program against a made-up GitHub and a made-up receiver on the same machine.
+
+- The report goes as it was written to `https://intake.jrmuller.nl/report`, with GitHub's signed token for that address
+  only and a sender name of its own. The address and the words are those of the receiver.
+  `scripts/test_send_report.py::Send::test_the_report_goes_out_as_it_was_written_with_the_run_s_token_and_a_name_of_its_own`
+  `scripts/test_send_report.py::Contract::test_the_address_and_the_words_are_those_of_the_receiver`
+  `scripts/test_send_report.py::Contract::test_a_real_run_sends_to_the_receiver_and_waits_for_no_answer_for_ever`
+- It is sent when the receiver answers 200 `stored`, and only then. After 409 `older-run` the program succeeds too: the
+  receiver has the report of a newer run.
+  `scripts/test_send_report.py::Send::test_only_the_receiver_s_own_stored_counts_as_sent`
+  `scripts/test_send_report.py::Send::test_a_newer_report_at_the_receiver_is_no_failure`
+- No answer, a broken connection, 429, 5xx, and a 403 that is not one of the receiver's words (Cloudflare's bot protection)
+  are tried again, each time with a new token: five attempts over more than a minute. Then it fails.
+  `scripts/test_send_report.py::Send::test_a_temporary_fault_is_tried_again_with_a_new_token`
+  `scripts/test_send_report.py::Send::test_it_keeps_trying_for_more_than_a_minute_and_then_fails`
+  `scripts/test_send_report.py::Send::test_an_answer_that_is_not_http_is_tried_again`
+  `scripts/test_send_report.py::Send::test_a_token_github_does_not_give_now_is_asked_for_again_and_one_it_refuses_is_not`
+- A refusal by the receiver fails at once and is named.
+  `scripts/test_send_report.py::Send::test_a_refusal_by_the_receiver_fails_at_once_and_is_named`
+- A redirect is not followed, so neither the token nor the key that asks for it goes anywhere else.
+  `scripts/test_send_report.py::Send::test_the_key_for_the_token_does_not_follow_a_redirect_either`
+  `scripts/test_send_report.py::Send::test_a_redirect_is_not_followed`
+- No secret, and no text of an answer or an error, is printed.
+  `scripts/test_send_report.py::Send::test_a_token_or_an_address_that_cannot_be_used_fails_without_its_text`
+  `scripts/test_send_report.py::Send::test_nothing_that_was_received_and_no_secret_is_printed`
+- Without the right to a token, or without a `report.json`, nothing is sent and it fails. The wrong number of arguments is
+  a usage error.
+  `scripts/test_send_report.py::Send::test_without_the_right_to_a_token_it_says_which_right_and_sends_nothing`
+  `scripts/test_send_report.py::Send::test_without_a_report_nothing_is_sent_and_it_fails`
+  `scripts/test_send_report.py::Send::test_the_wrong_number_of_arguments_is_a_usage_error`
+
 ### The workflows
 
-- Both workflows may read `actions`, `contents` and `issues` and nothing else; no secret is passed, and the shared one
-  takes no inputs.
-  `scripts/test_repository_workflow.py::Workflows::test_both_may_only_read_and_no_secret_is_passed`
+- The step that makes the report does not get the settings that ask for a signed token. Sending is the last step, also when a part could not be read: that report says so itself. It runs
+  on a schedule, or by hand on the default branch, and never for a pull request.
+  `scripts/test_repository_workflow.py::Workflows::test_the_report_is_sent_last_also_when_a_part_was_not_read_and_never_by_a_pull_request`
+
+- Both workflows may read `actions`, `contents` and `issues`, may ask for a signed token, and nothing else; no secret is
+  passed, and the shared one takes no inputs.
+  `scripts/test_repository_workflow.py::Workflows::test_both_may_only_read_and_ask_for_a_signed_token_and_no_secret_is_passed`
   `scripts/test_repository_workflow.py::Workflows::test_the_shared_workflow_takes_no_inputs_and_no_secrets`
 - The program is checked out at the commit of the shared workflow, so the commit a caller pins decides both.
   `scripts/test_repository_workflow.py::Workflows::test_the_program_is_the_workflow_s_own_commit_and_says_so`
@@ -282,6 +328,11 @@ With `CHECK_REAL=1`, as in `validate.yml`, both check their documents against th
   `scripts/test_repository_workflow.py::Workflows::test_every_pin_names_its_release_in_a_comment`
   `scripts/test_repository_workflow.py::Workflows::test_no_checkout_keeps_the_token`
   `scripts/test_repository_workflow.py::Workflows::test_no_expression_is_pasted_into_a_script`
+- The schema's checker, `check-jsonschema`, and every package it needs come from PyPI as ready-made files, each held to
+  the hash in [`scripts/check-jsonschema.txt`](../../scripts/check-jsonschema.txt). Another file is not installed, and the
+  run then fails without a report.
+  `scripts/test_repository_workflow.py::Workflows::test_the_schema_checker_is_installed_by_hash_only`
+  `scripts/test_repository_workflow.py::Workflows::test_every_package_of_the_schema_checker_has_one_version_and_a_hash`
 - No artifact is uploaded.
   `scripts/test_repository_workflow.py::Workflows::test_nothing_is_uploaded`
 - control-tower's own report runs daily, by hand, and on a pull request that changes what the report is made from.
@@ -304,8 +355,18 @@ With `CHECK_REAL=1`, as in `validate.yml`, both check their documents against th
 - **A repository must be in `sources.toml`.** A change there, a new repository or another setting, reaches a caller only
   with the next commit it pins.
 
+- **The right to a signed token belongs to the whole job.** The step that makes the report runs packages from PyPI and
+  does not get the two settings that ask for a token. That is no wall: code in one step can tamper with a later one. A
+  token could be used wherever a run of the calling repository is trusted, not only at the receiver. What limits it is
+  that only the listed files of those packages can run.
+- **Nothing proposes a newer schema checker.** Its list is made again by hand, with the command at its top.
+- **An early refusal can look like a broken connection,** when the receiver answers before it has read the whole report. It
+  is then tried again, and the log may not name the refusal.
+- **A token signed with a key that GitHub published less than a minute ago can be refused** as `token`, which is not tried
+  again. The next run sends.
+
 ## Out of scope
 
-- Sending the report, and the app that receives it (#230).
+- Receiving and showing the report: the receiver and the app have a [spec](report-app.md) of their own.
 - What needs several repositories or several days: the totals, the graph, the trends and what got worse.
 - The other repositories' own workflow files (#231, #232). Until the daily collection stops (#235), both run.
