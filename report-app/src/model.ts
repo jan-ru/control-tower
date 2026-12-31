@@ -32,7 +32,8 @@ export interface Overview {
   readonly differences: ReadonlyArray<Difference>
 }
 
-const RANK: Readonly<Record<Level, number>> = {
+/** The order of the levels, the worst first. */
+export const RANK: Readonly<Record<Level, number>> = {
   critical: 0, failed: 1, high: 2, late: 3, stale: 4, note: 5, unknown: 6
 }
 

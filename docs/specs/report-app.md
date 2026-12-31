@@ -1,8 +1,7 @@
 # The receiver and the app of the daily reports
 
 - **Date:** 2026-12-31
-- **Status:** the package holds the receiver (#230). It is not deployed, so no report arrives yet, and nothing shows
-  one
+- **Status:** the package holds the receiver and the app (#230). Neither is deployed, so no report arrives yet
 - **Decision records:** [ADR-0050](../adr/0050-each-repository-reports-for-itself.md) (each repository reports for
   itself)
 - **Code:** [`report-app/`](../../report-app): [`build.ts`](../../report-app/build.ts) (what is generated),
@@ -13,6 +12,11 @@
   [`src/keys.ts`](../../report-app/src/keys.ts) (an issuer's public keys),
   [`src/store.ts`](../../report-app/src/store.ts) (the latest report per repository),
   [`src/model.ts`](../../report-app/src/model.ts) (what the app shows, as data),
+  [`src/app.ts`](../../report-app/src/app.ts) (the app's answers),
+  [`src/cloudflare/access.ts`](../../report-app/src/cloudflare/access.ts) (the login),
+  [`src/workers/app.ts`](../../report-app/src/workers/app.ts) (the app as a Worker),
+  [`src/html.ts`](../../report-app/src/html.ts) (the escaping), [`src/style.ts`](../../report-app/src/style.ts) (the
+  style and its policy), [`src/pages/`](../../report-app/src/pages) (the pages),
   [`src/database.ts`](../../report-app/src/database.ts) (what is used of the database),
   [`src/report.ts`](../../report-app/src/report.ts) (a report as a type) and
   [`migrations/`](../../report-app/migrations) (the database's table); tests in
@@ -32,6 +36,8 @@ listed cannot report, and a document that is not a report is not stored.
   time.
 - **The schema's check is compiled at build time.** A Worker may not make code from text. The check is that of
   [`report.v1.schema.json`](../../schema/report.v1.schema.json), the schema the program holds its report against.
+- **A page is HTML made on the server, without a script.** One function makes all HTML and escapes every value.
+- **The app checks the login itself,** also though Cloudflare Access does so before it.
 - **No runtime dependency.** Ajv, esbuild and smol-toml only build.
 
 ## Usage
@@ -262,3 +268,146 @@ What the app shows is worked out from the list, the latest reports and a time th
   `report-app/test/model.test.ts::the differences between repositories::compares numbers that are too large for a number exactly`
 - The order of versions does not depend on the order they come in.
   `report-app/test/model.test.ts::the differences between repositories::gives the same order whatever order the versions come in`
+
+### The HTML
+
+- The marks `& < > " '` of every value are escaped, in text and in attributes.
+  `report-app/test/html.test.ts::the function that makes HTML::escapes the five marks in text and in attributes`
+- A list is joined without anything between its items.
+  `report-app/test/html.test.ts::the function that makes HTML::joins a list without commas, also a list in a list`
+- Only HTML that the function itself made, and the style, is not escaped.
+  `report-app/test/html.test.ts::the function that makes HTML::does not escape its own HTML twice`
+  `report-app/test/html.test.ts::the function that makes HTML::trusts only what it made, not an object that looks like it`
+- 0 is shown; a value that is left out shows nothing.
+  `report-app/test/html.test.ts::the function that makes HTML::shows 0 and an empty text, and nothing for undefined`
+
+### The login
+
+- A reader is let in with a token in `Cf-Access-Jwt-Assertion` that holds, by the check above, for the team's address as
+  issuer and the app's audience. No other header counts.
+  `report-app/test/access.test.ts::the check of the login::lets in a reader with a good token of the team, for this app`
+  `report-app/test/access.test.ts::the check of the login::refuses a request without the header, also with the token in a cookie`
+  `report-app/test/access.test.ts::the check of the login::refuses a token of another issuer, for another app, expired or signed by another key`
+- Without an audience, or without a team whose address is `https://<name>.cloudflareaccess.com`, everyone is refused.
+  `report-app/test/access.test.ts::the check of the login::refuses everyone when the audience is empty or missing, also a token with an empty one`
+  `report-app/test/access.test.ts::the check of the login::refuses everyone when the team is empty, missing or not a team's address of Access`
+- When the team's keys cannot be had, everyone is refused.
+  `report-app/test/access.test.ts::the check of the login::refuses when the team's keys cannot be had`
+- As a Worker the app uses the database `DB`, the list of the package, and the settings `ACCESS_AUDIENCE` and
+  `ACCESS_TEAM`. It fetches the keys from `<team>/cdn-cgi/access/certs` and keeps them between requests.
+  `report-app/test/access.test.ts::the app's entry::asks the team's keys once for two requests, takes its database, and reads the clock for each`
+- Without those settings nothing is fetched.
+  `report-app/test/access.test.ts::the app's entry::refuses everyone, and fetches nothing, while the audience or the team is not configured`
+
+### The app
+
+- Who is not let in gets 403 and the word `login` for every path and method. The database is not touched.
+  `report-app/test/app.test.ts::the app::answers login to every path and method of who is not logged in, and leaves the database alone`
+- Another method than GET or HEAD is answered 405, with `Allow: GET, HEAD`. HEAD is answered as GET, without the page.
+  `report-app/test/app.test.ts::the app::answers only GET and HEAD, and names them`
+  `report-app/test/app.test.ts::the app::answers HEAD as GET, without the page`
+- `/` is the overview, and `/<owner>/<name>` the page of a listed repository, also when its name starts with a dot or it
+  never reported.
+  `report-app/test/app.test.ts::the app::shows the overview at the root, with every listed repository`
+  `report-app/test/app.test.ts::the app::shows the page of a listed repository, also one whose name starts with a dot`
+  `report-app/test/app.test.ts::the app::shows a page for a listed repository that never reported`
+- Any other path is answered 404, also a listed name that is encoded.
+  `report-app/test/app.test.ts::the app::answers not found for any other path, encoded or not, and leaves the database alone`
+- Anything unexpected is answered 500, with a short page that does not name the error.
+  `report-app/test/app.test.ts::the app::answers an unexpected failure with a short page that does not name it`
+  `report-app/test/app.test.ts::the app::answers an unexpected failure of the login's check without a page's data`
+- Every answer allows no script, no frame and nothing from another address, only the page's own style by its hash. It
+  may not be stored, and is for HTTPS only.
+  `report-app/test/app.test.ts::the app::sends the protecting headers with every answer, with the hash of the style in the page`
+- The app only reads: it runs `SELECT` statements and nothing else.
+  `report-app/test/app.test.ts::the app::only reads: every statement is a SELECT, and it runs no batch`
+- Each request is one log line: the time, the status and `overview`, `repository`, `not-found`, `method`, `login` or
+  `error`. No log line and no refusal holds a value of the request.
+  `report-app/test/app.test.ts::the app::logs one line per request, with the time, the status and the word`
+  `report-app/test/app.test.ts::the app::puts no value of a request in a refusal`
+
+### Every page
+
+- Every text of a report is shown escaped.
+  `report-app/test/pages.test.ts::every page::shows every free text of every example escaped, and none of them raw`
+  `report-app/test/pages.test.ts::every page::shows the texts of a report on the overview escaped`
+- A link leads to `https://github.com/` or to a page of the app. Any other address is not made into a link.
+  `report-app/test/pages.test.ts::every page::links only to GitHub and to the app itself`
+- A page names its language and has a title and one main heading. Its table headers have a scope, and each table is in a
+  box that scrolls by itself and that the keyboard reaches.
+  `report-app/test/pages.test.ts::every page::names its language, has a title and one main heading, and tables whose headers have a scope`
+- Times are in UTC and say so. A leap second is shown as the second before it.
+  `report-app/test/pages.test.ts::every page::gives times in UTC and says so, whatever the offset`
+  `report-app/test/pages.test.ts::every page::shows a leap second, and a time it cannot read as it is, without failing`
+- An age is in whole hours below 48 hours, and in whole days from there.
+  `report-app/test/pages.test.ts::every page::gives an age in whole hours below 48 and in days from there`
+
+### The overview's page
+
+- Its sections are Needs attention, Missing reports, Status and Version differences. Missing reports is left out when
+  there are none.
+  `report-app/test/pages.test.ts::the overview's page::has its sections in order, and leaves out Missing reports when there are none`
+- Needs attention lists the flags, the worst first, each with its level in a word and the mark of `scripts/flags.py`,
+  its repository, artifact, text and link.
+  `report-app/test/pages.test.ts::the overview's page::lists the flags of all repositories, the worst first, each with its level, place, text and link`
+  `report-app/test/pages.test.ts::the overview's page::gives each level the word and the mark of the daily page`
+- Without flags it says "Nothing needs attention" only when every repository is `read`, and else that there are no flags
+  in the reports that were read.
+  `report-app/test/pages.test.ts::the overview's page::says that nothing needs attention only when every report was read completely`
+- Missing reports says who never reported, and when the last report of the others came.
+  `report-app/test/pages.test.ts::the overview's page::names under Missing reports who never reported, and when the last report came`
+- Status gives the state of each repository in words: Complete, Incomplete with what was not read, Missing or Never
+  reported.
+  `report-app/test/pages.test.ts::the overview's page::gives the state of each repository in words, four that differ`
+- Status shows the latest release per artifact, the critical and high advisories, the failed gates, the jobs that are
+  not ok, and the age of the report.
+  `report-app/test/pages.test.ts::the overview's page::shows per repository the latest releases, advisories, failed gates, jobs that are not ok and the age`
+- The advisories of development tools are shown apart. When no release was checked, those of the measurement are shown,
+  with their scanner.
+  `report-app/test/pages.test.ts::the overview's page::shows the advisories of development tools apart, and an SBOM that could not be read`
+  `report-app/test/pages.test.ts::the overview's page::shows the advisories of the measurement, with their scanner, when no release was checked`
+- What was not read, not measured or not there is said in words, never as 0.
+  `report-app/test/pages.test.ts::the overview's page::never shows a number for what was not read, not measured or not there`
+- Version differences lists each version with the repositories that have it.
+  `report-app/test/pages.test.ts::the overview's page::lists the version differences with who has which`
+
+### A repository's page
+
+- It starts with the state, the times, the branch and the run, then the flags and what was not read. A section per part
+  of the schema follows, in the schema's order.
+  `report-app/test/pages.test.ts::a repository's page::says what it is about: the state, the times, the branch and the run`
+  `report-app/test/pages.test.ts::a repository's page::has its flags and what was not read first, then a section per part in the schema's order`
+- For a repository that never reported it says only that, and a report that is missing is called old.
+  `report-app/test/pages.test.ts::a repository's page::says only that no report has arrived for a repository that never reported`
+  `report-app/test/pages.test.ts::a repository's page::says that a report is old when it is missing`
+- Its flags are listed the worst first. Without flags it says "Nothing needs attention" only when the report is `read`.
+  `report-app/test/pages.test.ts::a repository's page::lists its flags, the worst first, and says none only for what was read`
+- What was not read is listed by part, each reason once.
+  `report-app/test/pages.test.ts::a repository's page::lists what was not read, each reason once`
+- A part that is absent and named in `not_read` reads "Could not be read", with the reason. One that is there and named
+  is shown and called incomplete. One that is absent and not named reads "Nothing to report".
+  `report-app/test/pages.test.ts::a repository's page::tells apart a part that was not read, one that is incomplete and one with nothing to report`
+- An empty list has a sentence of its own, such as "No release yet". When the part is incomplete it says only that there
+  is none in what was read.
+  `report-app/test/pages.test.ts::a repository's page::has a sentence of its own for each empty list, and none of them for an incomplete part`
+- A figure that a measurement leaves out reads "Not measured".
+  `report-app/test/pages.test.ts::a repository's page::shows what each measurement holds, and calls the rest not measured`
+- The releases show the latest per artifact, the commits since, and the releases without `metrics.json` or an SBOM.
+  `report-app/test/pages.test.ts::a repository's page::shows the latest releases, and the releases without metrics.json or an SBOM`
+- The delivery figures show no lead time without a commit, and no share of fix releases without a settled one.
+  `report-app/test/pages.test.ts::a repository's page::shows the delivery figures, and no lead time or fix releases where there are none to count`
+- The advisories of the product and of the development tools are counted and listed apart, the worst first. When the
+  release does not mark its tools, the page says so.
+  `report-app/test/pages.test.ts::a repository's page::shows the advisories of the product first and those of the development tools apart`
+  `report-app/test/pages.test.ts::a repository's page::says so when the release does not mark its development tools, and not when they are not counted apart`
+  `report-app/test/pages.test.ts::a repository's page::lists the advisories of a release by severity, the worst first`
+- The dependencies are shown per release, and the page says when the SBOM does not tell which are direct.
+  `report-app/test/pages.test.ts::a repository's page::shows the dependencies of each release, and says when the SBOM does not tell which are direct`
+- The jobs that are not ok come first, and the newest day of the production check.
+  `report-app/test/pages.test.ts::a repository's page::shows the jobs, those that are not ok first, with their last run and last success`
+  `report-app/test/pages.test.ts::a repository's page::shows the days of the production check, the newest first, with the pages that failed`
+- A count that is left out has no line, and open issues that could not be read are named with the counts.
+  `report-app/test/pages.test.ts::a repository's page::shows the counts there are, 0 included, and no line for one that is left out`
+  `report-app/test/pages.test.ts::a repository's page::says with the counts that the open issues could not be read`
+- The other repositories it uses are named, with how.
+  `report-app/test/pages.test.ts::a repository's page::names the other repositories it uses, and how`
