@@ -1,9 +1,11 @@
 # The repository's own report: report.json and its page, made by the repository itself
 
 - **Date:** 2026-12-30
-- **Status:** the report and its page are made (#229). Nothing is sent yet: the receiver is #230
+- **Status:** the report and its page are made (#229). Nothing is sent yet: the receiver is built and
+  not deployed (#230)
 - **Decision records:** [ADR-0050](../adr/0050-each-repository-reports-for-itself.md) (each repository reports for
-  itself), [ADR-0051](../adr/0051-the-report-format-version-1.md) (the format, and what stays out of it)
+  itself), [ADR-0051](../adr/0051-the-report-format-version-1.md) (the format, and what stays out of it),
+  [ADR-0052](../adr/0052-the-receiver-and-the-report-app.md) (the limit of 200 KB, and who receives it)
 - **Code:** [`scripts/repository_report.py`](../../scripts/repository_report.py) (the program),
   [`scripts/report_document.py`](../../scripts/report_document.py) (`report.json` from what was read),
   [`schema/report.v1.schema.json`](../../schema/report.v1.schema.json) with [`examples/report/`](../../examples/report),
@@ -68,7 +70,8 @@ python3 scripts/repository_report.py OWNER/NAME CHECKOUT OUT   # writes OUT/repo
 ### What the owner sees
 
 - **The summary of the run is the page:** what the daily collection writes as `REPORT.md`, for this one repository.
-- **`report.json` stays on the runner** and goes with it. Nothing is uploaded or sent until #230.
+- **`report.json` stays on the runner** and goes with it. Nothing is uploaded or sent yet. Sending
+  follows after the first deploy of the [receiver](report-app.md) (#230).
 - **A failed run means that something was not read,** or that `report.json` or the page could not be made. It fails only
   after a page is written, so there is one all the same:
   - when a part was not read, the page has the parts that were, and says under "Not read" at the top what is missing;
@@ -308,6 +311,6 @@ With `CHECK_REAL=1`, as in `validate.yml`, both check their documents against th
 
 ## Out of scope
 
-- Sending the report, and the app that receives it (#230).
+- Sending the report, which is not built yet (#230). The receiver and the app have a [spec](report-app.md) of their own.
 - What needs several repositories or several days: the totals, the graph, the trends and what got worse.
 - The other repositories' own workflow files (#231, #232). Until the daily collection stops (#235), both run.

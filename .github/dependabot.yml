@@ -1,0 +1,14 @@
+# Proposes new versions of report-app's packages (docs/adr/0052-the-receiver-and-the-report-app.md), as one pull request
+# each. All of them only build or test, but Ajv's small run-time parts end up in the receiver's file.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/report-app"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    ignore:
+      # @types/node stays on the line of the Node that runs here (AGENTS.md, rule 4): a new major version moves together
+      # with every other pin of Node, in one pull request made by hand.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]

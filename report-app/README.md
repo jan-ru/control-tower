@@ -2,9 +2,11 @@
 
 The receiver of the daily reports that the repositories make of themselves (ADR-0050), and the app that shows them.
 Neither is deployed yet. What they do, with the tests that prove it, is in
-[docs/specs/report-app.md](../docs/specs/report-app.md).
+[docs/specs/report-app.md](../docs/specs/report-app.md). Why they are built this way is in
+[ADR-0052](../docs/adr/0052-the-receiver-and-the-report-app.md).
 
-It needs Node 26 or newer and pnpm. It has no runtime dependency.
+It needs Node 26 or newer and pnpm. It has no runtime dependency; the build puts a few
+small parts of Ajv in the receiver's file.
 
 ```sh
 pnpm install

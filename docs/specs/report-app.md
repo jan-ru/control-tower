@@ -3,7 +3,8 @@
 - **Date:** 2026-12-31
 - **Status:** the package holds the receiver and the app (#230). Neither is deployed, so no report arrives yet
 - **Decision records:** [ADR-0050](../adr/0050-each-repository-reports-for-itself.md) (each repository reports for
-  itself)
+  itself), [ADR-0051](../adr/0051-the-report-format-version-1.md) (the format),
+  [ADR-0052](../adr/0052-the-receiver-and-the-report-app.md) (the receiver and the app: what was chosen, and why)
 - **Code:** [`report-app/`](../../report-app): [`build.ts`](../../report-app/build.ts) (what is generated and built),
   [`src/receiver.ts`](../../report-app/src/receiver.ts) (the receiver's checks),
   [`src/workers/receiver.ts`](../../report-app/src/workers/receiver.ts) (the receiver as a Worker),
@@ -21,7 +22,8 @@
   [`src/report.ts`](../../report-app/src/report.ts) (a report as a type) and
   [`migrations/`](../../report-app/migrations) (the database's table); tests in
   [`report-app/test/`](../../report-app/test) (Vitest); CI in
-  [`report-app.yml`](../../.github/workflows/report-app.yml)
+  [`report-app.yml`](../../.github/workflows/report-app.yml); updates in
+  [`dependabot.yml`](../../.github/dependabot.yml)
 - **Related:** [repository report](repository-report.md) (the report and its format), [collector](collector.md)
   (`sources.toml`)
 
@@ -38,7 +40,8 @@ listed cannot report, and a document that is not a report is not stored.
   [`report.v1.schema.json`](../../schema/report.v1.schema.json), the schema the program holds its report against.
 - **A page is HTML made on the server, without a script.** One function makes all HTML and escapes every value.
 - **The app checks the login itself,** also though Cloudflare Access does so before it.
-- **No runtime dependency.** Ajv, esbuild and smol-toml only build.
+- **No runtime dependency.** Ajv, esbuild and smol-toml are build tools. The compiled check does need a few small parts
+  of Ajv, and the build puts them in the receiver's file.
 
 ## Usage
 
