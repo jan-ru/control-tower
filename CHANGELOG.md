@@ -20,6 +20,9 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 - **a-bos-effect is private** (#245), since 2026-12-31. github-config now declares it so; until this change, its next
   deploy would have made the repository public again. `sources.toml` and the READMEs say the same.
+- **The demonstration on a-bos-effect is paused** (#245), since 2027-01-01. The Service Level Policy (version 0.2) marks it
+  in the catalogue and says what *paused* means: not shown or offered to users, and no targets until the owner resumes it.
+  The public pages of my-svelte-app stay.
 
 ### Security
 

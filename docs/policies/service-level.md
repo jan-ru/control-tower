@@ -1,6 +1,6 @@
 # Service Level Policy
 
-- **Status:** Draft, version 0.1, 2026-12-12
+- **Status:** Draft, version 0.2, 2027-01-01
 - **Owner:** the owner (see the [System Control Policy](system-control.md))
 - **Approved:** not yet
 - **ITIL 4 practice:** service level management and service catalogue management
@@ -39,11 +39,14 @@ their targets, and says how the targets are measured.
 
 | Service | For whom | What it is | Runs on |
 |---|---|---|---|
-| **Demonstration** | Prospective clients | The demo company, run by agents on the system itself | a-bos-effect; my-svelte-app's public pages |
+| **Demonstration** | Prospective clients | The demo company, run by agents on the system itself | my-svelte-app's public pages; a-bos-effect (paused since 2027-01-01) |
 | **Education** | Students, through their school | Learning the financial and governance functions with the system: course material, feedback and results | finance-tools' education tools; `finance-courses`; the documentation sites |
 | **Operations** | Clients | Support in running these functions in the client's own company | finance-tools; `finance-data`; my-svelte-app's `/financials` pages |
 
 A new service, or a new part a service runs on, is added to this table before it is offered.
+
+A part marked *paused* is not shown or offered to the service's users, and the targets (§5) do not apply to it. Only
+the owner removes the mark, in this table.
 
 ## 5. Targets
 
