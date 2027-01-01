@@ -7,6 +7,9 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Added
 
+- **Four shared rules for agents** (#251, ADR-0053), 12 to 15 in `docs/policies/agents.md`: clean up only after a confirmed
+  merge, never commit over a failing check, check before stating, and ask before deleting what git cannot bring back. Each
+  other repository takes them over in a pull request of its own.
 - **A repository's daily report goes to the report app** (#230, ADR-0052): the last step of `repository-report.yml` sends
   `report.json` to the receiver, with GitHub's signed token and no stored key. control-tower is the first. A run started
   by hand on the default branch sends too; a pull request never does. A repository that calls the workflow now also grants
