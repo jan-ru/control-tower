@@ -94,10 +94,13 @@ describe("the emails about the traffic", () => {
 
   it("gives the first email and those of a level their exact words, with the page and no site or Worker", () => {
     const used = new Map([[YESTERDAY, 120_000], [TODAY, 50_999]])
-    expect(due(state({ used, sent: [] })).map(({ subject, text }) => [subject, text])).toEqual([
+    // The sites were not read, so that the email about it is due in the same run.
+    const reads: Read[] = [{ kind: "site", since: 0, readAt: NOW - DAY - 1 }, { kind: "worker", since: 0, readAt: NOW }]
+    expect(due(state({ used, reads, sent: [] })).map(({ subject, text }) => [subject, text])).toEqual([
       ["Traffic warnings are on", `You get an email when the traffic reaches 50% and 80% of the limit.\n${PAGE}\n`],
       ["Traffic at 120% of the limit", `The traffic of 2027-01-30 (UTC) is at 120% of the limit per day.\n${PAGE}\n`],
-      ["Traffic at 50% of the limit", `The traffic of 2027-01-31 (UTC) is at 50% of the limit per day.\n${PAGE}\n`]
+      ["Traffic at 50% of the limit", `The traffic of 2027-01-31 (UTC) is at 50% of the limit per day.\n${PAGE}\n`],
+      ["Traffic is not being counted", `The requests per site could not be read for more than 24 hours.\n${PAGE}\n`]
     ])
   })
 })

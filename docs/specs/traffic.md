@@ -202,8 +202,9 @@ app](report-app.md#the-app), and so are its links and the form of its tables ([e
 - **Above the limit Cloudflare may also stop this Worker** until midnight UTC. The first run after that reports the day
   before.
 - **A warning is lost when its emails keep failing until its day is no longer yesterday.** Only Cloudflare's list of
-  failed runs shows that emails fail.
-- **When the database keeps failing, no email goes out at all.** Only Cloudflare's list of failed runs shows it.
+  failed runs and the Worker's log show that emails fail.
+- **When the database keeps failing, no email goes out at all.** Only Cloudflare's list of failed runs and the
+  Worker's log show it.
 - **After a stop of more than a day, the days in between are not read again.** A day that was counted in part looks
   complete on the page. With a limit per month that would make the total too low, so a run has to read back to the last
   successful read before the limit becomes monthly.
