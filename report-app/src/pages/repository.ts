@@ -1,7 +1,8 @@
+import { type Figure, grouped, type NotApplicable } from "../figures.ts"
 import { type Content, type Html, html } from "../html.ts"
-import { RANK as LEVEL_RANK, type Row } from "../model.ts"
+import { flagsOf, RANK as LEVEL_RANK, type Row } from "../model.ts"
 import type {
-  BareRelease, Counts, Delivery, Dependencies, DirectDependency, Flag, Job, Link, Measurement, Report
+  BareRelease, Counts, Delivery, Dependencies, DirectDependency, Flag, Gate, Job, Link, Measurement, Report
 } from "../report.ts"
 import { advisories } from "./advisories.ts"
 import {
@@ -15,37 +16,54 @@ const NOT_MEASURED = "Not measured"
 const measured = <Value>(value: Value | undefined, show: (value: Value) => Content): Content =>
   value === undefined ? muted(NOT_MEASURED) : show(value)
 
+/** As `measured`, for a figure that is expected of every repository, unless `not` tells why it does not apply. */
+const expected = <Value>(
+  figure: Figure, not: NotApplicable, value: Value | undefined, show: (value: Value) => Content
+): Content => {
+  if (value !== undefined) return show(value)
+  const reason = not[figure]
+  return muted(reason === undefined ? "Expected, not measured" : `Does not apply: ${reason}`)
+}
+
+const names = (gates: ReadonlyArray<Gate>): string => gates.map(({ name }) => name).join(", ")
+
+const outcome = (gates: ReadonlyArray<Gate>): Content => {
+  if (gates.length === 0) return muted("Not reported")
+  const passed = gates.filter((gate) => gate.passed), failed = gates.filter((gate) => !gate.passed)
+  if (failed.length === 0) return `passed (${names(passed)})`
+  return [html`${FAILED}: <strong>${names(failed)}</strong>`,
+    passed.length === 0 ? undefined : `; passed: ${names(passed)}`]
+}
+
+/** A line per group: the failed gates, then the passed ones, by the repository's own names. */
+const groups = (all: ReadonlyArray<Gate>): Content =>
+  lines(grouped(all).map(({ name, gates }) => html`<strong>${name}</strong>: ${outcome(gates)}`))
+
 const named = (values: Readonly<Record<string, number | boolean>>): string =>
   Object.entries(values).map(([name, value]) => `${words(name)} ${typeof value === "boolean" ? (value ? "yes" : "no")
     : value}`).join(", ")
 
 const measurement = ({ artifact, commit, ref, measured_at: at, gates, quality, security, performance, extra }:
-  Measurement, now: number): Content => {
-  const gate = (passed: boolean): string =>
-    (gates ?? []).filter((each) => each.passed === passed).map(({ name }) => name).join(", ")
-  return [html`<h3>${subject(artifact)}</h3>\n`, facts(`Measurement: ${subject(artifact)}`, [
+  Measurement, now: number, not: NotApplicable = {}): Content =>
+  [html`<h3>${subject(artifact)}</h3>\n`, facts(`Measurement: ${subject(artifact)}`, [
     ["Measured", `${time(at)}, ${ago(at, now)}`],
     ["Of", `${ref} at ${commit.slice(0, 7)}`],
-    ["Gates", gates === undefined ? muted("No gates") : [
-      gate(false) === "" ? undefined : html`<p>${FAILED}: <strong>${gate(false)}</strong></p>`,
-      gate(true) === "" ? undefined : html`<p>Passed: ${gate(true)}</p>`
-    ]],
-    ["Coverage", measured(quality?.coverage_pct, (percentage) => `${percentage.toFixed(1)} %`)],
-    ["Tests", measured(quality?.tests, ({ passed, failed, skipped }) => [
+    ["Gates", gates === undefined ? muted("No gates") : groups(gates)],
+    ["Coverage", expected("coverage", not, quality?.coverage_pct, (percentage) => `${percentage.toFixed(1)} %`)],
+    ["Tests", expected("tests", not, quality?.tests, ({ passed, failed, skipped }) => [
       `${number(passed)} passed, ${number(failed)} failed`,
       skipped === undefined ? undefined : `, ${number(skipped)} skipped`
     ])],
-    ["Lint errors", measured(quality?.lint_errors, number)],
-    ["Type errors", measured(quality?.type_errors, number)],
+    ["Lint errors", expected("lint_errors", not, quality?.lint_errors, number)],
+    ["Type errors", expected("type_errors", not, quality?.type_errors, number)],
     ["Advisories when measured", measured(security?.vulnerabilities, ({ scanner, ...counts }) =>
       `${Object.entries(counts).map(([severity, value]) => `${value} ${severity}`).join(", ")} (${scanner})`)],
-    ["Secrets found", measured(security?.secrets_found, number)],
-    ["OpenSSF Scorecard", measured(security?.scorecard, ({ version, score, checks }) => [
+    ["Secrets found", expected("secrets", not, security?.secrets_found, number)],
+    ["OpenSSF Scorecard", expected("scorecard", not, security?.scorecard, ({ version, score, checks }) => [
       html`<p>${score} of 10 (${version})</p>`, checks && html`<p>${named(checks)}</p>`])],
     ["Lighthouse, 0 to 1", measured(performance?.lighthouse, named)],
     ...(extra === undefined ? [] : [["Measured only here", named(extra)] as const])
   ])]
-}
 
 const bare = (releases: ReadonlyArray<BareRelease>, complete: boolean): string => releases.length === 0
   ? complete ? "None" : "None in what was read"
@@ -226,10 +244,12 @@ export const repositoryPage = (row: Row, now: number): Html => {
   return page(repo, [
     back,
     summary(row, report, receivedAt, now),
-    section("Needs attention", flags(report.flags, row.state === "read")),
+    section("Needs attention", flags(flagsOf(row), row.state === "read")),
     section("Not read", notRead(report)),
     section("Measurements", part(report, "measurements", (all, complete) =>
-      all.length === 0 ? none("No measurement yet.", complete) : all.map((each) => measurement(each, now)))),
+      all.length === 0
+        ? none("No measurement yet.", complete)
+        : all.map((each) => measurement(each, now, row.notApplicable)))),
     section("Releases", part(report, "releases", (all, complete) =>
       releases(all, complete, reasons(report, "advisories") === "", now))),
     section("Delivery", part(report, "delivery", delivery)),
