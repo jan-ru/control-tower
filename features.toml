@@ -131,7 +131,7 @@ name = "The traffic per site and per Worker, and the warnings near the limit"   
 spec = "docs/specs/traffic.md"
 adrs = ["docs/adr/0054-traffic-counts-and-warnings.md", "docs/adr/0052-the-receiver-and-the-report-app.md"]
 code = ["report-app/src/traffic.ts", "report-app/src/traffic-store.ts", "report-app/src/count-traffic.ts",
-        "report-app/src/mail.ts", "report-app/src/cloudflare/counts.ts", "report-app/src/workers/traffic.ts",
+        "report-app/src/mail.ts", "report-app/src/sites.ts", "report-app/src/cloudflare/counts.ts", "report-app/src/workers/traffic.ts",
         "report-app/src/pages/traffic.ts", "report-app/migrations/0002_traffic.sql", "report-app/test/traffic.test.ts",
         "report-app/test/traffic-store.test.ts", "report-app/test/count-traffic.test.ts",
         "report-app/test/counts.test.ts", "report-app/test/traffic-page.test.ts"]

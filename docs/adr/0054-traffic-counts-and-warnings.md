@@ -73,7 +73,7 @@ Nothing of this is deployed yet. What infra has to do is written in the
 - Bad: D1 gives every Worker that uses the database the right to write, so the new Worker could also change the stored
   reports. Its code does not touch them.
 - Neutral: a check on the account on 2027-01-01 showed that the token's two read rights are enough, and that sites made of
-  files only are counted. The Worker's exact queries and the email have not been run against Cloudflare yet. The
+  files only are counted. Cloudflare accepted the Worker's exact queries. The email has not been sent yet. The
   [spec](../specs/traffic.md#not-verified-yet) lists what has to be confirmed.
 
 ## Alternatives considered

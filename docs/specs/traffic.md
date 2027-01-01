@@ -84,6 +84,13 @@ Each statement cites the Vitest tests that prove it (ADR-0016), run by `pnpm che
 - A site has requests and visits. A Worker has requests only. Two rows of one name are added up.
   `report-app/test/counts.test.ts::the counts of Cloudflare::gives a count per site, with its visits, and sums two rows of one name`
   `report-app/test/counts.test.ts::the counts of Cloudflare::gives a count per Worker, without visits`
+- The sites are a list in [`src/sites.ts`](../../report-app/src/sites.ts), and a new site is added there. A request to
+  another port counts for its site. Every other address, such as one that a bot made up, is counted in one row, "other
+  addresses": its name is neither stored nor shown.
+  `report-app/test/counts.test.ts::the counts of Cloudflare::counts a site's ports with the site, and every address that is not a site in one row`
+  `report-app/test/counts.test.ts::the counts of Cloudflare::keeps the name of every Worker, also of one that is no site`
+- Every address under `jrmuller.nl` that the front door links to is on that list.
+  `report-app/test/counts.test.ts::the counts of Cloudflare::lists every address under jrmuller.nl that the front door links to`
 - An answer without rows is a read that found no traffic.
   `report-app/test/counts.test.ts::the counts of Cloudflare::gives nothing when there was no traffic`
 - An answer that names no zone or account, or that lacks a number, is a failed read, also with status 200.
@@ -229,16 +236,15 @@ It asked for the same datasets, filters and fields as `counts.ts`, for one whole
 - that one query may ask for at least 30 days and go back at least 31 days. The Worker asks for one day at a time,
   yesterday and today.
 
-The check left out the aliases that `counts.ts` uses (`scope`, `rows` and `name`), so the exact queries of `counts.ts`
-have not been run.
+A second check on the same day ran the queries exactly as `counts.ts` writes them. Cloudflare accepted both, and that for
+the sites also for the day that had not ended.
 
 ## Not verified yet
 
-`traffic.js` has not run in workerd, Cloudflare's own program for Workers. Its exact queries and the email binding have
-not been run against Cloudflare. To confirm on the account, before the release unless it needs the deploy:
+`traffic.js` has not run in workerd, Cloudflare's own program for Workers. The email binding has
+not been used. The deploy has to show:
 
-- that Cloudflare accepts the queries as `counts.ts` writes them;
-- that a day that has not ended yet may be asked for as a whole;
+- that the query for the Workers is also accepted for a day that has not ended, as that for the sites is;
 - that the binding sends the email to the owner's address. The first email shows it, after the deploy.
 
 #255 is closed when the page shows a week of counts and the first email has arrived.

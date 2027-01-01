@@ -1,4 +1,5 @@
 // The counts per site and per Worker, from Cloudflare's GraphQL Analytics API. It is asked for totals only.
+import { siteOf } from "../sites.ts"
 import type { Kind } from "../traffic.ts"
 import type { Count } from "../traffic-store.ts"
 
@@ -19,6 +20,8 @@ interface Settings {
   readonly token: string
   readonly account: string
   readonly zone: string
+  /** The addresses that are counted by name. */
+  readonly sites: ReadonlyArray<string>
   readonly fetch: (input: string, init: RequestInit) => Promise<Response>
 }
 
@@ -39,7 +42,7 @@ const whole = (value: unknown): number => {
 }
 
 /** Reads one kind for one UTC day. Throws whenever the answer does not say how much traffic there was: that is not 0. */
-export const counter = ({ token, account, zone, fetch }: Settings) =>
+export const counter = ({ token, account, zone, sites, fetch }: Settings) =>
   async (kind: Kind, day: string): Promise<Count[]> => {
     const from = `${day}T00:00:00Z`
     const to = new Date(Date.parse(from) + 86_400_000).toISOString().replace(".000Z", "Z")
@@ -62,8 +65,9 @@ export const counter = ({ token, account, zone, fetch }: Settings) =>
     if (rows.length >= MOST) throw new Error("counts: too many")
     const counts = new Map<string, Count>()
     for (const { count, sum, dimensions } of rows as Row[]) {
-      const name = dimensions?.name
-      if (typeof name !== "string") throw new Error("counts: no name")
+      const given = dimensions?.name
+      if (typeof given !== "string") throw new Error("counts: no name")
+      const name = kind === "site" ? siteOf(given, sites) : given
       const before = counts.get(name)
       counts.set(name, {
         day,

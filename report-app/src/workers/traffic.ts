@@ -3,6 +3,7 @@ import { counter } from "../cloudflare/counts.ts"
 import { countTraffic } from "../count-traffic.ts"
 import type { Database } from "../database.ts"
 import { type Binding, mailer } from "../mail.ts"
+import { SITES } from "../sites.ts"
 import { LIMIT } from "../traffic.ts"
 
 interface Env {
@@ -19,7 +20,8 @@ export default {
   scheduled: (_event: unknown, env: Env): Promise<void> => countTraffic({
     db: env.DB,
     read: counter({
-      token: env.COUNTS_TOKEN, account: env.ACCOUNT_ID, zone: env.ZONE_ID, fetch: (input, init) => fetch(input, init)
+      token: env.COUNTS_TOKEN, account: env.ACCOUNT_ID, zone: env.ZONE_ID, sites: SITES,
+      fetch: (input, init) => fetch(input, init)
     }),
     send: mailer(env.EMAIL, env.MAIL_FROM, env.MAIL_TO),
     limit: LIMIT,

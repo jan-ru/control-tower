@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 
 import { counter } from "../src/cloudflare/counts.ts"
+import { OTHER, SITES } from "../src/sites.ts"
 
 const TOKEN = "made-up-token"
 const DAY = "2027-01-31"
@@ -14,6 +16,7 @@ const asking = (body: unknown, status = 200) => {
   const asked: Array<{ url: string; init: RequestInit }> = []
   const read = counter({
     token: TOKEN, account: "made-up-account", zone: "made-up-zone",
+    sites: ["example.com", "www.example.com"],
     fetch: async (url, init) => {
       asked.push({ url, init })
       return new Response(typeof body === "string" ? body : JSON.stringify(body), { status })
@@ -29,6 +32,29 @@ describe("the counts of Cloudflare", () => {
       { day: DAY, name: "example.com", requests: 9, visits: 3 },
       { day: DAY, name: "www.example.com", requests: 3, visits: 1 }
     ])
+  })
+
+  it("counts a site's ports with the site, and every address that is not a site in one row", async () => {
+    const { read } = asking(answer([
+      row("example.com", 5, 2), row("example.com:8443", 3), row("EXAMPLE.com:443", 1, 0),
+      row("made.up.example.com", 4), row("www.example.com.example.org", 2), row("", 1)
+    ]))
+    expect(await read("site", DAY)).toEqual([
+      { day: DAY, name: "example.com", requests: 9, visits: 3 },
+      { day: DAY, name: OTHER, requests: 7, visits: 3 }
+    ])
+  })
+
+  it("keeps the name of every Worker, also of one that is no site", async () => {
+    const { read } = asking(answer([script("made-up-b:1", 2)]))
+    expect((await read("worker", DAY)).map(({ name }) => name)).toEqual(["made-up-b:1"])
+  })
+
+  it("lists every address under jrmuller.nl that the front door links to", () => {
+    const html = readFileSync(new URL("../../front-door/index.html", import.meta.url), "utf8")
+    const linked = [...html.matchAll(/href="https:\/\/([^/"]*jrmuller\.nl)\//g)].map(([, host]) => host!)
+    expect(linked.length).toBeGreaterThan(3)
+    expect(linked.filter((host) => !SITES.includes(host))).toEqual([])
   })
 
   it("gives a count per Worker, without visits", async () => {
