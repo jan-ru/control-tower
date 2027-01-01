@@ -1,6 +1,6 @@
 // `node build.ts generate` writes src/generated/: the schema's check compiled to code, since a Worker may not make code
 // from text, and the repositories of sources.toml. Vitest runs it first too, through `setup`.
-// `node build.ts bundle` generates and then writes dist/: the two Workers and the migrations, which a release carries.
+// `node build.ts bundle` generates and then writes dist/: the three Workers and the migrations, which a release carries.
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -46,11 +46,11 @@ async function generate(): Promise<void> {
 
 export const setup = generate
 
-/** The two Workers, each one ES module, and the migrations into `out`, which is emptied first. */
+/** The three Workers, each one ES module, and the migrations into `out`, which is emptied first. */
 export async function bundle(out: string): Promise<void> {
   await rm(out, { recursive: true, force: true })
   await esbuild.build({
-    entryPoints: ["src/workers/receiver.ts", "src/workers/app.ts"],
+    entryPoints: ["src/workers/receiver.ts", "src/workers/app.ts", "src/workers/traffic.ts"],
     absWorkingDir: HERE, outdir: out, outbase: "src/workers",
     bundle: true, format: "esm", platform: "neutral", mainFields: ["main"], target: "es2024",
     minify: false, // so that a deployed file can be read

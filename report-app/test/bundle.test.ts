@@ -6,11 +6,14 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { bundle } from "../build.ts"
 import { forbidden } from "./code.ts"
 
-const WORKERS = ["receiver.js", "app.js"]
+const ANSWERING = ["receiver.js", "app.js"]
+const WORKERS = [...ANSWERING, "traffic.js"]
 let out: string
 const built = (name: string): Promise<string> => readFile(join(out, name), "utf8")
 type Worker = { default: { fetch: (request: Request, env: object) => Promise<Response> } }
 const load = async (name: string): Promise<Worker> => await import(pathToFileURL(join(out, name)).href) as Worker
+type Scheduled = { default: { scheduled: (event: unknown, env: object) => Promise<void>; fetch?: unknown } }
+const traffic = async (): Promise<Scheduled> => await import(pathToFileURL(join(out, "traffic.js")).href) as Scheduled
 
 // The global setup has generated src/generated/: this only bundles, so that no other test file sees it rewritten.
 beforeAll(async () => {
@@ -38,10 +41,12 @@ describe("the check of built code", () => {
 })
 
 describe("the built files", () => {
-  it("are the two Workers and the migrations", async () => {
+  it("are the three Workers and the migrations", async () => {
     const entries = await readdir(out, { recursive: true, withFileTypes: true })
     const files = entries.filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name).slice(out.length + 1))
-    expect(files.sort()).toEqual(["app.js", "migrations/0001_reports.sql", "migrations/0002_traffic.sql", "receiver.js"])
+    expect(files.sort()).toEqual([
+      "app.js", "migrations/0001_reports.sql", "migrations/0002_traffic.sql", "receiver.js", "traffic.js"
+    ])
   })
   it("hold no code made from text and need no other module", async () => {
     for (const name of WORKERS) expect([name, forbidden(await built(name))]).toEqual([name, []])
@@ -51,15 +56,15 @@ describe("the built files", () => {
       expect([name, (await built(name)).match(/\btoLocale\w*|\bIntl\b/g)]).toEqual([name, null])
     }
   })
-  it("each have a default export with fetch", async () => {
-    for (const name of WORKERS) {
+  it("that answer requests each have a default export with fetch", async () => {
+    for (const name of ANSWERING) {
       expect(typeof (await load(name)).default.fetch).toBe("function")
     }
   })
   it("read the database and the settings by the names that infra gives them", async () => {
     const log = vi.spyOn(console, "log").mockImplementation(() => {})
     const names: Array<[string, string[]]> = []
-    for (const name of WORKERS) {
+    for (const name of ANSWERING) {
       const read = new Set<string>()
       const env = new Proxy({}, { get: (_, key) => void read.add(String(key)) })
       await (await load(name)).default.fetch(new Request("https://example.com/"), env)
@@ -68,8 +73,35 @@ describe("the built files", () => {
     log.mockRestore()
     expect(names).toEqual([["receiver.js", ["DB"]], ["app.js", ["ACCESS_AUDIENCE", "ACCESS_TEAM", "DB"]]])
   })
+  it("have a Worker for the count that runs on a schedule and answers no request", async () => {
+    const worker = (await traffic()).default
+    expect(typeof worker.scheduled).toBe("function")
+    expect(worker.fetch).toBeUndefined()
+  })
+  it("give the count the database, the mail and the settings by the names that infra gives them", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {})
+    const fetch = vi.fn()
+    vi.stubGlobal("fetch", fetch) // nothing may leave the machine
+    const read = new Set<string>()
+    const env = new Proxy({}, { get: (_, key) => void read.add(String(key)) })
+    await expect((await traffic()).default.scheduled({}, env)).rejects.toThrow("the traffic was not counted")
+    expect(fetch).not.toHaveBeenCalled()
+    vi.unstubAllGlobals()
+    log.mockRestore()
+    expect([...read].sort())
+      .toEqual(["ACCOUNT_ID", "COUNTS_TOKEN", "DB", "EMAIL", "MAIL_FROM", "MAIL_TO", "ZONE_ID"])
+  })
+  it("keep the token and the asking of Cloudflare in the count", async () => {
+    const [receiver, app, count] = await Promise.all(WORKERS.map(built))
+    for (const only of [/api\.cloudflare\.com/, /\bCOUNTS_TOKEN\b/]) {
+      expect(count).toMatch(only)
+      expect(receiver).not.toMatch(only)
+      expect(app).not.toMatch(only)
+    }
+    expect(app).not.toMatch(/\bUPDATE\b/)
+  })
   it("keep the schema check and the writing of the database in the receiver", async () => {
-    const [receiver, app] = await Promise.all(WORKERS.map(built))
+    const [receiver, app] = await Promise.all(ANSWERING.map(built))
     for (const only of [/instancePath/, /\bINSERT\b/, /\bDELETE\b/]) {
       expect(receiver).toMatch(only)
       expect(app).not.toMatch(only)
