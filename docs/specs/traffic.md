@@ -224,7 +224,10 @@ On 2027-01-01 the owner ran a read-only check against the real account, with a t
 It asked for the same datasets, filters and fields as `counts.ts`, for one whole day that had ended. It showed:
 
 - that sites made of files only, which run no Worker code, appear in the counts per host;
-- that the two rights are enough: neither query gave an error.
+- that the two rights are enough: neither query gave an error;
+- that the Workers' counts leave out requests for files: those sites were not among the Workers;
+- that one query may ask for at least 30 days and go back at least 31 days. The Worker asks for one day at a time,
+  yesterday and today.
 
 The check left out the aliases that `counts.ts` uses (`scope`, `rows` and `name`), so the exact queries of `counts.ts`
 have not been run.
@@ -235,10 +238,7 @@ have not been run.
 not been run against Cloudflare. To confirm on the account, before the release unless it needs the deploy:
 
 - that Cloudflare accepts the queries as `counts.ts` writes them;
-- that the Workers' counts leave out requests for files, which do not count towards the limit;
-- the widest time range that one query may ask for, and that a day that has not ended yet may be asked for as a whole;
-- whether a query may start up to 48 hours back. Both days are read together, so if yesterday is refused, nothing of that
-  kind is stored;
+- that a day that has not ended yet may be asked for as a whole;
 - that the binding sends the email to the owner's address. The first email shows it, after the deploy.
 
 #255 is closed when the page shows a week of counts and the first email has arrived.
