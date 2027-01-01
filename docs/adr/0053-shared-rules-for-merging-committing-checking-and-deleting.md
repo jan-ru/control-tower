@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2027-01-01
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0053: Four shared rules for agents: on merging, committing, checking and deleting
 
 - **Proposed:** 2027-01-01, for #251 (epic #250)
+- **Accepted:** 2027-01-01, by the owner's merge of #252.
 - **Component:** rules 12 to 15 of [`docs/policies/agents.md`](../policies/agents.md)
 - **Related:** [ADR-0045](0045-every-agents-md-carries-the-shared-rules.md) (the shared block, and how it reaches every
   repository; this ADR adds rules to it and changes nothing else)
