@@ -6,12 +6,16 @@ import { overview } from "./model.ts"
 import { message } from "./pages/layout.ts"
 import { overviewPage } from "./pages/overview.ts"
 import { repositoryPage } from "./pages/repository.ts"
+import { SHOWN, trafficPage } from "./pages/traffic.ts"
 import { latest } from "./store.ts"
 import { contentPolicy } from "./style.ts"
+import { reads, recent } from "./traffic-store.ts"
+import { dayOf, LIMIT } from "./traffic.ts"
 
 const STATUS = {
   "overview": 200,
   "repository": 200,
+  "traffic": 200,
   "login": 403,
   "not-found": 404,
   "method": 405,
@@ -57,6 +61,10 @@ export const show = async (request: Request, { db, listed, allowed, now, log }: 
     }
     const { pathname } = new URL(request.url)
     if (pathname === "/") return ["overview", overviewPage(await known(listed), at)]
+    if (pathname === "/traffic") {
+      const rows = await recent(db, dayOf(at - (SHOWN - 1) * 86_400_000))
+      return ["traffic", trafficPage(rows, await reads(db), LIMIT, at)]
+    }
     // The path as it was sent: a listed name needs no encoding, so an encoded path is not one.
     const repository = listed.find(({ repo }) => pathname === `/${repo}`)
     if (repository === undefined) return ["not-found", message("Page not found", "There is no page at this address.")]

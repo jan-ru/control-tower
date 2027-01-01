@@ -145,7 +145,7 @@ describe("every page", () => {
     expect(links).toContain("https://github.com/jan-ru/example/releases/tag/2027.01.01")
     expect(links).toContain("https://osv.dev/vulnerability/GHSA-aaaa-bbbb-cccc")
     for (const href of links) {
-      expect(href).toMatch(/^(https:\/\/(github\.com\/jan-ru|osv\.dev\/vulnerability)\/|\/$|\/jan-ru\/[a-z]+$)/)
+      expect(href).toMatch(/^(https:\/\/(github\.com\/jan-ru|osv\.dev\/vulnerability)\/|\/(traffic)?$|\/jan-ru\/[a-z]+$)/)
     }
     const others = ["javascript:alert(1)", "//example.com", "https://github.com.example.com/", "http://github.com/",
       "https://osv.dev/", "https://osv.dev.example.com/vulnerability/A", "http://osv.dev/vulnerability/A"]
