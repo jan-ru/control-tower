@@ -62,4 +62,4 @@ its file.
 | ADR-0052 | The receiver and the report app: two Workers with one database, built here and deployed by infra | Accepted | [0052-the-receiver-and-the-report-app.md](0052-the-receiver-and-the-report-app.md) |
 | ADR-0053 | Four shared rules for agents: on merging, committing, checking and deleting | Accepted | [0053-shared-rules-for-merging-committing-checking-and-deleting.md](0053-shared-rules-for-merging-committing-checking-and-deleting.md) |
 | ADR-0054 | The traffic is counted by Cloudflare, read every hour by a third Worker, which warns by email | Accepted | [0054-traffic-counts-and-warnings.md](0054-traffic-counts-and-warnings.md) |
-| ADR-0055 | The same six figures and the same groups of gates for every repository, worked out by the report app | Proposed | [0055-the-same-figures-for-every-repository.md](0055-the-same-figures-for-every-repository.md) |
+| ADR-0055 | The same six figures and the same groups of gates for every repository, worked out by the report app | Accepted | [0055-the-same-figures-for-every-repository.md](0055-the-same-figures-for-every-repository.md) |

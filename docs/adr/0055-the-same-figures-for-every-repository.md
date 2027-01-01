@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2027-01-01
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0055: The same six figures and the same groups of gates for every repository, worked out by the report app
 
 - **Proposed:** 2027-01-01, for #259.
+- **Accepted:** 2027-01-01, by the owner's merge of #261.
 - **Component:** the app of [`report-app/`](../../report-app) and its [spec](../specs/report-app.md), and
   [`sources.toml`](../../sources.toml) ([spec](../specs/collector.md))
 - **Amends:** [ADR-0050](0050-each-repository-reports-for-itself.md) point 3 and
