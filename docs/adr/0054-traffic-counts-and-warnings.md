@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2027-01-01
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0054: The traffic is counted by Cloudflare, read every hour by a third Worker, which warns by email
 
 - **Proposed:** 2027-01-01, for #255.
+- **Accepted:** 2027-01-01, by the owner's merge of #257.
 - **Component:** the Worker `traffic.js` and the page `/traffic` of [`report-app/`](../../report-app), and their
   [spec](../specs/traffic.md)
 - **Amends:** [ADR-0052](0052-the-receiver-and-the-report-app.md) point 1: three Workers, not two. So
