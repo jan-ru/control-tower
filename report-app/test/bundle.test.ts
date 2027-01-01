@@ -2,9 +2,10 @@ import { mkdtemp, readdir, readFile, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 import { bundle } from "../build.ts"
 import { forbidden } from "./code.ts"
+import { sqlite } from "./sqlite.ts"
 
 const ANSWERING = ["receiver.js", "app.js"]
 const WORKERS = [...ANSWERING, "traffic.js"]
@@ -21,6 +22,10 @@ beforeAll(async () => {
   await bundle(out)
 })
 afterAll(() => rm(out, { recursive: true, force: true }))
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 describe("the check of built code", () => {
   it("names code made from text and another module, and nothing else", () => {
@@ -62,7 +67,7 @@ describe("the built files", () => {
     }
   })
   it("read the database and the settings by the names that infra gives them", async () => {
-    const log = vi.spyOn(console, "log").mockImplementation(() => {})
+    vi.spyOn(console, "log").mockImplementation(() => {})
     const names: Array<[string, string[]]> = []
     for (const name of ANSWERING) {
       const read = new Set<string>()
@@ -70,7 +75,6 @@ describe("the built files", () => {
       await (await load(name)).default.fetch(new Request("https://example.com/"), env)
       names.push([name, [...read].sort()])
     }
-    log.mockRestore()
     expect(names).toEqual([["receiver.js", ["DB"]], ["app.js", ["ACCESS_AUDIENCE", "ACCESS_TEAM", "DB"]]])
   })
   it("have a Worker for the count that runs on a schedule and answers no request", async () => {
@@ -79,17 +83,44 @@ describe("the built files", () => {
     expect(worker.fetch).toBeUndefined()
   })
   it("give the count the database, the mail and the settings by the names that infra gives them", async () => {
-    const log = vi.spyOn(console, "log").mockImplementation(() => {})
+    vi.spyOn(console, "log").mockImplementation(() => {})
     const fetch = vi.fn()
     vi.stubGlobal("fetch", fetch) // nothing may leave the machine
     const read = new Set<string>()
     const env = new Proxy({}, { get: (_, key) => void read.add(String(key)) })
     await expect((await traffic()).default.scheduled({}, env)).rejects.toThrow("the traffic was not counted")
     expect(fetch).not.toHaveBeenCalled()
-    vi.unstubAllGlobals()
-    log.mockRestore()
     expect([...read].sort())
       .toEqual(["ACCOUNT_ID", "COUNTS_TOKEN", "DB", "EMAIL", "MAIL_FROM", "MAIL_TO", "ZONE_ID"])
+  })
+  it("give the count's settings each to their right place: the token, the two ids and the two addresses", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {})
+    const asked: string[] = []
+    vi.stubGlobal("fetch", async (url: string, { headers, body }: RequestInit) => {
+      const { query, variables } = JSON.parse(String(body)) as { query: string; variables: { id: string } }
+      const scope = /scope: (\w+)/.exec(query)?.[1]
+      asked.push(`${new URL(url).host} ${new Headers(headers).get("authorization")} ${scope} ${variables.id}`)
+      return Response.json({ data: { viewer: { scope: [{ rows: [] }] } } })
+    })
+    const sent: unknown[] = []
+    await (await traffic()).default.scheduled({}, {
+      DB: sqlite(),
+      EMAIL: { send: async (message: unknown) => void sent.push(message) },
+      MAIL_FROM: "sender@example.com",
+      MAIL_TO: "owner@example.com",
+      COUNTS_TOKEN: "made-up-token",
+      ACCOUNT_ID: "made-up-account",
+      ZONE_ID: "made-up-zone"
+    })
+    const [site, worker] = ["zones made-up-zone", "accounts made-up-account"]
+      .map((end) => `api.cloudflare.com Bearer made-up-token ${end}`)
+    expect(asked).toEqual([site, site, worker, worker]) // yesterday and today
+    expect(sent).toEqual([{
+      from: "sender@example.com",
+      to: "owner@example.com",
+      subject: "Traffic warnings are on",
+      text: "You get an email when the traffic reaches 50% and 80% of the limit.\nhttps://report.jrmuller.nl/traffic\n"
+    }])
   })
   it("keep the token and the asking of Cloudflare in the count", async () => {
     const [receiver, app, count] = await Promise.all(WORKERS.map(built))

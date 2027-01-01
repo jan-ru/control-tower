@@ -56,7 +56,7 @@ describe("the counts of Cloudflare", () => {
 
   const good = [row("example.com", 1)]
   const full = Array.from({ length: 1_000 }, (_, n) => row(`${n}.example.com`, 1))
-  it.each<[string, unknown, number, string]>([
+  const refused: ReadonlyArray<[string, unknown, number, string]> = [
     ["HTTP 403", answer(good), 403, "counts: refused"],
     ["errors", { ...answer(good), errors: [{ message: "secret-of-the-answer" }] }, 200, "counts: errors"],
     ["no zone", { data: { viewer: { scope: [] } } }, 200, "counts: no answer"],
@@ -69,10 +69,13 @@ describe("the counts of Cloudflare", () => {
     ["no name", answer([{ count: 1, sum: { visits: 1 } }]), 200, "counts: no name"],
     ["a full page", answer(full), 200, "counts: too many"],
     ["not JSON", "secret-of-the-answer", 200, "counts: not JSON"]
-  ])("refuses %s, with fixed words", async (_, body, status, message) => {
-    const error = await asking(body, status).read("site", DAY).then(() => undefined, (error: Error) => error)
-    expect(error?.message).toBe(message)
-    expect(error?.cause).toBeUndefined()
+  ]
+  it("refuses a site answer that does not say how much traffic there was, with fixed words", async () => {
+    for (const [name, body, status, message] of refused) {
+      const error = await asking(body, status).read("site", DAY).then(() => undefined, (error: Error) => error)
+      expect(error?.message, name).toBe(message)
+      expect(error?.cause, name).toBeUndefined()
+    }
   })
 
   it("refuses a Worker answer without an account or without a number", async () => {

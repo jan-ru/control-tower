@@ -156,9 +156,10 @@ describe("the app", () => {
       await ask("/unknown"),
       await ask("/", { method: "POST" }),
       await ask("/", { db: untouchable }),
-      await ask("/", { allowed: false })
+      await ask("/", { allowed: false }),
+      await ask("/traffic")
     ]
-    expect(answers.map(({ status }) => status)).toEqual([200, 200, 200, 404, 405, 500, 403])
+    expect(answers.map(({ status }) => status)).toEqual([200, 200, 200, 404, 405, 500, 403, 200])
     for (const { headers, text } of answers) {
       expect(Object.fromEntries(headers)).toMatchObject({
         "content-security-policy": `default-src 'none'; style-src 'sha256-${await digest(style)}'; img-src data:; ` +

@@ -100,15 +100,27 @@ describe("the traffic page", () => {
       const read = (kind: Kind, ago: number | null): Read =>
         ({ kind, since: 0, readAt: ago === null ? null : NOW - ago })
       const text = made(ROWS, { reads: [read("site", site), read("worker", worker)] })
-      return ["Sites", "Use of the limit"].map((title) => /<p>(.*?)<\/p>/s.exec(section(text, title))![1]!)
+      return ["Sites", "Use of the limit", "Workers"].map((title) => /<p>(.*?)<\/p>/s.exec(section(text, title))![1]!)
     }
     const fresh = '<span class="muted">Counted 2027-01-04 05:00 UTC, 3 hours ago.</span>'
     const stale = "<strong>Out of date.</strong> Counted 2027-01-04 04:59 UTC, 3 hours ago."
     const never = "<strong>Not counted yet.</strong>"
-    expect(of(3 * HOUR, 3 * HOUR + 1)).toEqual([fresh, stale])
-    expect(of(3 * HOUR + 1, 3 * HOUR)).toEqual([stale, fresh])
-    expect(of(null, 3 * HOUR)).toEqual([never, fresh])
-    expect(made([], { reads: [] }).match(/Not counted yet/g)).toHaveLength(2)
+    expect(of(3 * HOUR, 3 * HOUR + 1)).toEqual([fresh, stale, stale])
+    expect(of(3 * HOUR + 1, 3 * HOUR)).toEqual([stale, fresh, fresh])
+    expect(of(null, 3 * HOUR)).toEqual([never, fresh, fresh])
+    expect(made([], { reads: [] }).match(/Not counted yet/g)).toHaveLength(3)
+  })
+
+  it("says that no requests were counted only of a kind that was read", () => {
+    const saying = (kinds: ReadonlyArray<Kind>): string[] => {
+      const text = made([], { reads: READ.map((read) => kinds.includes(read.kind) ? read : { ...read, readAt: null }) })
+      return ["Sites", "Use of the limit", "Workers"]
+        .filter((title) => section(text, title).includes("No requests were counted."))
+    }
+    expect(saying([])).toEqual([])
+    expect(saying(["site"])).toEqual(["Sites"])
+    expect(saying(["worker"])).toEqual(["Use of the limit", "Workers"])
+    expect(made([], { reads: [] })).not.toContain("No requests were counted.")
   })
 
   it("does not show a day without rows as 0", () => {

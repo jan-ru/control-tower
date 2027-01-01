@@ -36,15 +36,19 @@ Nothing of this is deployed yet. What infra has to do is written in the
    is stored, on the page `/traffic` behind the login.
 3. **Totals only, kept for 400 days:** per day, the requests and visits per site and the requests per Worker. No
    address, country or browser of a visitor is asked for or stored. 400 days allow a comparison with a year before.
-   The counts are Internal.
+   The counts are Internal. The Information Protection Policy goes to version 1.4 for them, and Cloudflare's row in the
+   list of approved third parties names them.
 4. **An email warns the owner:**
    - at 50% and at 80% of the limit, each at most once per period;
-   - when the counts were not read for more than 24 hours, at most once a day;
+   - when the counts of the sites or of the Workers were not read for more than 24 hours, at most once a day. It says
+     which, and that a warning could be missed when the Workers are among them;
    - once after the first successful read of the Workers' counts, to prove that the emails arrive.
 
-   An email holds a percentage or a fixed text, and a link to the page. It names no site and no Worker.
+   An email holds a fixed text and a link to the page. One about a level also holds the percentage and the day or month.
+   No email names a site or a Worker. When an email fails, the run ends as failed, so that Cloudflare shows it.
 5. **The limit is one constant:** 100,000 requests a day. On the paid plan it becomes 10,000,000 a month. That is a
-   change of one line, and a release.
+   change of one line and a release, but first a run must read back to the last successful read. Else the days of a
+   longer stop are missing from the month's total.
 6. **Not read is never 0.** An answer that does not say how much traffic there was is a failed read, also when it
    comes with status 200. The counts of the sites and of the Workers are read apart, so one that fails does not stop
    the other, or the warning.
@@ -67,7 +71,8 @@ Nothing of this is deployed yet. What infra has to do is written in the
 - Bad: there is one more token to keep and to review.
 - Bad: D1 gives every Worker that uses the database the right to write, so the new Worker could also change the stored
   reports. Its code does not touch them.
-- Neutral: the queries and the email have not been run against Cloudflare yet. The
+- Neutral: a check on the account on 2027-01-01 showed that the token's two read rights are enough, and that sites made of
+  files only are counted. The Worker's exact queries and the email have not been run against Cloudflare yet. The
   [spec](../specs/traffic.md#not-verified-yet) lists what has to be confirmed.
 
 ## Alternatives considered

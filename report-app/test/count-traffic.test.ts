@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { countTraffic } from "../src/count-traffic.ts"
 import type { Database } from "../src/database.ts"
-import { type Kind, LIMIT } from "../src/traffic.ts"
+import type { Kind, Limit } from "../src/traffic.ts"
 import { type Count, notices, reads, recent } from "../src/traffic-store.ts"
 import { sqlite } from "./sqlite.ts"
 
@@ -11,6 +11,7 @@ const HOUR = 3_600_000
 const TODAY = "2027-01-31"
 const YESTERDAY = "2027-01-30"
 const ON = "Traffic warnings are on"
+const DAILY: Limit = { requests: 100_000, per: "day" }
 
 interface Setup {
   readonly db?: Database
@@ -19,11 +20,13 @@ interface Setup {
   readonly counts?: (kind: Kind, day: string) => number | undefined
   /** The subjects whose mail fails. */
   readonly failing?: ReadonlyArray<string>
+  readonly limit?: Limit
 }
 
-const run = async ({ db = sqlite(), at = NOW, counts = () => 10, failing = [] }: Setup = {}) => {
+/** One run, with the error it ended with, if any. */
+const attempt = async ({ db = sqlite(), at = NOW, counts = () => 10, failing = [], limit = DAILY }: Setup = {}) => {
   const asked: string[] = [], mails: string[] = [], lines: string[] = []
-  await countTraffic({
+  const error = await countTraffic({
     db,
     read: async (kind, day): Promise<Count[]> => {
       asked.push(`${kind} ${day}`)
@@ -35,12 +38,19 @@ const run = async ({ db = sqlite(), at = NOW, counts = () => 10, failing = [] }:
       if (failing.includes(subject)) throw new Error("secret-of-the-mail")
       mails.push(subject)
     },
-    limit: LIMIT,
+    limit,
     now: () => at,
     log: (line) => lines.push(line)
-  })
+  }).then(() => undefined, (error: Error) => error)
   const words = lines.map((line) => (JSON.parse(line) as { word: string }).word)
-  return { db, asked, mails, lines, words }
+  return { db, asked, mails, lines, words, error }
+}
+
+/** One run that must succeed. */
+const run = async (setup: Setup = {}) => {
+  const { error, ...rest } = await attempt(setup)
+  if (error !== undefined) throw error
+  return rest
 }
 
 const stored = async (db: Database) =>
@@ -82,12 +92,15 @@ describe("the hourly count of the traffic", () => {
     expect((await reads(db)).map(({ kind, readAt }) => [kind, readAt])).toEqual([["site", NOW + HOUR], ["worker", NOW]])
   })
 
-  it("goes on after a mail that fails, does not record it, and sends it by the next run", async () => {
+  it("goes on after a mail that fails, ends as a failed run, and sends it by the next run", async () => {
     const counts = () => 60_000
-    const first = await run({ counts, failing: [ON] })
-    expect(first.words).toEqual(["mail-failed", "done"])
+    const first = await attempt({ counts, failing: [ON] })
+    expect(first.error?.message).toBe("the traffic was not counted")
+    expect(first.error?.cause).toBeUndefined()
+    expect(first.words).toEqual(["mail-failed"])
     expect(first.mails).toEqual(["Traffic at 60% of the limit", "Traffic at 60% of the limit"])
     expect(await notices(first.db, [""])).toEqual([])
+    expect(await notices(first.db, [YESTERDAY, TODAY])).toHaveLength(2)
     const next = await run({ db: first.db, at: NOW + HOUR, counts })
     expect(next.mails).toEqual([ON])
   })
@@ -99,6 +112,18 @@ describe("the hourly count of the traffic", () => {
     expect((await run({ db: first.db, counts })).mails).toEqual([])
   })
 
+  it("logs each mail that fails, and nothing else of them", async () => {
+    const { words, mails } = await attempt({ counts: () => 60_000, failing: [ON, "Traffic at 60% of the limit"] })
+    expect(words).toEqual(["mail-failed", "mail-failed", "mail-failed"])
+    expect(mails).toEqual([])
+  })
+
+  it("counts yesterday and today as one month with a limit per month", async () => {
+    const { db, mails } = await run({ counts: () => 30, limit: { requests: 100, per: "month" } })
+    expect(mails).toEqual([ON, "Traffic at 60% of the limit"])
+    expect(await notices(db, ["2027-01"])).toEqual([{ period: "2027-01", notice: "50" }])
+  })
+
   it("warns about yesterday", async () => {
     const { db, mails } = await run({ counts: (_, day) => day === YESTERDAY ? 120_000 : 10 })
     expect(mails).toEqual([ON, "Traffic at 120% of the limit"])
@@ -106,10 +131,10 @@ describe("the hourly count of the traffic", () => {
   })
 
   it("logs only a time and a fixed word", async () => {
-    const { lines, words } = await run({
+    const { lines, words } = await attempt({
       counts: (kind) => kind === "site" ? undefined : 60_000, failing: [ON]
     })
-    expect(words).toEqual(["site-not-read", "mail-failed", "done"])
+    expect(words).toEqual(["site-not-read", "mail-failed"])
     for (const line of lines) {
       const entry = JSON.parse(line) as Record<string, unknown>
       expect(Object.keys(entry)).toEqual(["at", "word"])
@@ -118,14 +143,14 @@ describe("the hourly count of the traffic", () => {
     }
   })
 
-  it("logs `error` and rejects without the database's text when the database fails", async () => {
+  it("logs an error and ends as a failed run without the text of the database when that fails", async () => {
     const broken: Database = {
       prepare: () => { throw new Error("secret-of-the-database") },
       batch: async () => { throw new Error("secret-of-the-database") }
     }
     const lines: string[] = []
     const error = await countTraffic({
-      db: broken, read: async () => [], send: async () => {}, limit: LIMIT, now: () => NOW,
+      db: broken, read: async () => [], send: async () => {}, limit: DAILY, now: () => NOW,
       log: (line) => lines.push(line)
     }).then(() => undefined, (error: Error) => error)
     expect(error?.message).toBe("the traffic was not counted")

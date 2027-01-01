@@ -14,19 +14,28 @@ const total = (rows: ReadonlyArray<Stored>): number => rows.reduce((sum, { reque
 /** The sum, or a dash when nothing was counted: that is not 0. */
 const counted = (rows: ReadonlyArray<Stored>): Content => rows.length === 0 ? muted("–") : number(total(rows))
 
+const readAt = (reads: ReadonlyArray<Read>, kind: Kind): number | null =>
+  reads.find((read) => read.kind === kind)?.readAt ?? null
+
+/** Of a kind that was never read it is not known whether there were requests; its freshness says so. */
+const none = (reads: ReadonlyArray<Read>, kind: Kind): Content =>
+  readAt(reads, kind) === null ? undefined : html`<p>No requests were counted.</p>`
+
 const freshness = (reads: ReadonlyArray<Read>, kind: Kind, now: number): Html => {
-  const at = reads.find((read) => read.kind === kind)?.readAt ?? null
+  const at = readAt(reads, kind)
   if (at === null) return html`<p><strong>Not counted yet.</strong></p>\n`
   const text = `Counted ${time(at)}, ${ago(at, now)}.`
   return now - at > OUT_OF_DATE ? html`<p><strong>Out of date.</strong> ${text}</p>\n` : html`<p>${muted(text)}</p>\n`
 }
 
-const perName = (rows: ReadonlyArray<Stored>, kind: Kind, title: string, now: number): Content => {
+const perName = (
+  rows: ReadonlyArray<Stored>, reads: ReadonlyArray<Read>, kind: Kind, title: string, now: number
+): Content => {
   const of = Map.groupBy(rows.filter((row) => row.kind === kind), ({ name }) => name)
   const since = (own: ReadonlyArray<Stored>, days: number): Stored[] =>
     own.filter(({ day }) => day >= dayOf(now - (days - 1) * DAY))
   const names = [...of].sort(([a, first], [b, second]) => total(second) - total(first) || (a < b ? -1 : 1))
-  if (names.length === 0) return html`<p>No requests were counted.</p>`
+  if (names.length === 0) return none(reads, kind)
   return table(title, [
     { title, kind: "name" }, { title: "Today" }, { title: "Yesterday" }, { title: "7 days" }, { title: `${SHOWN} days` },
     ...(kind === "site" ? [{ title: `Visits in ${SHOWN} days` }] : [])
@@ -40,7 +49,7 @@ const perName = (rows: ReadonlyArray<Stored>, kind: Kind, title: string, now: nu
   ]))
 }
 
-const use = (rows: ReadonlyArray<Stored>, limit: Limit, now: number): Content => {
+const use = (rows: ReadonlyArray<Stored>, reads: ReadonlyArray<Read>, limit: Limit, now: number): Content => {
   const days = [...Map.groupBy(rows.filter(({ kind }) => kind === "worker"), ({ day }) => day)]
   const of = (requests: number): string => `${percentage(requests, limit)}%`
   const month = dayOf(now).slice(0, 7)
@@ -52,7 +61,7 @@ files only do not count towards it.</p>\n`,
     limit.per === "month" && monthly.length > 0
       ? html`<p>This month: ${number(total(monthly))} requests, ${of(total(monthly))} of the limit.</p>\n`
       : undefined,
-    days.length === 0 ? html`<p>No requests were counted.</p>` : table("Use of the limit",
+    days.length === 0 ? none(reads, "worker") : table("Use of the limit",
       [{ title: "Day (UTC)" }, { title: "Requests to Workers" }, ...(limit.per === "day" ? [{ title: "Of the limit" }] : [])],
       days.map(([day, own]) => [day, number(total(own)), ...(limit.per === "day" ? [of(total(own))] : [])]))
   ]
@@ -63,7 +72,7 @@ export const trafficPage = (rows: ReadonlyArray<Stored>, reads: ReadonlyArray<Re
   page("Traffic", [
     html`<p><a href="/">All repositories</a></p>
 <p class="muted">As of ${time(now)}. The counts include bots, and can be estimates when there are many.</p>\n`,
-    section("Sites", [freshness(reads, "site", now), perName(rows, "site", "Site", now)]),
-    section("Use of the limit", [freshness(reads, "worker", now), use(rows, limit, now)]),
-    section("Workers", perName(rows, "worker", "Worker", now))
+    section("Sites", [freshness(reads, "site", now), perName(rows, reads, "site", "Site", now)]),
+    section("Use of the limit", [freshness(reads, "worker", now), use(rows, reads, limit, now)]),
+    section("Workers", [freshness(reads, "worker", now), perName(rows, reads, "worker", "Worker", now)])
   ])

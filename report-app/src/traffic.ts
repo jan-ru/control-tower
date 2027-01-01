@@ -10,13 +10,16 @@ export interface Limit {
 
 /**
  * Cloudflare's free plan: all Workers of the account together. Files that are served without a Worker do not count. On
- * the paid plan this is 10,000,000 per month; a calendar month can differ from Cloudflare's billing period.
+ * the paid plan this is 10,000,000 per month; a calendar month can differ from Cloudflare's billing period. Before a
+ * limit per month, a run must read back to the last successful read: only yesterday and today are read now, so the days
+ * of a longer stop would be missing from the month's total.
  */
 export const LIMIT: Limit = { requests: 100_000, per: "day" }
 
 /** The percentages of the limit that give an email, the highest first. */
 export const LEVELS: ReadonlyArray<number> = [80, 50]
 
+const COUNTED: Readonly<Record<Kind, string>> = { site: "requests per site", worker: "requests to the Workers" }
 const DAY = 86_400_000
 const UNREAD_AFTER = DAY
 const PAGE = "https://report.jrmuller.nl/traffic"
@@ -79,9 +82,13 @@ export const due = ({ used, reads, sent, now, limit }: State): Mail[] => {
       `The traffic of ${period} (UTC) is at ${percent}% of the limit per ${limit.per}.`))
   }
   const today = dayOf(now)
-  if (reads.some(({ since, readAt }) => now - (readAt ?? since) > UNREAD_AFTER) && !was(today, "unread")) {
+  const unread = KINDS.filter((kind) =>
+    reads.some((read) => read.kind === kind && now - (read.readAt ?? read.since) > UNREAD_AFTER))
+  if (unread.length > 0 && !was(today, "unread")) {
+    // Only the Workers' requests count towards the limit.
     mails.push(mail(today, ["unread"], "Traffic is not being counted",
-      "The traffic could not be read for more than 24 hours, so a warning could be missed."))
+      `The ${unread.map((kind) => COUNTED[kind]).join(" and the ")} could not be read for more than 24 hours${
+        unread.includes("worker") ? ", so a warning could be missed" : ""}.`))
   }
   return mails
 }

@@ -14,9 +14,13 @@ interface Run {
   readonly log: (line: string) => void
 }
 
+/** What a run ends with so that Cloudflare shows it as failed. */
+const failed = (): Error => new Error("the traffic was not counted")
+
 export const countTraffic = async ({ db, read, send, limit, now, log }: Run): Promise<void> => {
   const at = now(), days = daysAt(at)
   const say = (word: string): void => log(JSON.stringify({ at: new Date(at).toISOString(), word }))
+  let unsent = false
   try {
     await begin(db, at)
     for (const kind of KINDS) {
@@ -38,13 +42,15 @@ export const countTraffic = async ({ db, read, send, limit, now, log }: Run): Pr
         await send(mail.subject, mail.text)
       } catch {
         say("mail-failed") // not recorded, so the next run tries again
+        unsent = true
         continue
       }
       await record(db, mail, at)
     }
   } catch {
     say("error")
-    throw new Error("the traffic was not counted") // so that Cloudflare shows the run as failed
+    throw failed()
   }
+  if (unsent) throw failed()
   say("done")
 }

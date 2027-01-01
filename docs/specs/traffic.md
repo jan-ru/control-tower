@@ -51,10 +51,14 @@ binding have to be added there.
   | `ACCOUNT_ID` | The id of the Cloudflare account, for the counts per Worker |
   | `ZONE_ID` | The id of the zone `jrmuller.nl`, for the counts per site |
 
-- **The token's rights** are Account Analytics Read for the account and, to be confirmed on the account, Analytics
-  Read for the zone. It gets no other right.
+- **Email:** on the free plan Cloudflare sends only to verified destination addresses of the account, so the owner's
+  address has to be verified there. The sender's domain must be set up for sending
+  ([Cloudflare's email service](https://developers.cloudflare.com/email-service/)).
+- **The token's rights** are Account Analytics Read for the account and Analytics Read for the zone. They are enough for
+  both kinds of counts ([checked on the account](#checked-on-the-account)). It gets no other right.
 - **Logs:** Cloudflare's own log of requests is off, as for the other two Workers. The lines that the Worker writes
   stay on.
+- **The compatibility date** is 2026-06-01, as for [the other two Workers](report-app.md#what-infra-has-to-do).
 
 ## Behaviour
 
@@ -66,6 +70,9 @@ Each statement cites the Vitest tests that prove it (ADR-0016), run by `pnpm che
   `report-app/test/bundle.test.ts::the built files::have a Worker for the count that runs on a schedule and answers no request`
 - It reads the seven settings by the names under [What infra has to do](#what-infra-has-to-do).
   `report-app/test/bundle.test.ts::the built files::give the count the database, the mail and the settings by the names that infra gives them`
+- The token goes to Cloudflare's API only, with the zone's id for the sites and the account's id for the Workers. An
+  email goes from `MAIL_FROM` to `MAIL_TO`.
+  `report-app/test/bundle.test.ts::the built files::give the count's settings each to their right place: the token, the two ids and the two addresses`
 - Of the three Workers, only this one names the token or Cloudflare's API.
   `report-app/test/bundle.test.ts::the built files::keep the token and the asking of Cloudflare in the count`
 
@@ -79,8 +86,13 @@ Each statement cites the Vitest tests that prove it (ADR-0016), run by `pnpm che
   `report-app/test/counts.test.ts::the counts of Cloudflare::gives a count per Worker, without visits`
 - An answer without rows is a read that found no traffic.
   `report-app/test/counts.test.ts::the counts of Cloudflare::gives nothing when there was no traffic`
-- An answer that names no account, or that lacks a number, is a failed read, also with status 200.
+- An answer that names no zone or account, or that lacks a number, is a failed read, also with status 200.
+  `report-app/test/counts.test.ts::the counts of Cloudflare::refuses a site answer that does not say how much traffic there was, with fixed words`
   `report-app/test/counts.test.ts::the counts of Cloudflare::refuses a Worker answer without an account or without a number`
+- A read also fails on a status that is not a success, on `errors` in the answer, on an answer that is not JSON, on a
+  row without a name, and on 1,000 rows or more, because some could then be missing. The sites and the Workers share
+  this check; the test asks for the sites. The failure has a fixed text, which does not hold the answer.
+  `report-app/test/counts.test.ts::the counts of Cloudflare::refuses a site answer that does not say how much traffic there was, with fixed words`
 
 ### One run
 
@@ -93,12 +105,21 @@ Each statement cites the Vitest tests that prove it (ADR-0016), run by `pnpm che
 - When one of the two days of a kind cannot be read, nothing of that kind is stored, and the earlier counts stay.
   `report-app/test/count-traffic.test.ts::the hourly count of the traffic::stores nothing of a kind when one of its days fails`
 - An email is recorded only after it was sent. One that fails does not stop the others, and the next run tries it again.
-  `report-app/test/count-traffic.test.ts::the hourly count of the traffic::goes on after a mail that fails, does not record it, and sends it by the next run`
+  `report-app/test/count-traffic.test.ts::the hourly count of the traffic::goes on after a mail that fails, ends as a failed run, and sends it by the next run`
+- A run in which an email failed ends as a failed run, after the other emails. Cloudflare's list of runs then shows
+  it.
+  `report-app/test/count-traffic.test.ts::the hourly count of the traffic::goes on after a mail that fails, ends as a failed run, and sends it by the next run`
+- When the database fails, the run ends as a failed run too, with a fixed text that does not hold the database's own.
+  `report-app/test/count-traffic.test.ts::the hourly count of the traffic::logs an error and ends as a failed run without the text of the database when that fails`
 - An email that was sent is not sent again by another run.
   `report-app/test/count-traffic.test.ts::the hourly count of the traffic::sends nothing again in the same hour`
-- A log line holds the time and one fixed word: `site-not-read`, `worker-not-read`, `mail-failed` or `done`.
+- A log line holds the time and one fixed word: `site-not-read`, `worker-not-read`, `mail-failed`, `error` or `done`.
+  There is one `mail-failed` per email that failed. A failed run has no `done`.
   `report-app/test/count-traffic.test.ts::the hourly count of the traffic::logs only a time and a fixed word`
   `report-app/test/count-traffic.test.ts::the hourly count of the traffic::loses nothing of the sites when the Workers fail`
+  `report-app/test/count-traffic.test.ts::the hourly count of the traffic::logs each mail that fails, and nothing else of them`
+  `report-app/test/count-traffic.test.ts::the hourly count of the traffic::logs an error and ends as a failed run without the text of the database when that fails`
+  `report-app/test/count-traffic.test.ts::the hourly count of the traffic::reads both kinds for yesterday and today and stores them`
 
 ### The stored counts
 
@@ -119,6 +140,8 @@ Each statement cites the Vitest tests that prove it (ADR-0016), run by `pnpm che
 
 ### The emails
 
+- The limit is 100,000 requests a day.
+  `report-app/test/traffic.test.ts::the emails about the traffic::has the limit of the free plan, 100,000 requests a day`
 - At 50% of the limit an email is due, and at 80% another, each once per period. Below 50% none is.
   `report-app/test/traffic.test.ts::the emails about the traffic::gives nothing below 50%, one notice at 50% and one email with both at 80%`
   `report-app/test/traffic.test.ts::the emails about the traffic::gives nothing after 80 was sent, and only 80 after 50 was sent`
@@ -129,20 +152,25 @@ Each statement cites the Vitest tests that prove it (ADR-0016), run by `pnpm che
   `report-app/test/count-traffic.test.ts::the hourly count of the traffic::warns about yesterday`
 - With a limit per month, yesterday and today in one month give one email.
   `report-app/test/traffic.test.ts::the emails about the traffic::gives one email for a month that holds yesterday and today`
+  `report-app/test/count-traffic.test.ts::the hourly count of the traffic::counts yesterday and today as one month with a limit per month`
 - When the sites or the Workers were not read for more than 24 hours, an email says so, at most once a UTC day. A kind
   that was never read counts from its first try.
   `report-app/test/traffic.test.ts::the emails about the traffic::warns when a kind was not read for more than 24 hours, once a day and in one email`
+- That email says which was not read: the requests per site, those to the Workers, or both. Only when the Workers are
+  among them does it say that a warning could be missed.
+  `report-app/test/traffic.test.ts::the emails about the traffic::says which kind was not read, and of the Workers also that a warning could be missed`
 - After the first successful read of the Workers, one email says that the warnings are on. It comes once.
   `report-app/test/traffic.test.ts::the emails about the traffic::says once that the warnings are on, after the first read of the Workers`
-- Each email ends with the address of the page.
-  `report-app/test/traffic.test.ts::the emails about the traffic::names the page in each email, and no site or Worker`
+- Each email ends with the address of the page, and names no site and no Worker.
+  `report-app/test/traffic.test.ts::the emails about the traffic::gives the first email and those of a level their exact words, with the page and no site or Worker`
+  `report-app/test/traffic.test.ts::the emails about the traffic::says which kind was not read, and of the Workers also that a warning could be missed`
 - A day starts at midnight UTC.
   `report-app/test/traffic.test.ts::the emails about the traffic::takes the UTC day just before and just after midnight`
 
 ### The page
 
 The app shows the page at `/traffic`. Its login, headers and log line are those of [every page of the
-app](report-app.md#the-app).
+app](report-app.md#the-app), and so are its links and the form of its tables ([every page](report-app.md#every-page)).
 
 - It shows the last 31 days, today included.
   `report-app/test/app.test.ts::the app::shows the traffic of the last 31 days, today included`
@@ -156,9 +184,11 @@ app](report-app.md#the-app).
   count in this month it shows no total.
   `report-app/test/traffic-page.test.ts::the traffic page::shows for a limit per month no percentage per day, but the month's total and its percentage`
   `report-app/test/traffic-page.test.ts::the traffic page::shows no total for a month of which nothing was counted`
-- It says when the sites and the Workers were last read. After more than 3 hours it calls them out of date, and before
-  the first read "Not counted yet".
+- Each of its sections, Sites, Use of the limit and Workers, says when its counts were last read. After more than
+  3 hours it calls them out of date, and before the first read it says "Not counted yet".
   `report-app/test/traffic-page.test.ts::the traffic page::says per kind when it was read, that it is out of date, or that it was not counted yet`
+- It says "No requests were counted" only of a kind that was read.
+  `report-app/test/traffic-page.test.ts::the traffic page::says that no requests were counted only of a kind that was read`
 - A period in which nothing was counted shows a dash, not 0.
   `report-app/test/traffic-page.test.ts::the traffic page::does not show a day without rows as 0`
 - The names of sites and Workers are escaped.
@@ -171,34 +201,43 @@ app](report-app.md#the-app).
 - **It warns and does not block.** The count runs once an hour, so a flood can pass the limit before the email arrives.
 - **Above the limit Cloudflare may also stop this Worker** until midnight UTC. The first run after that reports the day
   before.
+- **A warning is lost when its emails keep failing until its day is no longer yesterday.** Only Cloudflare's list of
+  failed runs shows that emails fail.
+- **When the database keeps failing, no email goes out at all.** Only Cloudflare's list of failed runs shows it.
+- **After a stop of more than a day, the days in between are not read again.** A day that was counted in part looks
+  complete on the page. With a limit per month that would make the total too low, so a run has to read back to the last
+  successful read before the limit becomes monthly.
+- **There is one email a day about what was not read.** When the Workers follow the sites later on the same day, the next
+  email about it comes after midnight UTC.
 - **When the timer itself stops, no email says so.** The page then shows the counts as out of date. Old counts are not
   deleted either, because a read that succeeds deletes them.
 - **Only `jrmuller.nl` is counted per site.** Valuation multiples (Vercel) and addresses on `pages.dev` are not.
 - **An email that was sent but could not be recorded is sent again** by the next run.
 - **The record of the emails is not deleted.** It holds a day or month, a fixed word and a time, and no count.
-- **The section Workers does not say when it was read.** The section Use of the limit does, for the same counts.
-  Before the first read, the section Workers says that no requests were counted.
 
-Not proven by a test that can be cited here:
+Not proven by a test: the text of each query, and its limit of 20 seconds.
 
-- A read also fails on a status that is not a success, on `errors` in the answer, on an answer without a zone, and on
-  1,000 rows or more, because some could then be missing. `counts.test.ts` tests these in one table, whose titles are
-  made at run time, so the registry's check cannot find them.
-- When the database fails, the run logs `error` and fails, with a fixed text that does not hold the database's own.
-  `count-traffic.test.ts` tests this, in a test whose title holds backticks, which a citation cannot.
-- The text of each query, and its limit of 20 seconds.
-- That an email names no site and no Worker. The code that writes the emails is given no names.
-- The checks of [every page](report-app.md#every-page) in `pages.test.ts`, such as the scope of the table headers, leave
-  this page out.
-- That the built Worker passes each id and each address to its right place, and that an email holds the addresses given.
+## Checked on the account
+
+On 2027-01-01 the owner ran a read-only check against the real account, with a token that has only the two rights above.
+It asked for the same datasets, filters and fields as `counts.ts`, for one whole day that had ended. It showed:
+
+- that sites made of files only, which run no Worker code, appear in the counts per host;
+- that the two rights are enough: neither query gave an error.
+
+The check left out the aliases that `counts.ts` uses (`scope`, `rows` and `name`), so the exact queries of `counts.ts`
+have not been run.
 
 ## Not verified yet
 
-The GraphQL queries and the email binding have not been run against Cloudflare. To confirm on the account, before the
-release unless it needs the deploy:
+`traffic.js` has not run in workerd, Cloudflare's own program for Workers. Its exact queries and the email binding have
+not been run against Cloudflare. To confirm on the account, before the release unless it needs the deploy:
 
-- that sites made of files only, which run no Worker code, appear in the counts per host;
+- that Cloudflare accepts the queries as `counts.ts` writes them;
 - that the Workers' counts leave out requests for files, which do not count towards the limit;
-- which right the token needs for the zone;
 - the widest time range that one query may ask for, and that a day that has not ended yet may be asked for as a whole;
+- whether a query may start up to 48 hours back. Both days are read together, so if yesterday is refused, nothing of that
+  kind is stored;
 - that the binding sends the email to the owner's address. The first email shows it, after the deploy.
+
+#255 is closed when the page shows a week of counts and the first email has arrived.
