@@ -14,10 +14,12 @@ from pathlib import Path
 
 SETTINGS = ("release_overdue_days", "advisory_grace_days", "dora_window_days", "fix_release_days")  # whole days
 # Keys of every source; all after `kind` are optional.
-COMMON = ("repo", "kind", "id", "default_branch", "watch", "probe", "development_apart")
+COMMON = ("repo", "kind", "id", "default_branch", "watch", "probe", "development_apart", "not_applicable")
 KINDS = {"release": {"required": (), "optional": ("releases",)},  # what a source can be, with its own keys
          "artifact": {"required": ("name", "branch"), "optional": ()}}
 REPO = re.compile(r"^[\w.-]+/[\w.-]+$")
+# The figures that every repository is expected to measure; report-app/src/figures.ts has the same names.
+FIGURES = ("tests", "coverage", "type_errors", "lint_errors", "secrets", "scorecard")
 
 
 class SourcesError(ValueError):
@@ -34,6 +36,15 @@ def _whole(value) -> bool:
 
 def _text(value) -> bool:
     return isinstance(value, str) and value != ""
+
+
+def _not_applicable_problems(repo: str, value: object) -> list[str]:
+    if not isinstance(value, dict) or not value:
+        return [f"{repo}: not_applicable is not a table of figures with reasons"]
+    return [f"{repo}: not_applicable: unknown figure {name!r}" if name not in FIGURES
+            else f"{repo}: not_applicable: no reason for {name}"
+            for name, reason in value.items()
+            if name not in FIGURES or not isinstance(reason, str) or not reason.strip()]
 
 
 def _source_problems(index: int, source: dict) -> list[str]:
@@ -68,13 +79,15 @@ def _source_problems(index: int, source: dict) -> list[str]:
     for key in ("probe", "development_apart"):
         if key in source and not isinstance(source[key], bool):
             out.append(f"{repo}: {key} is not true or false")
+    if "not_applicable" in source:
+        out += _not_applicable_problems(repo, source["not_applicable"])
     return out
 
 
 def _disagreements(listed: list[dict]) -> list[str]:
     """What the sources say differently about one repository, and an id that two repositories share. A value of the
-    wrong type is left out: it is named already."""
-    out, values, owners = [], {}, {}
+    wrong type is left out: it is named already. Leaving out not_applicable says that every figure applies."""
+    out, values, owners, applies = [], {}, {}, {}
     for source in listed:
         repo = source.get("repo")
         if not _text(repo):
@@ -84,6 +97,11 @@ def _disagreements(listed: list[dict]) -> list[str]:
                 out.append(f"{repo}: its sources differ in {key}")
         if _whole(source.get("id")) and (first := owners.setdefault(source["id"], repo)) != repo:
             out.append(f"{repo}: id {source['id']} is {first}'s")
+        value = source.get("not_applicable")
+        if "not_applicable" not in source or not _not_applicable_problems(repo, value):
+            applies.setdefault(repo, []).append(value)
+    out += [f"{repo}: its sources differ in not_applicable" for repo, given in applies.items()
+            if any(value != given[0] for value in given)]
     return out
 
 

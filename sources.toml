@@ -23,6 +23,11 @@
 # development dependencies are counted apart from the product's (docs/adr/0049-development-tools-apart.md). Left out,
 # every component counts as product: right for a repository whose development dependencies end up in what it ships.
 #
+# not_applicable (optional): the figures that do not apply to the repository, each with its reason, for example
+# not_applicable = { type_errors = "It holds no code in a language with types" }. The figures are tests, coverage,
+# type_errors, lint_errors, secrets and scorecard. The reason is public: it says what kind of code there is, and holds
+# no figure or detail of a private repository.
+#
 # release_overdue_days: the report flags a repository, or one of its artifacts, whose latest release is more than
 # this many whole days old (docs/adr/0007-release-status.md). A repository that has never released is shown as "no release" and
 # is not flagged. Left out, it is 28.

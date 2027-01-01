@@ -11,6 +11,7 @@
   [`src/receiver.ts`](../../report-app/src/receiver.ts) (the receiver's checks),
   [`src/workers/receiver.ts`](../../report-app/src/workers/receiver.ts) (the receiver as a Worker),
   [`src/list.ts`](../../report-app/src/list.ts) (a listed repository),
+  [`src/figures.ts`](../../report-app/src/figures.ts) (the expected figures),
   [`src/jwt.ts`](../../report-app/src/jwt.ts) (the check of a token),
   [`src/keys.ts`](../../report-app/src/keys.ts) (an issuer's public keys),
   [`src/store.ts`](../../report-app/src/store.ts) (the latest report per repository),
@@ -84,6 +85,13 @@ Each statement cites the Vitest tests that prove it (ADR-0016), run by `pnpm che
   `report-app/test/list.test.ts::the list of repositories::throws, naming the repository, when a source has no id or default_branch`
 - A `sources.toml` without a source stops the build.
   `report-app/test/list.test.ts::the list of repositories::throws when the document has no source`
+- An entry keeps which figures do not apply to the repository, each with its reason, only when a source says so.
+  `report-app/test/list.test.ts::the list of repositories::keeps which figures do not apply, each with its reason, and only when a source says so`
+- A `not_applicable` that is not a table with entries, that names a figure the app does not know or that gives no
+  reason stops the build, naming the repository.
+  `report-app/test/list.test.ts::the list of repositories::throws, naming the repository, for a figure it does not know or one without a reason`
+- The app knows the same figures as the check of `sources.toml`.
+  `report-app/test/list.test.ts::the list of repositories::knows the same figures as the check of sources.toml`
 
 ### The check of the schema
 
