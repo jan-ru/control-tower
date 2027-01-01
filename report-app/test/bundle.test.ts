@@ -41,7 +41,7 @@ describe("the built files", () => {
   it("are the two Workers and the migrations", async () => {
     const entries = await readdir(out, { recursive: true, withFileTypes: true })
     const files = entries.filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name).slice(out.length + 1))
-    expect(files.sort()).toEqual(["app.js", "migrations/0001_reports.sql", "receiver.js"])
+    expect(files.sort()).toEqual(["app.js", "migrations/0001_reports.sql", "migrations/0002_traffic.sql", "receiver.js"])
   })
   it("hold no code made from text and need no other module", async () => {
     for (const name of WORKERS) expect([name, forbidden(await built(name))]).toEqual([name, []])

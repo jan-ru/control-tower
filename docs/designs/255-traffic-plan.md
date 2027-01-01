@@ -210,7 +210,7 @@ export const begin = async (db: Database, now: number): Promise<void> => {
 /** Stores the counts of one successful read and deletes those that are too old. */
 export const save = async (db: Database, kind: Kind, counts: ReadonlyArray<Count>, now: number): Promise<void> => {
   await db.batch([
-    // One statement for all: the free plan gives a run 50 queries.
+    // One statement for all the counts, however many there are.
     db.prepare(`INSERT INTO traffic (day, kind, name, requests, visits)
 SELECT value ->> 'day', ?, value ->> 'name', value ->> 'requests', value ->> 'visits' FROM json_each(?) WHERE true
 ON CONFLICT (day, kind, name) DO UPDATE SET requests = excluded.requests, visits = excluded.visits`)
