@@ -177,6 +177,7 @@ export const due = ({ used, reads, sent, now, limit }: State): Mail[] => {
 - [ ] **Step 6: failing tests for `src/traffic-store.ts`** in `test/traffic-store.test.ts`. One `it` for each:
   - `begin` records `since` once for both kinds; a second call later changes nothing.
   - `save` stores counts, replaces those of the same day, kind and name, and sets `read_at` of its own kind only.
+  - `save` runs at most 3 statements, also for 40 counts.
   - `save` with no counts still sets `read_at` (a read that found no traffic is a read).
   - `save` deletes rows of more than 400 days before today and keeps the one of exactly 400 days.
   - `usedIn` sums the Workers only, for a day and for a month, and gives 0 for a period without rows.
@@ -209,10 +210,11 @@ export const begin = async (db: Database, now: number): Promise<void> => {
 /** Stores the counts of one successful read and deletes those that are too old. */
 export const save = async (db: Database, kind: Kind, counts: ReadonlyArray<Count>, now: number): Promise<void> => {
   await db.batch([
-    ...counts.map(({ day, name, requests, visits }) => db.prepare(
-      `INSERT INTO traffic (day, kind, name, requests, visits) VALUES (?, ?, ?, ?, ?)
-ON CONFLICT (day, kind, name) DO UPDATE SET requests = excluded.requests, visits = excluded.visits`
-    ).bind(day, kind, name, requests, visits)),
+    // One statement for all: the free plan gives a run 50 queries.
+    db.prepare(`INSERT INTO traffic (day, kind, name, requests, visits)
+SELECT value ->> 'day', ?, value ->> 'name', value ->> 'requests', value ->> 'visits' FROM json_each(?) WHERE true
+ON CONFLICT (day, kind, name) DO UPDATE SET requests = excluded.requests, visits = excluded.visits`)
+      .bind(kind, JSON.stringify(counts)),
     db.prepare("UPDATE traffic_reads SET read_at = ? WHERE kind = ?").bind(now, kind),
     db.prepare("DELETE FROM traffic WHERE day < ?").bind(dayOf(now - KEPT))
   ])
