@@ -7,6 +7,8 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Added
 
+- **A rule for the names of tokens** (Information Protection Policy, version 1.5, §6): a token is named after the place that
+  holds it and its name there, such as `github: infra/production/CLOUDFLARE_API_TOKEN`, also in Bitwarden.
 - **The traffic is counted, and an email warns near the limit** (#255, ADR-0054). A third Worker in
   `report-app.tar.gz`, `traffic.js`, reads Cloudflare's own counts every hour. The report app shows them at
   `/traffic`, behind the login: requests and visits per site, requests per Worker, and the use of the limit of 100,000
