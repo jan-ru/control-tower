@@ -1,12 +1,13 @@
 # Information Protection Policy
 
-- **Status:** Approved, version 1.4, 2027-01-01
+- **Status:** Approved, version 1.5, 2027-01-01
 - **Owner:** the owner (see the [System Control Policy](system-control.md))
 - **Approved:** 2026-12-12, by the owner ([ADR-0032](../adr/0032-information-protection-policy-approved.md)); version 1.1
   with [ADR-0034](../adr/0034-the-offsite-backups-secrets-and-frequency.md); version 1.2 with
   [ADR-0036](../adr/0036-history-kept-at-least-a-year.md); version 1.3 with
   [ADR-0050](../adr/0050-each-repository-reports-for-itself.md); version 1.4 with
-  [ADR-0054](../adr/0054-traffic-counts-and-warnings.md)
+  [ADR-0054](../adr/0054-traffic-counts-and-warnings.md); version 1.5, the names of tokens in §6, by the owner's merge of
+  #PRNUM
 - **Related:** [Vision](../vision.md), [System Control Policy](system-control.md), [Approved third parties](third-parties.md),
   [Delegation schedule](delegations.md), [ADR-0029](../adr/0029-company-data-is-confidential-and-lives-in-a-store-per-company.md)
   (company data)
@@ -83,6 +84,12 @@ control-tower#235 removes it. That is a known exception (§10).
   24 hours, so a person taken off the list has no access after that.
 - **Agents** use the owner's tools and accounts only through the access the owner granted to the session. They never
   widen their own permissions.
+- **A token's name says who uses it.** At the service that issues it, a token is named after the place that holds it and
+  its name there: `github: infra/production/CLOUDFLARE_API_TOKEN` is the secret `CLOUDFLARE_API_TOKEN` in the
+  environment `production` of the repository infra. A secret of a whole repository leaves the environment out. Its entry
+  in Bitwarden has the same name. The name holds no rights and no date: those change, and the service shows them. Each
+  use has a token of its own, so that one can be withdrawn without breaking another. A token from before version 1.5
+  gets its name when it is next changed.
 - **Review.** Every six months the owner reviews the allow-lists, the admin lists and the tokens, and removes any
   access that is no longer needed.
 
