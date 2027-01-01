@@ -39,6 +39,17 @@ stricter but never weaker. Where a rule has a source, it cites it; read it there
     §7). Credentials come from Bitwarden through the owner: an agent never searches dotfiles, `.env` or token files for
     them, and hands the step that needs them to the owner.
 11. **Read a file before overwriting it;** if it has content, edit it in place.
+12. **Merge only what is green and up to date, and clean up only after the merge is confirmed.** Who may merge is rule 3.
+    A branch or worktree is deleted only once GitHub reports the pull request as `MERGED`, and a branch never while
+    another open pull request is based on it: that one would be closed. Finish by reporting each pull request, tag and
+    linked issue as GitHub shows it, also when the connection dropped along the way ([ADR-0053](https://github.com/jan-ru/control-tower/blob/main/docs/adr/0053-shared-rules-for-merging-committing-checking-and-deleting.md)).
+13. **Never commit over a failing check.** Fix it, or show the owner the failure and ask. `--no-verify` is not used
+    ([ADR-0053](https://github.com/jan-ru/control-tower/blob/main/docs/adr/0053-shared-rules-for-merging-committing-checking-and-deleting.md)).
+14. **Check before stating.** Before saying that something is deployed, scheduled, missing or done, look at the system
+    that knows, not at GitHub alone. An empty result counts only once it is clear that the command ran as intended. What
+    was not checked is reported as not checked ([ADR-0053](https://github.com/jan-ru/control-tower/blob/main/docs/adr/0053-shared-rules-for-merging-committing-checking-and-deleting.md)).
+15. **Before deleting what git cannot bring back, list it and wait for the owner's confirmation.** That includes changing
+    a retention or clean-up setting ([ADR-0053](https://github.com/jan-ru/control-tower/blob/main/docs/adr/0053-shared-rules-for-merging-committing-checking-and-deleting.md)).
 <!-- /shared -->
 
 ## This repository
