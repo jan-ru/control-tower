@@ -1,6 +1,6 @@
 # Approved third parties
 
-- **Status:** Draft, version 0.11, 2026-12-30
+- **Status:** Draft, version 0.12, 2027-01-01
 - **Governed by:** [Information Protection Policy](information-protection.md), §7
 
 Only a party listed here receives the system's information, and only the classes its row names. Only the owner adds,
@@ -12,7 +12,7 @@ changes or removes a row, by a pull request in control-tower.
 |---|---|---|
 | GitHub | Repositories, CI, issues, releases, container images (GHCR) | Public; Internal (a private repository's own report, in its workflow runs); Secret (repository secrets) |
 | Vercel | Hosting my-svelte-app | Public; Secret (environment variables); Confidential in transit, only while a request is served |
-| Cloudflare | Hosting the documentation sites (my-svelte-app, finance-tools, cap-tools, control-tower), businessglossary's public site and the public front door, `jrmuller.nl`; a-bos-effect's Worker, D1 database and Access; the report app, its receiver, database, login and weekly email ([ADR-0050](../adr/0050-each-repository-reports-for-itself.md)); Alchemy's state store, for infra, for a-bos-effect and for control-tower's github-config | Public; Internal (the repositories' reports, the combined view and the weekly records); Confidential (the email addresses of the people who may sign in, and nothing else); Secret (its own token, and the Alchemy state) |
+| Cloudflare | Hosting the documentation sites (my-svelte-app, finance-tools, cap-tools, control-tower), businessglossary's public site and the public front door, `jrmuller.nl`; a-bos-effect's Worker, D1 database and Access; the report app, its receiver, database, login and weekly email ([ADR-0050](../adr/0050-each-repository-reports-for-itself.md)), and its traffic counts and the emails that warn about them ([ADR-0054](../adr/0054-traffic-counts-and-warnings.md)); Alchemy's state store, for infra, for a-bos-effect and for control-tower's github-config | Public; Internal (the repositories' reports, the combined view, the weekly records and the traffic counts); Confidential (the email addresses of the people who may sign in, and nothing else); Secret (its own token, and the Alchemy state) |
 | Google | Sign-in (OAuth) | The signing-in person's identity, in transit |
 | FMP, Yahoo, Eulerpool | Market data, and my-svelte-app's weekly check that their responses have not changed (the FMP and Eulerpool keys are GitHub Actions secrets there) | Public (tickers); Secret (their own key) |
 | Anthropic (Claude) | AI agents | Public; Internal; Confidential, as far as the task needs |

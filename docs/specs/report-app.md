@@ -2,10 +2,11 @@
 
 - **Date:** 2026-12-31
 - **Status:** jan-ru/infra deployed both on 2026-12-31 (#230). control-tower sends its report; the other repositories
-  follow (#231, #232)
+  follow (#231, #232). The page `/traffic` and the third Worker are built and not deployed yet (#255)
 - **Decision records:** [ADR-0050](../adr/0050-each-repository-reports-for-itself.md) (each repository reports for
   itself), [ADR-0051](../adr/0051-the-report-format-version-1.md) (the format),
-  [ADR-0052](../adr/0052-the-receiver-and-the-report-app.md) (the receiver and the app: what was chosen, and why)
+  [ADR-0052](../adr/0052-the-receiver-and-the-report-app.md) (the receiver and the app: what was chosen, and why),
+  [ADR-0054](../adr/0054-traffic-counts-and-warnings.md) (the third Worker, which counts the traffic)
 - **Code:** [`report-app/`](../../report-app): [`build.ts`](../../report-app/build.ts) (what is generated and built),
   [`src/receiver.ts`](../../report-app/src/receiver.ts) (the receiver's checks),
   [`src/workers/receiver.ts`](../../report-app/src/workers/receiver.ts) (the receiver as a Worker),
@@ -21,11 +22,12 @@
   style and its policy), [`src/pages/`](../../report-app/src/pages) (the pages),
   [`src/database.ts`](../../report-app/src/database.ts) (what is used of the database),
   [`src/report.ts`](../../report-app/src/report.ts) (a report as a type) and
-  [`migrations/`](../../report-app/migrations) (the database's table); tests in
+  [`migrations/`](../../report-app/migrations) (the database's tables); tests in
   [`report-app/test/`](../../report-app/test) (Vitest); CI in
   [`report-app.yml`](../../.github/workflows/report-app.yml); updates in
   [`dependabot.yml`](../../.github/dependabot.yml)
-- **Related:** [repository report](repository-report.md) (the report and its format), [collector](collector.md)
+- **Related:** [traffic](traffic.md) (the third Worker and the page `/traffic`, with their code),
+  [repository report](repository-report.md) (the report and its format), [collector](collector.md)
   (`sources.toml`)
 
 ## Goal
@@ -51,7 +53,8 @@ the [built files](#the-built-files-and-the-contract-with-infra) into `dist/`. Ne
 
 ## What infra has to do
 
-These are requirements for jan-ru/infra. Nothing in this repository does or checks them.
+These are requirements for jan-ru/infra, for the receiver and the app. Those for the third Worker, `traffic.js`, are in
+[its spec](traffic.md#what-infra-has-to-do). Nothing in this repository does or checks them.
 
 - **Addresses:** the receiver is at `https://intake.jrmuller.nl` and the app at `https://report.jrmuller.nl`. Neither
   has a `workers.dev` or a preview address.
@@ -64,8 +67,8 @@ These are requirements for jan-ru/infra. Nothing in this repository does or chec
 - **After a deploy,** two checks. The app asks for a login. And the receiver answers 401 and `token` to a `PUT` on
   `/report` with `content-type: application/json` and no token.
 - **The compatibility date,** which tells Cloudflare which version of its rules a Worker expects, is 2026-06-01. With
-  that date both files ran on 2026-12-31 in workerd 1.20260730 (Cloudflare's own program for Workers) with a local D1.
-  They needed no compatibility flag.
+  that date the receiver and the app ran on 2026-12-31 in workerd 1.20260730 (Cloudflare's own program for Workers)
+  with a local D1. They needed no compatibility flag.
 
 ## Behaviour
 
@@ -100,21 +103,23 @@ Each statement cites the Vitest tests that prove it (ADR-0016), run by `pnpm che
 A control-tower release carries `report-app.tar.gz`, which infra deploys without running any code of this repository.
 What infra has to set and check is under [What infra has to do](#what-infra-has-to-do).
 
-- It holds, at its top level, `receiver.js`, `app.js` and `migrations/`. `pnpm bundle` writes the same into `dist/`.
-  `report-app/test/bundle.test.ts::the built files::are the two Workers and the migrations`
+- It holds, at its top level, `receiver.js`, `app.js`, `traffic.js` and `migrations/`. `pnpm bundle` writes the same
+  into `dist/`.
+  `report-app/test/bundle.test.ts::the built files::are the three Workers and the migrations`
   `scripts/test_self_metrics.py::Workflow::test_metrics_yml_releases_a_tag_with_its_assets_through_the_shared_workflow`
-- Both Workers are ES modules without imports, each with a default export that has `fetch`. Neither makes code from
-  text or names a `node:` module.
+- All three Workers are ES modules without imports. None makes code from text or names a `node:` module.
   `report-app/test/bundle.test.ts::the check of built code::names code made from text and another module, and nothing else`
   `report-app/test/bundle.test.ts::the built files::hold no code made from text and need no other module`
-  `report-app/test/bundle.test.ts::the built files::each have a default export with fetch`
-- Only the receiver holds the schema check, and only it writes to the database.
+- The receiver and the app each have a default export with `fetch`. `traffic.js` has none: it runs on a schedule.
+  `report-app/test/bundle.test.ts::the built files::that answer requests each have a default export with fetch`
+  `report-app/test/bundle.test.ts::the built files::have a Worker for the count that runs on a schedule and answers no request`
+- Of the two that answer requests, only the receiver holds the schema check, and only it writes to the database.
   `report-app/test/bundle.test.ts::the built files::keep the schema check and the writing of the database in the receiver`
-- Both Workers have the D1 database as `DB`, with the tables of `migrations/`. The app also has two plain settings:
-  `ACCESS_AUDIENCE`, the audience tag of its Access application, and `ACCESS_TEAM`, the team's address, such as
-  `https://example.cloudflareaccess.com`.
+- The receiver and the app have the D1 database as `DB`, with the tables of `migrations/`. The app also has two plain
+  settings: `ACCESS_AUDIENCE`, the audience tag of its Access application, and `ACCESS_TEAM`, the team's address, such
+  as `https://example.cloudflareaccess.com`.
   `report-app/test/bundle.test.ts::the built files::read the database and the settings by the names that infra gives them`
-- Neither Worker uses code that depends on a language setting (a locale). Its first use after a start took
+- No Worker uses code that depends on a language setting (a locale). Its first use after a start took
   about 15 ms on the owner's machine, where the free plan gives a request 10.
   `report-app/test/bundle.test.ts::the built files::hold no code that depends on a locale, whose first call takes too long after a start`
 
@@ -362,6 +367,9 @@ What the app shows is worked out from the list, the latest reports and a time th
   `report-app/test/app.test.ts::the app::shows the overview at the root, with every listed repository`
   `report-app/test/app.test.ts::the app::shows the page of a listed repository, also one whose name starts with a dot`
   `report-app/test/app.test.ts::the app::shows a page for a listed repository that never reported`
+- `/traffic` is the page of the [traffic](traffic.md#the-page). The overview links to it.
+  `report-app/test/app.test.ts::the app::shows the traffic of the last 31 days, today included`
+  `report-app/test/app.test.ts::the app::links from the overview to the traffic`
 - Any other path is answered 404, also a listed name that is encoded.
   `report-app/test/app.test.ts::the app::answers not found for any other path, encoded or not, and leaves the database alone`
 - Anything unexpected is answered 500, with a short page that does not name the error.
@@ -372,8 +380,8 @@ What the app shows is worked out from the list, the latest reports and a time th
   `report-app/test/app.test.ts::the app::sends the protecting headers with every answer, with the hash of the style in the page`
 - The app only reads: it runs `SELECT` statements and nothing else.
   `report-app/test/app.test.ts::the app::only reads: every statement is a SELECT, and it runs no batch`
-- Each request is one log line: the time, the status and `overview`, `repository`, `not-found`, `method`, `login` or
-  `error`. No log line and no refusal holds a value of the request.
+- Each request is one log line: the time, the status and `overview`, `repository`, `traffic`, `not-found`, `method`,
+  `login` or `error`. No log line and no refusal holds a value of the request.
   `report-app/test/app.test.ts::the app::logs one line per request, with the time, the status and the word`
   `report-app/test/app.test.ts::the app::puts no value of a request in a refusal`
 

@@ -205,3 +205,9 @@ On 2026-12-31, by the pull request that adds the sending step (#230):
   Cloudflare.
 - **infra builds the Workers from the source.** No extra file on the release, but infra would run this repository's
   build and its packages in the job that holds the keys to Cloudflare.
+
+## Amended, 2027-01-01: three Workers, not two ([ADR-0054](0054-traffic-counts-and-warnings.md))
+
+Point 1: a third Worker, `traffic.js`, reads Cloudflare's counts of the traffic every hour, stores them in the same
+database and warns the owner by email. It has no address. `report-app.tar.gz` (point 6) therefore holds three Workers.
+The rest of this ADR is unchanged.

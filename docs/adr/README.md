@@ -61,3 +61,4 @@ its file.
 | ADR-0051 | The report format, version 1: one closed file per repository per day, built field by field | Accepted | [0051-the-report-format-version-1.md](0051-the-report-format-version-1.md) |
 | ADR-0052 | The receiver and the report app: two Workers with one database, built here and deployed by infra | Accepted | [0052-the-receiver-and-the-report-app.md](0052-the-receiver-and-the-report-app.md) |
 | ADR-0053 | Four shared rules for agents: on merging, committing, checking and deleting | Accepted | [0053-shared-rules-for-merging-committing-checking-and-deleting.md](0053-shared-rules-for-merging-committing-checking-and-deleting.md) |
+| ADR-0054 | The traffic is counted by Cloudflare, read every hour by a third Worker, which warns by email | Proposed | [0054-traffic-counts-and-warnings.md](0054-traffic-counts-and-warnings.md) |
