@@ -8,10 +8,12 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 - **Proposed:** 2027-01-01, for #259.
 - **Component:** the app of [`report-app/`](../../report-app) and its [spec](../specs/report-app.md), and
   [`sources.toml`](../../sources.toml) ([spec](../specs/collector.md))
+- **Amends:** [ADR-0050](0050-each-repository-reports-for-itself.md) point 3 and
+  [ADR-0052](0052-the-receiver-and-the-report-app.md), under "The language": the app works out two things about one
+  repository, the expected figures that are missing and the groups of gates. All other rules about one repository stay
+  in the shared program, and the rest of both ADRs stands.
 - **Related:** [ADR-0003](0003-metrics-format-v1.md) (left out is not measured),
-  [ADR-0050](0050-each-repository-reports-for-itself.md) (the app, and the weekly email of #233),
-  [ADR-0051](0051-the-report-format-version-1.md) (the report's format, which does not change),
-  [ADR-0052](0052-the-receiver-and-the-report-app.md) (the receiver, which refuses a field it does not know)
+  [ADR-0051](0051-the-report-format-version-1.md) (the report's format, which does not change)
 
 ## Context
 
@@ -30,7 +32,7 @@ missing.
    type errors, lint errors, secrets found and the OpenSSF Scorecard. Other figures, such as Lighthouse, are never
    counted as missing.
 2. **A figure is measured, does not apply or is missing.** A missing one reads "Expected, not measured". It is a flag of
-   the lowest level, note: one per measurement. 0 is measured, and a measured value is always shown.
+   level note, one per measurement. 0 is measured, and a measured value is always shown.
 3. **That a figure does not apply is written in `sources.toml`,** as `not_applicable`, with a reason. control-tower is
    public, so the reason says what kind of code there is, and holds no figure or detail of a private repository. The
    list starts empty: each exception is a decision of the owner.

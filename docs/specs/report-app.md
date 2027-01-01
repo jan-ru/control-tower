@@ -334,6 +334,8 @@ What the app shows is worked out from the list, the latest reports and a time th
   report's, and the missing figures come after the report's own.
   `report-app/test/model.test.ts::what needs attention::orders the flags by level, then by the list, then as the report has them, also of an old report`
   `report-app/test/model.test.ts::what needs attention::adds the expected figures that a report lacks after its own notes, and changes no report`
+- The missing figures are those of the measurements in the report, also when a newer one could not be read.
+  `report-app/test/model.test.ts::what needs attention::takes the missing figures from the measurements in the report, also when one could not be read`
 - A figure that does not apply to a repository, by the list, is not among them. That holds for that repository only.
   `report-app/test/model.test.ts::what needs attention::leaves out the figures that the list says do not apply to that repository, and to no other`
 - The report's own flags are passed on unchanged, the stored report stays as it was, and a repository without a report

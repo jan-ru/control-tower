@@ -123,8 +123,12 @@ class Check(unittest.TestCase):
     def test_two_sources_of_one_repository_agree_on_what_does_not_apply(self):
         one, other = ('not_applicable = { tests = "None" }\n', 'not_applicable = { coverage = "None" }\n')
         self.assertEqual(problems(RELEASE + one + RELEASE + one), [])
-        for second in (other, ""):
-            self.assertEqual(problems(RELEASE + one + RELEASE + second), ["jan-ru/a: its sources differ in not_applicable"])
+        reason = 'not_applicable = { tests = "Another reason" }\n'
+        # The last is two sources more, which both differ: still one problem.
+        for rest in (other, "", reason, other + RELEASE + reason):
+            with self.subTest(rest):
+                self.assertEqual(problems(RELEASE + one + RELEASE + rest),
+                                 ["jan-ru/a: its sources differ in not_applicable"])
 
     def test_sources_are_compared_when_something_else_is_wrong_too(self):
         text = "fix_release_dayz = 2\n" + RELEASE + "id = 5\n" + RELEASE + "id = 6\n" + ARTIFACT + "id = [5]\n"

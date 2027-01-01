@@ -128,6 +128,15 @@ describe("what needs attention", () => {
     expect(old).toEqual(before)
   })
 
+  it("takes the missing figures from the measurements in the report, also when one could not be read", () => {
+    const not_read = [{ part: "measurements", why: "HTTP 502" }] as const
+    const kept = new Map([[1, stored({ measurements: [measurement], not_read })], [2, stored({ not_read })]])
+    expect(overview(listed("example", "other"), kept, NOW).attention).toEqual([
+      { repo: "jan-ru/example",
+        flag: lacks("tests, coverage, type errors, lint errors, secrets found, OpenSSF Scorecard") }
+    ])
+  })
+
   it("leaves out the figures that the list says do not apply to that repository, and to no other", () => {
     const [first, second, never] = listed("example", "other", "never")
     const notApplicable = { type_errors: "No types", scorecard: "Made up" }

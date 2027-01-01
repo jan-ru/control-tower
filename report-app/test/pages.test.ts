@@ -511,6 +511,7 @@ describe("a repository's page", () => {
       "7.1 of 10", "performance 0.98", "pages 12"]) expect(text).toContain(shown)
     const other = section(own(example("other-optional-fields.json")), "Measurements")
     for (const shown of ["Whole repository", "Gates No gates", "Coverage Expected, not measured", "Lint errors 0",
+      "Type errors 2",
       "40 passed, 0 failed, 3 skipped", "0 critical, 0 high, 1 medium, 0 low (osv-scanner)",
       "Secrets found Expected, not measured",
       "Branch-Protection 8", "Fuzzing 0", "best practices 0.96"]) expect(other).toContain(shown)

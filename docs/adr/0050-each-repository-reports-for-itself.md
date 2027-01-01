@@ -92,3 +92,9 @@ place of its own.
   a repository's own report would show figures without a judgment.
 - **The weekly summary as an issue in a private repository.** GitHub would send the email, but the app would need
   write access to it, and the summary would be in two places.
+
+## Amended, 2027-01-01: the app works out the missing figures and the groups of gates ([ADR-0055](0055-the-same-figures-for-every-repository.md))
+
+Point 3: the app works out two things about one repository itself, from its report and `sources.toml`: which expected
+figures are missing, and the groups in which its gates are shown. All other rules about one repository stay in the
+shared program. The rest of this ADR is unchanged.
