@@ -5,6 +5,8 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ## [Unreleased]
 
+## [2027.01.01] — 2027-01-01
+
 ### Added
 
 - **Four shared rules for agents** (#251, ADR-0053), 12 to 15 in `docs/policies/agents.md`: clean up only after a confirmed
