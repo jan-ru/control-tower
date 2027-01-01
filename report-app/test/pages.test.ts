@@ -1,13 +1,14 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 
+import type { NotApplicable } from "../src/figures.ts"
 import type { Html } from "../src/html.ts"
 import { MISSING_AFTER, overview } from "../src/model.ts"
 import { number } from "../src/pages/layout.ts"
 import { overviewPage } from "../src/pages/overview.ts"
 import { repositoryPage } from "../src/pages/repository.ts"
 import { trafficPage } from "../src/pages/traffic.ts"
-import type { CheckedRelease, Flag, Level, Report } from "../src/report.ts"
+import type { CheckedRelease, Flag, Gate, Level, Measurement, Report } from "../src/report.ts"
 
 const HOUR = 3_600_000
 const NOW = Date.UTC(2027, 0, 4, 8, 17)
@@ -26,9 +27,11 @@ const EMPTY: Report = {
 }
 
 /** What the app knows of repositories with these reports, `undefined` for one that never reported. */
-const known = (reports: ReadonlyArray<Report | undefined>, age: number) => {
-  const listed = reports.map((_, index) =>
-    ({ repo: `jan-ru/${["example", "other", "third"][index]!}`, id: index + 1, defaultBranch: "main" }))
+const known = (reports: ReadonlyArray<Report | undefined>, age: number, notApplicable?: NotApplicable) => {
+  const listed = reports.map((_, index) => ({
+    repo: `jan-ru/${["example", "other", "third"][index]!}`, id: index + 1, defaultBranch: "main",
+    ...(notApplicable && { notApplicable })
+  }))
   const kept = reports.flatMap((report, index) =>
     report === undefined ? [] : [[index + 1, { receivedAt: NOW - age, report }] as const])
   return overview(listed, new Map(kept), NOW)
@@ -37,8 +40,8 @@ const known = (reports: ReadonlyArray<Report | undefined>, age: number) => {
 const front = (reports: ReadonlyArray<Report | undefined>, age = 3 * HOUR): Html =>
   overviewPage(known(reports, age), NOW)
 
-const own = (report: Report | undefined, age = 3 * HOUR): Html =>
-  repositoryPage(known([report], age).rows[0]!, NOW)
+const own = (report: Report | undefined, age = 3 * HOUR, notApplicable?: NotApplicable): Html =>
+  repositoryPage(known([report], age, notApplicable).rows[0]!, NOW)
 
 /** What a reader sees: the text without its tags, a space for each. */
 const seen = (text: string): string => text
@@ -503,14 +506,92 @@ describe("a repository's page", () => {
 
   it("shows what each measurement holds, and calls the rest not measured", () => {
     const text = section(own(FULL), "Measurements")
-    for (const shown of ["finance", "2027-01-01 10:00 UTC", "refs/tags/2027.01.01", "Passed: lint", "91.5 %",
-      "120 passed, 0 failed", "Lint errors Not measured", "Secrets found 0", "7.1 of 10", "performance 0.98",
-      "pages 12"]) expect(text).toContain(shown)
+    for (const shown of ["finance", "2027-01-01 10:00 UTC", "refs/tags/2027.01.01", "Lint : passed (lint)", "91.5 %",
+      "120 passed, 0 failed", "Advisories when measured Not measured", "Secrets found 0",
+      "7.1 of 10", "performance 0.98", "pages 12"]) expect(text).toContain(shown)
     const other = section(own(example("other-optional-fields.json")), "Measurements")
-    for (const shown of ["Whole repository", "Gates No gates", "Coverage Not measured", "Lint errors 0",
+    for (const shown of ["Whole repository", "Gates No gates", "Coverage Expected, not measured", "Lint errors 0",
+      "Type errors 2",
       "40 passed, 0 failed, 3 skipped", "0 critical, 0 high, 1 medium, 0 low (osv-scanner)",
-      "Secrets found Not measured",
+      "Secrets found Expected, not measured",
       "Branch-Protection 8", "Fuzzing 0", "best practices 0.96"]) expect(other).toContain(shown)
+  })
+
+  const BARE: Measurement = { commit: "0".repeat(40), ref: "refs/heads/main", measured_at: "2027-01-04T00:00:00Z" }
+  const MEASURED: Measurement = { ...BARE,
+    quality: { coverage_pct: 0, lint_errors: 0, type_errors: 0, tests: { passed: 0, failed: 0 } },
+    security: { secrets_found: 0, scorecard: { version: "v5.3.0", score: 0 } } }
+  const SIX = {
+    coverage: ["Coverage", "0.0 %"], tests: ["Tests", "0 passed, 0 failed"], lint_errors: ["Lint errors", "0"],
+    type_errors: ["Type errors", "0"], secrets: ["Secrets found", "0"],
+    scorecard: ["OpenSSF Scorecard", "0 of 10 (v5.3.0)"]
+  } as const
+
+  /** The names and values under the heading of this artifact. */
+  const values = ({ text }: Html, artifact = "Whole repository"): Record<string, string> => {
+    const found = text.split("<h3>").find((each) => each.startsWith(`${artifact}</h3>`))!.split("</table>")[0]!
+    return Object.fromEntries([...found.matchAll(/<tr><th scope="row">(.*?)<\/th><td>(.*?)<\/td><\/tr>/gs)]
+      .map(([, name, value]) => [name!, seen(value!)]))
+  }
+
+  it("shows each expected figure as its value, as not applicable with the reason, or as missing, per artifact", () => {
+    const measurements = [{ ...MEASURED, artifact: "one" }, { ...BARE, artifact: "two" }]
+    const reasons = Object.fromEntries(Object.keys(SIX).map((figure) => [figure, `No ${figure} here`]))
+    const [page, marked] = [own({ ...EMPTY, measurements }), own({ ...EMPTY, measurements }, 0, reasons)]
+    for (const [figure, [name, value]] of Object.entries(SIX)) {
+      expect(values(page, "one")[name], name).toBe(value)
+      expect(values(page, "two")[name], name).toBe("Expected, not measured")
+      // A measured value is shown also when the figure is marked.
+      expect(values(marked, "one")[name], name).toBe(value)
+      expect(values(marked, "two")[name], name).toBe(`Does not apply: No ${figure} here`)
+    }
+    for (const name of ["Advisories when measured", "Lighthouse, 0 to 1"]) {
+      expect(values(page, "two")[name]).toBe("Not measured")
+      expect(values(marked, "two")[name]).toBe("Not measured")
+    }
+    expect(page.text).toContain('<span class="muted">Expected, not measured</span>')
+    expect(marked.text).toContain('<span class="muted">Does not apply: No tests here</span>')
+  })
+
+  it("names the missing figures under Needs attention, per artifact, and not those that do not apply", () => {
+    const { type_errors: _, lint_errors: __, ...quality } = MEASURED.quality!
+    const report = { ...EMPTY, flags: [flag("note", "own")],
+      measurements: [{ ...MEASURED, artifact: "one" }, { ...MEASURED, quality, artifact: "two" }] }
+    expect(section(own(report), "Needs attention"))
+      .toMatch(/whole repository own ⚪ note two Expected, not measured: type errors, lint errors$/)
+    expect(section(own(report, 0, { type_errors: "No types" }), "Needs attention"))
+      .toMatch(/two Expected, not measured: lint errors$/)
+    const neither = own({ ...report, flags: [] }, 0, { type_errors: "No types", lint_errors: "No code" })
+    expect(section(neither, "Needs attention")).toContain("Nothing needs attention")
+  })
+
+  it("shows the reason why a figure does not apply escaped", () => {
+    const { text } = own({ ...EMPTY, measurements: [BARE] }, 0, { tests: `<script>"why` })
+    expect(text).toContain("Does not apply: &lt;script&gt;&quot;why")
+    expect(text).not.toContain("<script")
+  })
+
+  it("shows the gates in their groups by their own names, the failed ones marked, and an empty group", () => {
+    const gate = (name: string, passed = true): Gate => ({ name, passed })
+    const page = (gates: Gate[]): Html => own({ ...EMPTY, measurements: [{ ...MEASURED, gates }] })
+    const gates = page([gate("made-up"), gate("unit-tests"), gate("ruff", false), gate("e2e-tests"),
+      gate("actionlint", false), gate("lint"), gate("build", false), gate(`<script>"passed`),
+      gate(`<script>"failed`, false)])
+    expect(values(gates).Gates).toBe([
+      "Tests : passed (unit-tests, e2e-tests)",
+      "Types : Not reported",
+      "Lint : ❌ failed: ruff, actionlint ; passed: lint",
+      "Build : ❌ failed: build",
+      "Dependencies : Not reported",
+      "Features : Not reported",
+      `Other checks : ❌ failed: <script>"failed ; passed: made-up, <script>"passed`
+    ].join(" "))
+    expect(gates.text).toContain("<strong>ruff, actionlint</strong>")
+    expect(gates.text).toContain('<strong>Types</strong>: <span class="muted">Not reported</span>')
+    expect(gates.text).not.toContain("<script")
+    expect(values(page([gate("lint")])).Gates).not.toContain("Other checks")
+    expect(section(page([gate("lint")]), "Needs attention")).toContain("Nothing needs attention")
+    expect(values(own({ ...EMPTY, measurements: [BARE] })).Gates).toBe("No gates")
   })
 
   it("shows the latest releases, and the releases without metrics.json or an SBOM", () => {

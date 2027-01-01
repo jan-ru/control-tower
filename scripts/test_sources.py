@@ -107,6 +107,29 @@ class Check(unittest.TestCase):
         branches = RELEASE + 'default_branch = "main"\n' + RELEASE + 'default_branch = "trunk"\n'
         self.assertEqual(problems(branches), ["jan-ru/a: its sources differ in default_branch"])
 
+    def test_not_applicable_names_known_figures_each_with_a_reason(self):
+        self.assertEqual(problems(RELEASE + 'not_applicable = { type_errors = "No typed code" }\n'), [])
+        cases = {
+            'not_applicable = "tests"\n': "jan-ru/a: not_applicable is not a table of figures with reasons",
+            "not_applicable = {}\n": "jan-ru/a: not_applicable is not a table of figures with reasons",
+            'not_applicable = { types = "No typed code" }\n': "jan-ru/a: not_applicable: unknown figure 'types'",
+            'not_applicable = { tests = " " }\n': "jan-ru/a: not_applicable: no reason for tests",
+            "not_applicable = { tests = true }\n": "jan-ru/a: not_applicable: no reason for tests",
+        }
+        for text, problem in cases.items():
+            with self.subTest(text):
+                self.assertEqual(problems(RELEASE + text), [problem])
+
+    def test_two_sources_of_one_repository_agree_on_what_does_not_apply(self):
+        one, other = ('not_applicable = { tests = "None" }\n', 'not_applicable = { coverage = "None" }\n')
+        self.assertEqual(problems(RELEASE + one + RELEASE + one), [])
+        reason = 'not_applicable = { tests = "Another reason" }\n'
+        # The last is two sources more, which both differ: still one problem.
+        for rest in (other, "", reason, other + RELEASE + reason):
+            with self.subTest(rest):
+                self.assertEqual(problems(RELEASE + one + RELEASE + rest),
+                                 ["jan-ru/a: its sources differ in not_applicable"])
+
     def test_sources_are_compared_when_something_else_is_wrong_too(self):
         text = "fix_release_dayz = 2\n" + RELEASE + "id = 5\n" + RELEASE + "id = 6\n" + ARTIFACT + "id = [5]\n"
         self.assertEqual(problems(text), ["unknown setting 'fix_release_dayz'",

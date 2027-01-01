@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 
 import type { Listed } from "../src/list.ts"
-import { MISSING_AFTER, overview } from "../src/model.ts"
-import type { DirectDependency, Flag, Level, Report } from "../src/report.ts"
+import { flagsOf, MISSING_AFTER, overview } from "../src/model.ts"
+import type { DirectDependency, Flag, Level, Measurement, Report } from "../src/report.ts"
 import type { Kept } from "../src/store.ts"
 
 const NOW = 1_000_000_000
@@ -100,12 +100,56 @@ describe("what needs attention", () => {
     ])
   })
 
-  it("passes on the flags of the reports and makes none, also for a repository without a report", () => {
+  it("passes on the flags of a report as they are, and has none for a repository without a report", () => {
     const one = flag("note", "one")
     const { attention } = overview(listed("example", "never"), new Map([[1, stored({ flags: [one] })]]), NOW)
     expect(attention).toHaveLength(1)
     expect(attention[0]!.flag).toBe(one)
     expect(one).toEqual(flag("note", "one"))
+  })
+
+  const measurement: Measurement =
+    { commit: "0".repeat(40), ref: "refs/heads/main", measured_at: "2026-01-01T00:00:00Z" }
+  const lacks = (names: string): Flag =>
+    ({ level: "note", area: "measurement", text: `Expected, not measured: ${names}` })
+
+  it("adds the expected figures that a report lacks after its own notes, and changes no report", () => {
+    const own = [flag("unknown", "own unknown"), flag("note", "own note")]
+    const old = stored({ flags: own, measurements: [measurement] }, MISSING_AFTER + 1)
+    const before = structuredClone(old)
+    const kept = new Map([[1, old], [2, stored({ flags: [flag("note", "other note")] })]])
+    const { attention, rows } = overview(listed("example", "other"), kept, NOW)
+    const gap = lacks("tests, coverage, type errors, lint errors, secrets found, OpenSSF Scorecard")
+    expect(attention).toEqual([
+      { repo: "jan-ru/example", flag: own[1] }, { repo: "jan-ru/example", flag: gap },
+      { repo: "jan-ru/other", flag: flag("note", "other note") }, { repo: "jan-ru/example", flag: own[0] }
+    ])
+    expect(flagsOf(rows[0]!)).toEqual([...own, gap])
+    expect(old).toEqual(before)
+  })
+
+  it("takes the missing figures from the measurements in the report, also when one could not be read", () => {
+    const not_read = [{ part: "measurements", why: "HTTP 502" }] as const
+    const kept = new Map([[1, stored({ measurements: [measurement], not_read })], [2, stored({ not_read })]])
+    expect(overview(listed("example", "other"), kept, NOW).attention).toEqual([
+      { repo: "jan-ru/example",
+        flag: lacks("tests, coverage, type errors, lint errors, secrets found, OpenSSF Scorecard") }
+    ])
+  })
+
+  it("leaves out the figures that the list says do not apply to that repository, and to no other", () => {
+    const [first, second, never] = listed("example", "other", "never")
+    const notApplicable = { type_errors: "No types", scorecard: "Made up" }
+    const kept = new Map([1, 2].map((id) => [id, stored({ measurements: [measurement] })]))
+    const { attention, rows } = overview(
+      [{ ...first!, notApplicable }, second!, { ...never!, notApplicable }], kept, NOW)
+    expect(attention.map(({ flag }) => flag)).toEqual([
+      lacks("tests, coverage, lint errors, secrets found"),
+      lacks("tests, coverage, type errors, lint errors, secrets found, OpenSSF Scorecard")
+    ])
+    expect(rows.map((row) => row.notApplicable)).toEqual([notApplicable, undefined, notApplicable])
+    expect(rows[1]).not.toHaveProperty("notApplicable")
+    expect(flagsOf(rows[2]!)).toEqual([])
   })
 })
 

@@ -61,6 +61,7 @@ key is an error, not a setting that silently does nothing.
 | `probe` | both | optional, `true`: the repository runs a scheduled production probe, whose results `scripts/availability.py` reads from its `probe-*` artifacts ([availability](availability.md), #91) |
 | `development_apart` | both | optional, `true`: the components that its SBOM marks as development dependencies are development tools, counted apart from the product ([advisory checks](advisory-checks.md), ADR-0049); left out, every component counts as product |
 | `watch` | both | optional: workflow files (a name, or a path under `.github/workflows/`) without a schedule to show under Scheduled jobs (#176) |
+| `not_applicable` | both | optional: a table of the figures that do not apply to the repository, each with its reason, which the [report app](report-app.md) reads; the figures are `tests`, `coverage`, `type_errors`, `lint_errors`, `secrets` and `scorecard`; a reason is public, says what kind of code there is, and holds no figure or detail of a private repository |
 
 Today: cap-tools, finance-tools, my-svelte-app and businessglossary by release, control-tower itself by artifact
 (`metrics` on `main`, written by `metrics.yml` with `scripts/self_metrics.py`).
@@ -503,6 +504,11 @@ completed scheduled run and the latest successful one are asked for. No YAML par
 - Two sources of one repository give the same `id` and `default_branch`, and two repositories never share an `id`.
   `scripts/test_sources.py::Check::test_two_sources_of_one_repository_agree_and_two_repositories_never_share_an_id`
   `scripts/test_sources.py::Check::test_sources_are_compared_when_something_else_is_wrong_too`
+- `not_applicable` is a table that is not empty; a figure it does not know, and a reason that is not text or is blank,
+  are refused.
+  `scripts/test_sources.py::Check::test_not_applicable_names_known_figures_each_with_a_reason`
+- Two sources of one repository give the same `not_applicable`; one that has it and one that does not differ.
+  `scripts/test_sources.py::Check::test_two_sources_of_one_repository_agree_on_what_does_not_apply`
 - A source may say `development_apart = true`; a value that is not true or false is refused.
   `scripts/test_sources.py::Check::test_a_source_may_count_its_development_tools_apart`
   `scripts/test_sources.py::Check::test_values_have_their_type`

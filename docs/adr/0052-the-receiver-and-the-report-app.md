@@ -211,3 +211,9 @@ On 2026-12-31, by the pull request that adds the sending step (#230):
 Point 1: a third Worker, `traffic.js`, reads Cloudflare's counts of the traffic every hour, stores them in the same
 database and warns the owner by email. It has no address. `report-app.tar.gz` (point 6) therefore holds three Workers.
 The rest of this ADR is unchanged.
+
+## Amended, 2027-01-01: the app works out the missing figures and the groups of gates ([ADR-0055](0055-the-same-figures-for-every-repository.md))
+
+Under "The language": the app works out two things about one repository itself, in TypeScript: which expected figures
+are missing, and the groups in which its gates are shown. All other rules about one repository stay in the Python
+scripts. The rest of this ADR is unchanged.

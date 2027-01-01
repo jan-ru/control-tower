@@ -1,3 +1,4 @@
+import { gaps, type NotApplicable } from "./figures.ts"
 import type { Listed } from "./list.ts"
 import type { Flag, Level, Report } from "./report.ts"
 import type { Kept } from "./store.ts"
@@ -12,6 +13,8 @@ export interface Row {
   readonly state: State
   readonly receivedAt?: number
   readonly report?: Report
+  /** The figures that do not apply to it, only when the list names any. */
+  readonly notApplicable?: NotApplicable
 }
 
 export interface Attention {
@@ -42,10 +45,17 @@ const state = ({ receivedAt, report }: Kept, now: number): State => {
   return report.not_read.length > 0 ? "incomplete" : "read"
 }
 
-const row = (repo: string, kept: Kept | undefined, now: number): Row =>
-  kept === undefined
-    ? { repo, state: "never" }
-    : { repo, state: state(kept, now), receivedAt: kept.receivedAt, report: kept.report }
+const row = ({ repo, notApplicable }: Listed, kept: Kept | undefined, now: number): Row => ({
+  repo,
+  ...(kept === undefined
+    ? { state: "never" }
+    : { state: state(kept, now), receivedAt: kept.receivedAt, report: kept.report }),
+  ...(notApplicable === undefined ? {} : { notApplicable })
+})
+
+/** What needs attention of one repository: its report's flags, then the expected figures that it lacks. */
+export const flagsOf = ({ report, notApplicable }: Row): ReadonlyArray<Flag> =>
+  report === undefined ? [] : [...report.flags, ...gaps(report, notApplicable)]
 
 /** The order of two values of one type: numbers by size, texts by their code units, so no locale plays a part. */
 const order = <T extends bigint | number | string>(a: T, b: T): number => a < b ? -1 : a > b ? 1 : 0
@@ -130,11 +140,11 @@ export const overview = (
   kept: ReadonlyMap<number, Kept>,
   now: number
 ): Overview => {
-  const rows = listed.map(({ repo, id }) => row(repo, kept.get(id), now))
-  const flags = rows.flatMap(({ repo, report }) => (report?.flags ?? []).map((flag) => ({ repo, flag })))
+  const rows = listed.map((each) => row(each, kept.get(each.id), now))
+  const flags = rows.flatMap((each) => flagsOf(each).map((flag) => ({ repo: each.repo, flag })))
   return {
     rows,
-    // The sort keeps the order of the list, and within a report its own, for flags of one level.
+    // The sort keeps the order of the list, and within a repository that of flagsOf, for flags of one level.
     attention: flags.sort((a, b) => RANK[a.flag.level] - RANK[b.flag.level]),
     missing: rows.filter(({ state }) => state === "never" || state === "missing"),
     differences: differences(rows)

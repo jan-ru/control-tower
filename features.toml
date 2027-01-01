@@ -122,7 +122,8 @@ id = "report-app"
 name = "The receiver and the app of the daily reports"   # #230
 spec = "docs/specs/report-app.md"
 adrs = ["docs/adr/0052-the-receiver-and-the-report-app.md", "docs/adr/0050-each-repository-reports-for-itself.md",
-        "docs/adr/0051-the-report-format-version-1.md", "docs/adr/0054-traffic-counts-and-warnings.md"]
+        "docs/adr/0051-the-report-format-version-1.md", "docs/adr/0054-traffic-counts-and-warnings.md",
+        "docs/adr/0055-the-same-figures-for-every-repository.md"]
 code = ["report-app/**", ".github/workflows/report-app.yml", ".github/workflows/metrics.yml", ".github/dependabot.yml"]
 
 [[feature]]

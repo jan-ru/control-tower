@@ -6,11 +6,14 @@
 - **Decision records:** [ADR-0050](../adr/0050-each-repository-reports-for-itself.md) (each repository reports for
   itself), [ADR-0051](../adr/0051-the-report-format-version-1.md) (the format),
   [ADR-0052](../adr/0052-the-receiver-and-the-report-app.md) (the receiver and the app: what was chosen, and why),
-  [ADR-0054](../adr/0054-traffic-counts-and-warnings.md) (the third Worker, which counts the traffic)
+  [ADR-0054](../adr/0054-traffic-counts-and-warnings.md) (the third Worker, which counts the traffic),
+  [ADR-0055](../adr/0055-the-same-figures-for-every-repository.md) (the same figures and groups of gates for every
+  repository)
 - **Code:** [`report-app/`](../../report-app): [`build.ts`](../../report-app/build.ts) (what is generated and built),
   [`src/receiver.ts`](../../report-app/src/receiver.ts) (the receiver's checks),
   [`src/workers/receiver.ts`](../../report-app/src/workers/receiver.ts) (the receiver as a Worker),
   [`src/list.ts`](../../report-app/src/list.ts) (a listed repository),
+  [`src/figures.ts`](../../report-app/src/figures.ts) (the expected figures and the groups of gates),
   [`src/jwt.ts`](../../report-app/src/jwt.ts) (the check of a token),
   [`src/keys.ts`](../../report-app/src/keys.ts) (an issuer's public keys),
   [`src/store.ts`](../../report-app/src/store.ts) (the latest report per repository),
@@ -43,6 +46,8 @@ listed cannot report, and a document that is not a report is not stored.
   [`report.v1.schema.json`](../../schema/report.v1.schema.json), the schema the program holds its report against.
 - **A page is HTML made on the server, without a script.** One function makes all HTML and escapes every value.
 - **The app checks the login itself,** also though Cloudflare Access does so before it.
+- **The app works out which figures are missing** (ADR-0055), when it shows a page. The report does not hold it, so the
+  summary of a repository's own run on GitHub does not show it.
 - **No runtime dependency.** Ajv, ajv-formats, esbuild and smol-toml are build tools. The compiled check does need a few
   small parts of Ajv and ajv-formats, and the build puts them in the receiver's file.
 
@@ -84,6 +89,13 @@ Each statement cites the Vitest tests that prove it (ADR-0016), run by `pnpm che
   `report-app/test/list.test.ts::the list of repositories::throws, naming the repository, when a source has no id or default_branch`
 - A `sources.toml` without a source stops the build.
   `report-app/test/list.test.ts::the list of repositories::throws when the document has no source`
+- An entry keeps which figures do not apply to the repository, each with its reason, only when a source says so.
+  `report-app/test/list.test.ts::the list of repositories::keeps which figures do not apply, each with its reason, and only when a source says so`
+- A `not_applicable` that is not a table with entries, that names a figure the app does not know or that gives no
+  reason stops the build, naming the repository.
+  `report-app/test/list.test.ts::the list of repositories::throws, naming the repository, for a figure it does not know or one without a reason`
+- The app knows the same figures as the check of `sources.toml`.
+  `report-app/test/list.test.ts::the list of repositories::knows the same figures as the check of sources.toml`
 
 ### The check of the schema
 
@@ -281,6 +293,28 @@ A request is answered with one word, by the first of these checks that fails.
   requests, and it reads the clock for each one.
   `report-app/test/receiver.test.ts::the receiver's entry::asks GitHub's keys once for two requests, takes its database, and reads the clock for each`
 
+### The expected figures and the groups of gates
+
+- Six figures are expected of every measurement: tests, coverage, type errors, lint errors, secrets found and the
+  OpenSSF Scorecard. One that is left out is missing. One that is 0 is measured.
+  `report-app/test/figures.test.ts::the expected figures::are not missing when all six are measured, also when each is 0`
+  `report-app/test/figures.test.ts::the expected figures::are each missing when they alone are left out, and all without quality and security`
+- A figure that does not apply to the repository, by the list, is not missing.
+  `report-app/test/figures.test.ts::the expected figures::are not missing when they do not apply, also when they are measured all the same`
+- Each measurement that lacks a figure gives one flag, of level note and area measurement, such as "Expected, not
+  measured: type errors, lint errors", with its artifact when it has one. A report without measurements gives none.
+  `report-app/test/figures.test.ts::the flags of what is missing::are one note per measurement that lacks a figure, with its artifact when it has one`
+  `report-app/test/figures.test.ts::the flags of what is missing::are none for a report without measurements or with an empty list`
+- A gate belongs to a group by the words of its name, in small letters or capitals. The groups with their words are
+  Tests (test, tests, pytest, coverage), Types (typecheck, types, ty), Lint (lint, ruff, actionlint), Build (build),
+  Dependencies (deps, deptry) and Features (features).
+  `report-app/test/figures.test.ts::the groups of gates::are found by each of their words, whatever the capitals and the signs between words`
+- The first group in that order that has one of the words is the gate's. Only a whole word counts. A gate that fits none
+  is under Other checks.
+  `report-app/test/figures.test.ts::the groups of gates::are the first that fits, by whole words only, and the others when none fits`
+- The six groups are always there, in that order, also without a gate. Other checks comes last, only when it holds one.
+  `report-app/test/figures.test.ts::the groups of gates::are always six in one order, also when empty, and the others come last and only with a gate`
+
 ### The overview
 
 What the app shows is worked out from the list, the latest reports and a time that is given to it.
@@ -295,11 +329,19 @@ What the app shows is worked out from the list, the latest reports and a time th
   `report-app/test/model.test.ts::the rows of the overview::calls an old incomplete report missing, and keeps what was not read`
 - The missing repositories are those that are `never` or `missing`.
   `report-app/test/model.test.ts::the rows of the overview::names as missing the repositories that never reported or whose report is too old`
-- What needs attention is the flags of every stored report, also a missing one's, by level: critical, failed, high,
-  late, stale, note, unknown. Within a level they keep the list's order, then the report's.
+- What needs attention is the flags of every stored report and of the figures it lacks, also of a missing one, by
+  level: critical, failed, high, late, stale, note, unknown. Within a level they keep the list's order, then the
+  report's, and the missing figures come after the report's own.
   `report-app/test/model.test.ts::what needs attention::orders the flags by level, then by the list, then as the report has them, also of an old report`
-- No flag is made or changed.
-  `report-app/test/model.test.ts::what needs attention::passes on the flags of the reports and makes none, also for a repository without a report`
+  `report-app/test/model.test.ts::what needs attention::adds the expected figures that a report lacks after its own notes, and changes no report`
+- The missing figures are those of the measurements in the report, also when a newer one could not be read.
+  `report-app/test/model.test.ts::what needs attention::takes the missing figures from the measurements in the report, also when one could not be read`
+- A figure that does not apply to a repository, by the list, is not among them. That holds for that repository only.
+  `report-app/test/model.test.ts::what needs attention::leaves out the figures that the list says do not apply to that repository, and to no other`
+- The report's own flags are passed on unchanged, the stored report stays as it was, and a repository without a report
+  has no flag.
+  `report-app/test/model.test.ts::what needs attention::passes on the flags of a report as they are, and has none for a repository without a report`
+  `report-app/test/model.test.ts::what needs attention::adds the expected figures that a report lacks after its own notes, and changes no report`
 - A direct dependency, by ecosystem and name, is a difference when two or more repositories have it and not all with
   the same versions, over all of a repository's artifacts. Each version names its repositories, in the list's order.
   `report-app/test/model.test.ts::the differences between repositories::lists a dependency that two repositories have at different versions, naming who has each`
@@ -460,8 +502,10 @@ What the app shows is worked out from the list, the latest reports and a time th
 - For a repository that never reported it says only that, and a report that is missing is called old.
   `report-app/test/pages.test.ts::a repository's page::says only that no report has arrived for a repository that never reported`
   `report-app/test/pages.test.ts::a repository's page::says that a report is old when it is missing`
-- Its flags are listed the worst first. Without flags it says "Nothing needs attention" only when the report is `read`.
+- Its flags are listed the worst first, with the expected figures that are missing, per artifact. Without any it
+  says "Nothing needs attention" only when the report is `read`.
   `report-app/test/pages.test.ts::a repository's page::lists its flags, the worst first, and says none only for what was read`
+  `report-app/test/pages.test.ts::a repository's page::names the missing figures under Needs attention, per artifact, and not those that do not apply`
 - What was not read is listed by part, each reason once.
   `report-app/test/pages.test.ts::a repository's page::lists what was not read, each reason once`
 - A part that is absent and named in `not_read` reads "Could not be read", with the reason. One that is there and named
@@ -470,8 +514,15 @@ What the app shows is worked out from the list, the latest reports and a time th
 - An empty list has a sentence of its own, such as "No release yet". When the part is incomplete it says only that there
   is none in what was read.
   `report-app/test/pages.test.ts::a repository's page::has a sentence of its own for each empty list, and none of them for an incomplete part`
-- A figure that a measurement leaves out reads "Not measured", and left-out gates read "No gates".
+- An expected figure that a measurement leaves out reads "Expected, not measured", or "Does not apply" with the reason
+  when the list gives one. A measured value is always shown.
+  `report-app/test/pages.test.ts::a repository's page::shows each expected figure as its value, as not applicable with the reason, or as missing, per artifact`
+  `report-app/test/pages.test.ts::a repository's page::shows the reason why a figure does not apply escaped`
+- Another figure that is left out reads "Not measured", and left-out gates read "No gates".
   `report-app/test/pages.test.ts::a repository's page::shows what each measurement holds, and calls the rest not measured`
+- The gates have a line per group, with the repository's own names: the failed ones with the mark, then the passed
+  ones. A group without a gate reads "Not reported", and is no flag.
+  `report-app/test/pages.test.ts::a repository's page::shows the gates in their groups by their own names, the failed ones marked, and an empty group`
 - The releases show the latest per artifact, the commits since, and the releases without `metrics.json` or an SBOM.
   `report-app/test/pages.test.ts::a repository's page::shows the latest releases, and the releases without metrics.json or an SBOM`
 - A release says how many of its packages are not found on the default branch, when there are any.

@@ -7,6 +7,12 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ### Added
 
+- **The same figures and groups of gates for every repository** (#259, ADR-0055), in the report app. Six figures are
+  expected: tests, coverage, type errors, lint errors, secrets found and the OpenSSF Scorecard. One that is missing
+  reads "Expected, not measured" and is a note under Needs attention, also for reports that are already stored. A source
+  in `sources.toml` can say with `not_applicable` which figure does not apply, and why; none does yet. A repository's
+  page shows its gates in the groups Tests, Types, Lint, Build, Dependencies and Features, with their own names. infra's
+  next Deploy report app publishes it.
 - **A rule for the names of tokens** (Information Protection Policy, version 1.5, §6): a token is named after the place that
   holds it and its name there, such as `github: infra/production/CLOUDFLARE_API_TOKEN`, also in Bitwarden.
 - **The traffic is counted, and an email warns near the limit** (#255, ADR-0054). A third Worker in
