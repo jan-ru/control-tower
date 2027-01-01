@@ -5,6 +5,7 @@ import { show } from "../src/app.ts"
 import type { Database } from "../src/database.ts"
 import type { Report } from "../src/report.ts"
 import { keep } from "../src/store.ts"
+import { save } from "../src/traffic-store.ts"
 import { sqlite } from "./sqlite.ts"
 
 const NOW = Date.UTC(2027, 0, 4, 8)
@@ -54,7 +55,7 @@ const digest = async (text: string): Promise<string> =>
 
 describe("the app", () => {
   it("answers login to every path and method of who is not logged in, and leaves the database alone", async () => {
-    for (const path of ["/", "/jan-ru/example", "/jan-ru/unknown", "/favicon.ico", "/%"]) {
+    for (const path of ["/", "/traffic", "/jan-ru/example", "/jan-ru/unknown", "/favicon.ico", "/%"]) {
       for (const method of ["GET", "POST", "PUT", "DELETE", "OPTIONS"]) {
         const { status, text } = await ask(path, { method, db: untouchable, allowed: false })
         expect([status, text], `${method} ${path}`).toEqual([403, "login\n"])
@@ -71,7 +72,7 @@ describe("the app", () => {
   })
 
   it("answers HEAD as GET, without the page", async () => {
-    for (const path of ["/", "/jan-ru/example", "/unknown"]) {
+    for (const path of ["/", "/traffic", "/jan-ru/example", "/unknown"]) {
       const [get, head] = [await ask(path), await ask(path, { method: "HEAD" })]
       expect(head.text).toBe("")
       expect(head.status).toBe(get.status)
@@ -84,6 +85,21 @@ describe("the app", () => {
     expect(status).toBe(200)
     expect(heading(text)).toBe("Repository reports")
     for (const { repo } of LIST) expect(text).toContain(`<a href="/${repo}">${repo}</a>`)
+  })
+
+  it("links from the overview to the traffic", async () => {
+    expect((await ask("/")).text).toContain('<a href="/traffic">Traffic of the sites</a>')
+  })
+
+  it("shows the traffic of the last 31 days, today included", async () => {
+    const db = sqlite()
+    const counts = ["2027-01-04", "2026-12-05", "2026-12-04"].map((day, index) =>
+      ({ day, name: "a.example.com", requests: 10 ** index, visits: 0 }))
+    await save(db, "site", counts, NOW)
+    const { status, text } = await ask("/traffic", { db })
+    expect([status, heading(text)]).toEqual([200, "Traffic"])
+    expect(text).toContain("<td>11</td>")
+    expect(text).not.toContain("<td>111</td>")
   })
 
   it("shows the page of a listed repository, also one whose name starts with a dot", async () => {
@@ -114,7 +130,7 @@ describe("the app", () => {
   })
 
   it("answers an unexpected failure with a short page that does not name it", async () => {
-    for (const path of ["/", "/jan-ru/example"]) {
+    for (const path of ["/", "/traffic", "/jan-ru/example"]) {
       const { status, text, lines } = await ask(path, { db: untouchable })
       expect([status, heading(text)]).toEqual([500, "Something went wrong"])
       expect(text + lines.join()).not.toMatch(/secret-value|prepare/)
@@ -140,9 +156,10 @@ describe("the app", () => {
       await ask("/unknown"),
       await ask("/", { method: "POST" }),
       await ask("/", { db: untouchable }),
-      await ask("/", { allowed: false })
+      await ask("/", { allowed: false }),
+      await ask("/traffic")
     ]
-    expect(answers.map(({ status }) => status)).toEqual([200, 200, 200, 404, 405, 500, 403])
+    expect(answers.map(({ status }) => status)).toEqual([200, 200, 200, 404, 405, 500, 403, 200])
     for (const { headers, text } of answers) {
       expect(Object.fromEntries(headers)).toMatchObject({
         "content-security-policy": `default-src 'none'; style-src 'sha256-${await digest(style)}'; img-src data:; ` +
@@ -170,12 +187,12 @@ describe("the app", () => {
       },
       batch: untouchable.batch
     }
-    for (const path of ["/", ...LIST.map(({ repo }) => `/${repo}`), "/unknown"]) {
+    for (const path of ["/", "/traffic", ...LIST.map(({ repo }) => `/${repo}`), "/unknown"]) {
       for (const method of ["GET", "HEAD", "POST"]) {
         expect((await ask(path, { method, db: watched })).status).not.toBe(500)
       }
     }
-    expect(statements).toHaveLength(8) // the overview and three repositories, each by GET and HEAD
+    expect(statements).toHaveLength(12) // overview, 3 repositories, 2 for traffic; each by GET and HEAD
     for (const sql of statements) expect(sql).toMatch(/^SELECT /)
   })
 
@@ -185,6 +202,7 @@ describe("the app", () => {
     const line = (status: number, word: string) => [JSON.stringify({ at, status, word })]
     expect(await logged("/")).toEqual(line(200, "overview"))
     expect(await logged("/jan-ru/example")).toEqual(line(200, "repository"))
+    expect(await logged("/traffic")).toEqual(line(200, "traffic"))
     expect(await logged("/secret-path?secret=1")).toEqual(line(404, "not-found"))
     expect(await logged("/", { method: "POST" })).toEqual(line(405, "method"))
     expect(await logged("/", { db: untouchable })).toEqual(line(500, "error"))

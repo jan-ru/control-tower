@@ -105,6 +105,7 @@ export const overviewPage = ({ rows, attention: flags, missing: gone, difference
   const complete = rows.every(({ state }) => state === "read")
   return page("Repository reports", [
     html`<p class="muted">${count(rows.length, "repository", "repositories")}, as of ${time(now)}</p>\n`,
+    html`<p><a href="/traffic">Traffic of the sites</a></p>\n`,
     section("Needs attention", attention(flags, complete)),
     gone.length === 0 ? undefined : section("Missing reports", missing(gone, now)),
     section("Status", status(rows, now)),

@@ -11,7 +11,7 @@ name: Metrics
 # A release (jan-ru/.github ADR-0001; README, Releasing): a person pushes a CalVer tag (YYYY.0M.0D) on a release PR's
 # merge commit. The same job measures the tag, then writes one SBOM of the pnpm-lock.yaml of github-config and of
 # report-app, prints control-tower's own release overview (./overview, ADR-0040), builds the documentation site
-# (./docs-site, ADR-0047), which jan-ru/infra publishes from the release, builds report-app's two Workers
+# (./docs-site, ADR-0047), which jan-ru/infra publishes from the release, builds report-app's three Workers
 # (docs/specs/report-app.md), which are for jan-ru/infra to deploy, packs the front door's page (front-door/,
 # ADR-0048), and hands the six over as the artifact `release-assets`. `release` calls the shared workflow, which refuses
 # the tag unless main's ruleset and the PR's checks make it green, takes the notes from the tag's section of
@@ -151,7 +151,7 @@ jobs:
         with:
           out: ${{ runner.temp }}/release-assets
           ref: ${{ github.ref_name }}
-      # The two Workers and the migrations, which infra deploys without running any of this repository's code. A
+      # The three Workers and the migrations, which infra deploys without running any of this repository's code. A
       # failure here leaves no release.
       - name: report-app.tar.gz
         if: startsWith(github.ref, 'refs/tags/')

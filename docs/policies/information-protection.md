@@ -1,11 +1,12 @@
 # Information Protection Policy
 
-- **Status:** Approved, version 1.3, 2026-12-30
+- **Status:** Approved, version 1.4, 2027-01-01
 - **Owner:** the owner (see the [System Control Policy](system-control.md))
 - **Approved:** 2026-12-12, by the owner ([ADR-0032](../adr/0032-information-protection-policy-approved.md)); version 1.1
   with [ADR-0034](../adr/0034-the-offsite-backups-secrets-and-frequency.md); version 1.2 with
   [ADR-0036](../adr/0036-history-kept-at-least-a-year.md); version 1.3 with
-  [ADR-0050](../adr/0050-each-repository-reports-for-itself.md)
+  [ADR-0050](../adr/0050-each-repository-reports-for-itself.md); version 1.4 with
+  [ADR-0054](../adr/0054-traffic-counts-and-warnings.md)
 - **Related:** [Vision](../vision.md), [System Control Policy](system-control.md), [Approved third parties](third-parties.md),
   [Delegation schedule](delegations.md), [ADR-0029](../adr/0029-company-data-is-confidential-and-lives-in-a-store-per-company.md)
   (company data)
@@ -35,7 +36,7 @@ be trusted with clients' and students' data; this policy says how.
 | Class | What | Examples |
 |---|---|---|
 | **Public** | May be published | Code, tests, docs, specs, release assets, a public repository's own report, public reference data (NYU, World Bank) |
-| **Internal** | Not published, but harmless if seen | Application logs without personal data; a private repository's own report; the report app's combined view and weekly records (ADR-0050) |
+| **Internal** | Not published, but harmless if seen | Application logs without personal data; a private repository's own report; the report app's combined view and weekly records (ADR-0050), and its traffic counts (ADR-0054) |
 | **Confidential** | Harm, or a legal or contractual duty, if seen by the wrong party | Company data, of every company the system runs: a client's, or one of the owner's own, the demo company included (its figures, documents, policies, risks, appetite and control results); students' data (results, feedback, submissions); other personal data, such as email addresses |
 | **Secret** | Grants access | API keys, tokens, session secrets, the infrastructure state and its store's credentials |
 
@@ -104,6 +105,7 @@ control-tower#235 removes it. That is a known exception (§10).
 | Application logs | The hosting provider's default retention |
 | The report app's weekly records, and their second copy | 53 weeks |
 | A repository's daily report in the report app | The next report replaces it |
+| The report app's traffic counts per site and per Worker | 400 days |
 | The view on control-tower's `history` branch | control-tower#235 removes it |
 
 At the end of its period the information is deleted. Its backups are deleted within 30 days after that

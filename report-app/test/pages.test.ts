@@ -6,6 +6,7 @@ import { MISSING_AFTER, overview } from "../src/model.ts"
 import { number } from "../src/pages/layout.ts"
 import { overviewPage } from "../src/pages/overview.ts"
 import { repositoryPage } from "../src/pages/repository.ts"
+import { trafficPage } from "../src/pages/traffic.ts"
 import type { CheckedRelease, Flag, Level, Report } from "../src/report.ts"
 
 const HOUR = 3_600_000
@@ -53,6 +54,15 @@ const section = ({ text }: Html, title: string): string => {
   if (found === undefined) throw new Error(`no section ${title}`)
   return seen(found.split("</section>")[0]!)
 }
+
+/** The page of the traffic, of which everything or nothing was counted. */
+const traffic = (counted: boolean): Html => trafficPage(
+  counted ? [
+    { day: "2027-01-04", kind: "site", name: "a.example.com", requests: 5, visits: 2 },
+    { day: "2027-01-04", kind: "worker", name: "made-up-worker", requests: 3, visits: null }
+  ] : [],
+  (["site", "worker"] as const).map((kind) => ({ kind, since: 0, readAt: counted ? NOW - HOUR : null })),
+  { requests: 1_000, per: "day" }, NOW)
 
 const flag = (level: Level, text: string, more: Partial<Flag> = {}): Flag => ({ level, area: "jobs", text, ...more })
 
@@ -107,6 +117,7 @@ const escaped = (text: string): string => text.replaceAll("&", "&amp;").replaceA
 describe("every page", () => {
   const pages = () => [
     front([FULL, undefined, EMPTY]), front([FULL], 3 * MISSING_AFTER), front([]), own(undefined),
+    traffic(true), traffic(false),
     ...NAMES.flatMap((name) => [front([example(name), FULL]), own(example(name))])
   ]
 
@@ -145,7 +156,7 @@ describe("every page", () => {
     expect(links).toContain("https://github.com/jan-ru/example/releases/tag/2027.01.01")
     expect(links).toContain("https://osv.dev/vulnerability/GHSA-aaaa-bbbb-cccc")
     for (const href of links) {
-      expect(href).toMatch(/^(https:\/\/(github\.com\/jan-ru|osv\.dev\/vulnerability)\/|\/$|\/jan-ru\/[a-z]+$)/)
+      expect(href).toMatch(/^(https:\/\/(github\.com\/jan-ru|osv\.dev\/vulnerability)\/|\/(traffic)?$|\/jan-ru\/[a-z]+$)/)
     }
     const others = ["javascript:alert(1)", "//example.com", "https://github.com.example.com/", "http://github.com/",
       "https://osv.dev/", "https://osv.dev.example.com/vulnerability/A", "http://osv.dev/vulnerability/A"]

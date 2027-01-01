@@ -122,8 +122,19 @@ id = "report-app"
 name = "The receiver and the app of the daily reports"   # #230
 spec = "docs/specs/report-app.md"
 adrs = ["docs/adr/0052-the-receiver-and-the-report-app.md", "docs/adr/0050-each-repository-reports-for-itself.md",
-        "docs/adr/0051-the-report-format-version-1.md"]
+        "docs/adr/0051-the-report-format-version-1.md", "docs/adr/0054-traffic-counts-and-warnings.md"]
 code = ["report-app/**", ".github/workflows/report-app.yml", ".github/workflows/metrics.yml", ".github/dependabot.yml"]
+
+[[feature]]
+id = "traffic"
+name = "The traffic per site and per Worker, and the warnings near the limit"   # #255
+spec = "docs/specs/traffic.md"
+adrs = ["docs/adr/0054-traffic-counts-and-warnings.md", "docs/adr/0052-the-receiver-and-the-report-app.md"]
+code = ["report-app/src/traffic.ts", "report-app/src/traffic-store.ts", "report-app/src/count-traffic.ts",
+        "report-app/src/mail.ts", "report-app/src/sites.ts", "report-app/src/cloudflare/counts.ts", "report-app/src/workers/traffic.ts",
+        "report-app/src/pages/traffic.ts", "report-app/migrations/0002_traffic.sql", "report-app/test/traffic.test.ts",
+        "report-app/test/traffic-store.test.ts", "report-app/test/count-traffic.test.ts",
+        "report-app/test/counts.test.ts", "report-app/test/traffic-page.test.ts"]
 
 [[feature]]
 id = "feature-registry"

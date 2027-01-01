@@ -47,6 +47,8 @@ A repository can also make this report about itself, with its own token, as the 
 follow (#231, #232). The report also becomes one file in a format of its own ([spec](docs/specs/repository-report.md)).
 A daily run sends that file to a receiver, and an app shows the reports behind a login, at
 [report.jrmuller.nl](https://report.jrmuller.nl). Both are built here and deployed by infra ([ADR-0052](docs/adr/0052-the-receiver-and-the-report-app.md)).
+A third part, not deployed yet, counts the traffic of the sites every hour and warns by email near Cloudflare's limit
+([ADR-0054](docs/adr/0054-traffic-counts-and-warnings.md)).
 
 ## Contents
 
@@ -73,7 +75,7 @@ A daily run sends that file to a receiver, and an app shows the reports behind a
 | [`front-door/`](front-door/index.html) | One public page that links to every app and site, with each one's latest release and last daily check; each release carries it, and jan-ru/infra publishes it at [jrmuller.nl](https://jrmuller.nl) ([ADR-0048](docs/adr/0048-one-front-door.md)); [spec](docs/specs/front-door.md) |
 | [`great-docs.yml`](great-docs.yml), [`scripts/docs_site.py`](scripts/docs_site.py), [`docs-site/action.yml`](docs-site/action.yml) | The documentation below as a site, built with Great Docs on every pull request and for each release, which jan-ru/infra publishes ([ADR-0047](docs/adr/0047-the-documents-as-a-site.md)); [spec](docs/specs/docs-site.md) |
 | [`github-config/`](github-config/README.md), [`github-config.yml`](.github/workflows/github-config.yml) | The repositories' settings and shared files as code: TypeScript, Effect and Alchemy, its own pnpm package ([ADR-0012](docs/adr/0012-github-config-as-code.md)), type-checked and tested offline on every pull request; [spec](docs/specs/github-config.md) |
-| [`report-app/`](report-app/README.md), [`report-app.yml`](.github/workflows/report-app.yml) | The receiver of the daily reports, and the app that shows them behind a login ([ADR-0052](docs/adr/0052-the-receiver-and-the-report-app.md)): two Cloudflare Workers in TypeScript, their own pnpm package, checked and built on every pull request; each release carries them for jan-ru/infra to deploy, which it does not do yet; [spec](docs/specs/report-app.md) |
+| [`report-app/`](report-app/README.md), [`report-app.yml`](.github/workflows/report-app.yml) | The receiver of the daily reports, and the app that shows them behind a login ([ADR-0052](docs/adr/0052-the-receiver-and-the-report-app.md)), and the hourly count of the traffic, which warns near the limit ([ADR-0054](docs/adr/0054-traffic-counts-and-warnings.md)): three Cloudflare Workers in TypeScript, their own pnpm package, checked and built on every pull request; each release carries them for jan-ru/infra to deploy, which it does for the first two and not yet for the count; [spec](docs/specs/report-app.md), [spec of the traffic](docs/specs/traffic.md) |
 
 ## Documentation
 
@@ -105,7 +107,7 @@ python3 scripts/repository_report.py jan-ru/control-tower . /tmp/report  # its o
 python3 scripts/ct.py gaps                       # read the index (the one `ct index` built, else history's; or --index <file>)
 python3 -m http.server -d browser                # the browser at localhost:8000 (?index=<url> for another index)
 python3 -m http.server -d front-door             # the front door at localhost:8000
-(cd report-app && pnpm install && pnpm check)    # the receiver and the report app; needs Node 26 and pnpm
+(cd report-app && pnpm install && pnpm check)    # the receiver, the report app and the traffic count; needs Node 26 and pnpm
 (cd report-app && pnpm bundle)                   # their built files, in report-app/dist/, as a release carries them
 ```
 
@@ -123,13 +125,13 @@ control-tower releases as jan-ru/.github ADR-0001 says, so other repositories pi
    git tag -a YYYY.0M.0D -m YYYY.0M.0D && git push origin YYYY.0M.0D
    ```
 
-The tag runs [`metrics.yml`](.github/workflows/metrics.yml): it measures the tag, writes `metrics.json`, one SBOM
-of the lockfiles of github-config and report-app, control-tower's own release overview, the documentation site
-(`docs-site.tar.gz`, which infra's Deploy sites needs), the receiver and the report app (`report-app.tar.gz`, for infra
-to deploy) and the front door's page (`front-door.tar.gz`), and the shared release workflow creates the release with all
-six, its notes from the tag's section of the changelog. A failed step after `metrics.json` leaves the
-tag without a release: delete it (`git push origin :refs/tags/YYYY.0M.0D`), fix the cause in a PR and tag again. A tag
-that has a release is never moved; one release a day at most.
+The tag runs [`metrics.yml`](.github/workflows/metrics.yml): it measures the tag, writes `metrics.json`, one SBOM of
+the lockfiles of github-config and report-app, control-tower's own release overview, the documentation site
+(`docs-site.tar.gz`, which infra's Deploy sites needs), the receiver, the report app and the traffic count
+(`report-app.tar.gz`, for infra to deploy) and the front door's page (`front-door.tar.gz`), and the shared release
+workflow creates the release with all six, its notes from the tag's section of the changelog. A failed step after
+`metrics.json` leaves the tag without a release: delete it (`git push origin :refs/tags/YYYY.0M.0D`), fix the cause in
+a PR and tag again. A tag that has a release is never moved; one release a day at most.
 
 ## Status
 

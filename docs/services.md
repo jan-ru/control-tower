@@ -44,6 +44,7 @@ flowchart LR
         G["businessglossary site:<br/>Worker, public"]
         RCV["Report receiver:<br/>Worker, public"]
         RAPP["Report app:<br/>Worker, behind Access"]
+        CNT["Traffic count:<br/>Worker, every hour,<br/>no address"]
         RDB[("Latest reports:<br/>D1, in the EU")]
         AS["Alchemy state store"]
     end
@@ -75,6 +76,8 @@ flowchart LR
     CTRL -->|"its daily report"| RCV
     RCV -->|"stores"| RDB
     RDB -->|"is read by"| RAPP
+    INFRA -.->|"deploys, from a control-tower release"| CNT
+    CNT -.->|"stores the counts, issue 255"| RDB
     INFRA -.->|"deploys, replacing Coolify"| HOST
     INFRA -.->|"fetches key values"| BW
     OM -->|"deploys the stack"| W
@@ -94,11 +97,14 @@ Solid arrows run today. Dashed arrows are planned and not running yet: the Alche
 control-tower is still on the owner's machine (#78), and infra's host and its use of Bitwarden come with infra#1 and
 the steps after it. The report receiver, the report app and their database run on Cloudflare
 ([ADR-0052](adr/0052-the-receiver-and-the-report-app.md), #230). control-tower's report is the first to go there; the
-other repositories follow (#231, #232).
+other repositories follow (#231, #232). The Worker that reads Cloudflare's counts of the traffic every hour, and warns
+the owner by email near the limit, is built and not deployed yet ([ADR-0054](adr/0054-traffic-counts-and-warnings.md),
+#255).
 
-Every app reports to Sentry through OpenTelemetry, wherever it runs (infra ADR-0001, §8). The map draws that from
-the two hosts that run apps outside Cloudflare. The report receiver and the report app are the exception: they send
-nothing to Sentry, and write one line per request to their own log.
+Every app reports to Sentry through OpenTelemetry, wherever it runs (infra ADR-0001, §8). The map draws that from the
+two hosts that run apps outside Cloudflare. The report receiver, the report app and the traffic count are the
+exception: they send nothing to Sentry. The first two write one line per request to their own log, and the count a few
+per run.
 
 ## Who does what
 
@@ -106,7 +112,7 @@ nothing to Sentry, and write one line per request to their own log.
 |---|---|---|
 | GitHub | Code, CI, issues, releases, container images | Every repository; the repository secrets, among them my-svelte-app's FMP and Eulerpool keys for its weekly source check |
 | Vercel | The app | my-svelte-app |
-| Cloudflare | The front door, documentation sites, the business glossary, and a-bos-effect | Pages for my-svelte-app's API reference; the Workers that serve the front door at `jrmuller.nl` and businessglossary's site at `glossary.jrmuller.nl`, both open to everyone, and the docs of cap-tools, finance-tools and control-tower at `cap-docs.jrmuller.nl`, `finance-docs.jrmuller.nl` and `control-docs.jrmuller.nl`, each behind an Access login; a-bos-effect's Worker, D1 database and Access; planned, the report receiver at `intake.jrmuller.nl`, open to everyone, and the report app at `report.jrmuller.nl`, behind an Access login, with one D1 database; Alchemy's state store; the Zero Trust organisation that Access needs |
+| Cloudflare | The front door, documentation sites, the business glossary, and a-bos-effect | Pages for my-svelte-app's API reference; the Workers that serve the front door at `jrmuller.nl` and businessglossary's site at `glossary.jrmuller.nl`, both open to everyone, and the docs of cap-tools, finance-tools and control-tower at `cap-docs.jrmuller.nl`, `finance-docs.jrmuller.nl` and `control-docs.jrmuller.nl`, each behind an Access login; a-bos-effect's Worker, D1 database and Access; the report receiver at `intake.jrmuller.nl`, open to everyone, and the report app at `report.jrmuller.nl`, behind an Access login, with one D1 database; planned, the hourly traffic count, a Worker without an address that uses the same database; Alchemy's state store; the Zero Trust organisation that Access needs |
 | Coolify | Deploying the containers to the Hetzner server, until infra's host replaces it | A hosted service, holding the apps' environment variables |
 | Hetzner | Container hosting, and the off-site backup, in two projects | A server for Docker containers in project app-hosting, and next infra's host with Docker swarm and Rivet; a Storage Box in project data-backup ([Service Continuity Policy](policies/service-continuity.md), §5). Kept apart, so a token for the servers cannot reach the backup |
 | Sentry | Observability | Each app's project, receiving errors, traces and logs through OpenTelemetry |

@@ -5,6 +5,16 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ## [Unreleased]
 
+### Added
+
+- **The traffic is counted, and an email warns near the limit** (#255, ADR-0054). A third Worker in
+  `report-app.tar.gz`, `traffic.js`, reads Cloudflare's own counts every hour. The report app shows them at
+  `/traffic`, behind the login: requests and visits per site, requests per Worker, and the use of the limit of 100,000
+  requests a day. An email goes out at 50% and at 80%, when the counts were not read for 24 hours (it says which), and
+  once to show that the emails arrive. When an email fails, the run ends as failed. It warns and does not block. Totals
+  only, kept for 400 days (Information Protection Policy, version 1.4). **infra must deploy the new Worker before
+  anything is counted.**
+
 ## [2027.01.01] — 2027-01-01
 
 ### Added

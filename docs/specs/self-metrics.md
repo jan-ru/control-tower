@@ -84,7 +84,7 @@ On every pull request and push to `main`, 20-minute timeout, Python 3.14 and Nod
 At a pushed release tag (`YYYY.0M.0D`) the same job, with the history checked out (`fetch-depth: 0`), then writes
 `sbom.cdx.json` from the `pnpm-lock.yaml` of github-config and of report-app (`pnpm sbom` of the pnpm each package
 pins, one SBOM each, merged by `merge_sboms.py`), prints control-tower's own release overview with `./overview`,
-builds the [documentation site](docs-site.md) with `./docs-site`, builds [report-app](report-app.md)'s two Workers
+builds the [documentation site](docs-site.md) with `./docs-site`, builds [report-app](report-app.md)'s three Workers
 into `report-app.tar.gz`, packs the [front door](front-door.md)'s page as `front-door.tar.gz`, and uploads the six as
 the artifact `release-assets`. The job `release` calls jan-ru/.github's shared release workflow, pinned by commit,
 which attaches them to a full release (the README's *Releasing*). None of these steps may fail without failing the
