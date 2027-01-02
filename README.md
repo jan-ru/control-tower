@@ -47,7 +47,7 @@ A repository can also make this report about itself, with its own token, as the 
 follow (#231, #232). The report also becomes one file in a format of its own ([spec](docs/specs/repository-report.md)).
 A daily run sends that file to a receiver, and an app shows the reports behind a login, at
 [report.jrmuller.nl](https://report.jrmuller.nl). Both are built here and deployed by infra ([ADR-0052](docs/adr/0052-the-receiver-and-the-report-app.md)).
-A third part, not deployed yet, counts the traffic of the sites every hour and warns by email near Cloudflare's limit
+A third part, deployed the same way, counts the traffic of the sites every hour and warns by email near Cloudflare's limit
 ([ADR-0054](docs/adr/0054-traffic-counts-and-warnings.md)).
 
 ## Contents

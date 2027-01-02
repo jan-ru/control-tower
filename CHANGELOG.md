@@ -5,6 +5,11 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ## [Unreleased]
 
+### Changed
+
+- **The traffic count runs** (#255), since infra deployed it on 2027-01-02. The first count and the first email arrived. The
+  specs, the services map and the README say so, and the spec says what was seen in production and what was not yet.
+
 ## [2027.01.02] — 2027-01-02
 
 ### Added
