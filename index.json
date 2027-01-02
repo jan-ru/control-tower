@@ -1,17 +1,17 @@
 {
  "version": 3,
- "generated_at": "2027-01-02T06:42:08Z",
+ "generated_at": "2027-01-02T09:50:12Z",
  "metrics": {
   "features": 139,
   "features_with_spec": 86,
   "features_without_spec": 4,
   "features_first_cut": 49,
   "specs": 86,
-  "statements": 2165,
-  "statements_citing_tests": 2159,
+  "statements": 2166,
+  "statements_citing_tests": 2160,
   "statements_untested": 6,
-  "tests": 21292,
-  "tests_cited": 3714,
+  "tests": 21293,
+  "tests_cited": 3715,
   "tests_uncited": 17578,
   "adrs": 252,
   "adrs_unnamed": 214,
@@ -26,7 +26,7 @@
  },
  "repos": {
   "jan-ru/cap-tools": {
-   "checked_at": "2027-01-02T06:42:08Z",
+   "checked_at": "2027-01-02T09:50:12Z",
    "branch": "main",
    "commit": "71ab15d01e5330c4bf63220929a8c20b263221a8",
    "private": true,
@@ -9740,9 +9740,9 @@
    "changes": {}
   },
   "jan-ru/finance-tools": {
-   "checked_at": "2027-01-02T06:42:08Z",
+   "checked_at": "2027-01-02T09:50:12Z",
    "branch": "main",
-   "commit": "8b82cc14e3f26e90bf42b926eae1987f2ba07fe8",
+   "commit": "a256c61497190951af327d7849eb10b1f9f23d1c",
    "private": true,
    "registry": true,
    "check_errors": [],
@@ -42736,7 +42736,7 @@
    }
   },
   "jan-ru/my-svelte-app": {
-   "checked_at": "2027-01-02T06:42:08Z",
+   "checked_at": "2027-01-02T09:50:12Z",
    "branch": "main",
    "commit": "c955947739322a377fc98869d4a38692f829343f",
    "private": false,
@@ -49561,7 +49561,7 @@
    "changes": {}
   },
   "jan-ru/businessglossary": {
-   "checked_at": "2027-01-02T06:42:08Z",
+   "checked_at": "2027-01-02T09:50:12Z",
    "branch": "main",
    "commit": "ca4faa7da9bec43c0b1dda9fccc7010ede316b4c",
    "private": false,
@@ -50949,7 +50949,7 @@
    "changes": {}
   },
   "jan-ru/design-tokens": {
-   "checked_at": "2027-01-02T06:42:08Z",
+   "checked_at": "2027-01-02T09:50:12Z",
    "branch": "main",
    "commit": "fff110e829b94ba015414fd8dcbb631a08e6063c",
    "private": false,
@@ -51554,9 +51554,9 @@
    "changes": {}
   },
   "jan-ru/control-tower": {
-   "checked_at": "2027-01-02T06:42:08Z",
+   "checked_at": "2027-01-02T09:50:12Z",
    "branch": "main",
-   "commit": "d74c7168b0be7e1c8e86a7fa81b42e5227fa1249",
+   "commit": "cd771c8337bedf2666fb55692c6e433c7ef8f03d",
    "private": false,
    "registry": true,
    "check_errors": [],
@@ -60409,7 +60409,7 @@
    }
   },
   "jan-ru/.github": {
-   "checked_at": "2027-01-02T06:42:08Z",
+   "checked_at": "2027-01-02T09:50:12Z",
    "branch": "main",
    "commit": "13f33b1be701b1baf97ac70e99bbb415b05f2f93",
    "private": false,
@@ -60989,10 +60989,10 @@
    "changes": {}
   },
   "jan-ru/a-bos-effect": {
-   "checked_at": "2026-12-31T06:45:35Z",
+   "checked_at": "2027-01-02T09:50:12Z",
    "branch": "main",
-   "commit": "40fff7200107bac5004f2f8c8be5a2ccd0a77ce4",
-   "private": false,
+   "commit": "10dd4c3718e9ca47ea0ff226a17c5329b6e9730a",
+   "private": true,
    "registry": true,
    "check_errors": [],
    "workspaces": [
@@ -61411,11 +61411,11 @@
     },
     {
      "id": "metrics",
-     "name": "metrics.json, measured on main for control-tower",
+     "name": "metrics.json, measured on main for control-tower, and the daily report",
      "spec": "spec/metrics.md",
      "first_cut": false,
      "adrs": [],
-     "files": 3,
+     "files": 4,
      "home": {
       "kind": "repo",
       "path": "."
@@ -61762,6 +61762,14 @@
        "text": "Line coverage is over every `.ts` file in `src/`, `web/` and `worker/`, without the tests, the declaration files (`*.d.ts`) and the generated `worker/register.ts` (`vitest.config.ts`). `untested`",
        "tests": [],
        "untested": true
+      },
+      {
+       "line": 53,
+       "text": "Every day at 05:17 UTC, or by hand, control-tower's shared workflow, pinned to a commit, makes this repository's report on itself: a page as the run's summary, and a file that goes to the app at `https://report.jrmuller.nl`, behind a login (control-tower ADR-0050 to ADR-0052). It may only read and ask for a signed token, and uses no secret. `test/Metrics.test.ts::the daily report::is control-tower's shared workflow, which may only read`",
+       "tests": [
+        "test/Metrics.test.ts::the daily report::is control-tower's shared workflow, which may only read"
+       ],
+       "untested": false
       }
      ]
     }
@@ -62056,11 +62064,11 @@
     "features_without_spec": 0,
     "features_first_cut": 4,
     "specs": 2,
-    "statements": 37,
-    "statements_citing_tests": 36,
+    "statements": 38,
+    "statements_citing_tests": 37,
     "statements_untested": 1,
-    "tests": 292,
-    "tests_cited": 55,
+    "tests": 293,
+    "tests_cited": 56,
     "tests_uncited": 237,
     "adrs": 0,
     "adrs_by_status": {},
@@ -62073,13 +62081,12 @@
      "from": 0,
      "on": "2026-12-25"
     }
-   },
-   "error": "gh api repos/jan-ru/a-bos-effect failed (1): gh: Not Found (HTTP 404)"
+   }
   },
   "jan-ru/infra": {
-   "checked_at": "2027-01-02T06:42:08Z",
+   "checked_at": "2027-01-02T09:50:12Z",
    "branch": "main",
-   "commit": "22e2e1eac0d876376f903912289b59a3824aeecf",
+   "commit": "08959e039aaee688dd0409c0be62eace6aaf376b",
    "private": true,
    "registry": true,
    "check_errors": [],

@@ -1,6 +1,6 @@
 {
   "repo": "jan-ru/infra",
-  "checked_at": "2027-01-02T06:40:26Z",
+  "checked_at": "2027-01-02T09:48:45Z",
   "releases": [
     {
       "tag": "2026.12.18",
@@ -138,6 +138,18 @@
         1.3,
         0.7,
         0.1,
+        0.0
+      ]
+    },
+    {
+      "tag": "2027.01.05",
+      "published_at": "2027-01-02T09:02:53Z",
+      "previous": "2027.01.04",
+      "commits": 3,
+      "counted": "repository",
+      "lead_time_hours": [
+        18.8,
+        18.7,
         0.0
       ]
     }

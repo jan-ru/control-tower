@@ -1,6 +1,6 @@
 # Third-party dependencies
 
-Generated 2027-01-02 06:43 UTC
+Generated 2027-01-02 09:51 UTC
 
 <sub>Read from each latest release's `sbom.cdx.json` and its dependency graph (docs/adr/0037-direct-dependencies-from-the-sboms-graph.md). Footprint: the components a direct dependency alone brings in, itself included, which leave the artifact with it. A footprint of 0 means another direct dependency also brings it in. Development tools are left out for cap-tools (docs/adr/0049-development-tools-apart.md). This page is shown, never flagged: drift and size are input for decisions, not failures.</sub>
 
@@ -191,7 +191,7 @@ Generated 2027-01-02 06:43 UTC
 | Package | Version | Ecosystem | Scope | Footprint |
 |---|---|---|---|---|
 
-### infra @ 2027.01.04
+### infra @ 2027.01.05
 
 11 direct, 258 transitive, 269 in all.
 
@@ -303,6 +303,7 @@ Generated 2027-01-02 06:43 UTC
 
 | Tag | Published | Direct | Transitive | All |
 |---|---|---|---|---|
+| 2027.01.05 | 2027-01-02 | 11 | 258 | 269 |
 | 2027.01.04 | 2027-01-01 | 11 | 258 | 269 |
 | 2027.01.03 | 2026-12-31 | 11 | 238 | 249 |
 | 2027.01.01 | 2026-12-30 | 11 | 238 | 249 |

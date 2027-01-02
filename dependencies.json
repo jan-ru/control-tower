@@ -1,8 +1,8 @@
 {
-  "generated_at": "2027-01-02T06:41:19Z",
+  "generated_at": "2027-01-02T09:49:33Z",
   "repos": {
     "jan-ru/cap-tools": {
-      "checked_at": "2027-01-02T06:41:19Z",
+      "checked_at": "2027-01-02T09:49:33Z",
       "edges": [
         {
           "source": "jan-ru/cap-tools",
@@ -43,7 +43,7 @@
       ]
     },
     "jan-ru/finance-tools": {
-      "checked_at": "2027-01-02T06:41:19Z",
+      "checked_at": "2027-01-02T09:49:33Z",
       "edges": [
         {
           "source": "jan-ru/finance-tools",
@@ -123,7 +123,7 @@
       ]
     },
     "jan-ru/my-svelte-app": {
-      "checked_at": "2027-01-02T06:41:19Z",
+      "checked_at": "2027-01-02T09:49:33Z",
       "edges": [
         {
           "source": "jan-ru/my-svelte-app",
@@ -187,7 +187,7 @@
       ]
     },
     "jan-ru/businessglossary": {
-      "checked_at": "2027-01-02T06:41:19Z",
+      "checked_at": "2027-01-02T09:49:33Z",
       "edges": [
         {
           "source": "jan-ru/businessglossary",
@@ -232,7 +232,7 @@
       ]
     },
     "jan-ru/design-tokens": {
-      "checked_at": "2027-01-02T06:41:19Z",
+      "checked_at": "2027-01-02T09:49:33Z",
       "edges": [
         {
           "source": "jan-ru/design-tokens",
@@ -270,7 +270,7 @@
       ]
     },
     "jan-ru/control-tower": {
-      "checked_at": "2027-01-02T06:41:19Z",
+      "checked_at": "2027-01-02T09:49:33Z",
       "edges": [
         {
           "source": "jan-ru/control-tower",
@@ -305,7 +305,7 @@
       ]
     },
     "jan-ru/.github": {
-      "checked_at": "2027-01-02T06:41:19Z",
+      "checked_at": "2027-01-02T09:49:33Z",
       "edges": [
         {
           "source": "jan-ru/.github",
@@ -323,7 +323,7 @@
       ]
     },
     "jan-ru/a-bos-effect": {
-      "checked_at": "2026-12-31T06:44:52Z",
+      "checked_at": "2027-01-02T09:49:33Z",
       "edges": [
         {
           "source": "jan-ru/a-bos-effect",
@@ -338,17 +338,24 @@
           "kind": "action",
           "detail": ".github/workflows/ci.yml",
           "url": "https://github.com/jan-ru/a-bos-effect/blob/main/.github/workflows/ci.yml"
+        },
+        {
+          "source": "jan-ru/a-bos-effect",
+          "target": "jan-ru/control-tower",
+          "kind": "workflow",
+          "detail": ".github/workflows/report.yml",
+          "url": "https://github.com/jan-ru/a-bos-effect/blob/main/.github/workflows/report.yml"
         }
       ],
-      "error": "gh api repos/jan-ru/a-bos-effect failed (1): gh: Not Found (HTTP 404)",
       "workflows": [
         ".github/workflows/ci.yml",
         ".github/workflows/deploy.yml",
-        ".github/workflows/metrics.yml"
+        ".github/workflows/metrics.yml",
+        ".github/workflows/report.yml"
       ]
     },
     "jan-ru/infra": {
-      "checked_at": "2027-01-02T06:41:19Z",
+      "checked_at": "2027-01-02T09:49:33Z",
       "edges": [
         {
           "source": "jan-ru/infra",
