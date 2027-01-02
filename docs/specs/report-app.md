@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-31
 - **Status:** jan-ru/infra deployed both on 2026-12-31 (#230). control-tower sends its report; the other repositories
-  follow (#231, #232). The page `/traffic` and the third Worker are built and not deployed yet (#255)
+  follow (#231, #232). The page `/traffic` and the third Worker were deployed on 2027-01-02 (#255)
 - **Decision records:** [ADR-0050](../adr/0050-each-repository-reports-for-itself.md) (each repository reports for
   itself), [ADR-0051](../adr/0051-the-report-format-version-1.md) (the format),
   [ADR-0052](../adr/0052-the-receiver-and-the-report-app.md) (the receiver and the app: what was chosen, and why),

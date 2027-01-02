@@ -1,7 +1,7 @@
 # The traffic counts and warnings
 
 - **Date:** 2027-01-01
-- **Status:** built (#255), not deployed. Nothing is counted until jan-ru/infra deploys the Worker
+- **Status:** jan-ru/infra deployed it on 2027-01-02. It counts every hour; #255 stays open until a week is counted
 - **Decision records:** [ADR-0054](../adr/0054-traffic-counts-and-warnings.md) (what was chosen, and why),
   [ADR-0052](../adr/0052-the-receiver-and-the-report-app.md) (the app and its database)
 - **Code:** in [`report-app/`](../../report-app): [`src/traffic.ts`](../../report-app/src/traffic.ts) (the limit, and
@@ -34,8 +34,7 @@ limit, and does not send a bill.
 ## What infra has to do
 
 These are requirements for jan-ru/infra. Nothing in this repository does or checks them. infra's Deploy report app
-moves only `receiver.js`, `app.js` and the migrations today, so the Worker, its timer, its settings and its email
-binding have to be added there.
+publishes the Worker with its timer, its settings and its email binding, from a release of this repository.
 
 - **The timer** is `7 * * * *`: every hour, at 7 minutes past.
 - **No address:** the Worker gets no domain, no `workers.dev` address and no preview address.
@@ -239,12 +238,16 @@ It asked for the same datasets, filters and fields as `counts.ts`, for one whole
 A second check on the same day ran the queries exactly as `counts.ts` writes them. Cloudflare accepted both, and that for
 the sites also for the day that had not ended.
 
+## Checked after the deploy
+
+infra deployed `traffic.js` on 2027-01-02 (infra 2027.01.05, with control-tower 2027.01.02). The first run
+was at 11:07 UTC that day. It showed:
+
+- that the Worker runs on Cloudflare: the page showed the sites and the Workers for that day and the day before;
+- that the query for the Workers is also accepted for a day that has not ended;
+- that the email binding sends: the owner received the first email.
+
 ## Not verified yet
 
-`traffic.js` has not run in workerd, Cloudflare's own program for Workers. The email binding has
-not been used. The deploy has to show:
-
-- that the query for the Workers is also accepted for a day that has not ended, as that for the sites is;
-- that the binding sends the email to the owner's address. The first email shows it, after the deploy.
-
-#255 is closed when the page shows a week of counts and the first email has arrived.
+- An email at 50% or at 80% of the limit, or about counts that were not read. Only the tests show those.
+- A full week of counts. #255 is closed when the page shows one.
