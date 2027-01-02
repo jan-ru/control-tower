@@ -1,14 +1,14 @@
 {
   "repo": "jan-ru/infra",
   "branch": "main",
-  "checked_at": "2027-01-01T06:43:40Z",
-  "last_change": "2026-12-31T19:44:54Z",
+  "checked_at": "2027-01-02T06:40:26Z",
+  "last_change": "2027-01-01T14:20:21Z",
   "releases": [
     {
-      "tag": "2027.01.03",
-      "published_at": "2026-12-31T15:32:13Z",
-      "url": "https://github.com/jan-ru/infra/releases/tag/2027.01.03",
-      "commits_since": 3,
+      "tag": "2027.01.04",
+      "published_at": "2027-01-01T11:23:28Z",
+      "url": "https://github.com/jan-ru/infra/releases/tag/2027.01.04",
+      "commits_since": 2,
       "counted": "repository"
     }
   ]

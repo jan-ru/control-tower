@@ -1,6 +1,6 @@
 # Third-party dependencies
 
-Generated 2027-01-01 06:46 UTC
+Generated 2027-01-02 06:43 UTC
 
 <sub>Read from each latest release's `sbom.cdx.json` and its dependency graph (docs/adr/0037-direct-dependencies-from-the-sboms-graph.md). Footprint: the components a direct dependency alone brings in, itself included, which leave the artifact with it. A footprint of 0 means another direct dependency also brings it in. Development tools are left out for cap-tools (docs/adr/0049-development-tools-apart.md). This page is shown, never flagged: drift and size are input for decisions, not failures.</sub>
 
@@ -133,9 +133,9 @@ Generated 2027-01-01 06:46 UTC
 | uvicorn | 0.58.0 | pypi | runtime | 0 |
 | websockets | 17.4 | pypi | runtime | 0 |
 
-### my-svelte-app @ 2026.12.29
+### my-svelte-app @ 2027.01.01
 
-34 direct, 532 transitive, 566 in all.
+34 direct, 533 transitive, 567 in all.
 
 | Package | Version | Ecosystem | Scope | Footprint |
 |---|---|---|---|---|
@@ -143,7 +143,7 @@ Generated 2027-01-01 06:46 UTC
 | yahoo-finance2 | 4.0.6 | npm | runtime | 97 |
 | knip | 6.56.0 | npm | dev | 58 |
 | @sveltejs/adapter-vercel | 7.0.5 | npm | dev | 26 |
-| typedoc | 0.28.20 | npm | dev | 18 |
+| typedoc | 0.28.20 | npm | dev | 19 |
 | eslint-plugin-svelte | 3.24.1 | npm | dev | 15 |
 | typescript-eslint | 8.73.0 | npm | dev | 12 |
 | @biomejs/biome | 2.6.11 | npm | dev | 11 |
@@ -157,7 +157,7 @@ Generated 2027-01-01 06:46 UTC
 | @jan-ru/design-tokens | 0.1.1 | npm | dev | 1 |
 | @vercel/analytics | 2.0.1 | npm | runtime | 1 |
 | @vercel/speed-insights | 2.1.1 | npm | runtime | 1 |
-| effect | 4.1.5 | npm | runtime | 1 |
+| effect | 4.2.0 | npm | runtime | 1 |
 | eslint-config-prettier | 10.1.8 | npm | dev | 1 |
 | globals | 17.14.0 | npm | dev | 1 |
 | marked | 18.2.1 | npm | dev | 1 |
@@ -191,9 +191,9 @@ Generated 2027-01-01 06:46 UTC
 | Package | Version | Ecosystem | Scope | Footprint |
 |---|---|---|---|---|
 
-### infra @ 2027.01.03
+### infra @ 2027.01.04
 
-11 direct, 238 transitive, 249 in all.
+11 direct, 258 transitive, 269 in all.
 
 | Package | Version | Ecosystem | Scope | Footprint |
 |---|---|---|---|---|
@@ -207,18 +207,19 @@ Generated 2027-01-01 06:46 UTC
 | @types/node | 26.6.12 | npm | runtime | 0 |
 | alchemy | 2.0.0-beta.88 | npm | dev | 0 |
 | effect | 4.2.0 | npm | runtime | 0 |
-| typescript | 6.0.3 | npm | runtime | 0 |
+| typescript | 7.1.2 | npm | runtime | 0 |
 
 ## Version drift
 
 | | Package | cap-tools | finance-tools · education | finance-tools · finance | my-svelte-app | businessglossary | design-tokens | infra |
 |---|---|---|---|---|---|---|---|---|
-| ⚠ | effect (npm) | | | | 4.1.5 | | | 4.2.0 |
+| ⚠ | typescript (npm) | | | | 6.0.3 | | | 7.1.2 |
 | | @duckdb/duckdb-wasm (npm) | 1.32.0 | | 1.32.0 | | | | |
 | | @types/node (npm) | | | | 26.6.12 | | | 26.6.12 |
 | | cyclopts (pypi) | | 5.8.1 | 5.8.1 | | | | |
 | | defusedxml (pypi) | | 0.7.1 | 0.7.1 | | | | |
 | | duckdb (pypi) | | 2.0.1 | 2.0.1 | | | | |
+| | effect (npm) | | | | 4.2.0 | | | 4.2.0 |
 | | fastapi (pypi) | | 0.168.4 | 0.168.4 | | | | |
 | | great-tables (pypi) | | 0.21.0 | 0.21.0 | | | | |
 | | httpx2 (pypi) | | 2.18.1 | 2.18.1 | | | | |
@@ -234,7 +235,6 @@ Generated 2027-01-01 06:46 UTC
 | | rich (pypi) | | 15.0.0 | 15.0.0 | | | | |
 | | structlog (pypi) | | 26.1.0 | 26.1.0 | | | | |
 | | textual (pypi) | | 8.2.8 | 8.2.8 | | | | |
-| | typescript (npm) | | | | 6.0.3 | | | 6.0.3 |
 | | uvicorn (pypi) | | 0.58.0 | 0.58.0 | | | | |
 | | yfinance (pypi) | | 1.9.0 | 1.9.0 | | | | |
 
@@ -242,8 +242,8 @@ Generated 2027-01-01 06:46 UTC
 
 - **cap-tools**: @colors/colors (npm) 1.6.0, 1.6.1; @types/node (npm) 20.19.43, 24.19.5; ansi-regex (npm) 5.0.1, 6.6.0; ansi-styles (npm) 4.3.0, 6.2.3; ansis (npm) 3.17.0, 4.5.0; argparse (npm) 2.0.1, 3.0.4; array-back (npm) 3.1.0, 6.2.3; color-convert (npm) 2.0.1, 3.1.3; color-name (npm) 1.1.4, 2.1.1; debug (npm) 2.6.9, 4.4.3; emoji-regex (npm) 10.6.0, 8.0.0; js-yaml (npm) 4.3.2, 5.5.0; mime-db (npm) 1.52.0, 1.54.0; mime-types (npm) 2.1.35, 3.0.2; ms (npm) 2.0.0, 2.1.3; safe-buffer (npm) 5.1.2, 5.2.1; string-width (npm) 4.2.3, 7.2.0, 8.3.0; strip-ansi (npm) 6.0.1, 7.2.0; supports-color (npm) 7.2.0, 8.1.1; typical (npm) 4.0.0, 7.3.0; undici-types (npm) 6.21.0, 7.24.6; wrap-ansi (npm) 7.0.0, 9.0.2
 - **finance-tools · finance**: @types/node (npm) 14.18.63, 20.19.43; archiver-utils (npm) 2.1.0, 3.0.4; array-back (npm) 3.1.0, 6.2.3; brace-expansion (npm) 1.1.21, 2.1.7; lit-html (npm) 2.8.0, 3.3.3; minimatch (npm) 3.1.5, 5.1.9; pako (npm) 1.0.11, 2.2.0; readable-stream (npm) 2.3.8, 3.6.2; safe-buffer (npm) 5.1.2, 5.2.1; string_decoder (npm) 1.1.1, 1.3.0; typical (npm) 4.0.0, 7.3.0
-- **my-svelte-app**: @oxc-project/types (npm) 0.161.0, 0.162.0; ajv (npm) 6.15.0, 8.20.0; commander (npm) 15.1.0, 7.2.0; content-type (npm) 1.0.5, 2.1.0; cookie (npm) 0.7.2, 2.0.1; cose-base (npm) 1.0.3, 2.2.0; d3-array (npm) 2.12.1, 3.2.5; d3-path (npm) 1.0.9, 3.1.1; d3-shape (npm) 1.3.7, 3.2.1; eslint-scope (npm) 8.4.0, 9.1.2; eslint-visitor-keys (npm) 3.4.3, 4.2.1, 5.0.1; espree (npm) 10.4.0, 11.2.0; estree-walker (npm) 2.0.2, 3.0.3; globals (npm) 16.5.0, 17.14.0; hookified (npm) 1.15.1, 2.2.0; iconv-lite (npm) 0.6.3, 0.7.3; ignore (npm) 5.3.2, 7.0.16; internmap (npm) 1.0.1, 2.0.3; isexe (npm) 2.0.0, 3.1.5; json-schema-traverse (npm) 0.4.1, 1.0.0; layout-base (npm) 1.0.2, 2.0.1; magic-string (npm) 0.30.21, 1.4.3; marked (npm) 16.4.2, 18.2.1; minimatch (npm) 10.2.6, 11.0.10; obug (npm) 2.2.1, 3.0.0; postcss (npm) 8.5.31, 8.5.35; source-map-js (npm) 1.2.2, 1.3.0; tslib (npm) 1.14.1, 2.9.1; which (npm) 2.0.2, 4.0.0; yaml (npm) 1.10.3, 2.9.1
-- **infra**: string-width (npm) 7.2.0, 8.3.0; ws (npm) 8.23.1, 8.23.4
+- **my-svelte-app**: @oxc-project/types (npm) 0.161.0, 0.162.0; ajv (npm) 6.15.0, 8.20.0; brace-expansion (npm) 5.0.12, 5.1.6; commander (npm) 15.1.0, 7.2.0; content-type (npm) 1.0.5, 2.1.0; cookie (npm) 0.7.2, 2.0.1; cose-base (npm) 1.0.3, 2.2.0; d3-array (npm) 2.12.1, 3.2.5; d3-path (npm) 1.0.9, 3.1.1; d3-shape (npm) 1.3.7, 3.2.1; eslint-scope (npm) 8.4.0, 9.1.2; eslint-visitor-keys (npm) 3.4.3, 4.2.1, 5.0.1; espree (npm) 10.4.0, 11.2.0; estree-walker (npm) 2.0.2, 3.0.3; globals (npm) 16.5.0, 17.14.0; hookified (npm) 1.15.1, 2.2.0; iconv-lite (npm) 0.6.3, 0.7.3; ignore (npm) 5.3.2, 7.0.16; internmap (npm) 1.0.1, 2.0.3; isexe (npm) 2.0.0, 3.1.5; json-schema-traverse (npm) 0.4.1, 1.0.0; layout-base (npm) 1.0.2, 2.0.1; magic-string (npm) 0.30.21, 1.4.3; marked (npm) 16.4.2, 18.2.1; minimatch (npm) 10.2.6, 11.0.31; obug (npm) 2.2.1, 3.0.0; postcss (npm) 8.5.31, 8.5.35; source-map-js (npm) 1.2.2, 1.3.0; tslib (npm) 1.14.1, 2.9.1; which (npm) 2.0.2, 4.0.0; yaml (npm) 1.10.3, 2.9.1
+- **infra**: string-width (npm) 7.2.0, 8.3.0
 
 ## Totals
 
@@ -277,6 +277,7 @@ Generated 2027-01-01 06:46 UTC
 
 | Tag | Published | Direct | Transitive | All |
 |---|---|---|---|---|
+| 2027.01.01 | 2027-01-01 | 34 | 533 | 567 |
 | 2026.12.29 | 2026-12-29 | 34 | 532 | 566 |
 | 2026.12.18 | 2026-12-18 | 34 | 532 | 566 |
 | 2026.12.09 | 2026-12-09 | 33 | 460 | 493 |
@@ -302,6 +303,7 @@ Generated 2027-01-01 06:46 UTC
 
 | Tag | Published | Direct | Transitive | All |
 |---|---|---|---|---|
+| 2027.01.04 | 2027-01-01 | 11 | 258 | 269 |
 | 2027.01.03 | 2026-12-31 | 11 | 238 | 249 |
 | 2027.01.01 | 2026-12-30 | 11 | 238 | 249 |
 | 2026.12.31 | 2026-12-28 | 11 | 238 | 249 |

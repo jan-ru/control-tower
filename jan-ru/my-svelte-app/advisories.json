@@ -1,42 +1,22 @@
 {
   "repo": "jan-ru/my-svelte-app",
-  "checked_at": "2027-01-01T06:43:40Z",
+  "checked_at": "2027-01-02T06:40:26Z",
   "source": "osv",
   "releases": [
     {
-      "tag": "2026.12.29",
-      "components": 566,
+      "tag": "2027.01.01",
+      "components": 567,
       "not_checked": 0,
       "counts": {
         "critical": 0,
-        "high": 2,
-        "medium": 6,
-        "low": 5,
-        "unscored": 8,
+        "high": 0,
+        "medium": 2,
+        "low": 1,
+        "unscored": 2,
         "not_affected": 0
       },
       "ignored_analyses": 0,
       "advisories": [
-        {
-          "id": "GHSA-qxp6-2fh7-hvwj",
-          "aliases": [
-            "CVE-2026-162048"
-          ],
-          "purl": "pkg:npm/tar@8.1.2",
-          "severity": "high",
-          "score": 7.5,
-          "published": "2026-12-29T20:14:48Z"
-        },
-        {
-          "id": "GHSA-q6pp-gp3x-fc7h",
-          "aliases": [
-            "CVE-2026-162092"
-          ],
-          "purl": "pkg:npm/tar@8.1.2",
-          "severity": "high",
-          "score": 7.1,
-          "published": "2026-12-29T20:03:27Z"
-        },
         {
           "id": "GHSA-rfgr-cjwv-66j6",
           "aliases": [
@@ -46,46 +26,6 @@
           "severity": "medium",
           "score": 6.2,
           "published": "2026-12-15T21:16:58Z"
-        },
-        {
-          "id": "GHSA-69rp-mmxg-f33g",
-          "aliases": [
-            "CVE-2026-162208"
-          ],
-          "purl": "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.0",
-          "severity": "medium",
-          "score": 5.9,
-          "published": "2026-12-31T00:27:09Z"
-        },
-        {
-          "id": "GHSA-69rp-mmxg-f33g",
-          "aliases": [
-            "CVE-2026-162208"
-          ],
-          "purl": "pkg:npm/minimatch@11.0.10",
-          "severity": "medium",
-          "score": 5.9,
-          "published": "2026-12-31T00:27:09Z"
-        },
-        {
-          "id": "GHSA-p9q2-3w37-w9wr",
-          "aliases": [
-            "CVE-2026-162207"
-          ],
-          "purl": "pkg:npm/minimatch@11.0.10",
-          "severity": "medium",
-          "score": 5.9,
-          "published": "2026-12-30T00:40:10Z"
-        },
-        {
-          "id": "GHSA-x3pc-7mcg-p4r2",
-          "aliases": [
-            "CVE-2026-162209"
-          ],
-          "purl": "pkg:npm/minimatch@11.0.10",
-          "severity": "medium",
-          "score": 5.9,
-          "published": "2026-12-31T00:18:32Z"
         },
         {
           "id": "GHSA-c859-jr93-m5j4",
@@ -98,109 +38,14 @@
           "published": "2026-12-01T18:06:47Z"
         },
         {
-          "id": "GHSA-2mvf-44v5-7m6v",
-          "aliases": [
-            "CVE-2026-162249"
-          ],
-          "purl": "pkg:npm/minimatch@11.0.10",
-          "severity": "low",
-          "score": 3.7,
-          "published": "2026-12-30T21:07:08Z"
-        },
-        {
-          "id": "GHSA-49wm-jrhm-7jr8",
-          "aliases": [
-            "CVE-2026-162211"
-          ],
-          "purl": "pkg:npm/minimatch@11.0.10",
-          "severity": "low",
-          "score": 3.7,
-          "published": "2026-12-30T21:08:19Z"
-        },
-        {
-          "id": "GHSA-fchq-xxfc-3c5m",
-          "aliases": [
-            "CVE-2026-154431"
-          ],
-          "purl": "pkg:npm/hono@4.13.18",
-          "severity": "low",
-          "score": 3.7,
-          "published": "2026-12-22T18:47:27Z"
-        },
-        {
           "id": "GHSA-w4g8-mp59-hhc3",
           "aliases": [
             "CVE-2026-162268"
           ],
-          "purl": "pkg:npm/glob@14.0.7",
+          "purl": "pkg:npm/glob@14.0.9",
           "severity": "low",
           "score": 3.7,
           "published": "2026-12-31T00:30:44Z"
-        },
-        {
-          "id": "GHSA-q375-c72j-q2hj",
-          "aliases": [
-            "CVE-2026-161970"
-          ],
-          "purl": "pkg:npm/tar@8.1.2",
-          "severity": "low",
-          "score": 2.5,
-          "published": "2026-12-30T00:37:53Z"
-        },
-        {
-          "id": "GHSA-2h56-6pjq-xv8m",
-          "aliases": [
-            "CVE-2026-162021"
-          ],
-          "purl": "pkg:npm/tar@8.1.2",
-          "severity": "unscored",
-          "score": null,
-          "published": "2026-12-29T20:11:29Z",
-          "unscored": "cvss_v4_only"
-        },
-        {
-          "id": "GHSA-4fq2-59rh-c7cw",
-          "aliases": [
-            "CVE-2026-162009"
-          ],
-          "purl": "pkg:npm/tar@8.1.2",
-          "severity": "unscored",
-          "score": null,
-          "published": "2026-12-29T23:48:59Z",
-          "unscored": "cvss_v4_only"
-        },
-        {
-          "id": "GHSA-5vw7-xqq4-x9hg",
-          "aliases": [
-            "CVE-2026-162093"
-          ],
-          "purl": "pkg:npm/tar@8.1.2",
-          "severity": "unscored",
-          "score": null,
-          "published": "2026-12-29T20:03:51Z",
-          "unscored": "cvss_v4_only"
-        },
-        {
-          "id": "GHSA-9pfw-68pj-348w",
-          "aliases": [
-            "CVE-2026-162094"
-          ],
-          "purl": "pkg:npm/tar@8.1.2",
-          "severity": "unscored",
-          "score": null,
-          "published": "2026-12-29T18:48:51Z",
-          "unscored": "cvss_v4_only"
-        },
-        {
-          "id": "GHSA-c2rc-mfgr-7g6v",
-          "aliases": [
-            "CVE-2026-162274"
-          ],
-          "purl": "pkg:npm/glob@14.0.7",
-          "severity": "unscored",
-          "score": null,
-          "published": "2026-12-30T21:09:16Z",
-          "unscored": "cvss_v4_only"
         },
         {
           "id": "GHSA-g3hv-75wg-m249",
@@ -214,22 +59,11 @@
           "unscored": "cvss_v4_only"
         },
         {
-          "id": "GHSA-hp5p-9wvv-f553",
-          "aliases": [
-            "CVE-2026-162277"
-          ],
-          "purl": "pkg:npm/glob@14.0.7",
-          "severity": "unscored",
-          "score": null,
-          "published": "2026-12-30T21:04:49Z",
-          "unscored": "cvss_v4_only"
-        },
-        {
           "id": "GHSA-ph72-6qx5-m2gq",
           "aliases": [
             "CVE-2026-162270"
           ],
-          "purl": "pkg:npm/glob@14.0.7",
+          "purl": "pkg:npm/glob@14.0.9",
           "severity": "unscored",
           "score": null,
           "published": "2026-12-30T21:25:41Z",

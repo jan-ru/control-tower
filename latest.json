@@ -1,10 +1,10 @@
 [
   {
     "repo": "jan-ru/.github",
-    "commit": "1a76e4d27ca14174b90600c07518c3680d9b0960",
+    "commit": "13f33b1be701b1baf97ac70e99bbb415b05f2f93",
     "ref": "refs/heads/main",
-    "measured_at": "2026-12-31T19:02:53Z",
-    "file": "jan-ru/.github/_repository/1a76e4d27ca14174b90600c07518c3680d9b0960.json"
+    "measured_at": "2027-01-01T11:15:24Z",
+    "file": "jan-ru/.github/_repository/13f33b1be701b1baf97ac70e99bbb415b05f2f93.json"
   },
   {
     "repo": "jan-ru/a-bos-effect",
@@ -29,10 +29,10 @@
   },
   {
     "repo": "jan-ru/control-tower",
-    "commit": "abc949da642871ab7f8cbbc1a265d47d6388e2c9",
+    "commit": "d74c7168b0be7e1c8e86a7fa81b42e5227fa1249",
     "ref": "refs/heads/main",
-    "measured_at": "2026-12-31T19:11:17Z",
-    "file": "jan-ru/control-tower/_repository/abc949da642871ab7f8cbbc1a265d47d6388e2c9.json"
+    "measured_at": "2027-01-01T21:33:16Z",
+    "file": "jan-ru/control-tower/_repository/d74c7168b0be7e1c8e86a7fa81b42e5227fa1249.json"
   },
   {
     "repo": "jan-ru/design-tokens",
@@ -59,16 +59,16 @@
   },
   {
     "repo": "jan-ru/infra",
-    "commit": "26ad5a5e72403f22c0d8266cd8bb9db6f6437bec",
-    "ref": "refs/tags/2027.01.03",
-    "measured_at": "2026-12-31T15:31:44Z",
-    "file": "jan-ru/infra/_repository/26ad5a5e72403f22c0d8266cd8bb9db6f6437bec.json"
+    "commit": "2d0a45440d8dffe4156cf233d75fd534fc08d391",
+    "ref": "refs/tags/2027.01.04",
+    "measured_at": "2027-01-01T11:23:12Z",
+    "file": "jan-ru/infra/_repository/2d0a45440d8dffe4156cf233d75fd534fc08d391.json"
   },
   {
     "repo": "jan-ru/my-svelte-app",
-    "commit": "77ddfffa5005c844bfc831c9b5d5ed071c30b5ef",
-    "ref": "refs/tags/2026.12.29",
-    "measured_at": "2026-12-29T15:25:42Z",
-    "file": "jan-ru/my-svelte-app/_repository/77ddfffa5005c844bfc831c9b5d5ed071c30b5ef.json"
+    "commit": "c955947739322a377fc98869d4a38692f829343f",
+    "ref": "refs/tags/2027.01.01",
+    "measured_at": "2027-01-01T11:26:14Z",
+    "file": "jan-ru/my-svelte-app/_repository/c955947739322a377fc98869d4a38692f829343f.json"
   }
 ]

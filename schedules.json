@@ -1,8 +1,8 @@
 {
-  "checked_at": "2027-01-01T06:44:00Z",
+  "checked_at": "2027-01-02T06:40:46Z",
   "repos": {
     "jan-ru/cap-tools": {
-      "checked_at": "2027-01-01T06:44:00Z",
+      "checked_at": "2027-01-02T06:40:46Z",
       "jobs": [
         {
           "workflow": "report",
@@ -13,13 +13,13 @@
           "cadence": "daily at 05:17 UTC",
           "interval_hours": 24.0,
           "last_run": {
-            "at": "2027-01-01T05:21:53Z",
+            "at": "2027-01-02T05:20:28Z",
             "conclusion": "success",
-            "url": "https://github.com/jan-ru/cap-tools/actions/runs/53093907507"
+            "url": "https://github.com/jan-ru/cap-tools/actions/runs/53253446171"
           },
           "last_success": {
-            "at": "2027-01-01T05:21:53Z",
-            "url": "https://github.com/jan-ru/cap-tools/actions/runs/53093907507"
+            "at": "2027-01-02T05:20:28Z",
+            "url": "https://github.com/jan-ru/cap-tools/actions/runs/53253446171"
           },
           "state": "ok",
           "kind": "schedule"
@@ -127,7 +127,7 @@
       ]
     },
     "jan-ru/finance-tools": {
-      "checked_at": "2027-01-01T06:44:00Z",
+      "checked_at": "2027-01-02T06:40:46Z",
       "jobs": [
         {
           "workflow": "backup-freshness",
@@ -138,9 +138,9 @@
           "cadence": "daily at 18:00 UTC",
           "interval_hours": 24.0,
           "last_run": {
-            "at": "2026-12-31T18:11:09Z",
+            "at": "2027-01-01T18:10:43Z",
             "conclusion": "failure",
-            "url": "https://github.com/jan-ru/finance-tools/actions/runs/53014605627"
+            "url": "https://github.com/jan-ru/finance-tools/actions/runs/53178439673"
           },
           "last_success": null,
           "state": "failing",
@@ -215,15 +215,35 @@
           "cadence": "weekly on Saturday at 06:00 UTC",
           "interval_hours": 168.0,
           "last_run": {
-            "at": "2026-12-26T06:17:14Z",
-            "conclusion": "failure",
-            "url": "https://github.com/jan-ru/finance-tools/actions/runs/51908101851"
+            "at": "2027-01-02T06:17:03Z",
+            "conclusion": "success",
+            "url": "https://github.com/jan-ru/finance-tools/actions/runs/53259061570"
           },
           "last_success": {
-            "at": "2026-12-12T06:22:53Z",
-            "url": "https://github.com/jan-ru/finance-tools/actions/runs/48941229579"
+            "at": "2027-01-02T06:17:03Z",
+            "url": "https://github.com/jan-ru/finance-tools/actions/runs/53259061570"
           },
-          "state": "failing",
+          "state": "ok",
+          "kind": "schedule"
+        },
+        {
+          "workflow": "report",
+          "path": ".github/workflows/report.yml",
+          "schedule": [
+            "17 5 * * *"
+          ],
+          "cadence": "daily at 05:17 UTC",
+          "interval_hours": 24.0,
+          "last_run": {
+            "at": "2027-01-02T05:18:20Z",
+            "conclusion": "success",
+            "url": "https://github.com/jan-ru/finance-tools/actions/runs/53253233358"
+          },
+          "last_success": {
+            "at": "2027-01-02T05:18:20Z",
+            "url": "https://github.com/jan-ru/finance-tools/actions/runs/53253233358"
+          },
+          "state": "ok",
           "kind": "schedule"
         },
         {
@@ -309,7 +329,7 @@
       ]
     },
     "jan-ru/my-svelte-app": {
-      "checked_at": "2027-01-01T06:44:00Z",
+      "checked_at": "2027-01-02T06:40:46Z",
       "jobs": [
         {
           "workflow": "check-data",
@@ -380,13 +400,13 @@
           "cadence": "daily at 07:00 UTC",
           "interval_hours": 24.0,
           "last_run": {
-            "at": "2026-12-31T07:07:46Z",
+            "at": "2027-01-01T07:08:14Z",
             "conclusion": "success",
-            "url": "https://github.com/jan-ru/my-svelte-app/actions/runs/52920976996"
+            "url": "https://github.com/jan-ru/my-svelte-app/actions/runs/53104837110"
           },
           "last_success": {
-            "at": "2026-12-31T07:07:46Z",
-            "url": "https://github.com/jan-ru/my-svelte-app/actions/runs/52920976996"
+            "at": "2027-01-01T07:08:14Z",
+            "url": "https://github.com/jan-ru/my-svelte-app/actions/runs/53104837110"
           },
           "state": "ok",
           "kind": "schedule"
@@ -400,13 +420,13 @@
           "cadence": "daily at 05:17 UTC",
           "interval_hours": 24.0,
           "last_run": {
-            "at": "2027-01-01T05:25:59Z",
+            "at": "2027-01-02T05:23:35Z",
             "conclusion": "success",
-            "url": "https://github.com/jan-ru/my-svelte-app/actions/runs/53094325422"
+            "url": "https://github.com/jan-ru/my-svelte-app/actions/runs/53253766677"
           },
           "last_success": {
-            "at": "2027-01-01T05:25:59Z",
-            "url": "https://github.com/jan-ru/my-svelte-app/actions/runs/53094325422"
+            "at": "2027-01-02T05:23:35Z",
+            "url": "https://github.com/jan-ru/my-svelte-app/actions/runs/53253766677"
           },
           "state": "ok",
           "kind": "schedule"
@@ -454,7 +474,7 @@
       ]
     },
     "jan-ru/businessglossary": {
-      "checked_at": "2027-01-01T06:44:00Z",
+      "checked_at": "2027-01-02T06:40:46Z",
       "jobs": [
         {
           "workflow": "report",
@@ -465,13 +485,13 @@
           "cadence": "daily at 05:17 UTC",
           "interval_hours": 24.0,
           "last_run": {
-            "at": "2027-01-01T05:21:52Z",
+            "at": "2027-01-02T05:20:28Z",
             "conclusion": "success",
-            "url": "https://github.com/jan-ru/businessglossary/actions/runs/53093905990"
+            "url": "https://github.com/jan-ru/businessglossary/actions/runs/53253445568"
           },
           "last_success": {
-            "at": "2027-01-01T05:21:52Z",
-            "url": "https://github.com/jan-ru/businessglossary/actions/runs/53093905990"
+            "at": "2027-01-02T05:20:28Z",
+            "url": "https://github.com/jan-ru/businessglossary/actions/runs/53253445568"
           },
           "state": "ok",
           "kind": "schedule"
@@ -539,7 +559,7 @@
       ]
     },
     "jan-ru/design-tokens": {
-      "checked_at": "2027-01-01T06:44:00Z",
+      "checked_at": "2027-01-02T06:40:46Z",
       "jobs": [
         {
           "workflow": "report",
@@ -550,13 +570,13 @@
           "cadence": "daily at 05:17 UTC",
           "interval_hours": 24.0,
           "last_run": {
-            "at": "2027-01-01T05:22:09Z",
+            "at": "2027-01-02T05:20:18Z",
             "conclusion": "success",
-            "url": "https://github.com/jan-ru/design-tokens/actions/runs/53093933824"
+            "url": "https://github.com/jan-ru/design-tokens/actions/runs/53253428859"
           },
           "last_success": {
-            "at": "2027-01-01T05:22:09Z",
-            "url": "https://github.com/jan-ru/design-tokens/actions/runs/53093933824"
+            "at": "2027-01-02T05:20:18Z",
+            "url": "https://github.com/jan-ru/design-tokens/actions/runs/53253428859"
           },
           "state": "ok",
           "kind": "schedule"
@@ -604,7 +624,7 @@
       ]
     },
     "jan-ru/control-tower": {
-      "checked_at": "2027-01-01T06:44:00Z",
+      "checked_at": "2027-01-02T06:40:46Z",
       "jobs": [
         {
           "workflow": "collect",
@@ -615,15 +635,15 @@
           "cadence": "daily at 06:30 UTC",
           "interval_hours": 24.0,
           "last_run": {
-            "at": "2026-12-31T06:43:46Z",
-            "conclusion": "success",
-            "url": "https://github.com/jan-ru/control-tower/actions/runs/52917936328"
+            "at": "2027-01-01T06:43:19Z",
+            "conclusion": "failure",
+            "url": "https://github.com/jan-ru/control-tower/actions/runs/53102248315"
           },
           "last_success": {
             "at": "2026-12-31T06:43:46Z",
             "url": "https://github.com/jan-ru/control-tower/actions/runs/52917936328"
           },
-          "state": "ok",
+          "state": "failing",
           "kind": "schedule"
         },
         {
@@ -635,13 +655,13 @@
           "cadence": "daily at 05:17 UTC",
           "interval_hours": 24.0,
           "last_run": {
-            "at": "2027-01-01T05:20:19Z",
+            "at": "2027-01-02T05:18:40Z",
             "conclusion": "success",
-            "url": "https://github.com/jan-ru/control-tower/actions/runs/53093742728"
+            "url": "https://github.com/jan-ru/control-tower/actions/runs/53253265664"
           },
           "last_success": {
-            "at": "2027-01-01T05:20:19Z",
-            "url": "https://github.com/jan-ru/control-tower/actions/runs/53093742728"
+            "at": "2027-01-02T05:18:40Z",
+            "url": "https://github.com/jan-ru/control-tower/actions/runs/53253265664"
           },
           "state": "ok",
           "kind": "schedule"
@@ -669,7 +689,7 @@
       ]
     },
     "jan-ru/.github": {
-      "checked_at": "2027-01-01T06:44:00Z",
+      "checked_at": "2027-01-02T06:40:46Z",
       "jobs": [
         {
           "workflow": "report",
@@ -680,13 +700,13 @@
           "cadence": "daily at 05:17 UTC",
           "interval_hours": 24.0,
           "last_run": {
-            "at": "2027-01-01T05:21:50Z",
+            "at": "2027-01-02T05:20:12Z",
             "conclusion": "success",
-            "url": "https://github.com/jan-ru/.github/actions/runs/53093903582"
+            "url": "https://github.com/jan-ru/.github/actions/runs/53253417510"
           },
           "last_success": {
-            "at": "2027-01-01T05:21:50Z",
-            "url": "https://github.com/jan-ru/.github/actions/runs/53093903582"
+            "at": "2027-01-02T05:20:12Z",
+            "url": "https://github.com/jan-ru/.github/actions/runs/53253417510"
           },
           "state": "ok",
           "kind": "schedule"
@@ -760,7 +780,7 @@
       "error": "gh api repos/jan-ru/a-bos-effect/actions/workflows?per_page=100 failed (1): gh: Not Found (HTTP 404)"
     },
     "jan-ru/infra": {
-      "checked_at": "2027-01-01T06:44:00Z",
+      "checked_at": "2027-01-02T06:40:46Z",
       "jobs": [
         {
           "workflow": "report",
@@ -771,13 +791,13 @@
           "cadence": "daily at 05:17 UTC",
           "interval_hours": 24.0,
           "last_run": {
-            "at": "2027-01-01T05:24:17Z",
+            "at": "2027-01-02T05:21:57Z",
             "conclusion": "success",
-            "url": "https://github.com/jan-ru/infra/actions/runs/53094149561"
+            "url": "https://github.com/jan-ru/infra/actions/runs/53253599936"
           },
           "last_success": {
-            "at": "2027-01-01T05:24:17Z",
-            "url": "https://github.com/jan-ru/infra/actions/runs/53094149561"
+            "at": "2027-01-02T05:21:57Z",
+            "url": "https://github.com/jan-ru/infra/actions/runs/53253599936"
           },
           "state": "ok",
           "kind": "schedule"

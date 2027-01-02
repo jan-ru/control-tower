@@ -1,8 +1,8 @@
 {
-  "generated_at": "2027-01-01T06:44:35Z",
+  "generated_at": "2027-01-02T06:41:19Z",
   "repos": {
     "jan-ru/cap-tools": {
-      "checked_at": "2027-01-01T06:44:35Z",
+      "checked_at": "2027-01-02T06:41:19Z",
       "edges": [
         {
           "source": "jan-ru/cap-tools",
@@ -43,7 +43,7 @@
       ]
     },
     "jan-ru/finance-tools": {
-      "checked_at": "2027-01-01T06:44:35Z",
+      "checked_at": "2027-01-02T06:41:19Z",
       "edges": [
         {
           "source": "jan-ru/finance-tools",
@@ -96,6 +96,13 @@
         },
         {
           "source": "jan-ru/finance-tools",
+          "target": "jan-ru/control-tower",
+          "kind": "workflow",
+          "detail": ".github/workflows/report.yml",
+          "url": "https://github.com/jan-ru/finance-tools/blob/main/.github/workflows/report.yml"
+        },
+        {
+          "source": "jan-ru/finance-tools",
           "target": "jan-ru/design-tokens",
           "kind": "python",
           "detail": "pyproject.toml",
@@ -111,11 +118,12 @@
         ".github/workflows/publish-images.yml",
         ".github/workflows/qa.yml",
         ".github/workflows/quality-checks.yml",
-        ".github/workflows/release-assets.yml"
+        ".github/workflows/release-assets.yml",
+        ".github/workflows/report.yml"
       ]
     },
     "jan-ru/my-svelte-app": {
-      "checked_at": "2027-01-01T06:44:35Z",
+      "checked_at": "2027-01-02T06:41:19Z",
       "edges": [
         {
           "source": "jan-ru/my-svelte-app",
@@ -179,7 +187,7 @@
       ]
     },
     "jan-ru/businessglossary": {
-      "checked_at": "2027-01-01T06:44:35Z",
+      "checked_at": "2027-01-02T06:41:19Z",
       "edges": [
         {
           "source": "jan-ru/businessglossary",
@@ -224,7 +232,7 @@
       ]
     },
     "jan-ru/design-tokens": {
-      "checked_at": "2027-01-01T06:44:35Z",
+      "checked_at": "2027-01-02T06:41:19Z",
       "edges": [
         {
           "source": "jan-ru/design-tokens",
@@ -262,7 +270,7 @@
       ]
     },
     "jan-ru/control-tower": {
-      "checked_at": "2027-01-01T06:44:35Z",
+      "checked_at": "2027-01-02T06:41:19Z",
       "edges": [
         {
           "source": "jan-ru/control-tower",
@@ -297,7 +305,7 @@
       ]
     },
     "jan-ru/.github": {
-      "checked_at": "2027-01-01T06:44:35Z",
+      "checked_at": "2027-01-02T06:41:19Z",
       "edges": [
         {
           "source": "jan-ru/.github",
@@ -340,7 +348,7 @@
       ]
     },
     "jan-ru/infra": {
-      "checked_at": "2027-01-01T06:44:35Z",
+      "checked_at": "2027-01-02T06:41:19Z",
       "edges": [
         {
           "source": "jan-ru/infra",
