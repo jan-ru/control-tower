@@ -73,7 +73,7 @@ flowchart LR
     INFRA -->|"state, encrypted"| AS
     INFRA -->|"deploys, from a control-tower release"| RCV
     INFRA -->|"deploys, from a control-tower release"| RAPP
-    CTRL -->|"its daily report"| RCV
+    GH -->|"each repository's daily report"| RCV
     RCV -->|"stores"| RDB
     RDB -->|"is read by"| RAPP
     INFRA -->|"deploys, from a control-tower release"| CNT
@@ -96,8 +96,8 @@ flowchart LR
 Solid arrows run today. Dashed arrows are planned and not running yet: the Alchemy state of a-bos-effect and
 control-tower is still on the owner's machine (#78), and infra's host and its use of Bitwarden come with infra#1 and
 the steps after it. The report receiver, the report app and their database run on Cloudflare
-([ADR-0052](adr/0052-the-receiver-and-the-report-app.md), #230). control-tower's report is the first to go there; the
-other repositories follow (#231, #232). The Worker that reads Cloudflare's counts of the traffic every hour, and warns
+([ADR-0052](adr/0052-the-receiver-and-the-report-app.md), #230). Every repository sends its
+report there daily. The Worker that reads Cloudflare's counts of the traffic every hour, and warns
 the owner by email near the limit, runs since 2027-01-02 ([ADR-0054](adr/0054-traffic-counts-and-warnings.md), #255).
 
 Every app reports to Sentry through OpenTelemetry, wherever it runs (infra ADR-0001, §8). The map draws that from the
