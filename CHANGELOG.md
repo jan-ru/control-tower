@@ -5,6 +5,8 @@ format. A release renames that heading to the tag; how is in the README's [Relea
 
 ## [Unreleased]
 
+## [2027.01.02] — 2027-01-02
+
 ### Added
 
 - **The same figures and groups of gates for every repository** (#259, ADR-0055), in the report app. Six figures are
