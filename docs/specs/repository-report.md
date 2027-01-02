@@ -20,7 +20,7 @@
 ## Goal
 
 A repository makes a daily report about itself, with its own token: a page for the owner, and one file in one format
-that an app can take. Only control-tower does so today; the others are to follow (#231, #232). No token that reads every
+that an app can take. Every repository in `sources.toml` does so. No token that reads every
 repository is needed for it, and what may leave a private repository can be read in one schema.
 
 ## Decisions
@@ -369,4 +369,4 @@ With `CHECK_REAL=1`, as in `validate.yml`, both check their documents against th
 
 - Receiving and showing the report: the receiver and the app have a [spec](report-app.md) of their own.
 - What needs several repositories or several days: the totals, the graph, the trends and what got worse.
-- The other repositories' own workflow files (#231, #232). Until the daily collection stops (#235), both run.
+- The other repositories' own workflow files. Until the daily collection stops (#235), both run.
